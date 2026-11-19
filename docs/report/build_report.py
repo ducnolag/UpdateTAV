@@ -404,6 +404,18 @@ COLUMN_NOTES = {
         'attempts': 'Số lần nhập sai', 'expires_at': 'Thời điểm hết hạn', 'used_at': 'Thời điểm đã dùng',
         'created_at': 'Thời điểm tạo',
     },
+    'products': {
+        'id': 'Mã món', 'category_id': 'Danh mục', 'name': 'Tên món', 'slug': 'Tên không dấu dùng trên địa chỉ trang',
+        'description': 'Mô tả', 'price': 'Giá bán trên website (đồng)', 'price_old': 'Giá trước khi giảm',
+        'image_url': 'Đường dẫn ảnh', 'image_public_id': 'Mã ảnh trên dịch vụ lưu ảnh', 'is_combo': 'Là combo',
+        'status': 'Đang bán, tạm hết hoặc ẩn', 'sold_count': 'Số lượng đã bán', 'rating_avg': 'Điểm đánh giá trung bình',
+        'rating_count': 'Số lượt đánh giá', 'created_at': 'Thời điểm tạo',
+    },
+    'cart_items': {
+        'id': 'Mã dòng giỏ hàng', 'user_id': 'Thành viên sở hữu giỏ', 'product_id': 'Món',
+        'choice_ids': 'Mã các lựa chọn, sắp tăng dần, ví dụ "3,17"', 'quantity': 'Số lượng', 'note': 'Ghi chú cho món',
+        'updated_at': 'Lần cập nhật cuối',
+    },
 }
 
 
@@ -487,7 +499,19 @@ def chapter2(schema):
               'Khách mở liên kết, nhập mật khẩu mới hai lần', 'Hệ thống lưu mật khẩu mới và vô hiệu liên kết'],
              ['2a. Email không có tài khoản: vẫn hiện cùng một thông báo, không gửi thư',
               '3a. Liên kết quá 30 phút hoặc đã dùng: báo không hợp lệ'])
-    r.todo('kịch bản các ca sử dụng Quản lý giỏ hàng, Đặt hàng, Thanh toán, Xử lý đơn, Quản lý sản phẩm, Nhập tổng kết sàn '
+    scenario('Quản lý giỏ hàng', 'UC06', 'Khách vãng lai, Thành viên',
+             'Món đang ở trạng thái còn bán', 'Giỏ hàng được cập nhật; số món trên biểu tượng giỏ hàng thay đổi theo',
+             ['Khách chọn các lựa chọn của món (ví dụ độ cay), số lượng và bấm "Thêm vào giỏ"',
+              'Hệ thống kiểm tra món còn bán, lựa chọn thuộc đúng món, số lựa chọn mỗi nhóm nằm trong giới hạn, số lượng từ 1 đến 50',
+              'Hệ thống lưu dòng giỏ hàng: vào phiên làm việc nếu là khách vãng lai, vào CSDL nếu là thành viên; món trùng cả lựa chọn thì cộng số lượng',
+              'Khách mở trang giỏ hàng; hệ thống tính giá từng dòng và tạm tính từ giá hiện tại trong CSDL',
+              'Khách tăng, giảm số lượng hoặc xoá món; trang cập nhật thành tiền và tạm tính mà không tải lại'],
+             ['2a. Thiếu lựa chọn bắt buộc, lựa chọn không thuộc món, số lượng không hợp lệ: từ chối kèm thông báo',
+              '2b. Món tạm hết hoặc đã ẩn: từ chối',
+              '4a. Món trong giỏ đã tạm hết hoặc lựa chọn không còn: dòng được đánh dấu không khả dụng và không tính vào tạm tính',
+              '4b. Món đã bị ẩn hoặc xoá: dòng bị loại khỏi giỏ',
+              'Khi khách đăng nhập: giỏ trong phiên được gộp vào giỏ của tài khoản rồi xoá khỏi phiên'])
+    r.todo('kịch bản các ca sử dụng Đặt hàng, Thanh toán, Xử lý đơn, Quản lý sản phẩm, Nhập tổng kết sàn '
            '(viết khi hoàn thành mô-đun tương ứng)')
 
     # ---------------- 2.3 – 2.5
@@ -569,7 +593,7 @@ def chapter2(schema):
             body.append([col['name'], col['type'], ', '.join(cons), notes.get(col['name'], '')])
         r.table(f'Cấu trúc bảng {table}', ['Tên trường', 'Kiểu dữ liệu', 'Ràng buộc', 'Mô tả'], body,
                 widths=[3.6, 3.9, 3.5, 5], font_size=11)
-    r.todo('cấu trúc các bảng products, cart_items, orders, order_items, payments, bank_transactions, coupons, promotions '
+    r.todo('cấu trúc các bảng orders, order_items, payments, bank_transactions, coupons, promotions '
            '(bổ sung khi hoàn thành mô-đun tương ứng)')
 
     # ---------------- 2.8
@@ -603,7 +627,20 @@ def chapter2(schema):
     đánh dấu bản_ghi đã dùng
     người_dùng ← tìm_theo_email(email); nếu chưa có thì tạo mới
     đánh dấu email đã xác thực; đổi_mã_phiên(); lưu người_dùng vào phiên''')
-    r.todo('giả mã gộp giỏ hàng khi đăng nhập, tính khuyến mãi, tạo đơn hàng trong một giao dịch, xác nhận thanh toán VietQR')
+    r.h3('2.8.3. Gộp giỏ hàng khi đăng nhập')
+    r.code('''HÀM gộp_giỏ_khi_đăng_nhập(mã_thành_viên):
+    giỏ_phiên ← các dòng giỏ hàng đang lưu trong phiên
+    NẾU giỏ_phiên rỗng: KẾT THÚC
+    BẮT ĐẦU GIAO DỊCH
+        VỚI MỖI dòng (món, lựa_chọn, số_lượng, ghi_chú) TRONG giỏ_phiên:
+            NẾU thành viên đã có dòng (món, lựa_chọn):
+                số_lượng_mới ← NHỎ NHẤT(số_lượng_cũ + số_lượng, 50)
+                cập nhật dòng đó
+            NGƯỢC LẠI NẾU thành viên chưa đủ 50 dòng:
+                thêm dòng mới vào bảng cart_items
+    KẾT THÚC GIAO DỊCH
+    xoá giỏ_phiên; tính lại số món hiển thị trên biểu tượng giỏ hàng''')
+    r.todo('giả mã tính khuyến mãi, tạo đơn hàng trong một giao dịch, xác nhận thanh toán VietQR')
 
 
 # =====================================================================================
@@ -641,8 +678,8 @@ def chapter3(schema):
     r.h3('3.2.2. Các mô-đun chính và cách tương tác')
     r.table('Các mô-đun chính của hệ thống', ['Mô-đun', 'Chức năng', 'Tương tác với', 'Trạng thái'], [
         ['Tài khoản', 'Đăng ký, đăng nhập (mật khẩu, Google, OTP), quên mật khẩu, hồ sơ', 'Mọi mô-đun cần biết người dùng; Máy chủ thư; Google', 'Đã xong'],
-        ['Sản phẩm', 'Danh mục, danh sách, tìm kiếm, chi tiết, đánh giá', 'Giỏ hàng, Khuyến mãi, Quản trị', 'Đang làm'],
-        ['Giỏ hàng', 'Thêm, sửa, xoá món; gộp giỏ khi đăng nhập', 'Sản phẩm, Khuyến mãi, Đặt hàng', 'Chưa làm'],
+        ['Sản phẩm', 'Danh mục, danh sách, tìm kiếm, chi tiết, đánh giá', 'Giỏ hàng, Khuyến mãi, Quản trị', 'Đã xong'],
+        ['Giỏ hàng', 'Thêm, sửa, xoá món; gộp giỏ khi đăng nhập', 'Sản phẩm, Khuyến mãi, Đặt hàng', 'Đã xong'],
         ['Đặt hàng – thanh toán', 'Tạo đơn, COD, VietQR, theo dõi đơn', 'Giỏ hàng, Khuyến mãi, Thành viên, dịch vụ ngân hàng', 'Chưa làm'],
         ['Khuyến mãi – thành viên', 'Mã giảm giá, chương trình tự động, điểm và hạng', 'Đặt hàng', 'Chưa làm'],
         ['Quản trị', 'Quản lý sản phẩm, đơn, nội dung, nhân viên, cấu hình', 'Mọi mô-đun', 'Chưa làm'],
@@ -699,7 +736,48 @@ def chapter3(schema):
     r.code(snippet('app/Core/Csrf.php', 'verify'), 'Mã nguồn kiểm tra mã CSRF')
     r.code(snippet('app/Repositories/UserRepository.php', 'findByIdentity'), 'Mã nguồn truy vấn bằng câu lệnh chuẩn bị sẵn (UserRepository)')
 
-    r.todo('các mô-đun sản phẩm, giỏ hàng, đặt hàng – thanh toán, khuyến mãi – thành viên, quản trị, cửa hàng')
+    # ---------------- mô-đun sản phẩm
+    r.h3('3.2.6. Mô-đun sản phẩm')
+    r.p('Danh sách và chi tiết sản phẩm được dựng hoàn toàn ở máy chủ từ CSDL, thay cho cách tải file dữ liệu rồi dựng bằng '
+        'JavaScript của bản cũ. Nhờ đó nội dung hiển thị ngay khi tải trang và công cụ tìm kiếm đọc được.')
+    r.bullets([
+        '**Danh sách** (`/san-pham`, `/san-pham/danh-muc/{danh-muc}`): thanh danh mục kèm số món, sắp xếp (bán chạy, mới nhất, '
+        'giá tăng, giá giảm, tên), hai kiểu xem lưới và danh sách, phân trang 12 món mỗi trang.',
+        '**Tìm kiếm** (`/san-pham?q=...`): món phải chứa đủ các từ khoá trong tên hoặc mô tả; món có tên chứa nguyên cụm từ được '
+        'xếp trước. Ký tự đại diện do người dùng nhập được vô hiệu hoá.',
+        '**Chi tiết** (`/san-pham/{ten-mon}`): đường dẫn, ảnh, giá, mô tả, các nhóm lựa chọn đọc từ CSDL (chọn một hoặc chọn nhiều '
+        'theo số chọn tối thiểu và tối đa của nhóm), số lượng, món cùng danh mục, đánh giá của khách đã mua.',
+        '**Món tạm hết** vẫn hiển thị nhưng không có nút thêm vào giỏ; món đã ẩn hoặc thuộc danh mục đã tắt trả về trang 404.',
+    ])
+    r.figure(img('san-pham.png'), 'Trang danh sách sản phẩm', width_cm=12)
+    r.figure(img('chi-tiet-san-pham.png'), 'Trang chi tiết sản phẩm với nhóm lựa chọn "Độ cay"', width_cm=12)
+    r.p('Mệnh đề sắp xếp không truyền được bằng tham số của câu lệnh chuẩn bị sẵn, nên giá trị sắp xếp trên địa chỉ trang chỉ '
+        'được dùng để tra trong một bảng cố định; mọi giá trị lạ đều quay về mặc định.')
+    r.code(snippet('app/Repositories/ProductRepository.php', 'search'), 'Mã nguồn truy vấn danh sách sản phẩm có lọc, tìm kiếm, sắp xếp và phân trang')
+
+    # ---------------- mô-đun giỏ hàng
+    r.h3('3.2.7. Mô-đun giỏ hàng')
+    r.p('Nhóm cân nhắc bốn cách lưu giỏ hàng trước khi thiết kế:')
+    r.table('So sánh các cách lưu giỏ hàng', ['Cách lưu', 'Ưu điểm', 'Nhược điểm'], [
+        ['localStorage của trình duyệt (bản cũ)', 'Dễ làm', 'Máy chủ không biết giỏ; giá sửa được ở trình duyệt; đổi thiết bị là mất'],
+        ['Cookie', 'Máy chủ không phải lưu', 'Giới hạn khoảng 4 KB; người dùng sửa được; gửi kèm mọi yêu cầu'],
+        ['Phiên làm việc (session)', 'Dữ liệu ở máy chủ, không ghi CSDL', 'Mất khi hết phiên; không theo khách sang thiết bị khác'],
+        ['Bảng trong CSDL', 'Bền, đồng bộ nhiều thiết bị, thống kê được', 'Tốn truy vấn; lưu cả giỏ của khách chỉ ghé qua thì sinh dữ liệu rác'],
+    ], widths=[4.2, 4.6, 7.2])
+    r.p('Hệ thống dùng mô hình kết hợp, tương tự cách các sàn thương mại điện tử gắn giỏ hàng với tài khoản:')
+    r.bullets([
+        '**Khách chưa đăng nhập:** giỏ nằm trong phiên làm việc ở máy chủ, không ghi CSDL cho người chỉ ghé xem.',
+        '**Thành viên:** giỏ nằm trong bảng `cart_items`, mở thiết bị nào cũng thấy.',
+        '**Khi đăng nhập:** giỏ trong phiên được gộp vào giỏ của tài khoản trong một giao dịch.',
+        '**Cookie** chỉ giữ mã phiên, không chứa dữ liệu giỏ hàng.',
+        '**Giỏ hàng không lưu giá:** mỗi lần hiển thị, giá từng dòng được tính lại từ CSDL (giá món cộng phụ thu của các lựa chọn). '
+        'Không có trường nào trong yêu cầu gửi lên mang giá, nên khách không thể sửa giá.',
+        '**Số món trên biểu tượng giỏ hàng** được nhớ trong phiên, các trang thông thường không phải truy vấn giỏ.',
+    ])
+    r.figure(img('gio-hang.png'), 'Trang giỏ hàng', width_cm=12)
+    r.code(snippet('app/Services/CartService.php', 'mergeGuestCartIntoUser'), 'Mã nguồn gộp giỏ hàng của khách vào tài khoản khi đăng nhập')
+
+    r.todo('các mô-đun đặt hàng – thanh toán, khuyến mãi – thành viên, quản trị, cửa hàng')
 
     # ---------------- 3.3
     r.h2('3.3. Kiểm thử hệ thống')
@@ -722,6 +800,33 @@ def chapter3(schema):
         ['TK13', 'Bấm "Đăng nhập với Google"', 'Chuyển sang Google kèm client_id, redirect_uri, state', 'Đạt'],
         ['TK14', 'Gọi địa chỉ nhận kết quả Google với state sai', 'Từ chối, quay lại trang đăng nhập', 'Đạt'],
         ['TK15', 'Khách thường vào trang chỉ dành cho chủ cửa hàng', 'Từ chối, mã lỗi 403', 'Đạt'],
+    ], widths=[1.5, 5.3, 7.4, 1.8], font_size=11)
+    r.table('Kết quả kiểm thử mô-đun sản phẩm', ['Mã', 'Ca kiểm thử', 'Kết quả mong đợi', 'Kết quả'], [
+        ['SP01', 'Mở trang danh sách', '12 món mỗi trang; trang 2 hiện các món khác; trang 9 còn 3 món', 'Đạt'],
+        ['SP02', 'Số trang vượt quá hoặc không phải số', 'Hiện trang cuối hoặc trang 1', 'Đạt'],
+        ['SP03', 'Lọc theo từng danh mục', 'Số món khớp CSDL: 9, 11, 36, 23, 20', 'Đạt'],
+        ['SP04', 'Tìm "mì cay" (có dấu và không dấu)', '15 món, các món tên "Mì cay…" đứng trước', 'Đạt'],
+        ['SP05', 'Tìm từ không có', 'Hiện thông báo không tìm thấy', 'Đạt'],
+        ['SP06', 'Từ khoá chứa %, _, câu lệnh SQL, thẻ script', 'Không lỗi; ký tự được vô hiệu hoá khi hiển thị', 'Đạt'],
+        ['SP07', 'Từng kiểu sắp xếp', 'Món đầu tiên đúng theo tiêu chí; kiểu lạ quay về mặc định', 'Đạt'],
+        ['SP08', 'Địa chỉ món hoặc danh mục không tồn tại', 'Trang 404', 'Đạt'],
+        ['SP09', 'Chi tiết món có lựa chọn', 'Hiện nhóm "Độ cay" 8 mức, 8 món liên quan', 'Đạt'],
+        ['SP10', 'Món ẩn, món tạm hết, danh mục tắt', 'Ẩn: 404; tạm hết: không có nút mua; danh mục tắt: ẩn các món', 'Đạt'],
+    ], widths=[1.5, 5.3, 7.4, 1.8], font_size=11)
+    r.table('Kết quả kiểm thử mô-đun giỏ hàng', ['Mã', 'Ca kiểm thử', 'Kết quả mong đợi', 'Kết quả'], [
+        ['GH01', 'Thêm món không có lựa chọn; thêm món có lựa chọn hợp lệ', 'Thành công, số món trên giỏ tăng', 'Đạt'],
+        ['GH02', 'Thêm lại đúng món và lựa chọn đó', 'Cộng dồn số lượng vào dòng cũ', 'Đạt'],
+        ['GH03', 'Thiếu lựa chọn bắt buộc', 'Từ chối (mã 422): "Vui lòng chọn Độ cay."', 'Đạt'],
+        ['GH04', 'Lựa chọn của món khác; chọn 2 trong nhóm chỉ cho chọn 1', 'Từ chối (mã 422)', 'Đạt'],
+        ['GH05', 'Số lượng 0, 51, chữ, số thập phân, số âm', 'Từ chối (mã 422)', 'Đạt'],
+        ['GH06', 'Thêm dòng thứ 51', 'Từ chối; dòng thứ 50 vẫn thêm được', 'Đạt'],
+        ['GH07', 'Gửi yêu cầu không có mã CSRF', 'Từ chối (mã 419)', 'Đạt'],
+        ['GH08', 'Gửi kèm trường giá trong yêu cầu', 'Bị bỏ qua, giá vẫn lấy từ CSDL', 'Đạt'],
+        ['GH09', 'Đổi giá món trong CSDL khi món đang ở trong giỏ', 'Tải lại giỏ hiện giá mới', 'Đạt'],
+        ['GH10', 'Khách thêm món rồi đăng nhập', 'Món chuyển vào bảng cart_items; giỏ trong phiên rỗng', 'Đạt'],
+        ['GH11', 'Đăng xuất rồi đăng nhập lại', 'Đăng xuất: giỏ hiện 0; đăng nhập: các món trở lại', 'Đạt'],
+        ['GH12', 'Gộp 48 vào dòng đang có 4', 'Số lượng dừng ở 50', 'Đạt'],
+        ['GH13', 'Món trong giỏ chuyển sang tạm hết hoặc ẩn', 'Tạm hết: đánh dấu, không tính tiền; ẩn: bị loại khỏi giỏ', 'Đạt'],
     ], widths=[1.5, 5.3, 7.4, 1.8], font_size=11)
     r.todo('kiểm thử các mô-đun còn lại; kiểm thử trên nhiều trình duyệt và thiết bị')
 
