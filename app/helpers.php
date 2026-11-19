@@ -75,3 +75,34 @@ function app_url(string $path = ''): string
 {
     return rtrim(env('APP_URL', 'http://localhost:8000'), '/') . $path;
 }
+
+/**
+ * Chạy một việc chậm (ví dụ gửi thư) SAU KHI đã trả phản hồi cho trình duyệt, để người dùng không phải chờ.
+ * Phiên được đóng trước khi chạy để yêu cầu kế tiếp của cùng người dùng không bị khoá phiên chặn lại.
+ */
+function defer(callable $task): void
+{
+    register_shutdown_function(function () use ($task) {
+        if (session_status() === PHP_SESSION_ACTIVE) {
+            session_write_close();
+        }
+        if (function_exists('fastcgi_finish_request')) {
+            fastcgi_finish_request();
+        } else {
+            ignore_user_abort(true);
+            if (!headers_sent()) {
+                header('Connection: close');
+                header('Content-Length: ' . (int) ob_get_length());
+            }
+            while (ob_get_level() > 0) {
+                ob_end_flush();
+            }
+            flush();
+        }
+        try {
+            $task();
+        } catch (\Throwable $e) {
+            error_log($e);
+        }
+    });
+}

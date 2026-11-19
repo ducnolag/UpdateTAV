@@ -38,7 +38,7 @@ $error   = flash('error');
               <input type="password" name="current_password" required autocomplete="current-password">
             </label>
           <?php else: ?>
-            <p class="account-note">Tài khoản của bạn đang đăng nhập bằng Google hoặc mã email. Bạn có thể tạo thêm mật khẩu.</p>
+            <p class="account-note">Tài khoản của bạn đang đăng nhập bằng Google. Bạn có thể tạo thêm mật khẩu.</p>
           <?php endif ?>
           <label>Mật khẩu mới
             <input type="password" name="new_password" required minlength="8" autocomplete="new-password">
@@ -54,6 +54,7 @@ $error   = flash('error');
         <h2>Thành viên</h2>
         <p>Điểm tích luỹ: <strong><?= number_format($user->points, 0, ',', '.') ?></strong></p>
         <p>Tổng chi tiêu: <strong><?= money($user->totalSpent) ?></strong></p>
+        <p><a href="/tai-khoan/don-hang" class="account-link"><i class="fa-solid fa-receipt"></i> Đơn hàng của tôi</a></p>
       </div>
     </div>
   </div>

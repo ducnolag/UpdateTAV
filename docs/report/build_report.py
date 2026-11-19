@@ -118,7 +118,7 @@ def front_matter():
         [4, 'SQL', 'Structured Query Language: ngôn ngữ truy vấn CSDL'],
         [5, 'CSRF', 'Cross-Site Request Forgery: tấn công giả mạo yêu cầu từ trang khác'],
         [6, 'XSS', 'Cross-Site Scripting: tấn công chèn mã script vào trang'],
-        [7, 'OTP', 'One-Time Password: mã xác nhận dùng một lần'],
+        [7, 'OTP', 'One-Time Password: mã xác nhận dùng một lần (dùng khi đặt lại mật khẩu)'],
         [8, 'OAuth', 'Giao thức uỷ quyền, dùng cho đăng nhập bằng Google'],
         [9, 'SMTP', 'Simple Mail Transfer Protocol: giao thức gửi thư điện tử'],
         [10, 'COD', 'Cash On Delivery: thanh toán khi nhận hàng'],
@@ -305,8 +305,8 @@ USE_CASES = [
     ('UC06', 'Quản lý giỏ hàng', 'Khách vãng lai', 1),
     ('UC07', 'Đăng ký tài khoản', 'Khách vãng lai', 1),
     ('UC08', 'Gửi liên hệ, hỏi chatbot', 'Khách vãng lai', 1),
-    ('UC09', 'Đăng nhập (mật khẩu, Google, mã OTP qua email)', 'Thành viên', 1),
-    ('UC10', 'Quên mật khẩu, đổi mật khẩu', 'Thành viên', 1),
+    ('UC09', 'Đăng nhập (mật khẩu hoặc tài khoản Google)', 'Thành viên', 1),
+    ('UC10', 'Quên mật khẩu (mã xác nhận qua email), đổi mật khẩu', 'Thành viên', 1),
     ('UC11', 'Quản lý hồ sơ và sổ địa chỉ', 'Thành viên', 1),
     ('UC12', 'Đặt hàng (giao tận nơi hoặc đến lấy)', 'Thành viên', 1),
     ('UC13', 'Áp mã giảm giá', 'Thành viên', 1),
@@ -338,8 +338,7 @@ TABLE_PURPOSE = {
     'A. Tài khoản – thành viên': [
         ('users', 'Người dùng: khách hàng, nhân viên, chủ cửa hàng'),
         ('user_identities', 'Tài khoản bên ngoài (Google) đã liên kết với người dùng'),
-        ('login_codes', 'Mã OTP gửi qua email (chỉ lưu bản băm)'),
-        ('password_resets', 'Yêu cầu đặt lại mật khẩu'),
+        ('password_reset_codes', 'Mã 6 số đặt lại mật khẩu gửi qua email (chỉ lưu bản băm)'),
         ('login_attempts', 'Các lần đăng nhập sai, dùng để khoá tạm'),
         ('membership_tiers', 'Hạng thành viên và quyền lợi'),
         ('point_transactions', 'Sổ điểm: mỗi lần cộng, trừ điểm'),
@@ -399,8 +398,8 @@ COLUMN_NOTES = {
         'tier_id': 'Hạng thành viên', 'points': 'Số điểm hiện có', 'total_spent': 'Tổng chi tiêu của các đơn đã hoàn tất',
         'email_verified_at': 'Thời điểm xác thực email', 'created_at': 'Thời điểm tạo tài khoản',
     },
-    'login_codes': {
-        'id': 'Mã bản ghi', 'email': 'Email nhận mã', 'code_hash': 'Bản băm HMAC-SHA256 của mã 6 số',
+    'password_reset_codes': {
+        'id': 'Mã bản ghi', 'user_id': 'Người dùng yêu cầu đặt lại mật khẩu', 'code_hash': 'Bản băm HMAC-SHA256 của mã 6 số',
         'attempts': 'Số lần nhập sai', 'expires_at': 'Thời điểm hết hạn', 'used_at': 'Thời điểm đã dùng',
         'created_at': 'Thời điểm tạo',
     },
@@ -445,13 +444,13 @@ def chapter2(schema):
         ['Chủ cửa hàng', 'Có mọi quyền của nhân viên; quản lý sản phẩm, khuyến mãi, nội dung, nhân viên, cấu hình và xem thống kê'],
         ['Google', 'Dịch vụ ngoài: xác thực người dùng khi đăng nhập bằng Google'],
         ['Dịch vụ báo giao dịch ngân hàng', 'Dịch vụ ngoài: báo cho hệ thống khi tài khoản cửa hàng nhận được tiền'],
-        ['Máy chủ thư', 'Dịch vụ ngoài: gửi mã OTP, liên kết đặt lại mật khẩu, thư xác nhận đơn'],
+        ['Máy chủ thư', 'Dịch vụ ngoài: gửi mã đặt lại mật khẩu và thư xác nhận đơn hàng'],
     ], widths=[4.5, 11.5])
     r.p('Các sàn ShopeeFood, GrabFood và Xanh SM không phải là tác nhân trực tiếp: do chưa có kết nối giữa hệ thống với '
         'các sàn, người thao tác với hệ thống cho phần việc liên quan đến sàn là chủ cửa hàng.')
 
     r.h3('2.1.2. Biểu đồ ca sử dụng')
-    r.figure(diagram('usecase-tong-quat.png'), 'Biểu đồ ca sử dụng tổng quát')
+    r.figure(diagram('usecase-tong-quat.png'), 'Biểu đồ ca sử dụng tổng quát', width_cm=14)
     r.table('Danh sách ca sử dụng', ['Mã', 'Ca sử dụng', 'Tác nhân chính', 'Đợt'],
             [[c, n, a, d] for c, n, a, d in USE_CASES], widths=[1.6, 9, 3.6, 1.4])
     r.p('Đợt 1 gồm các ca sử dụng được xây dựng trong thời gian thực hiện đề tài. Đợt 2 là hướng phát triển tiếp theo.')
@@ -459,24 +458,20 @@ def chapter2(schema):
     # ---------------- 2.2
     r.h2('2.2. Kịch bản ca sử dụng')
     scenario('Đăng ký tài khoản', 'UC07', 'Khách vãng lai',
-             'Khách chưa đăng nhập', 'Tài khoản được tạo, email đã xác thực, khách ở trạng thái đã đăng nhập',
+             'Khách chưa đăng nhập', 'Tài khoản được tạo; khách ở trạng thái đã đăng nhập',
              ['Khách mở trang Đăng ký, nhập họ tên, email, số điện thoại, mật khẩu',
-              'Hệ thống kiểm tra dữ liệu, tạo tài khoản ở trạng thái chưa xác thực',
-              'Hệ thống sinh mã OTP 6 số, lưu bản băm và gửi mã tới email',
-              'Khách nhập mã OTP',
-              'Hệ thống kiểm tra mã, đánh dấu email đã xác thực và đăng nhập cho khách'],
+              'Hệ thống kiểm tra dữ liệu và kiểm tra email chưa được dùng',
+              'Hệ thống băm mật khẩu, tạo tài khoản và tạo phiên đăng nhập',
+              'Giỏ hàng khách đã chọn trước đó được gộp vào tài khoản; khách được đưa về trang đang xem'],
              ['2a. Dữ liệu không hợp lệ (email sai dạng, mật khẩu dưới 8 ký tự hoặc thiếu chữ/số, số điện thoại sai): báo lỗi, giữ lại dữ liệu đã nhập',
-              '2b. Email đã có tài khoản đã xác thực: báo lỗi, gợi ý đăng nhập hoặc quên mật khẩu',
-              '5a. Mã sai: báo số lần thử còn lại; sai 5 lần thì mã bị khoá, khách yêu cầu mã mới',
-              '5b. Mã quá 10 phút: báo hết hạn, khách yêu cầu mã mới'])
+              '2b. Email đã có tài khoản: báo lỗi, gợi ý đăng nhập hoặc dùng Quên mật khẩu'])
     scenario('Đăng nhập bằng mật khẩu', 'UC09', 'Thành viên',
              'Đã có tài khoản', 'Phiên đăng nhập được tạo; khách được đưa về trang định vào trước đó',
              ['Khách nhập email và mật khẩu', 'Hệ thống kiểm tra số lần đăng nhập sai gần đây',
               'Hệ thống so khớp mật khẩu với bản băm', 'Hệ thống tạo phiên mới và chuyển trang'],
              ['2a. Sai từ 5 lần trong 15 phút (theo email) hoặc 20 lần (theo địa chỉ IP): từ chối, yêu cầu thử lại sau',
               '3a. Email hoặc mật khẩu sai: ghi nhận một lần sai, báo lỗi chung không tiết lộ email có tồn tại hay không',
-              '3b. Tài khoản bị khoá: báo liên hệ cửa hàng',
-              '3c. Email chưa xác thực: gửi mã OTP và chuyển sang bước nhập mã'])
+              '3b. Tài khoản bị khoá: báo liên hệ cửa hàng'])
     scenario('Đăng nhập bằng Google', 'UC09', 'Thành viên, Google',
              'Khách có tài khoản Google', 'Tài khoản được tạo hoặc liên kết; phiên đăng nhập được tạo',
              ['Khách bấm "Đăng nhập với Google"', 'Hệ thống sinh tham số state ngẫu nhiên, lưu vào phiên và chuyển khách sang Google',
@@ -486,19 +481,17 @@ def chapter2(schema):
               'Hệ thống tạo phiên đăng nhập'],
              ['3a. Khách huỷ ở trang Google: quay lại trang đăng nhập kèm thông báo',
               '5a. State không khớp hoặc thông tin trả về không hợp lệ: từ chối đăng nhập',
-              '6a. Tài khoản cùng email chưa từng xác thực: xoá mật khẩu cũ của tài khoản đó trước khi liên kết'])
-    scenario('Đăng nhập bằng mã OTP qua email', 'UC09', 'Thành viên, Máy chủ thư',
-             'Khách có địa chỉ email', 'Phiên đăng nhập được tạo; nếu email chưa có tài khoản thì tài khoản mới được tạo',
-             ['Khách nhập email', 'Hệ thống kiểm tra giới hạn gửi mã, sinh mã 6 số và gửi thư', 'Khách nhập mã',
-              'Hệ thống kiểm tra mã và đăng nhập'],
-             ['2a. Yêu cầu lại trong vòng 60 giây hoặc quá 5 mã mỗi giờ: từ chối',
-              '4a. Mã sai hoặc hết hạn: xử lý như ca sử dụng Đăng ký'])
+              '6a. Tài khoản cùng email chưa từng xác thực email: xoá mật khẩu cũ của tài khoản đó trước khi liên kết, '
+              'để người đã đăng ký hộ bằng email này không còn đăng nhập được'])
     scenario('Quên mật khẩu', 'UC10', 'Thành viên, Máy chủ thư',
-             'Đã có tài khoản', 'Mật khẩu mới được lưu; liên kết đặt lại không dùng lại được',
-             ['Khách nhập email ở trang Quên mật khẩu', 'Hệ thống tạo mã bí mật ngẫu nhiên, lưu bản băm và gửi liên kết qua email',
-              'Khách mở liên kết, nhập mật khẩu mới hai lần', 'Hệ thống lưu mật khẩu mới và vô hiệu liên kết'],
-             ['2a. Email không có tài khoản: vẫn hiện cùng một thông báo, không gửi thư',
-              '3a. Liên kết quá 30 phút hoặc đã dùng: báo không hợp lệ'])
+             'Đã có tài khoản', 'Mật khẩu mới được lưu; mã xác nhận không dùng lại được',
+             ['Khách nhập email ở trang Quên mật khẩu',
+              'Hệ thống sinh mã 6 số, lưu bản băm với hạn dùng 10 phút, chuyển khách sang trang nhập mã rồi mới gửi thư',
+              'Khách nhập mã nhận được trong thư và mật khẩu mới hai lần',
+              'Hệ thống kiểm tra mã, lưu mật khẩu mới, đánh dấu email đã xác thực và vô hiệu mã'],
+             ['2a. Email không có tài khoản, hoặc yêu cầu lại trong vòng 60 giây, hoặc quá 5 mã mỗi giờ: vẫn hiện cùng một thông báo, không gửi thư',
+              '4a. Mã sai, đã quá hạn hoặc đã nhập sai 5 lần: báo lỗi chung, khách yêu cầu mã mới',
+              '4b. Mật khẩu mới không đạt yêu cầu: báo lỗi, không tính là một lần nhập sai mã'])
     scenario('Quản lý giỏ hàng', 'UC06', 'Khách vãng lai, Thành viên',
              'Món đang ở trạng thái còn bán', 'Giỏ hàng được cập nhật; số món trên biểu tượng giỏ hàng thay đổi theo',
              ['Khách chọn các lựa chọn của món (ví dụ độ cay), số lượng và bấm "Thêm vào giỏ"',
@@ -516,7 +509,7 @@ def chapter2(schema):
 
     # ---------------- 2.3 – 2.5
     r.h2('2.3. Biểu đồ hoạt động')
-    r.figure(diagram('hoatdong-dang-ky.png'), 'Biểu đồ hoạt động: đăng ký tài khoản và xác thực email')
+    r.figure(diagram('hoatdong-quen-mat-khau.png'), 'Biểu đồ hoạt động: đặt lại mật khẩu bằng mã gửi qua email', width_cm=11)
     r.todo('biểu đồ hoạt động đặt hàng online, thanh toán VietQR, xử lý đơn, tổng kết sàn, nhập hàng và kiểm kho')
 
     r.h2('2.4. Biểu đồ tuần tự')
@@ -612,21 +605,21 @@ def chapter2(schema):
         ghi_một_lần_sai(email, địa_chỉ_IP)
         BÁO LỖI "Email hoặc mật khẩu không đúng"
     NẾU người_dùng bị khoá:  BÁO LỖI "Tài khoản đã bị khoá"
-    NẾU email chưa xác thực: gửi_mã_OTP(email); TRẢ VỀ "cần xác thực"
     xoá_các_lần_sai(email)
     đổi_mã_phiên(); lưu người_dùng vào phiên
     TRẢ VỀ "thành công"''')
-    r.h3('2.8.2. Kiểm tra mã OTP')
-    r.code('''HÀM kiểm_tra_mã(email, mã_nhập):
-    bản_ghi ← mã còn hiệu lực mới nhất của email (chưa dùng, chưa quá 10 phút)
+    r.h3('2.8.2. Đặt lại mật khẩu bằng mã xác nhận')
+    r.code('''HÀM đặt_lại_mật_khẩu(email, mã_nhập, mật_khẩu_mới):
+    kiểm_tra_độ_mạnh(mật_khẩu_mới)            // làm trước để mật khẩu sai dạng không làm mất lượt thử mã
+    người_dùng ← tìm_theo_email(email)
+    bản_ghi ← mã còn hiệu lực mới nhất của người_dùng (chưa dùng, chưa quá 10 phút)
     NẾU không có bản_ghi HOẶC bản_ghi.số_lần_sai >= 5:
-        BÁO LỖI "Mã hết hạn hoặc bị khoá, hãy yêu cầu mã mới"
+        BÁO LỖI "Mã không đúng hoặc đã hết hạn"
     NẾU HMAC(mã_nhập, khoá_bí_mật) ≠ bản_ghi.mã_băm:      // so sánh với thời gian cố định
         tăng bản_ghi.số_lần_sai
-        BÁO LỖI "Mã không đúng"
-    đánh dấu bản_ghi đã dùng
-    người_dùng ← tìm_theo_email(email); nếu chưa có thì tạo mới
-    đánh dấu email đã xác thực; đổi_mã_phiên(); lưu người_dùng vào phiên''')
+        BÁO LỖI "Mã không đúng hoặc đã hết hạn"
+    lưu băm(mật_khẩu_mới); đánh dấu email đã xác thực
+    đánh dấu bản_ghi đã dùng; xoá các lần đăng nhập sai của email''')
     r.h3('2.8.3. Gộp giỏ hàng khi đăng nhập')
     r.code('''HÀM gộp_giỏ_khi_đăng_nhập(mã_thành_viên):
     giỏ_phiên ← các dòng giỏ hàng đang lưu trong phiên
@@ -677,7 +670,7 @@ def chapter3(schema):
 
     r.h3('3.2.2. Các mô-đun chính và cách tương tác')
     r.table('Các mô-đun chính của hệ thống', ['Mô-đun', 'Chức năng', 'Tương tác với', 'Trạng thái'], [
-        ['Tài khoản', 'Đăng ký, đăng nhập (mật khẩu, Google, OTP), quên mật khẩu, hồ sơ', 'Mọi mô-đun cần biết người dùng; Máy chủ thư; Google', 'Đã xong'],
+        ['Tài khoản', 'Đăng ký, đăng nhập (mật khẩu, Google), quên mật khẩu bằng mã qua email, hồ sơ', 'Mọi mô-đun cần biết người dùng; Máy chủ thư; Google', 'Đã xong'],
         ['Sản phẩm', 'Danh mục, danh sách, tìm kiếm, chi tiết, đánh giá', 'Giỏ hàng, Khuyến mãi, Quản trị', 'Đã xong'],
         ['Giỏ hàng', 'Thêm, sửa, xoá món; gộp giỏ khi đăng nhập', 'Sản phẩm, Khuyến mãi, Đặt hàng', 'Đã xong'],
         ['Đặt hàng – thanh toán', 'Tạo đơn, COD, VietQR, theo dõi đơn', 'Giỏ hàng, Khuyến mãi, Thành viên, dịch vụ ngân hàng', 'Chưa làm'],
@@ -713,21 +706,26 @@ def chapter3(schema):
 
     # ---------------- mô-đun tài khoản
     r.h3('3.2.5. Mô-đun tài khoản')
-    r.p('Mô-đun cung cấp ba cách đăng nhập: email và mật khẩu, tài khoản Google, và mã OTP gửi qua email. Trang đăng nhập và '
-        'đăng ký dùng chung một giao diện hai bảng trượt.')
+    r.p('Mô-đun cung cấp hai cách đăng nhập: email và mật khẩu, hoặc tài khoản Google. Trang đăng nhập và đăng ký dùng chung một '
+        'giao diện hai bảng trượt. Đăng ký xong khách được đăng nhập ngay. Khi quên mật khẩu, khách nhận mã 6 số qua email rồi '
+        'nhập mã cùng mật khẩu mới trên một trang.')
     r.figure(img('dang-nhap.png'), 'Trang đăng nhập', width_cm=13)
     r.figure(img('dang-ky.png'), 'Trang đăng ký', width_cm=13)
-    r.figure(img('otp.png'), 'Trang đăng nhập bằng mã gửi qua email', width_cm=13)
+    r.figure(img('quen-mat-khau.png'), 'Trang quên mật khẩu: nhập email để nhận mã', width_cm=13)
+    r.figure(img('dat-lai-mat-khau.png'), 'Trang nhập mã xác nhận và mật khẩu mới', width_cm=13)
+    r.p('Thư chứa mã được gửi sau khi trang đã trả về cho trình duyệt: phiên làm việc được đóng, phản hồi được đẩy đi, rồi máy chủ '
+        'mới kết nối tới máy chủ thư. Nhờ vậy khách không phải chờ vài giây gửi thư, và yêu cầu kế tiếp của khách không bị khoá phiên chặn lại.')
+    r.code(snippet('app/helpers.php', 'defer'), 'Mã nguồn hàm chạy việc chậm sau khi đã trả phản hồi')
     r.p('Các biện pháp bảo mật được áp dụng trong mô-đun, đối chiếu theo các nhóm rủi ro của OWASP [3]:')
     r.table('Biện pháp bảo mật trong mô-đun tài khoản', ['Rủi ro', 'Biện pháp'], [
-        ['Lộ mật khẩu khi CSDL bị lộ', 'Mật khẩu băm bằng `password_hash` (bcrypt) [4]; mã OTP băm HMAC-SHA256 với khoá bí mật của ứng dụng; '
-         'mã đặt lại mật khẩu chỉ lưu bản băm SHA-256'],
+        ['Lộ mật khẩu khi CSDL bị lộ', 'Mật khẩu băm bằng `password_hash` (bcrypt) [4]; mã đặt lại mật khẩu chỉ lưu bản băm HMAC-SHA256 '
+         'với khoá bí mật của ứng dụng'],
         ['Dò mật khẩu', 'Khoá tạm 15 phút sau 5 lần sai theo email hoặc 20 lần theo địa chỉ IP; mật khẩu tối thiểu 8 ký tự, có chữ và số'],
-        ['Dò mã OTP', 'Mã có hạn 10 phút, tối đa 5 lần nhập sai, dùng một lần; gửi lại cách nhau 60 giây, tối đa 5 mã mỗi giờ'],
+        ['Dò mã đặt lại mật khẩu', 'Mã có hạn 10 phút, tối đa 5 lần nhập sai, dùng một lần; gửi lại cách nhau 60 giây, tối đa 5 mã mỗi giờ'],
         ['Giả mạo yêu cầu (CSRF)', 'Mọi form POST kèm mã bí mật của phiên; Router từ chối yêu cầu thiếu hoặc sai mã (mã lỗi 419)'],
         ['Chiếm phiên', 'Đổi mã phiên khi đăng nhập và đăng xuất; cookie phiên đặt HttpOnly, SameSite=Lax và Secure khi chạy HTTPS'],
         ['Dò danh sách tài khoản', 'Thông báo đăng nhập sai và quên mật khẩu giống nhau dù email có tồn tại hay không'],
-        ['Chiếm tài khoản qua đăng ký trước', 'Tài khoản chỉ dùng được sau khi xác thực email; khi liên kết Google với tài khoản chưa xác thực, mật khẩu cũ bị xoá'],
+        ['Đăng ký hộ bằng email của người khác', 'Chủ email lấy lại tài khoản bằng Quên mật khẩu (mật khẩu cũ bị thay); khi đăng nhập Google vào tài khoản chưa xác thực email, mật khẩu cũ bị xoá'],
         ['Giả mạo luồng Google', 'Tham số state ngẫu nhiên gắn với phiên; kiểm tra nơi cấp, nơi nhận và hạn dùng của thông tin trả về'],
         ['Chèn mã script (XSS)', 'Mọi dữ liệu in ra giao diện đi qua hàm `e()` (htmlspecialchars)'],
         ['Chuyển hướng tuỳ ý', 'Sau đăng nhập chỉ chuyển về đường dẫn nội bộ'],
@@ -788,16 +786,16 @@ def chapter3(schema):
         ['TK01', 'Mở trang tài khoản khi chưa đăng nhập', 'Chuyển tới trang đăng nhập', 'Đạt'],
         ['TK02', 'Gửi form đăng nhập không có mã CSRF', 'Từ chối, mã lỗi 419', 'Đạt'],
         ['TK03', 'Đăng ký với mật khẩu 3 ký tự', 'Báo "Mật khẩu phải từ 8 đến 72 ký tự"', 'Đạt'],
-        ['TK04', 'Đăng ký hợp lệ', 'Tạo tài khoản chưa xác thực, gửi mã OTP, chuyển sang trang nhập mã', 'Đạt'],
-        ['TK05', 'Nhập sai mã OTP', 'Báo "Mã không đúng. Bạn còn 4 lần thử."', 'Đạt'],
-        ['TK06', 'Nhập đúng mã OTP', 'Đăng nhập, về trang chủ; header hiện "Tài khoản", "Đăng xuất"', 'Đạt'],
-        ['TK07', 'Đăng xuất rồi mở trang tài khoản', 'Chuyển tới trang đăng nhập', 'Đạt'],
-        ['TK08', 'Đăng nhập đúng mật khẩu', 'Đăng nhập, về trang định vào trước đó', 'Đạt'],
-        ['TK09', 'Nhập sai mật khẩu 5 lần liên tiếp', 'Lần thứ 6 báo "nhập sai quá nhiều lần", kể cả khi nhập đúng', 'Đạt'],
-        ['TK10', 'Quên mật khẩu với email có và không có tài khoản', 'Hai trường hợp hiện cùng một thông báo', 'Đạt'],
-        ['TK11', 'Mở liên kết đặt lại mật khẩu hợp lệ và không hợp lệ', 'Hợp lệ: hiện form; không hợp lệ: quay lại kèm thông báo', 'Đạt'],
-        ['TK12', 'Đặt mật khẩu mới rồi dùng lại liên kết', 'Mật khẩu cũ không đăng nhập được, mật khẩu mới được; liên kết bị vô hiệu', 'Đạt'],
-        ['TK13', 'Bấm "Đăng nhập với Google"', 'Chuyển sang Google kèm client_id, redirect_uri, state', 'Đạt'],
+        ['TK04', 'Đăng ký hợp lệ', 'Tạo tài khoản, đăng nhập luôn, về trang chủ; header hiện "Tài khoản", "Đăng xuất"', 'Đạt'],
+        ['TK05', 'Đăng ký lại bằng email đã có', 'Báo "Email này đã được đăng ký"', 'Đạt'],
+        ['TK06', 'Đăng xuất rồi mở trang tài khoản', 'Chuyển tới trang đăng nhập', 'Đạt'],
+        ['TK07', 'Đăng nhập đúng mật khẩu', 'Đăng nhập, về trang định vào trước đó', 'Đạt'],
+        ['TK08', 'Nhập sai mật khẩu 5 lần liên tiếp', 'Lần thứ 6 báo "nhập sai quá nhiều lần", kể cả khi nhập đúng', 'Đạt'],
+        ['TK09', 'Quên mật khẩu với email có và không có tài khoản', 'Hai trường hợp hiện cùng một thông báo; trang trả về dưới 0,1 giây, thư gửi sau', 'Đạt'],
+        ['TK10', 'Nhập sai mã xác nhận', 'Báo "Mã không đúng hoặc đã hết hạn", tăng số lần sai', 'Đạt'],
+        ['TK11', 'Nhập đúng mã nhưng mật khẩu mới quá ngắn', 'Báo lỗi mật khẩu, không tính là một lần sai mã', 'Đạt'],
+        ['TK12', 'Nhập đúng mã và mật khẩu mới hợp lệ', 'Mật khẩu cũ không đăng nhập được, mật khẩu mới đăng nhập được', 'Đạt'],
+        ['TK13', 'Bấm "Đăng nhập với Google"', 'Chuyển sang Google kèm client_id, redirect_uri, state; chọn tài khoản xong thì đăng nhập', 'Đạt'],
         ['TK14', 'Gọi địa chỉ nhận kết quả Google với state sai', 'Từ chối, quay lại trang đăng nhập', 'Đạt'],
         ['TK15', 'Khách thường vào trang chỉ dành cho chủ cửa hàng', 'Từ chối, mã lỗi 403', 'Đạt'],
     ], widths=[1.5, 5.3, 7.4, 1.8], font_size=11)

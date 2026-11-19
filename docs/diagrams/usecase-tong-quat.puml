@@ -37,6 +37,7 @@ rectangle "Hệ thống Tiệm Ăn Vặt" {
   usecase "Quản lý nhân viên,\ncấu hình" as U15
   usecase "Nhập tổng kết sàn" as U16
   usecase "Xem thống kê" as U17
+  usecase "Quên mật khẩu" as U18
 }
 
 Guest --> U1
@@ -61,6 +62,7 @@ Owner --> U17
 
 U5 --> Google
 U7 --> Bank
-U4 --> Mail
-U5 --> Mail
+Member --> U18
+U18 --> Mail
+U6 --> Mail
 @enduml

@@ -44,14 +44,9 @@ class AuthController extends Controller
     {
         $email = (string) ($_POST['email'] ?? '');
         try {
-            $result = $this->auth->loginWithPassword($email, (string) ($_POST['password'] ?? ''));
+            $this->auth->loginWithPassword($email, (string) ($_POST['password'] ?? ''));
         } catch (ValidationException $e) {
             $this->fail('/dang-nhap', $e->getMessage(), ['email' => $email], 'login');
-        }
-        if ($result === 'verify') {
-            Session::set('otp_email', mb_strtolower(trim($email)));
-            flash('info', 'Tài khoản chưa xác thực email. Chúng tôi vừa gửi mã xác nhận tới email của bạn.');
-            redirect('/dang-nhap/otp/xac-nhan');
         }
         $this->redirectAfterLogin();
     }
@@ -67,70 +62,14 @@ class AuthController extends Controller
             $this->auth->register($input['full_name'], $input['reg_email'], $input['phone'], (string) ($_POST['password'] ?? ''));
         } catch (ValidationException $e) {
             $this->fail('/dang-ky', $e->getMessage(), $input, 'register');
-        } catch (\RuntimeException $e) {
-            error_log($e);
-            $this->fail('/dang-ky', 'Không gửi được email xác nhận. Vui lòng thử lại sau.', $input, 'register');
         }
-        Session::set('otp_email', mb_strtolower(trim($input['reg_email'])));
-        flash('info', 'Chúng tôi vừa gửi mã xác nhận tới email của bạn.');
-        redirect('/dang-nhap/otp/xac-nhan');
+        $this->redirectAfterLogin();
     }
 
     public function logout(): void
     {
         Auth::logout();
         redirect('/');
-    }
-
-    // ---------- Mã OTP qua email ----------
-
-    public function showOtp(): void
-    {
-        if (Auth::check()) {
-            redirect('/');
-        }
-        $this->view('auth/otp', ['title' => 'Đăng nhập bằng mã email'], 'layouts/auth');
-    }
-
-    public function sendOtp(): void
-    {
-        $email = (string) ($_POST['email'] ?? Session::get('otp_email', ''));
-        $back  = isset($_POST['resend']) ? '/dang-nhap/otp/xac-nhan' : '/dang-nhap/otp';
-        try {
-            $this->auth->sendLoginCode($email);
-        } catch (ValidationException $e) {
-            $this->fail($back, $e->getMessage(), ['email' => $email]);
-        } catch (\RuntimeException $e) {
-            error_log($e);
-            $this->fail($back, 'Không gửi được email. Vui lòng thử lại sau.', ['email' => $email]);
-        }
-        Session::set('otp_email', mb_strtolower(trim($email)));
-        flash('info', 'Đã gửi mã xác nhận. Vui lòng kiểm tra hộp thư (kể cả mục Thư rác).');
-        redirect('/dang-nhap/otp/xac-nhan');
-    }
-
-    public function showVerify(): void
-    {
-        $email = Session::get('otp_email');
-        if (!$email) {
-            redirect('/dang-nhap/otp');
-        }
-        $this->view('auth/verify', ['title' => 'Nhập mã xác nhận', 'email' => $email], 'layouts/auth');
-    }
-
-    public function verifyOtp(): void
-    {
-        $email = Session::get('otp_email');
-        if (!$email) {
-            redirect('/dang-nhap/otp');
-        }
-        try {
-            $this->auth->verifyLoginCode($email, (string) ($_POST['code'] ?? ''));
-        } catch (ValidationException $e) {
-            $this->fail('/dang-nhap/otp/xac-nhan', $e->getMessage());
-        }
-        Session::forget('otp_email');
-        $this->redirectAfterLogin();
     }
 
     // ---------- Google ----------
@@ -157,47 +96,51 @@ class AuthController extends Controller
         $this->redirectAfterLogin();
     }
 
-    // ---------- Quên mật khẩu ----------
+    // ---------- Quên mật khẩu: nhập email -> nhận mã 6 số -> nhập mã và mật khẩu mới ----------
 
     public function showForgot(): void
     {
         $this->view('auth/forgot', ['title' => 'Quên mật khẩu'], 'layouts/auth');
     }
 
-    public function sendReset(): void
+    public function sendResetCode(): void
     {
+        $email = (string) ($_POST['email'] ?? Session::get('reset_email', ''));
         try {
-            $this->auth->requestPasswordReset((string) ($_POST['email'] ?? ''));
+            $this->auth->requestPasswordReset($email);
         } catch (ValidationException $e) {
-            $this->fail('/quen-mat-khau', $e->getMessage());
-        } catch (\RuntimeException $e) {
-            error_log($e);
-            $this->fail('/quen-mat-khau', 'Không gửi được email. Vui lòng thử lại sau.');
+            $this->fail('/quen-mat-khau', $e->getMessage(), ['email' => $email]);
         }
+        Session::set('reset_email', mb_strtolower(trim($email)));
         // Thông báo giống nhau dù email có tồn tại hay không, để không lộ danh sách tài khoản
-        flash('info', 'Nếu email này đã đăng ký, chúng tôi đã gửi hướng dẫn đặt lại mật khẩu. Vui lòng kiểm tra hộp thư.');
-        redirect('/quen-mat-khau');
+        flash('info', 'Nếu email này đã đăng ký, mã đặt lại mật khẩu đã được gửi. Vui lòng kiểm tra hộp thư (kể cả mục Thư rác).');
+        redirect('/quen-mat-khau/xac-nhan');
     }
 
-    public function showReset(string $token): void
+    public function showReset(): void
     {
-        if (!$this->auth->isValidResetToken($token)) {
-            $this->fail('/quen-mat-khau', 'Liên kết đặt lại mật khẩu không hợp lệ hoặc đã hết hạn.');
+        $email = Session::get('reset_email');
+        if (!$email) {
+            redirect('/quen-mat-khau');
         }
-        $this->view('auth/reset', ['title' => 'Đặt lại mật khẩu', 'token' => $token], 'layouts/auth');
+        $this->view('auth/reset', ['title' => 'Đặt lại mật khẩu', 'email' => $email], 'layouts/auth');
     }
 
     public function reset(): void
     {
-        $token = (string) ($_POST['token'] ?? '');
+        $email = Session::get('reset_email');
+        if (!$email) {
+            redirect('/quen-mat-khau');
+        }
         try {
             if (($_POST['password'] ?? '') !== ($_POST['password_confirm'] ?? '')) {
                 throw new ValidationException('Hai mật khẩu nhập không khớp.');
             }
-            $this->auth->resetPassword($token, (string) $_POST['password']);
+            $this->auth->resetPasswordWithCode($email, (string) ($_POST['code'] ?? ''), (string) $_POST['password']);
         } catch (ValidationException $e) {
-            $this->fail('/dat-lai-mat-khau/' . rawurlencode($token), $e->getMessage());
+            $this->fail('/quen-mat-khau/xac-nhan', $e->getMessage());
         }
+        Session::forget('reset_email');
         flash('info', 'Đã đổi mật khẩu. Bạn hãy đăng nhập bằng mật khẩu mới.');
         redirect('/dang-nhap');
     }

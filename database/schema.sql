@@ -23,7 +23,7 @@ CREATE TABLE users (
   full_name         VARCHAR(100) NOT NULL,
   email             VARCHAR(150) NOT NULL UNIQUE,
   phone             VARCHAR(15),
-  password_hash     VARCHAR(255) NULL,                   -- NULL: tài khoản chỉ đăng nhập bằng Google/OTP
+  password_hash     VARCHAR(255) NULL,                   -- NULL: tài khoản chỉ đăng nhập bằng Google
   avatar_url        VARCHAR(500) NULL,
   role              ENUM('customer','staff','owner') NOT NULL DEFAULT 'customer',
   status            ENUM('active','locked') NOT NULL DEFAULT 'active',
@@ -46,26 +46,17 @@ CREATE TABLE user_identities (
   UNIQUE KEY uq_identity (provider, provider_uid)
 ) ENGINE=InnoDB;
 
--- Mã OTP 6 số gửi qua email; chỉ lưu bản băm, có hạn dùng và giới hạn số lần nhập sai
-CREATE TABLE login_codes (
+-- Mã 6 số đặt lại mật khẩu gửi qua email; chỉ lưu bản băm, có hạn dùng và giới hạn số lần nhập sai
+CREATE TABLE password_reset_codes (
   id         INT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
-  email      VARCHAR(150) NOT NULL,
+  user_id    INT UNSIGNED NOT NULL,
   code_hash  CHAR(64) NOT NULL,
   attempts   TINYINT UNSIGNED NOT NULL DEFAULT 0,
   expires_at DATETIME NOT NULL,
   used_at    DATETIME NULL,
   created_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
-  INDEX (email, created_at)
-) ENGINE=InnoDB;
-
-CREATE TABLE password_resets (
-  id         INT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
-  user_id    INT UNSIGNED NOT NULL,
-  token_hash CHAR(64) NOT NULL,
-  expires_at DATETIME NOT NULL,
-  used_at    DATETIME NULL,
   FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE CASCADE,
-  INDEX (token_hash)
+  INDEX (user_id, created_at)
 ) ENGINE=InnoDB;
 
 -- Ghi lại các lần đăng nhập sai để khoá tạm khi thử quá nhiều lần

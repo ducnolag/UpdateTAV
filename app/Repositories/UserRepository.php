@@ -40,15 +40,6 @@ class UserRepository
         return (int) Database::pdo()->lastInsertId();
     }
 
-    /** Ghi đè thông tin của tài khoản CHƯA xác thực email (người đăng ký lại bằng cùng email). */
-    public function overwriteUnverified(int $id, string $fullName, ?string $phone, string $passwordHash): void
-    {
-        Database::run(
-            'UPDATE users SET full_name = ?, phone = ?, password_hash = ? WHERE id = ? AND email_verified_at IS NULL',
-            [$fullName, $phone, $passwordHash, $id]
-        );
-    }
-
     public function linkIdentity(int $userId, string $provider, string $providerUid): void
     {
         Database::run(

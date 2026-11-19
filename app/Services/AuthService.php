@@ -7,18 +7,16 @@ use App\Models\User;
 use App\Repositories\AuthTokenRepository;
 use App\Repositories\UserRepository;
 
-/** Nghiệp vụ tài khoản: đăng ký, đăng nhập (mật khẩu, mã OTP, Google), quên mật khẩu. */
+/** Nghiệp vụ tài khoản: đăng ký, đăng nhập (mật khẩu, Google), quên mật khẩu bằng mã gửi qua email. */
 class AuthService
 {
     private const MAX_FAILS_PER_EMAIL = 5;     // số lần sai tối đa trong LOCK_MINUTES
     private const MAX_FAILS_PER_IP    = 20;
     private const LOCK_MINUTES        = 15;
-    private const OTP_TTL_MINUTES     = 10;
-    private const OTP_MAX_ATTEMPTS    = 5;
-    private const OTP_COOLDOWN_SEC    = 60;
-    private const OTP_MAX_PER_HOUR    = 5;
-    private const RESET_TTL_MINUTES   = 30;
-    private const RESET_MAX_PER_HOUR  = 3;
+    private const RESET_CODE_TTL_MINUTES  = 10;
+    private const RESET_CODE_MAX_ATTEMPTS = 5;
+    private const RESET_COOLDOWN_SEC      = 60;    // khoảng cách tối thiểu giữa hai lần gửi mã
+    private const RESET_MAX_PER_HOUR      = 5;
 
     private UserRepository $users;
     private AuthTokenRepository $tokens;
@@ -35,7 +33,7 @@ class AuthService
     // Đăng ký
     // ------------------------------------------------------------------
 
-    /** Tạo tài khoản chưa xác thực và gửi mã OTP về email. Tài khoản chỉ dùng được sau khi nhập đúng mã. */
+    /** Tạo tài khoản và đăng nhập luôn; không cần bước xác nhận qua email. */
     public function register(string $fullName, string $email, string $phone, string $password): void
     {
         $fullName = trim($fullName);
@@ -50,28 +48,19 @@ class AuthService
         }
         $this->assertStrongPassword($password);
 
-        $hash = password_hash($password, PASSWORD_DEFAULT);
-        $existing = $this->users->findByEmail($email);
-        if ($existing && $existing->emailVerified) {
+        if ($this->users->findByEmail($email)) {
             throw new ValidationException('Email này đã được đăng ký. Bạn hãy đăng nhập hoặc dùng "Quên mật khẩu".');
         }
-        if ($existing) {
-            $this->users->overwriteUnverified($existing->id, $fullName, $phone, $hash);
-        } else {
-            $this->users->create($fullName, $email, $phone, $hash, false);
-        }
 
-        $this->sendLoginCode($email);
+        $id = $this->users->create($fullName, $email, $phone, password_hash($password, PASSWORD_DEFAULT), false);
+        $this->completeLogin($this->users->findById($id));
     }
 
     // ------------------------------------------------------------------
     // Đăng nhập bằng mật khẩu
     // ------------------------------------------------------------------
 
-    /**
-     * @return string 'ok' nếu đã đăng nhập; 'verify' nếu tài khoản chưa xác thực email (đã gửi mã OTP).
-     */
-    public function loginWithPassword(string $email, string $password): string
+    public function loginWithPassword(string $email, string $password): void
     {
         $email = $this->normalizeEmail($email);
         $ip    = client_ip();
@@ -96,66 +85,10 @@ class AuthService
         if ($user->isLocked()) {
             throw new ValidationException('Tài khoản đã bị khoá. Vui lòng liên hệ cửa hàng.');
         }
-        if (!$user->emailVerified) {
-            $this->sendLoginCode($email);
-            return 'verify';
-        }
-
         $this->tokens->clearFailedLogins($email);
         if (password_needs_rehash($user->passwordHash, PASSWORD_DEFAULT)) {
             $this->users->updatePassword($user->id, password_hash($password, PASSWORD_DEFAULT));
         }
-        $this->completeLogin($user);
-        return 'ok';
-    }
-
-    // ------------------------------------------------------------------
-    // Mã OTP qua email (đăng nhập không mật khẩu và xác thực email khi đăng ký)
-    // ------------------------------------------------------------------
-
-    public function sendLoginCode(string $email): void
-    {
-        $email = $this->normalizeEmail($email);
-
-        $since = $this->tokens->secondsSinceLastCode($email);
-        if ($since !== null && $since < self::OTP_COOLDOWN_SEC) {
-            throw new ValidationException('Vui lòng đợi ' . (self::OTP_COOLDOWN_SEC - $since) . ' giây rồi gửi lại mã.');
-        }
-        if ($this->tokens->countCodesSent($email, 60) >= self::OTP_MAX_PER_HOUR) {
-            throw new ValidationException('Bạn đã yêu cầu quá nhiều mã. Vui lòng thử lại sau 1 giờ.');
-        }
-
-        $code = str_pad((string) random_int(0, 999999), 6, '0', STR_PAD_LEFT);
-        $this->tokens->createLoginCode($email, $this->hashSecret($code), self::OTP_TTL_MINUTES);
-        $this->mailer->sendLoginCode($email, $code, self::OTP_TTL_MINUTES);
-    }
-
-    /** Kiểm tra mã OTP; đúng thì đăng nhập (tạo tài khoản nếu email chưa có). */
-    public function verifyLoginCode(string $email, string $code): void
-    {
-        $email  = $this->normalizeEmail($email);
-        $record = $this->tokens->activeLoginCode($email);
-
-        if (!$record || $record['attempts'] >= self::OTP_MAX_ATTEMPTS) {
-            throw new ValidationException('Mã đã hết hạn hoặc bị khoá do nhập sai nhiều lần. Vui lòng yêu cầu mã mới.');
-        }
-        if (!hash_equals($record['code_hash'], $this->hashSecret(trim($code)))) {
-            $this->tokens->increaseCodeAttempts((int) $record['id']);
-            $left = self::OTP_MAX_ATTEMPTS - $record['attempts'] - 1;
-            throw new ValidationException($left > 0 ? "Mã không đúng. Bạn còn $left lần thử." : 'Mã không đúng. Vui lòng yêu cầu mã mới.');
-        }
-        $this->tokens->markCodeUsed((int) $record['id']);
-
-        $user = $this->users->findByEmail($email);
-        if (!$user) {
-            $id   = $this->users->create($this->nameFromEmail($email), $email, null, null, true);
-            $user = $this->users->findById($id);
-        }
-        if ($user->isLocked()) {
-            throw new ValidationException('Tài khoản đã bị khoá. Vui lòng liên hệ cửa hàng.');
-        }
-        $this->users->markEmailVerified($user->id);
-        $this->tokens->clearFailedLogins($email);
         $this->completeLogin($user);
     }
 
@@ -195,39 +128,53 @@ class AuthService
     // Quên mật khẩu
     // ------------------------------------------------------------------
 
-    /** Gửi liên kết đặt lại mật khẩu nếu email có tài khoản. Không báo cho người gọi biết email có tồn tại hay không. */
+    /**
+     * Gửi mã 6 số đặt lại mật khẩu nếu email có tài khoản. Không báo cho người gọi biết email có tồn tại hay không,
+     * kể cả khi bị giới hạn tần suất, để không lộ danh sách tài khoản.
+     */
     public function requestPasswordReset(string $email): void
     {
         $user = $this->users->findByEmail($this->normalizeEmail($email));
         if (!$user || $user->isLocked()) {
             return;
         }
-        if ($this->tokens->countPasswordResets($user->id, 60) >= self::RESET_MAX_PER_HOUR) {
+        $since = $this->tokens->secondsSinceLastResetCode($user->id);
+        if (($since !== null && $since < self::RESET_COOLDOWN_SEC)
+            || $this->tokens->countResetCodes($user->id, 60) >= self::RESET_MAX_PER_HOUR) {
             return;
         }
-        $token = bin2hex(random_bytes(32));
-        $this->tokens->createPasswordReset($user->id, hash('sha256', $token), self::RESET_TTL_MINUTES);
-        $this->mailer->sendPasswordReset($user->email, app_url('/dat-lai-mat-khau/' . $token), self::RESET_TTL_MINUTES);
+
+        $code = str_pad((string) random_int(0, 999999), 6, '0', STR_PAD_LEFT);
+        $this->tokens->createResetCode($user->id, $this->hashSecret($code), self::RESET_CODE_TTL_MINUTES);
+
+        // Gửi thư sau khi đã trả trang cho người dùng, để họ không phải chờ máy chủ thư
+        $mailer = $this->mailer;
+        $to     = $user->email;
+        defer(function () use ($mailer, $to, $code) {
+            $mailer->sendPasswordResetCode($to, $code, self::RESET_CODE_TTL_MINUTES);
+        });
     }
 
-    public function isValidResetToken(string $token): bool
+    /** Kiểm tra mã 6 số và đặt mật khẩu mới. */
+    public function resetPasswordWithCode(string $email, string $code, string $password): void
     {
-        return $this->tokens->activePasswordReset(hash('sha256', $token)) !== null;
-    }
+        $this->assertStrongPassword($password);    // kiểm tra trước để mật khẩu sai dạng không làm mất lượt thử mã
 
-    public function resetPassword(string $token, string $password): void
-    {
-        $record = $this->tokens->activePasswordReset(hash('sha256', $token));
-        if (!$record) {
-            throw new ValidationException('Liên kết đặt lại mật khẩu không hợp lệ hoặc đã hết hạn.');
+        $invalid = 'Mã không đúng hoặc đã hết hạn. Vui lòng kiểm tra lại hoặc yêu cầu mã mới.';
+        $user    = $this->users->findByEmail($this->normalizeEmail($email));
+        $record  = $user ? $this->tokens->activeResetCode($user->id) : null;
+
+        if (!$record || $record['attempts'] >= self::RESET_CODE_MAX_ATTEMPTS) {
+            throw new ValidationException($invalid);
         }
-        $this->assertStrongPassword($password);
+        if (!hash_equals($record['code_hash'], $this->hashSecret(trim($code)))) {
+            $this->tokens->increaseResetAttempts((int) $record['id']);
+            throw new ValidationException($invalid);
+        }
 
-        $userId = (int) $record['user_id'];
-        $this->users->updatePassword($userId, password_hash($password, PASSWORD_DEFAULT));
-        $this->users->markEmailVerified($userId);     // mở được thư nghĩa là sở hữu email
-        $this->tokens->markPasswordResetUsed((int) $record['id']);
-        $user = $this->users->findById($userId);
+        $this->users->updatePassword($user->id, password_hash($password, PASSWORD_DEFAULT));
+        $this->users->markEmailVerified($user->id);     // nhận được mã nghĩa là sở hữu email
+        $this->tokens->markResetCodeUsed((int) $record['id']);
         $this->tokens->clearFailedLogins($user->email);
     }
 
@@ -293,7 +240,7 @@ class AuthService
         }
     }
 
-    /** Băm mã bí mật ngắn (OTP) kèm khoá của ứng dụng để lộ CSDL cũng không dò ngược được mã. */
+    /** Băm mã bí mật ngắn (mã 6 số) kèm khoá của ứng dụng để lộ CSDL cũng không dò ngược được mã. */
     private function hashSecret(string $value): string
     {
         return hash_hmac('sha256', $value, (string) env('APP_KEY', ''));

@@ -44,9 +44,6 @@ $isRegister = ($panel ?? 'login') === 'register';
                     <a class="social-btn google" href="/dang-nhap/google">
                         <i class="fab fa-google"></i><span>Đăng nhập với Google</span>
                     </a>
-                    <a class="social-btn otp" href="/dang-nhap/otp">
-                        <i class="fas fa-envelope-open-text"></i><span>Nhận mã qua email</span>
-                    </a>
                 </div>
             </form>
 
