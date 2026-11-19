@@ -673,10 +673,10 @@ def chapter3(schema):
         ['Tài khoản', 'Đăng ký, đăng nhập (mật khẩu, Google), quên mật khẩu bằng mã qua email, hồ sơ', 'Mọi mô-đun cần biết người dùng; Máy chủ thư; Google', 'Đã xong'],
         ['Sản phẩm', 'Danh mục, danh sách, tìm kiếm, chi tiết, đánh giá', 'Giỏ hàng, Khuyến mãi, Quản trị', 'Đã xong'],
         ['Giỏ hàng', 'Thêm, sửa, xoá món; gộp giỏ khi đăng nhập', 'Sản phẩm, Khuyến mãi, Đặt hàng', 'Đã xong'],
-        ['Đặt hàng – thanh toán', 'Tạo đơn, COD, VietQR, theo dõi đơn', 'Giỏ hàng, Khuyến mãi, Thành viên, dịch vụ ngân hàng', 'Chưa làm'],
-        ['Khuyến mãi – thành viên', 'Mã giảm giá, chương trình tự động, điểm và hạng', 'Đặt hàng', 'Chưa làm'],
-        ['Quản trị', 'Quản lý sản phẩm, đơn, nội dung, nhân viên, cấu hình', 'Mọi mô-đun', 'Chưa làm'],
-        ['Cửa hàng', 'Bán tại quầy, tổng kết sàn, nhập hàng, kiểm kho, thống kê', 'Đặt hàng, Sản phẩm', 'Chưa làm'],
+        ['Đặt hàng – thanh toán', 'Tạo đơn, COD, VietQR, theo dõi đơn', 'Giỏ hàng, Khuyến mãi, Thành viên, dịch vụ ngân hàng', 'Đã xong'],
+        ['Khuyến mãi – thành viên', 'Mã giảm giá, chương trình tự động, điểm và hạng', 'Đặt hàng', 'Đã xong'],
+        ['Quản trị', 'Quản lý sản phẩm, đơn, nội dung, nhân viên, cấu hình', 'Mọi mô-đun', 'Đã xong'],
+        ['Cửa hàng', 'Bán tại quầy, tổng kết sàn, nhập hàng, kiểm kho, thống kê', 'Đặt hàng, Sản phẩm', 'Kho: chưa làm'],
     ], widths=[3, 5.6, 5, 2.4], font_size=11)
 
     r.h3('3.2.3. Công nghệ sử dụng')
@@ -775,7 +775,60 @@ def chapter3(schema):
     r.figure(img('gio-hang.png'), 'Trang giỏ hàng', width_cm=12)
     r.code(snippet('app/Services/CartService.php', 'mergeGuestCartIntoUser'), 'Mã nguồn gộp giỏ hàng của khách vào tài khoản khi đăng nhập')
 
-    r.todo('các mô-đun đặt hàng – thanh toán, khuyến mãi – thành viên, quản trị, cửa hàng')
+    # ---------------- đặt hàng – thanh toán
+    r.h3('3.2.8. Mô-đun đặt hàng, khuyến mãi và thanh toán')
+    r.p('Mọi con số của đơn hàng được tính ở máy chủ từ CSDL tại thời điểm đặt; không trường nào của yêu cầu gửi lên mang giá, '
+        'giảm giá hay tổng tiền. Thứ tự tính: chương trình khuyến mãi tự động (mỗi dòng chỉ nhận mức tốt nhất), chiết khấu hạng '
+        'thành viên, một mã giảm giá, rồi phí giao hàng theo khu vực. Việc đặt hàng chạy trong một giao dịch: đọc lại giỏ, tính lại '
+        'giá, giữ lượt dùng mã, ghi đơn và chi tiết đơn, xoá giỏ.')
+    r.figure(img('thanh-toan.png'), 'Trang thanh toán', width_cm=12)
+    r.p('Với chuyển khoản, trang đơn hàng hiện mã QR của tiệm, số tiền và mã đơn cần ghi vào lời nhắn, kèm đồng hồ chờ. Khách '
+        'chuyển xong bấm "Tôi đã chuyển khoản"; nhân viên kiểm tra tiền về rồi xác nhận, đơn chuyển sang "Đã xác nhận" và trang '
+        'của khách tự cập nhật nhờ hỏi trạng thái vài giây một lần. Khách không báo trong thời gian chờ thì đơn tự huỷ và lượt '
+        'dùng mã giảm giá được trả lại. Hệ thống cũng có sẵn chế độ mã VietQR sinh theo từng đơn và tự xác nhận khi dịch vụ '
+        'ngân hàng báo tiền về; mỗi giao dịch chỉ được xử lý một lần nhờ khoá duy nhất.')
+    r.figure(img('cho-thanh-toan.png'), 'Trang chờ thanh toán chuyển khoản', width_cm=12)
+    r.code(snippet('app/Services/PaymentService.php', 'confirmManually'), 'Mã nguồn nhân viên xác nhận đã nhận tiền')
+
+    # ---------------- quản trị
+    r.h3('3.2.9. Phân hệ quản trị và vận hành cửa hàng')
+    r.p('Phân hệ quản trị dành cho chủ cửa hàng và nhân viên, phân quyền theo vai trò và kiểm tra lại tài khoản ở mỗi yêu cầu. '
+        'Gồm: quản lý sản phẩm, danh mục, lựa chọn, giá theo kênh và cập nhật giá hàng loạt; mã giảm giá và chương trình khuyến mãi; '
+        'khách hàng và hạng thành viên; nhân viên; cấu hình; nhật ký thao tác; quản lý đơn hàng và xác nhận thanh toán; bán tại quầy; '
+        'tổng kết doanh thu các sàn theo ngày; thống kê; in hoá đơn.')
+    r.figure(img('admin-tong-quan.png'), 'Bảng điều khiển quản trị', width_cm=14)
+    r.figure(img('admin-san-pham.png'), 'Quản lý sản phẩm', width_cm=14)
+    r.figure(img('admin-don-hang.png'), 'Quản lý đơn hàng', width_cm=14)
+    r.figure(img('admin-chi-tiet-don.png'), 'Chi tiết đơn hàng và các thao tác xử lý', width_cm=14)
+    r.figure(img('admin-ban-hang.png'), 'Bán tại quầy', width_cm=14)
+    r.figure(img('admin-tong-ket-san.png'), 'Tổng kết doanh thu các sàn theo ngày', width_cm=14)
+    r.figure(img('admin-thong-ke.png'), 'Thống kê doanh thu', width_cm=14)
+    r.figure(img('hoa-don-in.png'), 'Hoá đơn in theo mẫu của cửa hàng', width_cm=7)
+
+    # ---------------- giao diện mới
+    r.h3('3.2.10. Thiết kế lại giao diện và tối ưu phi chức năng')
+    r.p('Giao diện phía khách được thiết kế lại: mỗi loại trang có bố cục riêng theo đúng việc của nó (trang chủ giới thiệu món và '
+        'khu vực giao; danh sách để lướt nhanh; chi tiết để quyết định mua, có thanh mua cố định trên điện thoại; giỏ hàng gọn). '
+        'Toàn bộ dùng chung một bộ biến thiết kế (màu, cỡ chữ, khoảng cách), một phông chữ tự lưu hỗ trợ tiếng Việt và một bộ '
+        'biểu tượng SVG. Nội dung chỉ dùng dữ liệu thật của cửa hàng.')
+    r.figure(img('truoc-trang-chu.png'), 'Trang chủ trước khi thiết kế lại', width_cm=9)
+    r.figure(img('trang-chu.png'), 'Trang chủ sau khi thiết kế lại', width_cm=9)
+    r.figure(img('trang-chu-mobile.png'), 'Trang chủ trên điện thoại', width_cm=4.5)
+    r.table('Số liệu tải trang trước và sau khi tối ưu (điện thoại, không dùng bộ đệm, máy chủ thử nghiệm)',
+            ['Trang', 'Số yêu cầu', 'Dung lượng', 'Thời gian tải', 'LCP'], [
+        ['Trang chủ', '94 → 16', '11,6 MB → 2,7 MB', '2101 → 326 ms', '2196 → 372 ms'],
+        ['Danh sách', '85 → 20', '4,45 MB → 3,78 MB', '1332 → 245 ms', '980 → 220 ms'],
+        ['Chi tiết', '85 → 16', '2,64 MB → 2,25 MB', '2957 → 274 ms', '1016 → 288 ms'],
+    ], widths=[3, 3, 4, 3.2, 2.8])
+    r.bullets([
+        '**Tốc độ:** gộp CSS còn 3 tệp, JavaScript còn 2–3 tệp tải sau, ảnh ngoài màn hình tải trễ, ảnh có kích thước sẵn nên trang không giật.',
+        '**Dễ tiếp cận:** độ tương phản chữ đạt mức AA, dùng được bằng bàn phím, nút bấm trên điện thoại tối thiểu 44 điểm, tôn trọng chế độ giảm chuyển động.',
+        '**Tìm kiếm và chia sẻ:** tiêu đề, mô tả, địa chỉ chuẩn và dữ liệu có cấu trúc cho từng loại trang.',
+        '**Bền:** xem món, tìm kiếm, thêm giỏ, đăng nhập vẫn chạy khi trình duyệt tắt JavaScript.',
+        '**Bảo mật phía máy chủ web:** tệp cấu hình Apache bật nén, lưu đệm, chính sách nguồn nội dung (CSP) và các tiêu đề bảo mật; phần này chưa chạy thử trên Apache.',
+    ])
+
+    r.todo('tin tức, liên hệ, đánh giá món, nhập hàng và kiểm kho')
 
     # ---------------- 3.3
     r.h2('3.3. Kiểm thử hệ thống')
