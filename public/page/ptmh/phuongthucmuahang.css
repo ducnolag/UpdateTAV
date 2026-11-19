@@ -1,0 +1,266 @@
+
+
+/* ================= CONTAINER CHÍNH ================= */
+:root {
+    --primary: #ff6b35;
+    --primary-dark: #e85d2a;
+    --text-heading: #1a1a1a;
+    --text-body: #4a4a4a;
+    --text-placeholder: #9ca3af;
+    --bg-page: #f8f9fa;
+    --bg-card: #ffffff;
+    --border-color: #e5e7eb;
+    --focus-ring: rgba(255, 107, 53, 0.25);
+    --radius-md: 12px;
+    --radius-sm: 8px;
+    --shadow-sm: 0 1px 2px 0 rgba(0, 0, 0, 0.05);
+    --shadow-md: 0 4px 6px -1px rgba(0, 0, 0, 0.1), 0 2px 4px -1px rgba(0, 0, 0, 0.06);
+    --shadow-lg: 0 10px 15px -3px rgba(0, 0, 0, 0.1), 0 4px 6px -2px rgba(0, 0, 0, 0.05);
+}
+
+.container{
+    max-width:1200px; /* tăng nhẹ chiều ngang tổng */
+    margin:20px auto;
+    padding:0 20px;
+}
+
+/* ================= TIÊU ĐỀ ================= */
+h1{
+    text-align:center;
+    font-size:42px;
+    font-weight: 900;
+  color: #3a4249;
+  text-transform: uppercase;
+}
+@media (max-width: 941px) { h1 { font-size: 28px; } }
+@media (max-width: 390px) { h1{ font-size: 22px; } }
+.subtitle{
+    text-align:center;
+    margin-top:8px;
+    color:var(--text-placeholder);
+}
+
+/* ================= KHỐI SECTION ================= */
+.section{
+    background:var(--bg-card);
+    border-radius:var(--radius-md);
+    padding:30px;
+    margin-top:30px;
+    box-shadow:var(--shadow-md);
+}
+
+/* ================= TIÊU ĐỀ SECTION ================= */
+.section-title{
+    display:flex;
+    align-items:center;
+    gap:10px;
+    font-size:22px;
+    font-weight:600;
+    margin-bottom:25px;
+}
+
+/* ================= ICON SVG (GlyphSearch) ================= */
+.icon{
+    width:26px;
+    height:26px;
+    stroke:var(--primary);
+}
+
+/* ================= KÊNH MUA SẮM ================= */
+.methods{
+    display:grid;
+    grid-template-columns:repeat(auto-fit,minmax(250px,1fr));
+    gap:22px;
+}
+
+.method-card{
+    background:var(--bg-card);
+    border:1px solid var(--border-color);
+    border-radius:var(--radius-md);
+    padding:22px;
+    transition:.4s;
+    position:relative;
+    overflow:hidden;
+}
+
+/* hiệu ứng hover nổi + ánh sáng */
+.method-card::after{
+    content:"";
+    position:absolute;
+    inset:0;
+    background:radial-gradient(circle at top left,rgba(255,255,255,.6),transparent 30%);
+    opacity:0;
+    transition:.4s;
+}
+
+.method-card:hover::after{
+    opacity:1;
+}
+
+.method-card:hover{
+    transform:translateY(-8px);
+    box-shadow:0 15px 15px rgba(255, 107, 53, .3);
+}
+
+.method-card h3{
+    display:flex;
+    align-items:center;
+    gap:10px;
+    font-size:18px;
+    color:var(--primary);
+    margin-bottom:8px;
+}
+
+/* ================= KHU VỰC GIAN HÀNG ================= */
+/* --- KHU VỰC CHUNG --- */
+.section {
+    /* Giữ lại padding để nội dung không dính sát lề màn hình */
+    padding: 30px;
+    /* background-color: #fff;  Có thể bỏ màu nền hoặc để màu trắng */
+}
+
+/* --- CONTAINER CHÍNH --- */
+.store-wrapper {
+    display: flex;
+    /* Tạo khoảng cách giữa cột nội dung và cột ảnh */
+    gap: 40px;
+    /* Căn giữa nội dung theo chiều dọc */
+    align-items: center;
+}
+
+/* --- CỘT TRÁI: NỘI DUNG GIAN HÀNG --- */
+.store-wrapper > div:first-child {
+    flex: 1; /* Chiếm phần không gian còn lại */
+    /* Không cần padding ở đây nữa vì đã có gap */
+}
+
+/* --- KHỐI TỪNG GIAN HÀNG --- */
+.store {
+    margin-bottom: 40px;
+    transition:.3s;
+}
+
+.store:last-child {
+    margin-bottom: 0;
+}
+
+/* --- TIÊU ĐỀ GIAN HÀNG --- */
+.store h3 {
+    display: flex;
+    align-items: center;
+    color: #ff6b35;
+    font-size: 18px; /* Tăng nhẹ kích thước font */
+    font-weight: 700;
+    text-transform: uppercase;
+    margin: 0 0 10px 0;
+    /* Đường gạch đứng màu cam */
+    border-left: 4px solid #ff6b35;
+    padding-left: 12px;
+    line-height: 1.2;
+}
+.store:hover{
+    transform:translateX(8px);
+}
+/* Icon SVG */
+.store h3 .icon {
+    width: 22px;
+    height: 22px;
+    stroke: #ea5836; /* Màu viền icon */
+    margin-right: 10px;
+    flex-shrink: 0;
+}
+
+.store p {
+    margin: 0 0 20px 0;
+    color: #555;
+    font-size: 15px;
+    padding-left: 16px; /* Thụt đầu dòng thẳng với text tiêu đề */
+}
+
+/* --- CÁC NÚT BẤM --- */
+.brand-buttons {
+    display: flex;
+    gap: 15px;
+    padding-left: 16px;
+    flex-wrap: wrap;
+}
+
+.brand-btn {
+    display: flex;
+    align-items: center;
+    text-decoration: none;
+    color: #111;
+    font-size: 14px;
+    font-weight: 500;
+    border:1px solid #e5e7eb;
+    border-radius: 50px; /* Bo tròn */
+    padding: 8px 20px;
+    transition: .35s;
+    background: #fff;
+}
+
+.brand-btn img {
+    width: 22px;
+    height: 22px;
+    margin-right: 10px;
+    object-fit: contain;
+}
+
+.brand-btn:hover{
+    transform:translateY(-5px) scale(1.05);
+    box-shadow:0 5px 10px rgba(255, 107, 53, .3);
+}
+
+/* --- CỘT PHẢI: ẢNH MINH HỌA --- */
+.store-image {
+    /* Điều chỉnh tỷ lệ chiều rộng của ảnh */
+    width: 45%; /* Ảnh chiếm 45%, nội dung chiếm 55% */
+    /* height: 450px */
+    object-fit: cover; /* Cắt ảnh vừa khung */
+    border-radius: 22px; /* Bo tròn góc ảnh */
+    box-shadow:0 15px 25px rgba(0,0,0,.25); /* Đổ bóng cho ảnh đẹp hơn */
+    display: block;
+    transition:.6s;
+}
+/* hiệu ứng hover zoom + ánh sáng */
+.store-image:hover{
+    transform:scale(1.06);
+    filter:brightness(1.05);
+}
+/* ================= RESPONSIVE (MOBILE/TABLET) ================= */
+@media (max-width: 992px) { /* Đặt điểm gãy ở tablet dọc */
+    .store-wrapper {
+        /* Chuyển thành cột dọc: Ảnh lên trên, nội dung xuống dưới */
+        flex-direction: column-reverse;
+        gap: 30px;
+    }
+
+    .store-image {
+        width: 100%; /* Ảnh tràn chiều ngang trên mobile */
+        height: 300px; /* Chiều cao cố định trên mobile */
+    }
+    
+    .section {
+        padding: 20px; /* Giảm padding trên mobile */
+    }
+}
+/* ================= end KHU VỰC GIAN HÀNG ================= */
+/* ================= KHỐI LỜI KHUYÊN ================= */
+.highlight{
+    background:linear-gradient(135deg,#fff7ed,#ffedd5);
+    border:2px dashed var(--primary);
+    border-radius:var(--radius-md);
+    padding:30px;
+    margin-top:35px;
+}
+
+.highlight ul{
+    margin-top:12px;
+    padding-left:20px;
+}
+
+.highlight li{
+    margin-bottom:10px;
+    color:var(--primary-dark);
+    line-height:1.5;
+}

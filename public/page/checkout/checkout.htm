@@ -1,0 +1,57 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Thanh toán</title>
+      <link rel="icon" type="image/x-icon" href="/assets/logo.svg">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/7.0.1/css/all.min.css" integrity="sha512-2SwdPD6INVrV/lHTZbO2nodKhrnDdJK9/kg2XD1r9uGqPo1cUbujc+IYdlYdEErWNu69gVcYgdxlmVmzTWnetw==" crossorigin="anonymous" referrerpolicy="no-referrer" />
+    <link href="https://fonts.googleapis.com/css2?family=Roboto:ital,wght@0,100..900;1,100..900&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="checkout.css">
+</head>
+<body>
+    <div class="container" id="app">
+        <div class="loading">
+            <i class="fas fa-spinner"></i>
+            <p>Đang kiểm tra đăng nhập...</p>
+        </div>
+    </div>
+
+    <!-- Modal for Messages -->
+    <div class="modal-checkout" id="messageModal">
+        <div class="modal-content-checkout">
+            <div class="modal-header-checkout">
+                <h2 id="modalTitle">Thông báo</h2>
+                <button class="close-btn-checkout" onclick="closeMessageModal()">&times;</button>
+            </div>
+            <div class="modal-body-checkout">
+                <p id="modalMessage"></p>
+            </div>
+            <div class="modal-actions-checkout">
+                <button class="modal-btn-checkout modal-btn-primary-checkout" onclick="closeMessageModal()">Đóng</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Modal for Confirmation -->
+    <div class="modal-checkout" id="confirmModal">
+        <div class="modal-content-checkout">
+            <div class="modal-header-checkout">
+                <h2 id="confirmTitle">Xác nhận</h2>
+                <button class="close-btn-checkout" onclick="closeConfirmModal()">&times;</button>
+            </div>
+            <div class="modal-body-checkout">
+                <p id="confirmMessage"></p>
+            </div>
+            <div class="modal-actions-checkout">
+                <button class="modal-btn-checkout" onclick="closeConfirmModal()">Hủy</button>
+                <button class="modal-btn-checkout modal-btn-primary-checkout" id="confirmButton" onclick="confirmAction()">Xác nhận</button>
+            </div>
+        </div>
+    </div>
+
+    <script src="checkout.js">
+
+    </script>
+</body>
+</html>

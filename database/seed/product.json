@@ -1,0 +1,1288 @@
+﻿{
+    "micay":  [
+                  {
+                      "id":  1,
+                      "title":  "Mì cay hải sản",
+                      "price_current":  52650,
+                      "price_old":  58500,
+                      "image":  "/assets/product/micay/1.png",
+                      "status":  "available",
+                      "quantity":  100,
+                      "description":  "Mì cay với tôm, mực, chả cá và rau nấm tươi ngon",
+                      "rating":  4.9,
+                      "sold":  1200,
+                      "options":  [
+                                      {
+                                          "name":  "Độ cay",
+                                          "choices":  [
+                                                          "Cấp 0",
+                                                          "Cấp 1",
+                                                          "Cấp 2",
+                                                          "Cấp 3",
+                                                          "Cấp 4",
+                                                          "Cấp 5",
+                                                          "Cấp 6",
+                                                          "Cấp 7"
+                                                      ]
+                                      }
+                                  ]
+                  },
+                  {
+                      "id":  2,
+                      "title":  "Mì cay kim chi ba chỉ bò",
+                      "price_current":  52650,
+                      "price_old":  58500,
+                      "image":  "/assets/product/micay/2.png",
+                      "status":  "available",
+                      "quantity":  100,
+                      "description":  "Mì, ba chỉ bò, viên rau củ, rau, nấm",
+                      "rating":  5.0,
+                      "sold":  1500,
+                      "options":  [
+                                      {
+                                          "name":  "Độ cay",
+                                          "choices":  [
+                                                          "Cấp 0",
+                                                          "Cấp 1",
+                                                          "Cấp 2",
+                                                          "Cấp 3",
+                                                          "Cấp 4",
+                                                          "Cấp 5",
+                                                          "Cấp 6",
+                                                          "Cấp 7"
+                                                      ]
+                                      }
+                                  ]
+                  },
+                  {
+                      "id":  3,
+                      "title":  "Mì cay đùi gà",
+                      "price_current":  56250,
+                      "price_old":  62500,
+                      "image":  "/assets/product/micay/3.png",
+                      "status":  "available",
+                      "quantity":  100,
+                      "description":  "Mì cay với đùi gà mềm ngọt, nấm và rau cải",
+                      "rating":  4.7,
+                      "sold":  800,
+                      "options":  [
+                                      {
+                                          "name":  "Độ cay",
+                                          "choices":  [
+                                                          "Cấp 0",
+                                                          "Cấp 1",
+                                                          "Cấp 2",
+                                                          "Cấp 3",
+                                                          "Cấp 4",
+                                                          "Cấp 5",
+                                                          "Cấp 6",
+                                                          "Cấp 7"
+                                                      ]
+                                      }
+                                  ]
+                  },
+                  {
+                      "id":  4,
+                      "title":  "Mì cay kim chi thập cẩm",
+                      "price_current":  56250,
+                      "price_old":  62500,
+                      "image":  "/assets/product/micay/4.png",
+                      "status":  "available",
+                      "quantity":  100,
+                      "description":  "Mì, ba chỉ bò, sườn sụn, xúc xích, viên rau củ, rau, nấm",
+                      "rating":  5.0,
+                      "sold":  2000,
+                      "options":  [
+                                      {
+                                          "name":  "Độ cay",
+                                          "choices":  [
+                                                          "Cấp 0",
+                                                          "Cấp 1",
+                                                          "Cấp 2",
+                                                          "Cấp 3",
+                                                          "Cấp 4",
+                                                          "Cấp 5",
+                                                          "Cấp 6",
+                                                          "Cấp 7"
+                                                      ]
+                                      }
+                                  ]
+                  },
+                  {
+                      "id":  5,
+                      "title":  "Mì cay kim chi sườn sụn",
+                      "price_current":  52650,
+                      "price_old":  58500,
+                      "image":  "/assets/product/micay/5.png",
+                      "status":  "available",
+                      "quantity":  100,
+                      "description":  "Mì, sườn sụn, viên rau củ, rau, nấm",
+                      "rating":  4.8,
+                      "sold":  900,
+                      "options":  [
+                                      {
+                                          "name":  "Độ cay",
+                                          "choices":  [
+                                                          "Cấp 0",
+                                                          "Cấp 1",
+                                                          "Cấp 2",
+                                                          "Cấp 3",
+                                                          "Cấp 4",
+                                                          "Cấp 5",
+                                                          "Cấp 6",
+                                                          "Cấp 7"
+                                                      ]
+                                      }
+                                  ]
+                  },
+                  {
+                      "id":  6,
+                      "title":  "Mì cay kim chi xúc xích",
+                      "price_current":  49050,
+                      "price_old":  54500,
+                      "image":  "/assets/product/micay/6.png",
+                      "status":  "available",
+                      "quantity":  100,
+                      "description":  "Mì, xúc xích, viên rau củ, rau, nấm",
+                      "rating":  4.6,
+                      "sold":  600,
+                      "options":  [
+                                      {
+                                          "name":  "Độ cay",
+                                          "choices":  [
+                                                          "Cấp 0",
+                                                          "Cấp 1",
+                                                          "Cấp 2",
+                                                          "Cấp 3",
+                                                          "Cấp 4",
+                                                          "Cấp 5",
+                                                          "Cấp 6",
+                                                          "Cấp 7"
+                                                      ]
+                                      }
+                                  ]
+                  },
+                  {
+                      "id":  7,
+                      "title":  "Mì cay Chay Thanh tịnh",
+                      "price_current":  45450,
+                      "price_old":  50500,
+                      "image":  "/assets/product/micay/7.png",
+                      "status":  "available",
+                      "quantity":  100,
+                      "description":  "Mì cay chay gồm các topping toàn rau như: súp lơ, bắp cải tím, nấm kim châm, nấm đùi gà và kim chi",
+                      "rating":  4.5,
+                      "sold":  300,
+                      "options":  [
+                                      {
+                                          "name":  "Độ cay",
+                                          "choices":  [
+                                                          "Cấp 0",
+                                                          "Cấp 1",
+                                                          "Cấp 2",
+                                                          "Cấp 3",
+                                                          "Cấp 4",
+                                                          "Cấp 5",
+                                                          "Cấp 6",
+                                                          "Cấp 7"
+                                                      ]
+                                      }
+                                  ]
+                  },
+                  {
+                      "id":  8,
+                      "title":  "Mì cay Chay Nấm",
+                      "price_current":  43650,
+                      "price_old":  48500,
+                      "image":  "/assets/product/micay/8.png",
+                      "status":  "available",
+                      "quantity":  100,
+                      "description":  "Mì cay chay với các loại nấm tươi ngon bổ dưỡng",
+                      "rating":  4.4,
+                      "sold":  250,
+                      "options":  [
+                                      {
+                                          "name":  "Độ cay",
+                                          "choices":  [
+                                                          "Cấp 0",
+                                                          "Cấp 1",
+                                                          "Cấp 2",
+                                                          "Cấp 3",
+                                                          "Cấp 4",
+                                                          "Cấp 5",
+                                                          "Cấp 6",
+                                                          "Cấp 7"
+                                                      ]
+                                      }
+                                  ]
+                  },
+                  {
+                      "id":  9,
+                      "title":  "Mì cay Chay kim chi",
+                      "price_current":  32850,
+                      "price_old":  36500,
+                      "image":  "/assets/product/micay/9.png",
+                      "status":  "available",
+                      "quantity":  100,
+                      "description":  "Mì cay chay với các loại nấm tươi ngon bổ dưỡng",
+                      "rating":  4.4,
+                      "sold":  250,
+                      "options":  [
+                                      {
+                                          "name":  "Độ cay",
+                                          "choices":  [
+                                                          "Cấp 0",
+                                                          "Cấp 1",
+                                                          "Cấp 2",
+                                                          "Cấp 3",
+                                                          "Cấp 4",
+                                                          "Cấp 5",
+                                                          "Cấp 6",
+                                                          "Cấp 7"
+                                                      ]
+                                      }
+                                  ]
+                  }
+              ],
+    "mitron":  [
+                   {
+                       "id":  20,
+                       "title":  "Mì trộn ngon nhất thế giới",
+                       "price_current":  37350,
+                       "price_old":  41500,
+                       "image":  "/assets/product/mitron/20.png",
+                       "status":  "available",
+                       "quantity":  100,
+                       "description":  "Món mì trộn đặc biệt với công thức sốt độc quyền siêu ngon",
+                       "rating":  5.0,
+                       "sold":  3000,
+                       "options":  [
+                                       {
+                                           "name":  "Cấp độ",
+                                           "choices":  [
+                                                           "Cấp 1",
+                                                           "Cấp 2",
+                                                           "Cấp 3"
+                                                       ]
+                                       }
+                                   ]
+                   },
+                   {
+                       "id":  21,
+                       "title":  "Mì trộn rau củ",
+                       "price_current":  26550,
+                       "price_old":  29500,
+                       "image":  "/assets/product/mitron/20.png",
+                       "status":  "available",
+                       "quantity":  100,
+                       "description":  "Món mì trộn đặc biệt với công thức sốt độc quyền siêu ngon",
+                       "rating":  5.0,
+                       "sold":  3000,
+                       "options":  [
+                                       {
+                                           "name":  "Cấp độ",
+                                           "choices":  [
+                                                           "Cấp 1",
+                                                           "Cấp 2",
+                                                           "Cấp 3"
+                                                       ]
+                                       }
+                                   ]
+                   },
+                   {
+                       "id":  22,
+                       "title":  "Mì trộn thập cẩm nhiều mì",
+                       "price_current":  37800,
+                       "price_old":  42000,
+                       "image":  "/assets/product/mitron/23.png",
+                       "status":  "available",
+                       "quantity":  100,
+                       "description":  "Mì trộn đầy đủ topping xúc xích, bò viên, tôm viên, rau củ",
+                       "rating":  4.9,
+                       "sold":  1800,
+                       "options":  [
+                                       {
+                                           "name":  "Cấp độ",
+                                           "choices":  [
+                                                           "Cấp 1",
+                                                           "Cấp 2",
+                                                           "Cấp 3"
+                                                       ]
+                                       }
+                                   ]
+                   },
+                   {
+                       "id":  23,
+                       "title":  "Mì trộn thập cẩm",
+                       "price_current":  32400,
+                       "price_old":  36000,
+                       "image":  "/assets/product/mitron/23.png",
+                       "status":  "available",
+                       "quantity":  100,
+                       "description":  "Mì trộn đầy đủ topping xúc xích, bò viên, tôm viên, rau củ",
+                       "rating":  4.9,
+                       "sold":  1800,
+                       "options":  [
+                                       {
+                                           "name":  "Cấp độ",
+                                           "choices":  [
+                                                           "Cấp 1",
+                                                           "Cấp 2",
+                                                           "Cấp 3"
+                                                       ]
+                                       }
+                                   ]
+                   },
+                   {
+                       "id":  24,
+                       "title":  "Mì trộn tôm viên",
+                       "price_current":  28350,
+                       "price_old":  31500,
+                       "image":  "/assets/product/mitron/25.png",
+                       "status":  "available",
+                       "quantity":  100,
+                       "description":  "Mì trộn bò viên dai giòn",
+                       "rating":  4.5,
+                       "sold":  600,
+                       "options":  [
+                                       {
+                                           "name":  "Cấp độ",
+                                           "choices":  [
+                                                           "Cấp 1",
+                                                           "Cấp 2",
+                                                           "Cấp 3"
+                                                       ]
+                                       }
+                                   ]
+                   },
+                   {
+                       "id":  25,
+                       "title":  "Mì trộn bò viên",
+                       "price_current":  28350,
+                       "price_old":  31500,
+                       "image":  "/assets/product/mitron/25.png",
+                       "status":  "available",
+                       "quantity":  100,
+                       "description":  "Mì trộn bò viên dai giòn",
+                       "rating":  4.5,
+                       "sold":  600,
+                       "options":  [
+                                       {
+                                           "name":  "Cấp độ",
+                                           "choices":  [
+                                                           "Cấp 1",
+                                                           "Cấp 2",
+                                                           "Cấp 3"
+                                                       ]
+                                       }
+                                   ]
+                   },
+                   {
+                       "id":  26,
+                       "title":  "Mì trộn thập cẩm bò khô",
+                       "price_current":  34650,
+                       "price_old":  38501,
+                       "image":  "/assets/product/mitron/26.png",
+                       "status":  "available",
+                       "quantity":  100,
+                       "description":  "Mì trộn thập cẩm thêm bò khô cay xé sợi",
+                       "rating":  5.0,
+                       "sold":  950,
+                       "options":  [
+                                       {
+                                           "name":  "Cấp độ",
+                                           "choices":  [
+                                                           "Cấp 1",
+                                                           "Cấp 2",
+                                                           "Cấp 3"
+                                                       ]
+                                       }
+                                   ]
+                   },
+                   {
+                       "id":  27,
+                       "title":  "Mì Việt Nam trộn chua cay sườn sụn",
+                       "price_current":  32850,
+                       "price_old":  36500,
+                       "image":  "/assets/product/mitron/27.png",
+                       "status":  "available",
+                       "quantity":  100,
+                       "description":  "Mì tôm Việt Nam trộn sốt chua cay và sườn sụn",
+                       "rating":  4.7,
+                       "sold":  800,
+                       "options":  [
+                                       {
+                                           "name":  "Cấp độ",
+                                           "choices":  [
+                                                           "Cấp 1",
+                                                           "Cấp 2",
+                                                           "Cấp 3"
+                                                       ]
+                                       }
+                                   ]
+                   },
+                   {
+                       "id":  28,
+                       "title":  "Mì Việt Nam trộn tóp mỡ chua cay",
+                       "price_current":  31950,
+                       "price_old":  35500,
+                       "image":  "/assets/product/mitron/28.png",
+                       "status":  "available",
+                       "quantity":  100,
+                       "description":  "Mì VN, tóp mỡ, rau củ, sốt chua cay",
+                       "rating":  4.8,
+                       "sold":  850,
+                       "options":  [
+                                       {
+                                           "name":  "Cấp độ",
+                                           "choices":  [
+                                                           "Cấp 1",
+                                                           "Cấp 2",
+                                                           "Cấp 3"
+                                                       ]
+                                       }
+                                   ]
+                   },
+                   {
+                       "id":  29,
+                       "title":  "Mì trộn trứng cút xúc xích",
+                       "price_current":  31950,
+                       "price_old":  35500,
+                       "image":  "/assets/product/mitron/28.png",
+                       "status":  "available",
+                       "quantity":  100,
+                       "description":  "Mì VN, tóp mỡ, rau củ, sốt chua cay",
+                       "rating":  4.8,
+                       "sold":  850,
+                       "options":  [
+                                       {
+                                           "name":  "Cấp độ",
+                                           "choices":  [
+                                                           "Cấp 1",
+                                                           "Cấp 2",
+                                                           "Cấp 3"
+                                                       ]
+                                       }
+                                   ]
+                   },
+                   {
+                       "id":  30,
+                       "title":  "Mì trộn thịt bằm",
+                       "price_current":  32850,
+                       "price_old":  36500,
+                       "image":  "/assets/product/mitron/28.png",
+                       "status":  "available",
+                       "quantity":  100,
+                       "description":  "Mì VN, tóp mỡ, rau củ, sốt chua cay",
+                       "rating":  4.8,
+                       "sold":  850,
+                       "options":  [
+                                       {
+                                           "name":  "Cấp độ",
+                                           "choices":  [
+                                                           "Cấp 1",
+                                                           "Cấp 2",
+                                                           "Cấp 3"
+                                                       ]
+                                       }
+                                   ]
+                   }
+                   
+               ],
+    "anvat":  [
+                  {
+                      "id":  42,
+                      "title":  "Khoai lang kén",
+                      "price_current":  31500,
+                      "price_old":  35000,
+                      "image":  "/assets/product/anvat/42.png",
+                      "status":  "available",
+                      "quantity":  100,
+                      "description":  "Khoai lang kén thơm ngon béo ngậy"
+                  },
+                  {
+                      "id":  43,
+                      "title":  "Cá viên chiên kiểu Sài Gòn",
+                      "price_current":  46800,
+                      "price_old":  52000,
+                      "image":  "/assets/product/anvat/43.png",
+                      "status":  "available",
+                      "quantity":  100,
+                      "description":  "Viên rau củ, tôm viên, bò viên, mực xoắn, tôm surimi, đậu hũ phô mai, đậu bắp, tỏi ớt, sốt"
+                  },
+                  {
+                      "id":  44,
+                      "title":  "Xúc xích chiên",
+                      "price_current":  10800,
+                      "price_old":  12000,
+                      "image":  "/assets/product/anvat/44.png",
+                      "status":  "available",
+                      "quantity":  100,
+                      "description":  "Thơm lừng, giòn tan! Lớp vỏ ngoài được chiên và nướng vàng ươm"
+                  },
+                  {
+                      "id":  45,
+                      "title":  "Đậu hũ phô mai chiên",
+                      "price_current":  6300,
+                      "price_old":  7000,
+                      "image":  "/assets/product/anvat/45.png",
+                      "status":  "available",
+                      "quantity":  100,
+                      "description":  "Vỏ ngoài giòn tan, bên trong tan chảy. Đậu hũ mềm mịn kết hợp với phô mai béo ngậy"
+                  },
+                  {
+                      "id":  46,
+                      "title":  "Dồi sụn",
+                      "price_current":  18000,
+                      "price_old":  20000,
+                      "image":  "/assets/product/anvat/46.png",
+                      "status":  "available",
+                      "quantity":  100,
+                      "description":  "Vỏ ngoài giòn tan, bên trong là nhân thịt thơm lừng, xen lẫn sụn non giòn rụm"
+                  },
+                  {
+                      "id":  47,
+                      "title":  "Kim bắp",
+                      "price_current":  27000,
+                      "price_old":  30000,
+                      "image":  "/assets/product/anvat/47.png",
+                      "status":  "available",
+                      "quantity":  100,
+                      "description":  "Cuộn trong lá rong biển giòn dai, ôm trọn nhân trứng, rau củ và thịt tươi ngon"
+                  },
+                  {
+                      "id":  48,
+                      "title":  "Bánh tráng nướng",
+                      "price_current":  21600,
+                      "price_old":  27000,
+                      "image":  "/assets/product/anvat/48.png",
+                      "status":  "available",
+                      "quantity":  100,
+                      "description":  "Bùng nổ vị giác với lớp vỏ giòn tan rụm trong miệng, quyện cùng vị thơm lừng của trứng, hành lá, và ruốc"
+                  },
+                  {
+                      "id":  49,
+                      "title":  "Khô gà lá chanh",
+                      "price_current":  30000,
+                      "price_old":  37500,
+                      "image":  "/assets/product/anvat/49.png",
+                      "status":  "available",
+                      "quantity":  100,
+                      "description":  "Thịt gà tươi mềm tẩm ướp đậm đà, kết hợp hoàn hảo với hương thơm nồng nàn đặc trưng của lá chanh sấy giòn"
+                  },
+                  {
+                      "id":  50,
+                      "title":  "Ba chỉ bò xào",
+                      "price_current":  54000,
+                      "price_old":  67500,
+                      "image":  "/assets/product/anvat/50.png",
+                      "status":  "available",
+                      "quantity":  100,
+                      "description":  "Thịt ba chỉ bò mềm tan thấm đẫm gia vị, xào cùng hành tây, rau củ giòn ngọt"
+                  },
+                  {
+                      "id":  51,
+                      "title":  "Sườn sụn heo rang muối",
+                      "price_current":  66000,
+                      "price_old":  82500,
+                      "image":  "/assets/product/anvat/51.png",
+                      "status":  "available",
+                      "quantity":  100,
+                      "description":  "Sườn sụn giòn rụm bọc ngoài lớp bột vàng óng, thấm đều vị mặn mặn, cay cay đặc trưng của muối rang"
+                  },
+                  {
+                      "id":  52,
+                      "title":  "Ngô chiên",
+                      "price_current":  36000,
+                      "price_old":  45000,
+                      "image":  "/assets/product/anvat/52.png",
+                      "status":  "available",
+                      "quantity":  100,
+                      "description":  "Được chiên vàng ruộm cùng lớp bột giòn tan, phủ bên ngoài là hương thơm lừng của bơ và vị mặn ngọt hài hòa"
+                  },
+                  {
+                      "id":  53,
+                      "title":  "Bò khô",
+                      "price_current":  90000,
+                      "price_old":  112500,
+                      "image":  "/assets/product/anvat/53.png",
+                      "status":  "available",
+                      "quantity":  100,
+                      "description":  "Bò khô cay, thơm lừng hấp dẫn"
+                  },
+                  {
+                      "id":  54,
+                      "title":  "Khô heo cháy tỏi",
+                      "price_current":  30000,
+                      "price_old":  37500,
+                      "image":  "/assets/product/anvat/54.png",
+                      "status":  "available",
+                      "quantity":  100,
+                      "description":  "Thịt heo khô mềm, dai vừa phải, quyện cùng tỏi phi vàng giòn thơm lừng và vị cay nhẹ"
+                  },
+                  {
+                      "id":  55,
+                      "title":  "Tóp mỡ",
+                      "price_current":  114000,
+                      "price_old":  142500,
+                      "image":  "/assets/product/anvat/55.png",
+                      "status":  "available",
+                      "quantity":  100,
+                      "description":  "200g Tóp mỡ giòn tan vừa phải, rang cùng nước mắm ớt tỏi đậm đà, mang lại hương vị mặn ngọt, cay the khó cưỡng"
+                  },
+                  {
+                      "id":  56,
+                      "title":  "Lạp Xưởng nướng đá",
+                      "price_current":  14400,
+                      "price_old":  18000,
+                      "image":  "/assets/product/anvat/56.png",
+                      "status":  "available",
+                      "quantity":  100,
+                      "description":  "Lạp xưởng nướng đá nóng hổi, vỏ ngoài giòn dai, bên trong thịt mềm ngọt đậm đà"
+                  },
+                  {
+                      "id":  57,
+                      "title":  "Bánh mì que",
+                      "price_current":  6000,
+                      "price_old":  7500,
+                      "image":  "/assets/product/anvat/57.png",
+                      "status":  "available",
+                      "quantity":  100,
+                      "description":  "Lớp pate thơm béo và chút tương ớt cay nhẹ, món ăn vặt nhỏ gọn nhưng gây nghiện"
+                  },
+                  {
+                      "id":  58,
+                      "title":  "Chân gà rút xương sốt thái",
+                      "price_current":  66000,
+                      "price_old":  82500,
+                      "image":  "/assets/product/anvat/58.png",
+                      "status":  "available",
+                      "quantity":  100,
+                      "description":  "Chân gà dai ngon hòa quyện trong lớp sốt Thái cay nồng, chua ngọt đậm đà"
+                  },
+                  {
+                      "id":  59,
+                      "title":  "Bánh tráng nướng",
+                      "price_current":  36000,
+                      "price_old":  45000,
+                      "image":  "/assets/product/anvat/59.png",
+                      "status":  "available",
+                      "quantity":  100,
+                      "description":  "Bánh tráng mềm dẻo nướng nóng hổi cùng pate, ruốc, rau củ và nước sốt đặc biệt "
+                  },
+                  {
+                      "id":  60,
+                      "title":  "Hồ lô chiên",
+                      "price_current":  9000,
+                      "price_old":  10000,
+                      "image":  "/assets/product/anvat/60.png",
+                      "status":  "available",
+                      "quantity":  100,
+                      "description":  "3 viên hồ lô tròn xinh, được chiên vàng rụm với hương thơm lôi cuốn, mang đến vị ngọt béo của nhân thịt đậm đà"
+                  },
+                  {
+                      "id":  61,
+                      "title":  "Trứng cút",
+                      "price_current":  9000,
+                      "price_old":  10000,
+                      "image":  "/assets/product/anvat/61.png",
+                      "status":  "available",
+                      "quantity":  100,
+                      "description":  "3 viên trứng cút nóng hổi, được chế biến đơn giản nhưng hấp dẫn"
+                  },
+                  {
+                      "id":  62,
+                      "title":  " Mực xoắn chiên",
+                      "price_current":  9000,
+                      "price_old":  10000,
+                      "image":  "/assets/product/anvat/62.png",
+                      "status":  "available",
+                      "quantity":  100,
+                      "description":  "3 viên mực được cắt xoắn điệu nghệ, chiên ngập dầu đến độ vàng rụm"
+                  },
+                  {
+                      "id":  63,
+                      "title":  "Viên phô mai trứng cá",
+                      "price_current":  5400,
+                      "price_old":  6000,
+                      "image":  "/assets/product/anvat/63.png",
+                      "status":  "available",
+                      "quantity":  100,
+                      "description":  "Vỏ ngoài giòn rụm, bên trong là sự hòa quyện hoàn hảo của cá tươi, trứng cá mặn mà, và lớp phô mai tan chảy"
+                  },
+                  {
+                      "id":  64,
+                      "title":  "Viên phô mai trứng muối",
+                      "price_current":  5400,
+                      "price_old":  6000,
+                      "image":  "/assets/product/anvat/64.png",
+                      "status":  "available",
+                      "quantity":  100,
+                      "description":  "Vỏ ngoài giòn rụm, bên trong là sự hòa quyện hoàn hảo của trứng muối và lớp phô mai tan chảy"
+                  },
+                  {
+                      "id":  65,
+                      "title":  " Tôm surimi chiên",
+                      "price_current":  10800,
+                      "price_old":  12000,
+                      "image":  "/assets/product/anvat/65.png",
+                      "status":  "available",
+                      "quantity":  100,
+                      "description":  "3 viên tôm surimi chiên giòn rụm"
+                  },
+                  {
+                      "id":  66,
+                      "title":  "Sủi cảo chiên",
+                      "price_current":  36000,
+                      "price_old":  4000,
+                      "image":  "/assets/product/anvat/66.png",
+                      "status":  "available",
+                      "quantity":  100,
+                      "description":  "Vỏ ngoài giòn ngon,  bên trong nhân thịt đầy đặn, đậm đà"
+                  },
+                  {
+                      "id":  67,
+                      "title":  "Rau củ",
+                      "price_current":  4500,
+                      "price_old":  5000,
+                      "image":  "/assets/product/anvat/67.png",
+                      "status":  "available",
+                      "quantity":  100,
+                      "description":  "Mang đến vị ngọt tự nhiên, giúp bạn không cảm thấy ngán khi thưởng thức đồ ăn vặt với những loại rau củ cơ bản nhưng dinh dưỡng, hợp vị "
+                  },
+                  {
+                      "id":  68,
+                      "title":  "Xúc xích cocktail chiên",
+                      "price_current":  5400,
+                      "price_old":  6000,
+                      "image":  "/assets/product/anvat/68.png",
+                      "status":  "available",
+                      "quantity":  100,
+                      "description":  "Xích cocktail chiên giòn rụm"
+                  },
+                  {
+                      "id":  69,
+                      "title":  "Viên rau củ",
+                      "price_current":  2700,
+                      "price_old":  3000,
+                      "image":  "/assets/product/anvat/69.png",
+                      "status":  "available",
+                      "quantity":  100,
+                      "description":  "Được chiên giòn rụm bên ngoài, mềm ngọt bên trong, mang đến công thức ăn vặt healthy và thú vị"
+                  },
+                  {
+                      "id":  70,
+                      "title":  "Thịt băm",
+                      "price_current":  13500,
+                      "price_old":  15000,
+                      "image":  "/assets/product/anvat/70.png",
+                      "status":  "available",
+                      "quantity":  100,
+                      "description":  "Được tẩm ướp theo công thức đặc biệt với sốt đậm đà, mang đến vị ngon béo ngậy"
+                  },
+                  {
+                      "id":  71,
+                      "title":  "Bò viên",
+                      "price_current":  2700,
+                      "price_old":  3000,
+                      "image":  "/assets/product/anvat/71.png",
+                      "status":  "available",
+                      "quantity":  100,
+                      "description":  "Được chiên giòn rụm bên ngoài, mềm ngọt bên trong"
+                  },
+                  {
+                      "id":  72,
+                      "title":  "Tôm viên",
+                      "price_current":  2700,
+                      "price_old":  3000,
+                      "image":  "/assets/product/anvat/72.png",
+                      "status":  "available",
+                      "quantity":  100,
+                      "description":  "Được chiên giòn rụm bên ngoài, mềm ngọt bên trong"
+                  },
+                  {
+                      "id":  73,
+                      "title":  "Gà xiên que",
+                      "price_current":  10800,
+                      "price_old":  12000,
+                      "image":  "/assets/product/anvat/73.png",
+                      "status":  "available",
+                      "quantity":  100,
+                      "description":  "Thịt gà tươi ngon, được tẩm ướp đậm đà theo công thức bí truyền, sau đó được nướng vàng ruộm, thơm lừng"
+                  },
+                  {
+                      "id":  74,
+                      "title":  "Lạp xưởng",
+                      "price_current":  18000,
+                      "price_old":  20000,
+                      "image":  "/assets/product/anvat/74.png",
+                      "status":  "available",
+                      "quantity":  100,
+                      "description":  "Từng miếng lạp xưởng được chiên, nướng khéo léo, béo ngậy vừa phải, với công thức hương vị mặn ngọt hài hòa"
+                  },
+                  {
+                      "id":  75,
+                      "title":  "Khô gà lá chanh",
+                      "price_current":  31500,
+                      "price_old":  35000,
+                      "image":  "/assets/product/anvat/75.png",
+                      "status":  "available",
+                      "quantity":  100,
+                      "description":  "Thịt gà tươi mềm tẩm ướp đậm đà, kết hợp hoàn hảo với hương thơm nồng nàn đặc trưng của lá chanh sấy giòn, tạo nên vị cay mặn ngọt khó quên, ăn mãi không ngừng!"
+                  },
+                  {
+                      "id":  76,
+                      "title":  "Combo ăn vặt thập cẩm ",
+                      "price_current":  81000,
+                      "price_old":  90000,
+                      "image":  "/assets/product/anvat/76.png",
+                      "status":  "available",
+                      "quantity":  100,
+                      "description":  "Bao gồm: khoai tây chiên, gà popcorn, gà donut, viên phô mai hải sản, khoai tây chiên, nem chua rán, đậu hũ phô mai, tôm su, sủi cảo, mực xoắn, xx cocktail, hồ lô, viên rau củ, tôm viên, bò viên, đậu bắp"
+                  },
+                  {
+                      "id":  77,
+                      "title":  "Kim chi",
+                      "price_current":  13500,
+                      "price_old":  15000,
+                      "image":  "/assets/product/anvat/76.png",
+                      "status":  "available",
+                      "quantity":  100,
+                      "description":  "Thơm ngon nhà làm, điểm 10 chất lượng"
+                  }
+              ],
+    "ankem":  [
+                {
+                    "id": 344,
+                    "title": "Xúc xích chiên",
+                    "price_current": 10800,
+                    "price_old": 12000,
+                    "image": "/assets/product/ankem/344.png",
+                    "status": "available",
+                    "quantity": 100,
+                    "description": "Thơm lừng, giòn tan! Lớp vỏ ngoài được chiên và nướng vàng ươm"
+                },
+                {
+                    "id": 345,
+                    "title": "Đậu hũ phô mai chiên",
+                    "price_current": 6300,
+                    "price_old": 7000,
+                    "image": "/assets/product/ankem/345.png",
+                    "status": "available",
+                    "quantity": 100,
+                    "description": "Vỏ ngoài giòn tan, bên trong tan chảy. Đậu hũ mềm mịn kết hợp với phô mai béo ngậy"
+                },
+                {
+                    "id": 346,
+                    "title": "Dồi sụn",
+                    "price_current": 18000,
+                    "price_old": 20000,
+                    "image": "/assets/product/ankem/346.png",
+                    "status": "available",
+                    "quantity": 100,
+                    "description": "Vỏ ngoài giòn tan, bên trong là nhân thịt thơm lừng, xen lẫn sụn non giòn rụm"
+                },
+                {
+                    "id": 350,
+                    "title": "Ba chỉ bò xào",
+                    "price_current": 54000,
+                    "price_old": 67500,
+                    "image": "/assets/product/ankem/350.png",
+                    "status": "available",
+                    "quantity": 100,
+                    "description": "Thịt ba chỉ bò mềm tan thấm đẫm gia vị, xào cùng hành tây, rau củ giòn ngọt"
+                },
+                {
+                    "id": 352,
+                    "title": "Ngô chiên",
+                    "price_current": 36000,
+                    "price_old": 45000,
+                    "image": "/assets/product/ankem/352.png",
+                    "status": "available",
+                    "quantity": 100,
+                    "description": "Được chiên vàng ruộm cùng lớp bột giòn tan, phủ bên ngoài là hương thơm lừng của bơ và vị mặn ngọt hài hòa"
+                },
+                {
+                    "id": 355,
+                    "title": "Tóp mỡ",
+                    "price_current": 114000,
+                    "price_old": 142500,
+                    "image": "/assets/product/ankem/355.png",
+                    "status": "available",
+                    "quantity": 100,
+                    "description": "200g Tóp mỡ giòn tan vừa phải, rang cùng nước mắm ớt tỏi đậm đà, mang lại hương vị mặn ngọt, cay the khó cưỡng"
+                },
+                {
+                    "id": 356,
+                    "title": "Lạp Xưởng nướng đá",
+                    "price_current": 14400,
+                    "price_old": 18000,
+                    "image": "/assets/product/ankem/356.png",
+                    "status": "available",
+                    "quantity": 100,
+                    "description": "Lạp xưởng nướng đá nóng hổi, vỏ ngoài giòn dai, bên trong thịt mềm ngọt đậm đà"
+                },
+                {
+                    "id": 360,
+                    "title": "Hồ lô chiên",
+                    "price_current": 9000,
+                    "price_old": 10000,
+                    "image": "/assets/product/ankem/360.png",
+                    "status": "available",
+                    "quantity": 100,
+                    "description": "3 viên hồ lô tròn xinh, được chiên vàng rụm với hương thơm lôi cuốn, mang đến vị ngọt béo của nhân thịt đậm đà"
+                },
+                {
+                    "id": 361,
+                    "title": "Trứng cút",
+                    "price_current": 9000,
+                    "price_old": 10000,
+                    "image": "/assets/product/ankem/361.png",
+                    "status": "available",
+                    "quantity": 100,
+                    "description": "3 viên trứng cút nóng hổi, được chế biến đơn giản nhưng hấp dẫn"
+                },
+                {
+                    "id": 362,
+                    "title": " Mực xoắn chiên",
+                    "price_current": 9000,
+                    "price_old": 10000,
+                    "image": "/assets/product/ankem/362.png",
+                    "status": "available",
+                    "quantity": 100,
+                    "description": "3 viên mực được cắt xoắn điệu nghệ, chiên ngập dầu đến độ vàng rụm"
+                },
+                {
+                    "id": 363,
+                    "title": "Viên phô mai trứng cá",
+                    "price_current": 5400,
+                    "price_old": 6000,
+                    "image": "/assets/product/ankem/363.png",
+                    "status": "available",
+                    "quantity": 100,
+                    "description": "Vỏ ngoài giòn rụm, bên trong là sự hòa quyện hoàn hảo của cá tươi, trứng cá mặn mà, và lớp phô mai tan chảy"
+                },
+                {
+                    "id": 364,
+                    "title": "Viên phô mai trứng muối",
+                    "price_current": 5400,
+                    "price_old": 6000,
+                    "image": "/assets/product/ankem/364.png",
+                    "status": "available",
+                    "quantity": 100,
+                    "description": "Vỏ ngoài giòn rụm, bên trong là sự hòa quyện hoàn hảo của trứng muối và lớp phô mai tan chảy"
+                },
+                {
+                    "id": 365,
+                    "title": " Tôm surimi chiên",
+                    "price_current": 10800,
+                    "price_old": 12000,
+                    "image": "/assets/product/ankem/365.png",
+                    "status": "available",
+                    "quantity": 100,
+                    "description": "3 viên tôm surimi chiên giòn rụm"
+                },
+                {
+                    "id": 366,
+                    "title": "Sủi cảo chiên",
+                    "price_current": 36000,
+                    "price_old": 4000,
+                    "image": "/assets/product/ankem/366.png",
+                    "status": "available",
+                    "quantity": 100,
+                    "description": "Vỏ ngoài giòn ngon,  bên trong nhân thịt đầy đặn, đậm đà"
+                },
+                {
+                    "id": 367,
+                    "title": "Rau củ",
+                    "price_current": 4500,
+                    "price_old": 5000,
+                    "image": "/assets/product/ankem/367.png",
+                    "status": "available",
+                    "quantity": 100,
+                    "description": "Mang đến vị ngọt tự nhiên, giúp bạn không cảm thấy ngán khi thưởng thức đồ ăn vặt với những loại rau củ cơ bản nhưng dinh dưỡng, hợp vị "
+                },
+                {
+                    "id": 368,
+                    "title": "Xúc xích cocktail chiên",
+                    "price_current": 5400,
+                    "price_old": 6000,
+                    "image": "/assets/product/ankem/368.png",
+                    "status": "available",
+                    "quantity": 100,
+                    "description": "Xích cocktail chiên giòn rụm"
+                },
+                {
+                    "id": 369,
+                    "title": "Viên rau củ",
+                    "price_current": 2700,
+                    "price_old": 3000,
+                    "image": "/assets/product/ankem/369.png",
+                    "status": "available",
+                    "quantity": 100,
+                    "description": "Được chiên giòn rụm bên ngoài, mềm ngọt bên trong, mang đến công thức ăn vặt healthy và thú vị"
+                },
+                {
+                    "id": 370,
+                    "title": "Thịt băm",
+                    "price_current": 13500,
+                    "price_old": 15000,
+                    "image": "/assets/product/ankem/370.png",
+                    "status": "available",
+                    "quantity": 100,
+                    "description": "Được tẩm ướp theo công thức đặc biệt với sốt đậm đà, mang đến vị ngon béo ngậy"
+                },
+                {
+                    "id": 371,
+                    "title": "Bò viên",
+                    "price_current": 2700,
+                    "price_old": 3000,
+                    "image": "/assets/product/ankem/371.png",
+                    "status": "available",
+                    "quantity": 100,
+                    "description": "Được chiên giòn rụm bên ngoài, mềm ngọt bên trong"
+                },
+                {
+                    "id": 372,
+                    "title": "Tôm viên",
+                    "price_current": 2700,
+                    "price_old": 3000,
+                    "image": "/assets/product/ankem/372.png",
+                    "status": "available",
+                    "quantity": 100,
+                    "description": "Được chiên giòn rụm bên ngoài, mềm ngọt bên trong"
+                },
+                {
+                    "id": 373,
+                    "title": "Gà xiên que",
+                    "price_current": 10800,
+                    "price_old": 12000,
+                    "image": "/assets/product/ankem/373.png",
+                    "status": "available",
+                    "quantity": 100,
+                    "description": "Thịt gà tươi ngon, được tẩm ướp đậm đà theo công thức bí truyền, sau đó được nướng vàng ruộm, thơm lừng"
+                },
+                {
+                    "id": 374,
+                    "title": "Lạp xưởng",
+                    "price_current": 18000,
+                    "price_old": 20000,
+                    "image": "/assets/product/ankem/374.png",
+                    "status": "available",
+                    "quantity": 100,
+                    "description": "Từng miếng lạp xưởng được chiên, nướng khéo léo, béo ngậy vừa phải, với công thức hương vị mặn ngọt hài hòa"
+                },
+                {
+                    "id": 377,
+                    "title": "Kim chi",
+                    "price_current": 13500,
+                    "price_old": 15000,
+                    "image": "/assets/product/ankem/377.png",
+                    "status": "available",
+                    "quantity": 100,
+                    "description": "Thơm ngon nhà làm, điểm 10 chất lượng"
+                }
+                ],
+    "douong":  [
+                   {
+                       "id":  120,
+                       "title":  "Coca",
+                       "price_current":  13500,
+                       "price_old":  15000,
+                       "image":  "/assets/product/douong/120.png",
+                       "status":  "available",
+                       "quantity":  100,
+                       "description":  "Vị gas mát lạnh, ngọt ngào vừa phải, hoàn hảo để giải nhiệt"
+                   },
+                   {
+                       "id":  121,
+                       "title":  "Soda dâu",
+                       "price_current":  18000,
+                       "price_old":  20000,
+                       "image":  "/assets/product/douong/121.png",
+                       "status":  "available",
+                       "quantity":  100,
+                       "description":  "Hương vị dâu tây tươi mát và quyến rũ"
+                   },
+                   {
+                       "id":  122,
+                       "title":  "Trà đào",
+                       "price_current":  18000,
+                       "price_old":  20000,
+                       "image":  "/assets/product/douong/122.png",
+                       "status":  "available",
+                       "quantity":  100,
+                       "description":  "Trà đào thơm ngon, đậm vị đào"
+                   },
+                   {
+                       "id":  123,
+                       "title":  "Trà sữa thái đỏ",
+                       "price_current":  18000,
+                       "price_old":  20000,
+                       "image":  "/assets/product/douong/123.png",
+                       "status":  "available",
+                       "quantity":  100,
+                       "description":  "Trà thái đỏ thơm ngon, ngọt ngào, mát lạnh với đá"
+                   },
+                   {
+                       "id":  124,
+                       "title":  "Trà quất lắc sữa",
+                       "price_current":  18000,
+                       "price_old":  20000,
+                       "image":  "/assets/product/douong/124.png",
+                       "status":  "available",
+                       "quantity":  100,
+                       "description":  "Trà quất lắc sữa – Chua thanh quyện béo, lắc một ngụm là mê!"
+                   },
+                   {
+                       "id":  125,
+                       "title":  "Nước lọc",
+                       "price_current":  12000,
+                       "price_old":  15000,
+                       "image":  "/assets/product/douong/125.png",
+                       "status":  "available",
+                       "quantity":  100,
+                       "description":  "Nước tinh khiết đóng chai"
+                   },
+                   {
+                       "id":  126,
+                       "title":  "Sting vàng",
+                       "price_current":  12000,
+                       "price_old":  15000,
+                       "image":  "/assets/product/douong/126.png",
+                       "status":  "available",
+                       "quantity":  100,
+                       "description":  "Nước tăng lực Sting vàng sảng khoái"
+                   },
+                   {
+                       "id":  127,
+                       "title":  "Warrior tím",
+                       "price_current":  18000,
+                       "price_old":  20000,
+                       "image":  "/assets/product/douong/127.png",
+                       "status":  "available",
+                       "quantity":  100,
+                       "description":  "Nước tăng lực Warrior hương nho"
+                   },
+                   {
+                       "id":  128,
+                       "title":  "Soda chanh",
+                       "price_current":  18000,
+                       "price_old":  20000,
+                       "image":  "/assets/product/douong/128.png",
+                       "status":  "available",
+                       "quantity":  100,
+                       "description":  "Vị chua dịu của chanh tươi, hòa quyện cùng soda mát lạnh và chút ngọt thanh "
+                   },
+                   {
+                       "id":  129,
+                       "title":  "Soda bạc hà",
+                       "price_current":  18000,
+                       "price_old":  20000,
+                       "image":  "/assets/product/douong/129.png",
+                       "status":  "available",
+                       "quantity":  100,
+                       "description":  "Hương thơm the mát đặc trưng của lá bạc hà tươi, lan tỏa vị giác"
+                   },
+                   {
+                       "id":  130,
+                       "title":  "Soda táo xanh",
+                       "price_current":  18000,
+                       "price_old":  20000,
+                       "image":  "/assets/product/douong/130.png",
+                       "status":  "available",
+                       "quantity":  100,
+                       "description":  "Nước soda táo xanh mát lạnh, chua ngọt"
+                   },
+                   {
+                       "id":  131,
+                       "title":  "Trà thái xanh",
+                       "price_current":  18000,
+                       "price_old":  20000,
+                       "image":  "/assets/product/douong/131.png",
+                       "status":  "available",
+                       "quantity":  100,
+                       "description":  "Trà thái mát lạnh, thơm ngon từ trà xanh, sữa đặc và đá"
+                   },
+                   {
+                       "id":  132,
+                       "title":  "Trà chanh",
+                       "price_current":  18000,
+                       "price_old":  20000,
+                       "image":  "/assets/product/douong/132.png",
+                       "status":  "available",
+                       "quantity":  100,
+                       "description":  "Trà chanh mát lạnh với vị chua dịu"
+                   },
+                   {
+                       "id":  133,
+                       "title":  "Trà Thái Chanh Kohyam",
+                       "price_current":  18000,
+                       "price_old":  20000,
+                       "image":  "/assets/product/douong/133.png",
+                       "status":  "available",
+                       "quantity":  100,
+                       "description":  "Sự hòa quyện độc đáo giữa hương thảo mộc thơm lừng của trà Thái, vị chua thanh và chút ngọt dịu"
+                   },
+                   {
+                       "id":  134,
+                       "title":  "Bò húc thái",
+                       "price_current":  12000,
+                       "price_old":  15000,
+                       "image":  "/assets/product/douong/134.png",
+                       "status":  "available",
+                       "quantity":  100,
+                       "description":  "Nạp năng lượng tức thì. Vị ngọt đậm đà, đặc trưng chuẩn Thái Lan"
+                   },
+                   {
+                       "id":  135,
+                       "title":  "Sting đỏ",
+                       "price_current":  12000,
+                       "price_old":  15000,
+                       "image":  "/assets/product/douong/135.png",
+                       "status":  "available",
+                       "quantity":  100,
+                       "description":  "Vị ngọt gas mạnh mẽ, màu đỏ rực rỡ, là công thức tăng lực tức thì"
+                   },
+                   {
+                       "id":  136,
+                       "title":  "Fanta",
+                       "price_current":  12000,
+                       "price_old":  15000,
+                       "image":  "/assets/product/douong/136.png",
+                       "status":  "available",
+                       "quantity":  100,
+                       "description":  "Vị gas nhẹ nhàng, ngọt ngào với đủ hương vị cam và xá xị"
+                   },
+                   {
+                       "id":  137,
+                       "title":  "Spite",
+                       "price_current":  12000,
+                       "price_old":  15000,
+                       "image":  "/assets/product/douong/137.png",
+                       "status":  "available",
+                       "quantity":  100,
+                       "description":  "Nước giải khát chanh tự nhiên, sảng khoái, ngọt nhẹ"
+                   },
+                   {
+                       "id":  138,
+                       "title":  "Pepsi",
+                       "price_current":  12000,
+                       "price_old":  15000,
+                       "image":  "/assets/product/douong/138.png",
+                       "status":  "available",
+                       "quantity":  100,
+                       "description":  "Nước ngọt có ga, vị ngọt cân bằng, sảng khoái tức thì"
+                   },
+                   {
+                       "id":  139,
+                       "title":  "Trà quất",
+                       "price_current":  18000,
+                       "price_old":  20000,
+                       "image":  "/assets/product/douong/139.png",
+                       "status":  "available",
+                       "quantity":  100,
+                       "description":  "Trà quất tươi mát, hương thơm ngọt ngào"
+                   }
+               ]
+}

@@ -1,0 +1,335 @@
+/* Section Title */
+.section_product_sale {
+  padding: 50px 0;
+  background-color: var(--white-color);
+}
+
+.container {
+  max-width: 1200px;
+  margin: 0 auto;
+  padding: 0 20px;
+}
+
+/* --- Bestseller Header (Cập nhật từ detail style) --- */
+.bestseller-header {
+  text-align: center;
+  margin-bottom: 40px;
+}
+
+/* Giữ backward compatibility */
+.bestseller-header h2 {
+  font-size: 42px;
+  font-weight: 900;
+  color: #3a4249;
+  margin-bottom: 15px;
+  text-transform: uppercase;
+  letter-spacing: 1px;
+  margin: 0;
+}
+
+.bestseller-header p {
+  font-size: 16px;
+  color: var(--text-color-muted);
+  max-width: 600px;
+  margin: 0 auto;
+  line-height: 1.6;
+}
+
+/* Thêm style bs-header-container từ detail */
+.bs-header-container {
+  text-align: center;
+  margin-bottom: 40px;
+}
+
+.bs-subtitle {
+  font-size: 18px;
+  color: #333;
+  margin-bottom: 5px;
+  font-family: "Roboto", sans-serif;
+  font-style: italic;
+}
+
+.bs-main-title {
+  font-size: 28px;
+  font-weight: 700;
+  color: var(--red-dark);
+  margin: 0;
+}
+
+.page-title {
+  font-size: 20px;
+  font-weight: 700;
+  color: var(--red-primary);
+  margin: 0 0 15px 0;
+  text-transform: uppercase;
+}
+
+.bs-divider {
+  margin-top: 10px;
+  color: #e0e0e0;
+  font-size: 10px;
+  letter-spacing: 5px;
+}
+
+/* Legacy styles (for backward compatibility) */
+.section_title_base {
+  text-align: center;
+  margin-top: 35px;
+  margin-bottom: 40px;
+}
+
+.section_title_base img:first-child {
+  margin-bottom: 15px;
+}
+
+.section-title-heading {
+  margin: 15px 0;
+}
+
+.section-title-heading a {
+  text-decoration: none;
+  color: var(--text-color-dark);
+  font-size: 18px;
+  line-height: 1.6;
+}
+
+.section-title-main {
+  display: block;
+  font-size: 28px;
+  font-weight: bold;
+  color: var(--secondary-color);
+  margin-top: 5px;
+}
+
+/* --- BEST SELLER CARD STYLES (từ detail) --- */
+.bs-wrapper-container {
+  position: relative;
+  width: 100%;
+}
+
+.swiper_product_sale {
+  width: 100%;
+  padding: 10px 5px 30px 5px !important;
+}
+
+.bs-card {
+  background: #fff;
+  border: 1px solid #fff;
+  border-radius: 8px;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  transition: all 0.3s ease;
+  height: auto;
+  padding-bottom: 20px;
+}
+
+.bs-card:hover {
+  transform: translateY(-5px);
+  box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+  border: 2px solid var(--red-primary);
+}
+
+.bs-img-wrapper {
+  background-color: #fff5e1;
+  padding: 15px;
+  aspect-ratio: 1/1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 5px;
+  margin-bottom: 10px;
+}
+
+.bs-img-wrapper img {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  transition: transform 0.5s;
+  mix-blend-mode: multiply;
+}
+
+.bs-card:hover .bs-img-wrapper img {
+  transform: scale(1.05);
+}
+
+.bs-content {
+  text-align: center;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 5px;
+}
+
+.bs-name {
+  font-size: 14px;
+  font-weight: 700;
+  color: #333;
+  margin: 0;
+  line-height: 1.3;
+  height: 36px;
+  overflow: hidden;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  text-transform: uppercase;
+}
+
+.bs-price-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 14px;
+  margin-bottom: 10px;
+}
+
+.price-current {
+  color: var(--red-primary);
+  font-weight: 700;
+  font-size: 16px;
+}
+
+.price-old {
+  font-size: 12px;
+  color: #999;
+  text-decoration: line-through;
+}
+
+.btn-pill-outline {
+  display: inline-block;
+  padding: 8px 20px;
+  border-radius: var(--border-radius-large);
+  color: #fff;
+  font-size: 11px;
+  font-weight: 700;
+  text-transform: uppercase;
+  background: linear-gradient(135deg, #ff6b35 0%, #df2626 100%);
+  transition: all 0.3s ease;
+  text-decoration: none;
+  cursor: pointer;
+}
+
+.btn-pill-outline:hover {
+  background: linear-gradient(135deg, #ff6b35 20%, #df2626 100%);
+  color: #fff;
+}
+
+/* Navigation Buttons (từ detail) */
+.bs-button-next,
+.bs-button-prev {
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  background-color: #ffb195;
+  color: #fff;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  position: absolute;
+  top: 40%;
+  z-index: 20;
+  cursor: pointer;
+  box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+  transition: 0.3s;
+}
+
+.bs-button-next:hover,
+.bs-button-prev:hover {
+  background-color: #e85d2a;
+  color: #fff;
+  border-color: #e85d2a;
+}
+
+.bs-button-prev {
+  left: 0px;
+}
+
+.bs-button-next {
+  right: 0px;
+}
+
+/* Legacy product card (DEPRECATED) */
+.item_product_main {
+  background: var(--white-color);
+  border-radius: var(--border-radius-medium);
+  overflow: hidden;
+  box-shadow: var(--shadow-small);
+  transition: transform var(--transition-normal) ease, box-shadow var(--transition-normal) ease, border 0.3s ease;
+  margin-bottom: 30px;
+  margin-top: 10px;
+  border: 2px solid transparent;
+}
+
+.item_product_main:hover {
+  transform: translateY(-5px);
+  box-shadow: var(--shadow-large);
+  border: 2px solid var(--secondary-color);
+}
+
+.product-image {
+  width: 100%;
+  height: 280px;
+  object-fit: cover;
+}
+
+.product-info {
+  padding: 20px;
+  text-align: center;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+}
+
+.product-title {
+  font-size: 16px;
+  font-weight: var(--font-weight-semibold);
+  color: var(--text-color-dark);
+  margin-bottom: 5px;
+  min-height: 48px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  line-height: 1.4;
+}
+
+.product-price {
+  margin-bottom: 15px;
+}
+
+.product-button-wrapper {
+  display: flex;
+  justify-content: center;
+  padding: 0 20px 20px;
+}
+
+.product-button {
+  display: inline-block;
+  padding: 10px 30px;
+  border: 2px solid var(--secondary-color);
+  color: var(--secondary-color);
+  background: var(--white-color);
+  border-radius: var(--border-radius-large);
+  font-weight: var(--font-weight-semibold);
+  text-transform: uppercase;
+  font-size: 13px;
+  cursor: pointer;
+  transition: all var(--transition-normal) ease;
+  text-decoration: none;
+}
+
+.product-button:hover {
+  background: var(--secondary-color);
+  color: var(--white-color);
+}
+
+.product-button.sold-out {
+  border-color: #999;
+  color: #999;
+}
+
