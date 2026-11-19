@@ -1,0 +1,43 @@
+@startuml tuantu-dang-nhap-google
+skinparam defaultFontName "Times New Roman"
+skinparam sequenceMessageAlign center
+autonumber
+
+actor "Khách hàng" as U
+participant "Trình duyệt" as B
+participant "AuthController" as C
+participant "GoogleOAuthService" as G
+participant "AuthService" as S
+participant "UserRepository" as R
+database "CSDL" as DB
+participant "Google" as GG
+
+U -> B : Bấm "Đăng nhập với Google"
+B -> C : GET /dang-nhap/google
+C -> G : authorizationUrl()
+G -> G : Sinh state ngẫu nhiên,\nlưu vào phiên
+C --> B : Chuyển hướng sang Google (kèm state)
+B -> GG : Trang chọn tài khoản
+U -> GG : Chọn tài khoản, đồng ý
+GG --> B : Chuyển hướng về /dang-nhap/google/callback\n(kèm code, state)
+B -> C : GET /dang-nhap/google/callback
+C -> G : fetchProfile(code, state)
+G -> G : So khớp state với phiên
+G -> GG : Đổi code lấy id_token (HTTPS)
+GG --> G : id_token
+G -> G : Kiểm tra nơi cấp, nơi nhận,\nhạn dùng, email đã xác minh
+G --> C : Thông tin người dùng
+C -> S : loginWithGoogle(profile)
+S -> R : findByIdentity('google', sub)
+R -> DB : SELECT
+DB --> R
+alt Chưa liên kết
+  S -> R : findByEmail(email)
+  alt Chưa có tài khoản
+    S -> R : create(...)
+  end
+  S -> R : linkIdentity(...)
+end
+S -> S : Đổi mã phiên,\nlưu người dùng vào phiên
+C --> B : Chuyển hướng về trang trước đó
+@enduml

@@ -24,7 +24,7 @@
           <div class="swiper swiper_product_sale">
             <div class="swiper-wrapper">
               <?php foreach ($bestSellers as $p): ?>
-                <?php $link = '/page/category/detail/detail.htm?id=' . $p->id; ?>
+                <?php $link = $p->url(); ?>
                 <div class="swiper-slide bs-card">
                   <div class="bs-img-wrapper">
                     <a href="<?= e($link) ?>" style="text-decoration: none; color: inherit; width: 100%; height: 100%; display: flex; align-items: center; justify-content: center;">

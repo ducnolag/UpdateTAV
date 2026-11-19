@@ -80,7 +80,7 @@ function proBotLogic(v) {
                         <div class="bot-prod-info">
                             <b>${p.title}</b>
                             <span>${p.price_current.toLocaleString('vi-VN')}đ</span>
-                            <a href="/page/category/detail/detail.htm?id=${p.id}" class="bot-prod-btn">Chi tiết ngay →</a>
+                            <a href="/san-pham/${encodeURIComponent(p.slug)}" class="bot-prod-btn">Chi tiết ngay →</a>
                         </div>
                     </div>
                 `;

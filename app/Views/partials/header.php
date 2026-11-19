@@ -59,13 +59,16 @@
               <a href="/page/about/about.html" class="nav-link">Giới thiệu</a>
             </li>
             <li class="nav-item has-mega">
-              <a href="/page/category/product/product.htm" class="nav-link">
+              <a href="/san-pham" class="nav-link">
                 Sản phẩm
                 <i class="fas fa-chevron-down"></i>
               </a>
               <div class="mega-menu">
+                <!-- Danh mục lấy từ CSDL; header có ở mọi trang nên tự gọi service thay vì bắt từng controller truyền vào -->
                 <div class="mega-grid" id="megaCategory">
-                  <!-- Danh mục sẽ được tải động từ product.json -->
+                  <?php foreach ((new \App\Services\CatalogService())->categories() as $megaCategory): ?>
+                    <a href="<?= e($megaCategory->url()) ?>" class="mega-category-link"><?= e($megaCategory->name) ?></a>
+                  <?php endforeach ?>
                 </div>
               </div>
             </li>
@@ -87,12 +90,14 @@
         <!-- Header Actions -->
         <div class="header-actions">
           <!-- Search -->
-          <form action="/page/category/product/product.htm" method="get" class="search-box" onsubmit="return handleSearch(event)">
+          <form action="/san-pham" method="get" class="search-box">
             <input
               type="text"
-              name="query"
+              name="q"
               class="search-input"
               placeholder="Tìm kiếm sản phẩm..."
+              maxlength="100"
+              required
             />
             <button type="submit" class="search-btn">
               <i class="fas fa-search"></i>
@@ -100,8 +105,9 @@
           </form>
 
           <!-- Cart -->
-          <a href="/page/cart/cart.htm" class="cart-btn">
-            <p class="cart-count">0</p>
+          <!-- Số món do PHP in sẵn (lưu trong session); JS cập nhật qua App.setCartCount() khi giỏ thay đổi -->
+          <a href="/gio-hang" class="cart-btn" aria-label="Giỏ hàng">
+            <p class="cart-count"><?= e((new \App\Services\CartService())->count()) ?></p>
             <i class="fas fa-shopping-cart"></i>
           </a>
 
@@ -115,8 +121,8 @@
 
     <!-- MOBILE SEARCH -->
     <div class="mobile-search-bar">
-      <form action="/page/category/product/product.htm" method="get" onsubmit="return handleSearch(event)">
-        <input type="text" name="query" placeholder="Tìm kiếm sản phẩm..." />
+      <form action="/san-pham" method="get">
+        <input type="text" name="q" placeholder="Tìm kiếm sản phẩm..." maxlength="100" required />
         <button type="submit"><i class="fas fa-search"></i></button>
       </form>
     </div>
@@ -138,7 +144,7 @@
           <a href="/page/about/about.html">Giới thiệu</a>
         </li>
         <li class="mobile-nav-item">
-          <a href="/page/category/product/product.htm">Sản phẩm</a>
+          <a href="/san-pham">Sản phẩm</a>
         </li>
         <li class="mobile-nav-item">
           <a href="/page/promotion/promotion.html">Khuyến mãi</a>

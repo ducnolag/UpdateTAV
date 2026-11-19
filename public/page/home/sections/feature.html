@@ -20,49 +20,49 @@
 
       <div class="menu-item">
         <div class="menu-img-wrap">
-          <a href="/page/category/product/product.htm?category=micay">
+          <a href="/san-pham/danh-muc/micay">
             <img src="https://images.unsplash.com/photo-1569718212165-3a8278d5f624?w=500" alt="Mỳ Cay">
           </a>
         </div>
         <div class="menu-info">
           <h3>Mỳ Cay</h3>
-          <a href="/page/category/product/product.htm?category=micay" class="btn-order">Đặt Hàng</a>
+          <a href="/san-pham/danh-muc/micay" class="btn-order">Đặt Hàng</a>
         </div>
       </div>
 
       <div class="menu-item">
         <div class="menu-img-wrap">
-          <a href="/page/category/product/product.htm?category=mitron">
+          <a href="/san-pham/danh-muc/mitron">
             <img src="https://images.unsplash.com/photo-1585032226651-759b368d7246?w=500" alt="Mỳ Trộn">
           </a>
         </div>
         <div class="menu-info">
           <h3>Mỳ Trộn</h3>
-          <a href="/page/category/product/product.htm?category=mitron" class="btn-order">Đặt Hàng</a>
+          <a href="/san-pham/danh-muc/mitron" class="btn-order">Đặt Hàng</a>
         </div>
       </div>
 
       <div class="menu-item">
         <div class="menu-img-wrap">
-          <a href="/page/category/product/product.htm?category=anvat">
+          <a href="/san-pham/danh-muc/anvat">
             <img src="https://images.unsplash.com/photo-1601050690597-df0568f70950?w=500" alt="Ăn Vặt">
           </a>
         </div>
         <div class="menu-info">
           <h3>Ăn Vặt</h3>
-          <a href="/page/category/product/product.htm?category=anvat" class="btn-order">Đặt Hàng</a>
+          <a href="/san-pham/danh-muc/anvat" class="btn-order">Đặt Hàng</a>
         </div>
       </div>
 
       <div class="menu-item">
         <div class="menu-img-wrap">
-          <a href="/page/category/product/product.htm?category=douong">
+          <a href="/san-pham/danh-muc/douong">
             <img src="https://images.unsplash.com/photo-1546173159-315724a31696?w=500" alt="Đồ Uống">
           </a>
         </div>
         <div class="menu-info">
           <h3>Đồ Uống</h3>
-          <a href="/page/category/product/product.htm?category=douong" class="btn-order">Đặt Hàng</a>
+          <a href="/san-pham/danh-muc/douong" class="btn-order">Đặt Hàng</a>
         </div>
       </div>
 

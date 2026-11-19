@@ -1,0 +1,33 @@
+@startuml hoatdong-dang-ky
+skinparam defaultFontName "Times New Roman"
+|Khách hàng|
+start
+:Nhập họ tên, email,\nsố điện thoại, mật khẩu;
+|Hệ thống|
+:Kiểm tra dữ liệu;
+if (Hợp lệ?) then (không)
+  :Báo lỗi, giữ lại dữ liệu đã nhập;
+  stop
+else (có)
+endif
+if (Email đã có tài khoản\nđã xác thực?) then (có)
+  :Báo "Email đã được đăng ký";
+  stop
+else (không)
+endif
+:Tạo tài khoản chưa xác thực\n(mật khẩu đã băm);
+:Sinh mã OTP 6 số, lưu bản băm,\nhạn dùng 10 phút;
+:Gửi mã qua email;
+|Khách hàng|
+repeat
+  :Nhập mã OTP;
+  |Hệ thống|
+  :So khớp mã;
+  backward :Báo lỗi, tăng số lần sai;
+repeat while (Mã đúng?) is (sai, còn lượt) not (đúng)
+:Đánh dấu mã đã dùng,\nemail đã xác thực;
+:Tạo phiên đăng nhập;
+|Khách hàng|
+:Vào trang chủ ở trạng thái đã đăng nhập;
+stop
+@enduml

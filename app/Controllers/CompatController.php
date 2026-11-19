@@ -23,6 +23,7 @@ class CompatController extends Controller
         foreach ((new ProductRepository())->allWithOptionsForLegacyJson() as $p) {
             $item = [
                 'id'            => (int) $p['id'],
+                'slug'          => $p['slug'],   // để trang tĩnh cũ dẫn được tới /san-pham/{slug}
                 'title'         => $p['name'],
                 'price_current' => (int) $p['price'],
                 'price_old'     => (int) ($p['price_old'] ?? $p['price']),

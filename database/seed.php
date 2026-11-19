@@ -44,10 +44,10 @@ foreach ($data as $slug => $items) {
                                    status, sold_count, rating_avg, rating_count)
              VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)',
             [
-                $p['id'], $categoryId, $p['title'], slugify($p['title']) . '-' . $p['id'],
+                $p['id'], $categoryId, trim($p['title']), slugify($p['title']) . '-' . $p['id'],
                 $p['description'] ?? '', $p['price_current'], $p['price_old'] ?? null, $p['image'],
                 ($p['status'] ?? 'available') === 'available' ? 'available' : 'sold_out',
-                $p['sold'] ?? 0, $p['rating'] ?? 0, isset($p['rating']) ? 1 : 0,
+                $p['sold'] ?? 0, 0, 0,   // điểm đánh giá chỉ sinh từ đánh giá thật trong bảng reviews
             ]
         );
         foreach ($p['options'] ?? [] as $opt) {

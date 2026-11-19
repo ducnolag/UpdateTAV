@@ -1,0 +1,66 @@
+@startuml usecase-tong-quat
+!pragma layout smetana
+left to right direction
+skinparam packageStyle rectangle
+skinparam defaultFontName "Times New Roman"
+skinparam usecase {
+  BackgroundColor White
+  BorderColor Black
+}
+
+actor "Khách vãng lai" as Guest
+actor "Thành viên" as Member
+actor "Nhân viên" as Staff
+actor "Chủ cửa hàng" as Owner
+actor "Google" as Google
+actor "Dịch vụ báo\ngiao dịch ngân hàng" as Bank
+actor "Máy chủ thư" as Mail
+
+Member -|> Guest
+Owner -|> Staff
+
+rectangle "Hệ thống Tiệm Ăn Vặt" {
+  usecase "Xem thực đơn,\nkhuyến mãi, tin tức" as U1
+  usecase "Tìm kiếm sản phẩm" as U2
+  usecase "Quản lý giỏ hàng" as U3
+  usecase "Đăng ký" as U4
+  usecase "Đăng nhập" as U5
+  usecase "Đặt hàng" as U6
+  usecase "Thanh toán" as U7
+  usecase "Theo dõi, huỷ đơn" as U8
+  usecase "Đánh giá món đã mua" as U9
+  usecase "Xem điểm, đổi điểm" as U10
+  usecase "Xử lý đơn hàng" as U11
+  usecase "Bán tại quầy" as U12
+  usecase "Nhập hàng, kiểm kho" as U13
+  usecase "Quản lý sản phẩm,\nkhuyến mãi, nội dung" as U14
+  usecase "Quản lý nhân viên,\ncấu hình" as U15
+  usecase "Nhập tổng kết sàn" as U16
+  usecase "Xem thống kê" as U17
+}
+
+Guest --> U1
+Guest --> U2
+Guest --> U3
+Guest --> U4
+Member --> U5
+Member --> U6
+Member --> U8
+Member --> U9
+Member --> U10
+U6 ..> U7 : <<include>>
+U6 ..> U5 : <<include>>
+
+Staff --> U11
+Staff --> U12
+Staff --> U13
+Owner --> U14
+Owner --> U15
+Owner --> U16
+Owner --> U17
+
+U5 --> Google
+U7 --> Bank
+U4 --> Mail
+U5 --> Mail
+@enduml

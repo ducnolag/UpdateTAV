@@ -105,73 +105,15 @@ document.addEventListener("htmlIncluded", function () {
   });
 
   // ============================================================
-  // 5. MEGA MENU (TẢI TỪ JSON)
+  // 5. MEGA MENU
   // ============================================================
-  // Hàm tải dữ liệu megamenu từ file JSON và hiển thị
-  async function loadMegaMenu() {
-    try {
-      const response = await fetch('/data/product.json');
-      const data = await response.json();// Lấy dữ liệu JSON
-      const megaCategory = document.getElementById('megaCategory');
-      
-      if (!megaCategory) return;
-      
-      megaCategory.innerHTML = '';
-      
-      const categories = {
-        'micay': 'Mì Cay',
-        'mitron': 'Mì Trộn',
-        'anvat': 'Ăn Vặt',
-        'ankem': 'Ăn Kèm',
-        'douong': 'Đồ Uống',
-        'combo': 'Combo'
-      };
-      // Duyệt qua các danh mục và tạo liên kết nếu có dữ liệu
-      for (const [key, label] of Object.entries(categories)) {
-        if (data[key]) {
-          // Tạo link cho danh mục
-          const categoryLink = document.createElement('a');
-          categoryLink.href = `/page/category/product/product.htm?category=${key}`;
-          categoryLink.className = 'mega-category-link';// Thêm class để dễ dàng tùy chỉnh CSS
-          categoryLink.textContent = label;
-          
-          megaCategory.appendChild(categoryLink);// Thêm vào megamenu
-        }
-      }
-    } catch (error) {
-      console.error('Lỗi khi tải megamenu:', error);
-    }
-  }
-  
-  loadMegaMenu();
+  // Danh mục trong mega menu do PHP in sẵn từ CSDL (app/Views/partials/header.php); JS không tải nữa.
 
   // ============================================================
   // 6. GIỎ HÀNG (CART COUNT)
   // ============================================================
-  // Hàm cập nhật số lượng món trong giỏ hàng hiển thị trên header
-  window.updateCartCount = function() {
-    const cart = JSON.parse(localStorage.getItem('cart') || '[]');
-    const totalItems = cart.reduce((sum, item) => sum + item.quantity, 0);// Tính tổng số lượng món
-    const cartCountElement = document.querySelector('.cart-count');
-    if (cartCountElement) {
-      cartCountElement.textContent = totalItems;
-    }
-  };
-
-  // Cập nhật ngay khi load
-  window.updateCartCount();
-
-  // Lắng nghe thay đổi từ tab khác
-  window.addEventListener('storage', function(e) {
-    if (e.key === 'cart') {
-      window.updateCartCount();// Cập nhật số lượng món khi có thay đổi giỏ hàng
-    }
-  });
-
-  // Lắng nghe Custom Event từ cùng tab (khi bấm Add to cart)
-  window.addEventListener('cartUpdated', function() {
-    window.updateCartCount();
-  });
+  // Giỏ hàng nằm trên server: số món trong .cart-count do PHP in sẵn trong header.
+  // Khi giỏ thay đổi, trang gọi App.setCartCount(n) (public/js/app.js) với con số server trả về.
   // ============================================================
   // ============================================================
   // 7. HIGHLIGHT ACTIVE MENU
@@ -179,13 +121,14 @@ document.addEventListener("htmlIncluded", function () {
   // Hàm highlight menu hiện tại dựa trên URL
   function highlightActiveMenu() {
     const currentPath = window.location.pathname;// Lấy đường dẫn hiện tại
-    const navItems = document.querySelectorAll('.nav-item');// Lấy tất cả các mục menu
+    // Chỉ lấy mục của menu chính: trang sản phẩm cũng có .nav-item riêng (thanh danh mục trên điện thoại)
+    const navItems = document.querySelectorAll('.nav-menu .nav-item');
     
     // Xóa active từ tất cả items
     navItems.forEach(el => el.classList.remove('active'));
     
     // Không highlight menu nếu đang ở trang cart
-    if (currentPath.includes('/page/cart/')) {
+    if (currentPath.startsWith('/gio-hang')) {
       return;
     }
     // Duyệt qua từng mục để kiểm tra và gán class active
@@ -204,9 +147,9 @@ document.addEventListener("htmlIncluded", function () {
             (normalizedHref === '/index.htm' || normalizedHref === '/')) {
           isActive = true;
         }
-        // Trang sản phẩm (bao gồm cả detail pages)
-        else if ((normalizedPath.includes('/page/category/') || normalizedPath.includes('/page/checkout/')) && 
-                 normalizedHref.includes('product')) {
+        // Trang sản phẩm (danh sách, danh mục và chi tiết) và trang thanh toán cũ
+        else if ((normalizedPath.startsWith('/san-pham') || normalizedPath.includes('/page/checkout/')) &&
+                 normalizedHref.startsWith('/san-pham')) {
           isActive = true;
         }
         // Trang khuyến mãi
@@ -250,15 +193,4 @@ document.addEventListener("htmlIncluded", function () {
   window.addEventListener('popstate', highlightActiveMenu);
 });
 
-// ============================================================
-// 8. TÌM KIẾM (GLOBAL FUNCTION)
-// ============================================================
-// Hàm xử lý tìm kiếm từ form header
-function handleSearch(event) {
-  event.preventDefault(); // Chặn reload form mặc định
-  const query = event.target.querySelector('input[name="query"]').value.trim();// Lấy giá trị tìm kiếm
-  if (query) {
-    window.location.href = '/page/category/product/product.htm?query=' + encodeURIComponent(query);// Chuyển đến trang kết quả tìm kiếm
-  }
-  return false;
-}
+// Ô tìm kiếm ở header là form GET /san-pham?q=... thông thường, không cần JS xử lý.

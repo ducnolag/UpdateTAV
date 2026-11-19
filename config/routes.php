@@ -33,6 +33,21 @@ $router->get('/tai-khoan',           [AccountController::class, 'index'],       
 $router->post('/tai-khoan/ho-so',    [AccountController::class, 'updateProfile'],  [AuthMiddleware::class]);
 $router->post('/tai-khoan/mat-khau', [AccountController::class, 'changePassword'], [AuthMiddleware::class]);
 
+// ----- Sản phẩm -----
+// Router khớp theo thứ tự khai báo: /san-pham/danh-muc/{slug} phải đứng trước /san-pham/{slug}
+$router->get('/san-pham',                 [\App\Controllers\ProductController::class, 'index']);
+$router->get('/san-pham/danh-muc/{slug}', [\App\Controllers\ProductController::class, 'category']);
+$router->get('/san-pham/{slug}',          [\App\Controllers\ProductController::class, 'show']);
+// ----- Hết sản phẩm -----
+
+// ----- Giỏ hàng -----
+$router->get('/gio-hang',           [\App\Controllers\CartController::class, 'index']);
+$router->post('/gio-hang/them',     [\App\Controllers\CartController::class, 'add']);
+$router->post('/gio-hang/cap-nhat', [\App\Controllers\CartController::class, 'update']);
+$router->post('/gio-hang/xoa',      [\App\Controllers\CartController::class, 'remove']);
+$router->post('/gio-hang/xoa-het',  [\App\Controllers\CartController::class, 'clear']);
+// ----- Hết giỏ hàng -----
+
 // ----- Tương thích TẠM THỜI với các trang tĩnh cũ, xoá khi chuyển đổi xong -----
 $router->get('/index.htm', [HomeController::class, 'index']);
 $router->get('/data/product.json', [CompatController::class, 'productJson']);

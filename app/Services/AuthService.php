@@ -105,7 +105,7 @@ class AuthService
         if (password_needs_rehash($user->passwordHash, PASSWORD_DEFAULT)) {
             $this->users->updatePassword($user->id, password_hash($password, PASSWORD_DEFAULT));
         }
-        Auth::login($user->id, $user->role);
+        $this->completeLogin($user);
         return 'ok';
     }
 
@@ -156,7 +156,7 @@ class AuthService
         }
         $this->users->markEmailVerified($user->id);
         $this->tokens->clearFailedLogins($email);
-        Auth::login($user->id, $user->role);
+        $this->completeLogin($user);
     }
 
     // ------------------------------------------------------------------
@@ -188,7 +188,7 @@ class AuthService
             throw new ValidationException('Tài khoản đã bị khoá. Vui lòng liên hệ cửa hàng.');
         }
         $this->users->setAvatarIfEmpty($user->id, $profile['picture']);
-        Auth::login($user->id, $user->role);
+        $this->completeLogin($user);
     }
 
     // ------------------------------------------------------------------
@@ -266,6 +266,13 @@ class AuthService
     }
 
     // ------------------------------------------------------------------
+
+    /** Điểm chung của cả ba cách đăng nhập: ghi nhận phiên rồi gộp giỏ hàng lúc còn là khách vào giỏ của thành viên. */
+    private function completeLogin(User $user): void
+    {
+        Auth::login($user->id, $user->role);
+        (new CartService())->mergeGuestCartIntoUser($user->id);
+    }
 
     private function normalizeEmail(string $email): string
     {

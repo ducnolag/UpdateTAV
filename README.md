@@ -33,6 +33,6 @@ dùng lệnh ở bước 5, hoặc trỏ DocumentRoot của Apache vào thư m�
 
 ## Trạng thái chuyển đổi
 
-Trang chủ đã chạy bằng PHP và lấy dữ liệu từ CSDL. Các trang còn lại trong `public/page/` vẫn là
-bản tĩnh cũ, đọc dữ liệu qua `/data/product.json` (do `CompatController` sinh từ CSDL) và sẽ được
-chuyển dần sang PHP.
+Đã chạy bằng PHP và CSDL: trang chủ, tài khoản (đăng ký, đăng nhập mật khẩu / Google / mã OTP, quên mật khẩu),
+danh sách và chi tiết sản phẩm, giỏ hàng. Các trang còn lại trong `public/page/` vẫn là bản tĩnh cũ và sẽ được
+chuyển dần; chúng đọc dữ liệu qua `/data/product.json` do `CompatController` sinh từ CSDL (sẽ xoá khi chuyển xong).

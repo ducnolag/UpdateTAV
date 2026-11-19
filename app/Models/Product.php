@@ -45,4 +45,10 @@ class Product
     {
         return $this->priceOld !== null && $this->priceOld > $this->price;
     }
+
+    /** Đường dẫn trang chi tiết của món. */
+    public function url(): string
+    {
+        return '/san-pham/' . rawurlencode($this->slug);
+    }
 }

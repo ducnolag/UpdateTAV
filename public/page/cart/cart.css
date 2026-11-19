@@ -990,3 +990,164 @@
         min-width: unset;
     }
 }
+
+/* =========================================
+   BỔ SUNG CHO BẢN PHP (giỏ hàng lưu trên server)
+   ========================================= */
+/* Tên món và ảnh giờ là liên kết tới trang chi tiết */
+a.item-image {
+    display: block;
+}
+
+a.item-name {
+    display: block;
+    text-decoration: none;
+}
+
+.item-options-display {
+    font-size: 12px;
+    color: #666;
+    margin-top: 4px;
+    margin-bottom: 6px;
+    background: #f9f9f9;
+    padding: 4px 8px;
+    border-radius: 4px;
+}
+
+.item-options-display > div {
+    margin-bottom: 2px;
+}
+
+.item-options-display i {
+    color: #ff6b35;
+    font-size: 10px;
+}
+
+.item-note {
+    font-size: 12px;
+    color: #666;
+    font-style: italic;
+    margin-bottom: 6px;
+    overflow-wrap: anywhere;
+}
+
+.remove-form {
+    margin: 0;
+    flex-shrink: 0;
+}
+
+form.quantity-control {
+    margin: 0;
+}
+
+.cart-item.is-updating {
+    opacity: 0.6;
+    pointer-events: none;
+}
+
+/* Món tạm hết hoặc lựa chọn không còn hợp lệ: vẫn hiện nhưng không tính tiền */
+.cart-item.is-unavailable {
+    border-left-color: #9ca3af;
+    background: #fafafa;
+}
+
+.cart-item.is-unavailable .item-image img {
+    filter: grayscale(1);
+    opacity: 0.6;
+}
+
+.cart-item.is-unavailable .item-name,
+.cart-item.is-unavailable .item-price {
+    color: var(--text-placeholder);
+}
+
+.cart-item.is-unavailable .item-price {
+    text-decoration: line-through;
+}
+
+.item-unavailable {
+    margin-top: 6px;
+    font-size: 13px;
+    font-weight: 600;
+    color: #b45309;
+}
+
+.item-total-muted {
+    font-size: 14px;
+    font-weight: 500;
+    color: var(--text-placeholder);
+    white-space: normal;
+}
+
+/* Nút xoá tất cả nằm dưới danh sách món */
+.cart-actions {
+    display: flex;
+    justify-content: flex-end;
+    margin: 0;
+}
+
+.clear-cart-btn {
+    background: none;
+    border: 1px solid rgba(239, 68, 68, 0.3);
+    color: #ef4444;
+    padding: 8px 14px;
+    border-radius: 8px;
+    font-size: 14px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.2s ease;
+}
+
+.clear-cart-btn:hover {
+    background: rgba(239, 68, 68, 0.08);
+}
+
+a.shop-now-btn {
+    display: inline-block;
+    text-decoration: none;
+}
+
+/* Thông báo sau khi gửi form không qua JS */
+.cart-alert {
+    padding: 12px 16px;
+    border-radius: var(--radius-sm);
+    font-size: 14px;
+    font-weight: 500;
+    margin-top: 10px;
+}
+
+.cart-alert.ok {
+    background: #ecfdf5;
+    color: #047857;
+    border: 1px solid #a7f3d0;
+}
+
+.cart-alert.err {
+    background: #fef2f2;
+    color: #b91c1c;
+    border: 1px solid #fecaca;
+}
+
+.summary-note {
+    font-size: 13px;
+    color: var(--text-placeholder);
+    line-height: 1.5;
+    margin: 0;
+}
+
+/* Nút thanh toán giờ là liên kết tới /thanh-toan */
+a.checkout-btn {
+    text-decoration: none;
+    box-sizing: border-box;
+}
+
+.checkout-btn.is-disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+    pointer-events: none;
+}
+
+/* Layout chung nạp CSS trang chủ có .page-title viết hoa; giữ tiêu đề giỏ hàng như bản cũ */
+.cart-wrapper .page-title {
+    text-transform: none;
+}

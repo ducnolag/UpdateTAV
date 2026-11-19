@@ -180,7 +180,10 @@ function createSafeNav() {
 /* === TOÀN BỘ PHẦN LOGIC RANDOM DƯỚI ĐÂY ĐƯỢC GIỮ NGUYÊN === */
 // Hàm khởi tạo sự kiện scroll để hiển thị nút
 function initSafeScroll() {
-    updateFSBBadge();// Cập nhật số lượng món trong giỏ khi load trang
+    // Số trên nút giỏ hàng đi theo số ở header. Trang tĩnh cũ nạp header sau (sự kiện htmlIncluded) nên phải chờ.
+    if (!watchHeaderCartCount()) {
+        document.addEventListener('htmlIncluded', watchHeaderCartCount, { once: true });
+    }
     const widget = document.getElementById('fsb-widget');// Lấy phần tử widget
     const checkScroll = () => {
         const scrollTop = window.pageYOffset || document.documentElement.scrollTop;
@@ -221,7 +224,8 @@ window.showToastMessage = function(message, type = 'success') {
     const color = type === 'success' ? '#10b981' : '#ef4444';
     const icon = type === 'success' ? 'fa-check-circle' : 'fa-exclamation-circle';
     
-    toast.innerHTML = `<i class="fa-solid ${icon}" style="color: ${color}; font-size: 18px;"></i><div style="color: #333;">${message}</div>`;
+    toast.innerHTML = `<i class="fa-solid ${icon}" style="color: ${color}; font-size: 18px;"></i><div style="color: #333;"></div>`;
+    toast.querySelector('div').textContent = message;// textContent: thông báo (có thể từ server) không bị hiểu thành HTML
     toast.style.cssText = `background: white; padding: 12px 20px; border-radius: 8px; border-left: 4px solid ${color}; box-shadow: 0 4px 12px rgba(0,0,0,0.15); display: flex; align-items: center; gap: 12px; animation: slideIn 0.3s ease; font-size: 14px; font-weight: 500;`;
     toastContainer.appendChild(toast);
     
@@ -238,18 +242,29 @@ window.toggleFSB = () => {
 }
 
 window.fsbGoHome = () => window.location.href = '/index.htm';
-window.fsbShowCart = () => typeof toggleQuickCart === 'function' ? toggleQuickCart() : window.location.href = '/page/cart/cart.htm';
+window.fsbShowCart = () => window.location.href = '/gio-hang';
 window.fsbScrollTop = () => window.scrollTo({ top: 0, behavior: 'smooth' });
 
 // Hàm cập nhật số lượng món trong giỏ hàng
+// Giỏ hàng nằm trên server: không truyền số lượng thì lấy con số PHP đã in ở header (.cart-count)
 window.updateFSBBadge = (count) => {
     const badge = document.getElementById('fsb-badge');
     if (!badge) return;
-    if (typeof count === 'undefined') {// Nếu không truyền số lượng, lấy từ localStorage
-        try { count = JSON.parse(localStorage.getItem('cart')).reduce((t, i) => t + (i.qty || i.quantity || 0), 0); } catch(e){ count = 0; }
+    if (typeof count === 'undefined') {
+        const headerCount = document.querySelector('.cart-count');
+        count = headerCount ? parseInt(headerCount.textContent, 10) || 0 : 0;
     }
     badge.textContent = count;
     badge.style.display = count > 0 ? 'flex' : 'none';
+}
+
+// Theo dõi .cart-count ở header: trang nào đổi con số đó (App.setCartCount hoặc gán thẳng) thì nút nổi đổi theo
+function watchHeaderCartCount() {
+    const headerCount = document.querySelector('.cart-count');
+    if (!headerCount) return false;
+    new MutationObserver(() => updateFSBBadge()).observe(headerCount, { childList: true, characterData: true, subtree: true });
+    updateFSBBadge();
+    return true;
 }
 // Biến lưu kết quả món được chọn gần nhất
 window.fsbOpenRandom = () => {
@@ -307,17 +322,29 @@ window.fsbStartSpin = async () => {
             spinBtn.disabled = false;
             spinBtn.innerText = "Xoay lại";
             addBtn.style.display = 'block';
-            addBtn.onclick = () => {
-                let cart = JSON.parse(localStorage.getItem('cart') || '[]');// Lấy giỏ hàng từ localStorage
-                const existingItem = cart.find(item => item.id === finalItem.id);// Kiểm tra nếu món đã có trong giỏ
-                if (existingItem) existingItem.quantity = (existingItem.quantity || existingItem.qty) + 1;// Tăng số lượng nếu đã có
-                else cart.push({ id: finalItem.id, title: finalItem.title, price: finalItem.price_current, quantity: 1, image: finalItem.image });// Thêm món mới vào giỏ
-                
-                localStorage.setItem('cart', JSON.stringify(cart));// Lưu giỏ hàng trở lại localStorage
-                updateFSBBadge();// Cập nhật số lượng món trong giỏ
-                window.dispatchEvent(new Event('cartUpdated'));// Gửi sự kiện cập nhật giỏ hàng
-                showToastMessage(`Đã thêm ${finalItem.title} vào giỏ!`, 'success');
+            addBtn.disabled = false;
+            addBtn.onclick = async () => {
+                // Giỏ hàng nằm trên server: chỉ gửi id món và số lượng, server tự kiểm tra và tính giá
+                addBtn.disabled = true;
+                let res;
+                try {
+                    if (!window.App) await import('/js/app.js');// trang tĩnh cũ chưa nạp sẵn app.js
+                    res = await App.post('/gio-hang/them', { product_id: finalItem.id, quantity: 1 });
+                } catch (e) {
+                    res = { ok: false, message: 'Không kết nối được máy chủ. Vui lòng thử lại.' };
+                }
+                addBtn.disabled = false;
+
+                if (!res.ok) {
+                    // Món có lựa chọn bắt buộc (độ cay, cấp độ...) không thêm thẳng từ đây được
+                    const hint = finalItem.options && finalItem.options.length ? ' Hãy mở trang của món để chọn rồi thêm vào giỏ.' : '';
+                    showToastMessage(res.message + hint, 'error');
+                    return;
+                }
+                App.setCartCount(res.count);// nút giỏ hàng nổi tự đổi theo số ở header
+                showToastMessage(res.message, 'success');
                 document.getElementById('fsb-random-overlay').classList.remove('show');// Đóng hộp thoại
+                if (window.location.pathname === '/gio-hang') window.location.reload();// đang ở trang giỏ hàng: tải lại để thấy món vừa thêm
             };
         }
     }, 100);
