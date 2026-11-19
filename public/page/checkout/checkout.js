@@ -66,7 +66,7 @@ document.addEventListener('DOMContentLoaded', function() {
 function checkAuth() {
     const currentUser = sessionStorage.getItem("currentUser");// Lấy thông tin user từ sessionStorage
     if (!currentUser) {
-        window.location.href = "/page/account/login/login.html#login";// Chuyển hướng về trang đăng nhập nếu chưa đăng nhập
+        window.location.href = "/dang-nhap";// Chuyển hướng về trang đăng nhập nếu chưa đăng nhập
         return null;
     }
     return JSON.parse(currentUser);

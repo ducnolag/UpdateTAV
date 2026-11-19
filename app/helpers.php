@@ -42,3 +42,36 @@ function csrf_field(): string
 {
     return '<input type="hidden" name="_csrf" value="' . e(App\Core\Csrf::token()) . '">';
 }
+
+/** Thông báo một lần: flash('error', '...') để đặt, flash('error') để lấy ra rồi xoá. */
+function flash(string $key, $value = null)
+{
+    if ($value !== null) {
+        $_SESSION['_flash'][$key] = $value;
+        return null;
+    }
+    $v = $_SESSION['_flash'][$key] ?? null;
+    unset($_SESSION['_flash'][$key]);
+    return $v;
+}
+
+/** Giá trị người dùng vừa nhập ở lần gửi form bị lỗi, để điền lại vào form. */
+function old(string $key, string $default = ''): string
+{
+    static $old = null;
+    if ($old === null) {
+        $old = flash('_old') ?? [];
+    }
+    return (string) ($old[$key] ?? $default);
+}
+
+function client_ip(): string
+{
+    return $_SERVER['REMOTE_ADDR'] ?? '0.0.0.0';
+}
+
+/** Đường dẫn đầy đủ (kèm tên miền) - dùng trong email và khi chuyển hướng sang dịch vụ ngoài. */
+function app_url(string $path = ''): string
+{
+    return rtrim(env('APP_URL', 'http://localhost:8000'), '/') . $path;
+}

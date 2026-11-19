@@ -11,6 +11,12 @@ use App\Repositories\ProductRepository;
  */
 class CompatController extends Controller
 {
+    /** Các trang tĩnh cũ nạp header bằng JS; trả về header do PHP sinh để trạng thái đăng nhập luôn đúng. */
+    public function header(): void
+    {
+        \App\Core\View::partial('partials/header');
+    }
+
     public function productJson(): void
     {
         $data = [];

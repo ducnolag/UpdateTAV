@@ -738,7 +738,7 @@ function checkUserLogin() {
     if (!userSession && !userLocal) {
         showToast('Vui lòng đăng nhập để tiếp tục', 'error');
         setTimeout(() => {
-            window.location.href = '/page/account/login/login.html';
+            window.location.href = '/dang-nhap';
         }, 1000);
         return false;
     }
@@ -1208,7 +1208,7 @@ function showLoginPrompt() {
             <p style="color: #666; margin-bottom: 20px;">Vui lòng đăng nhập để viết đánh giá.</p>
             <div style="display: flex; gap: 10px;">
                 <button onclick="this.closest('div').parentElement.parentElement.remove()" style="flex: 1; padding: 10px; border: 1px solid #ddd; background: #fff; border-radius: 6px; cursor: pointer;">Hủy</button>
-                <button onclick="window.location.href='/page/account/login/login.html'" style="flex: 1; padding: 10px; background: #ff6b35; color: #fff; border: none; border-radius: 6px; font-weight: bold; cursor: pointer;">Đăng nhập</button>
+                <button onclick="window.location.href='/dang-nhap'" style="flex: 1; padding: 10px; background: #ff6b35; color: #fff; border: none; border-radius: 6px; font-weight: bold; cursor: pointer;">Đăng nhập</button>
             </div>
         </div>
     `;

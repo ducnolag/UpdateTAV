@@ -1,0 +1,24 @@
+/* Trang tài khoản */
+.account-page { background: var(--background-color, #f8f9fa); padding: 32px 16px 56px; }
+.account-wrap { max-width: 1000px; margin: 0 auto; }
+.account-wrap h1 { font-size: 26px; color: var(--text-color-dark, #2d3748); margin-bottom: 20px; }
+.account-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 20px; }
+.account-card { background: #fff; border-radius: 10px; padding: 24px; box-shadow: 0 2px 8px rgba(0,0,0,.06); }
+.account-card h2 { font-size: 18px; margin-bottom: 16px; color: var(--primary-color, #ff5722); }
+.account-card label { display: block; font-size: 14px; color: var(--text-color-light, #4a5568); margin-bottom: 14px; }
+.account-card input {
+  display: block; width: 100%; box-sizing: border-box; margin-top: 6px; padding: 10px 12px;
+  border: 1px solid #ddd; border-radius: 6px; font-size: 15px;
+}
+.account-card input:focus { outline: none; border-color: var(--primary-color, #ff5722); }
+.account-card input:disabled { background: #f3f4f6; color: #6b7280; }
+.account-card button {
+  background: var(--primary-color, #ff5722); color: #fff; border: none; border-radius: 6px;
+  padding: 10px 18px; font-size: 15px; font-weight: 600; cursor: pointer;
+}
+.account-card button:hover { background: var(--primary-color-dark, #e64a19); }
+.account-card p { font-size: 15px; margin-bottom: 10px; color: var(--text-color-dark, #2d3748); }
+.account-note { font-size: 13px !important; color: var(--text-color-light, #4a5568) !important; }
+.account-alert { padding: 12px 16px; border-radius: 6px; margin-bottom: 16px; font-size: 14px; }
+.account-alert.ok { background: #e6f6ec; color: #1e7a3c; }
+.account-alert.err { background: #fdecea; color: #b3261e; }

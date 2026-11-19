@@ -16,9 +16,9 @@
 
     <div class="topbar-account">
       <!-- Phần hiển thị KHI ĐÃ ĐĂNG NHẬP -->
-      <div class="logged-in-section" id="loggedInSection">
+      <div class="logged-in-section<?= \App\Core\Auth::check() ? ' show' : '' ?>" id="loggedInSection">
 
-        <a href="/page/account/profile/profile.html">
+        <a href="/tai-khoan">
           <i class="fas fa-user"></i> Tài khoản
         </a>
         <button id="logoutBtn">
@@ -27,11 +27,11 @@
       </div>
 
       <!-- Phần hiển thị KHI CHƯA ĐĂNG NHẬP -->
-      <div class="auth-dropdown" id="authDropdown">
-        <a href="/page/account/login/login.html#login">
+      <div class="auth-dropdown<?= \App\Core\Auth::check() ? '' : ' show' ?>" id="authDropdown">
+        <a href="/dang-nhap">
           <i class="fas fa-sign-in-alt"></i> Đăng nhập
         </a>
-        <a href="/page/account/login/login.html#signup">
+        <a href="/dang-ky">
           <i class="fas fa-user-plus"></i> Đăng ký
         </a>
       </div>
@@ -156,6 +156,8 @@
     </div>
 
     <div class="mobile-overlay" id="mobileOverlay"></div>
+
+    <form id="logoutForm" method="post" action="/dang-xuat" hidden><?= csrf_field() ?></form>
 
     <div class="header-modal" id="headerLogoutModal">
       <div class="header-modal-content">

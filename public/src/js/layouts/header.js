@@ -2,37 +2,7 @@ document.addEventListener("htmlIncluded", function () {
   // ============================================================
   // 1. QUẢN LÝ TRẠNG THÁI ĐĂNG NHẬP (AUTH STATE)
   // ============================================================
-  // Hàm kiểm tra trạng thái đăng nhập và cập nhật giao diện
-  function checkAuthState() {
-    const currentUser = sessionStorage.getItem("currentUser");// Lấy thông tin user từ sessionStorage, dùng session để tránh lưu lâu quá
-    const loggedInSection = document.getElementById("loggedInSection");// Phần hiển thị khi đã đăng nhập
-    const authDropdown = document.getElementById("authDropdown");
-    const usernameDisplay = document.getElementById("usernameDisplay"); // Nếu có hiển thị tên
-
-    // console.log("Checking auth state:", currentUser ? "Logged in" : "Logged out");
-
-    if (currentUser) {
-      // Đã đăng nhập
-      const user = JSON.parse(currentUser);// Giải mã thông tin user
-      if (loggedInSection) loggedInSection.classList.add("show");// Hiển thị phần đã đăng nhập
-      if (authDropdown) authDropdown.classList.remove("show");// Ẩn phần đăng nhập/đăng ký
-      if (usernameDisplay) usernameDisplay.textContent = user.username;// Hiển thị tên người dùng nếu có
-    } else {
-      // Chưa đăng nhập
-      if (loggedInSection) loggedInSection.classList.remove("show");// Ẩn phần đã đăng nhập
-      if (authDropdown) authDropdown.classList.add("show");// Hiển thị phần đăng nhập/đăng ký
-    }
-  }
-
-  // Chạy kiểm tra ngay khi load
-  checkAuthState();
-
-  // Lắng nghe thay đổi storage (khi đăng nhập/đăng xuất ở tab khác)
-  window.addEventListener("storage", function(e) {
-    if (e.key === "currentUser") {
-      checkAuthState();
-    }
-  });
+  // Trạng thái đăng nhập do PHP quyết định và in sẵn trong header (lớp "show"); JS không tự kiểm tra nữa.
 
   // ============================================================
   // 2. XỬ LÝ ĐĂNG XUẤT (NEW: SỬ DỤNG MODAL POPUP)
@@ -59,17 +29,9 @@ document.addEventListener("htmlIncluded", function () {
 
   // Hàm thực hiện đăng xuất thật sự
   function performLogout() {
-    // 1. Xóa session
-    sessionStorage.removeItem("currentUser");
-    
-    // 2. Cập nhật giao diện header
-    checkAuthState();
-    
-    // 3. Đóng modal
-    closeLogoutPopup();
-    
-    // 4. Chuyển về trang chủ (hoặc reload trang)
-    window.location.href = "/index.htm";
+    // Gửi form POST có CSRF token tới server; server huỷ phiên rồi chuyển về trang chủ
+    const form = document.getElementById("logoutForm");
+    if (form) form.submit();
   }
 
   // Gán sự kiện click cho nút "Đăng xuất" trên menu
