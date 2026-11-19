@@ -1,0 +1,32 @@
+# Thư mục chứa ảnh do chủ tiệm tải lên. Ở đây KHÔNG BAO GIỜ được chạy mã:
+# kể cả khi có file lạ lọt vào, máy chủ cũng chỉ trả về như file tĩnh hoặc từ chối.
+
+Options -ExecCGI -Indexes
+
+# Tắt PHP (tên mô-đun khác nhau giữa các bản PHP/Apache)
+<IfModule mod_php.c>
+    php_flag engine off
+</IfModule>
+<IfModule mod_php7.c>
+    php_flag engine off
+</IfModule>
+<IfModule mod_php8.c>
+    php_flag engine off
+</IfModule>
+
+# Gỡ mọi trình xử lý script đã gán cho các đuôi file này
+RemoveHandler .php .php3 .php4 .php5 .php7 .php8 .phtml .phar .pht .cgi .pl .py .sh .asp .aspx .jsp
+RemoveType .php .php3 .php4 .php5 .php7 .php8 .phtml .phar .pht
+
+# Chỉ phục vụ file ảnh; mọi loại file khác bị từ chối
+<FilesMatch ".+">
+    Require all denied
+</FilesMatch>
+<FilesMatch "(?i)\.(jpe?g|png|webp)$">
+    Require all granted
+</FilesMatch>
+
+# Không cho trình duyệt tự đoán kiểu nội dung (tránh ảnh giả bị hiểu thành HTML/JS)
+<IfModule mod_headers.c>
+    Header set X-Content-Type-Options "nosniff"
+</IfModule>

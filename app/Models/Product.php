@@ -16,6 +16,11 @@ class Product
     public int $soldCount;
     public float $ratingAvg;
     public int $ratingCount;
+    public bool $isCombo = false;
+    /** Mã ảnh trên Cloudinary để xoá/thay; null nếu ảnh lưu trên máy chủ. */
+    public ?string $imagePublicId = null;
+    /** Tên danh mục - chỉ có khi câu truy vấn JOIN bảng categories (trang quản trị). */
+    public ?string $categoryName = null;
 
     public static function fromRow(array $row): self
     {
@@ -32,6 +37,9 @@ class Product
         $p->soldCount   = (int) $row['sold_count'];
         $p->ratingAvg   = (float) $row['rating_avg'];
         $p->ratingCount = (int) $row['rating_count'];
+        $p->isCombo       = (bool) ($row['is_combo'] ?? false);
+        $p->imagePublicId = $row['image_public_id'] ?? null;
+        $p->categoryName  = $row['category_name'] ?? null;
         return $p;
     }
 

@@ -1,11 +1,4 @@
+// Các trang tĩnh cũ: chèn header/footer bằng include.js rồi chạy tương tác của khung trang (site.js).
 import '/utils/include.js';
-
-import './layouts/floating-navigation.js'
-import './layouts/header.js';
-import './layouts/chatbot.js';
-import './layouts/footer.js';
-
-
-fetch('/data/product.json')
-    .then(res => res.json())
-    .then(data => localStorage.setItem('products_data', JSON.stringify(data)));
+import '/js/app.js';
+import '/js/site.js';

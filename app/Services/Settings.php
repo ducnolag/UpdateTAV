@@ -24,6 +24,15 @@ class Settings
         'bank_account_no'   => '',
         'bank_account_name' => '',
         'payment_expire_minutes' => '15',   // thời gian chờ chuyển khoản của một đơn
+        // Ảnh mã QR nhận tiền có sẵn của tiệm (ví dụ mã QR MoMo). Có ảnh này thì trang thanh toán hiện ảnh
+        // thay cho mã VietQR tự sinh, và nhân viên là người xác nhận tiền đã về.
+        'payment_qr_image'   => '',
+        'payment_qr_title'   => 'MÌ TRỘN',
+        'payment_qr_caption' => 'Mì trộn ngon nhất thế giới',
+        // Thông tin in trên hoá đơn
+        'receipt_title'  => 'MI TRON NGON NHAT THE GIOI',
+        'receipt_phones' => '0843.373.274 - 0705.518.416',
+        'receipt_footer' => 'Hi vọng bạn sẽ có một trải nghiệm tuyệt vời cùng MTNNTG <3',
         // Tích điểm: mỗi loyalty_spend_per_point đồng của đơn hoàn tất được 1 điểm (0: tắt tích điểm)
         'loyalty_spend_per_point' => '10000',
     ];

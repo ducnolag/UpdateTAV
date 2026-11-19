@@ -179,6 +179,47 @@ class CartService
         $this->changed();
     }
 
+    /**
+     * Kiểm tra và tính giá MỘT dòng món theo đúng luật của giỏ hàng (món còn bán, lựa chọn hợp lệ, số lượng, ghi chú)
+     * mà không ghi gì vào giỏ. Dùng cho màn hình Bán tại quầy của trang quản trị.
+     *
+     * @param array    $choiceIds id các lựa chọn (số nguyên)
+     * @param int|null $basePrice giá gốc thay cho products.price (giá riêng của kênh bán); null: dùng giá website
+     * @throws ValidationException cùng thông báo như khi thêm vào giỏ
+     */
+    public function priceSelection(int $productId, array $choiceIds, int $quantity, ?string $note = null, ?int $basePrice = null): CartLine
+    {
+        $this->assertQuantity($quantity);
+        $note      = $this->cleanNote($note);
+        $choiceIds = $this->normalizeChoiceIds($choiceIds);
+
+        $product = $this->repo->productsByIds([$productId])[$productId] ?? null;
+        if (!$product || $product['status'] === 'hidden') {
+            throw new ValidationException('Món này không tồn tại hoặc đã ngừng bán.');
+        }
+        if ($product['status'] !== 'available') {
+            throw new ValidationException('Món "' . $product['name'] . '" đang tạm hết hàng.');
+        }
+        $groups = $this->repo->optionGroupsByProductIds([$productId])[$productId] ?? [];
+        $error  = $this->choiceError($groups, $choiceIds);
+        if ($error !== null) {
+            throw new ValidationException($product['name'] . ': ' . $error);
+        }
+        $choiceKey = implode(',', $choiceIds);
+        if (strlen($choiceKey) > 255) {
+            throw new ValidationException('Lựa chọn không hợp lệ cho món này.');
+        }
+        if ($basePrice !== null) {
+            $product['price'] = $basePrice;
+        }
+        return $this->priceLine(
+            CartLine::makeKey($productId, $choiceKey),
+            ['product_id' => $productId, 'choice_ids' => $choiceKey, 'quantity' => $quantity, 'note' => $note],
+            $product,
+            $groups
+        );
+    }
+
     // ------------------------------------------------------------------
     // Đọc giỏ
     // ------------------------------------------------------------------

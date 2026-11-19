@@ -121,6 +121,7 @@ class Mailer
         foreach ($items as $item) {
             $rows .= '<tr><td style="' . $cell . '">' . e($item->productName) . ' × ' . e($item->quantity)
                 . ($item->optionsText !== '' ? '<br><span style="color:#888;font-size:12px;">' . e($item->optionsText) . '</span>' : '')
+                . ($item->note !== null ? '<br><span style="color:#888;font-size:12px;">Ghi chú: ' . e($item->note) . '</span>' : '')
                 . '</td><td style="' . $cell . 'text-align:right;white-space:nowrap;">' . e(money($item->lineTotal)) . '</td></tr>';
         }
 

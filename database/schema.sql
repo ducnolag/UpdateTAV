@@ -262,7 +262,9 @@ CREATE TABLE order_items (
   order_id     INT UNSIGNED NOT NULL,
   product_id   INT UNSIGNED NULL,
   product_name VARCHAR(150) NOT NULL,
-  options_text VARCHAR(255),
+  options_text VARCHAR(255),                           -- tên các lựa chọn lúc đặt, ví dụ "Độ cay: Cấp 3; Size: Lớn"
+  choice_ids   VARCHAR(255) NOT NULL DEFAULT '',       -- id các lựa chọn, sắp tăng dần như cart_items (để đặt lại đúng lựa chọn)
+  note         VARCHAR(255) NULL,                      -- ghi chú của khách cho món
   unit_price   INT UNSIGNED NOT NULL,
   quantity     SMALLINT UNSIGNED NOT NULL,
   line_total   INT UNSIGNED NOT NULL,
@@ -291,6 +293,7 @@ CREATE TABLE payments (
   amount           INT UNSIGNED NOT NULL,
   status           ENUM('pending','paid','expired','refunded') NOT NULL DEFAULT 'pending',
   expires_at       DATETIME NOT NULL,
+  customer_notified_at DATETIME NULL,                -- khách bấm "Tôi đã chuyển khoản": đơn không tự huỷ nữa, chờ nhân viên kiểm tra
   paid_at          DATETIME NULL,
   confirmed_by     INT UNSIGNED NULL,                    -- NULL: hệ thống tự xác nhận; có giá trị: nhân viên xác nhận tay
   refunded_at      DATETIME NULL,

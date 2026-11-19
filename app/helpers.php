@@ -106,3 +106,96 @@ function defer(callable $task): void
         }
     });
 }
+
+/**
+ * Đường dẫn file tĩnh kèm ?v=<thời điểm sửa file>: file đổi thì URL đổi, nên máy chủ được phép
+ * cho trình duyệt lưu đệm rất lâu (xem public/.htaccess) mà khách vẫn luôn nhận bản mới.
+ */
+function asset(string $path): string
+{
+    static $versions = [];
+    if (!isset($versions[$path])) {
+        $file = BASE_PATH . '/public' . $path;
+        $versions[$path] = is_file($file) ? (string) filemtime($file) : '';
+    }
+    return $versions[$path] === '' ? $path : $path . '?v=' . $versions[$path];
+}
+
+/**
+ * Thông tin của trang mà view muốn gửi lên layout (tiêu đề, mô tả, ảnh chia sẻ, css/js riêng...).
+ * View chạy trước layout nên chỉ cần gọi page_meta([...]) ở đầu view; layout gọi page_meta() để đọc.
+ * Khoá dạng danh sách (css, js, jsonld, preload) được cộng dồn, khoá khác thì ghi đè.
+ */
+function page_meta(?array $set = null): array
+{
+    static $meta = ['css' => [], 'js' => [], 'jsonld' => [], 'preload' => []];
+    if ($set !== null) {
+        foreach ($set as $key => $value) {
+            if (isset($meta[$key]) && is_array($meta[$key])) {
+                $meta[$key] = array_merge($meta[$key], (array) $value);
+            } else {
+                $meta[$key] = $value;
+            }
+        }
+    }
+    return $meta;
+}
+
+/** Thẻ <svg> lấy hình từ bộ icon chung /assets/icons.svg (một file, trình duyệt lưu đệm). */
+function icon(string $name, string $class = ''): string
+{
+    return '<svg class="ico' . ($class === '' ? '' : ' ' . e($class)) . '" aria-hidden="true" focusable="false">'
+        . '<use href="' . e(asset('/assets/icons.svg')) . '#' . e($name) . '"></use></svg>';
+}
+
+/**
+ * Giờ nhận đơn của tiệm và trạng thái hiện tại, đọc từ cấu hình chủ tiệm đặt trong trang quản trị.
+ * Cùng quy tắc với CheckoutService::isOpen(): giờ đóng nhỏ hơn giờ mở nghĩa là mở qua nửa đêm.
+ *
+ * @return array{open: string, close: string, overnight: bool, isOpen: bool, phone: string, email: string, address: string}
+ */
+function shop_info(): array
+{
+    static $info = null;
+    if ($info !== null) {
+        return $info;
+    }
+    $get = static function (string $key): string {
+        try {
+            return App\Services\Settings::get($key);
+        } catch (\Throwable $e) {
+            // CSDL lỗi thì header vẫn phải hiện được: dùng giá trị mặc định
+            return (string) (App\Services\Settings::DEFAULTS[$key] ?? '');
+        }
+    };
+    $open  = $get('open_time');
+    $close = $get('close_time');
+    $valid = '/^([01]\d|2[0-3]):[0-5]\d$/';
+    $isOpen = true;
+    if (preg_match($valid, $open) && preg_match($valid, $close) && $open !== $close) {
+        $now    = date('H:i');
+        $isOpen = $open < $close ? ($now >= $open && $now < $close) : ($now >= $open || $now < $close);
+    }
+    // "04:00" -> "4:00" cho dễ đọc
+    $short = static function (string $time): string {
+        return ltrim($time, '0') === '' || $time[0] !== '0' ? $time : substr($time, 1);
+    };
+    return $info = [
+        'open'      => $short($open),
+        'close'     => $short($close),
+        'overnight' => $close < $open,
+        'isOpen'    => $isOpen,
+        'phone'     => $get('store_phone'),
+        'email'     => $get('store_email'),
+        'address'   => $get('store_address'),
+    ];
+}
+
+/** Phần trăm giảm của một món đang có giá cũ (làm tròn), 0 nếu không giảm. */
+function discount_percent(int $price, ?int $priceOld): int
+{
+    if ($priceOld === null || $priceOld <= $price || $priceOld <= 0) {
+        return 0;
+    }
+    return (int) round(($priceOld - $price) / $priceOld * 100);
+}

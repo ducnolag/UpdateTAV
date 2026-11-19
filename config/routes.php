@@ -19,15 +19,10 @@ $router->post('/dang-xuat', [AuthController::class, 'logout']);
 $router->get('/dang-nhap/google',          [AuthController::class, 'google']);
 $router->get('/dang-nhap/google/callback', [AuthController::class, 'googleCallback']);
 
-$router->get('/dang-nhap/otp',           [AuthController::class, 'showOtp']);
-$router->post('/dang-nhap/otp',          [AuthController::class, 'sendOtp']);
-$router->get('/dang-nhap/otp/xac-nhan',  [AuthController::class, 'showVerify']);
-$router->post('/dang-nhap/otp/xac-nhan', [AuthController::class, 'verifyOtp']);
-
-$router->get('/quen-mat-khau',            [AuthController::class, 'showForgot']);
-$router->post('/quen-mat-khau',           [AuthController::class, 'sendReset']);
-$router->get('/dat-lai-mat-khau/{token}', [AuthController::class, 'showReset']);
-$router->post('/dat-lai-mat-khau',        [AuthController::class, 'reset']);
+$router->get('/quen-mat-khau',           [AuthController::class, 'showForgot']);
+$router->post('/quen-mat-khau',          [AuthController::class, 'sendResetCode']);
+$router->get('/quen-mat-khau/xac-nhan',  [AuthController::class, 'showReset']);
+$router->post('/quen-mat-khau/xac-nhan', [AuthController::class, 'reset']);
 
 $router->get('/tai-khoan',           [AccountController::class, 'index'],          [AuthMiddleware::class]);
 $router->post('/tai-khoan/ho-so',    [AccountController::class, 'updateProfile'],  [AuthMiddleware::class]);
@@ -47,6 +42,127 @@ $router->post('/gio-hang/cap-nhat', [\App\Controllers\CartController::class, 'up
 $router->post('/gio-hang/xoa',      [\App\Controllers\CartController::class, 'remove']);
 $router->post('/gio-hang/xoa-het',  [\App\Controllers\CartController::class, 'clear']);
 // ----- Hết giỏ hàng -----
+
+// ----- Đặt hàng - thanh toán -----
+$router->get('/thanh-toan',              [\App\Controllers\CheckoutController::class, 'show'],   [\App\Middleware\AuthMiddleware::class]);
+$router->post('/thanh-toan',             [\App\Controllers\CheckoutController::class, 'place'],  [\App\Middleware\AuthMiddleware::class]);
+$router->post('/thanh-toan/ma-giam-gia', [\App\Controllers\CheckoutController::class, 'coupon'], [\App\Middleware\AuthMiddleware::class]);
+
+$router->get('/tai-khoan/don-hang',          [\App\Controllers\OrderController::class, 'index'],   [\App\Middleware\AuthMiddleware::class]);
+$router->get('/don-hang/{code}',             [\App\Controllers\OrderController::class, 'show'],    [\App\Middleware\AuthMiddleware::class]);
+$router->get('/don-hang/{code}/trang-thai',  [\App\Controllers\OrderController::class, 'status'],  [\App\Middleware\AuthMiddleware::class]);
+$router->post('/don-hang/{code}/da-chuyen-khoan', [\App\Controllers\OrderController::class, 'notifyTransferred'], [\App\Middleware\AuthMiddleware::class]);
+$router->post('/don-hang/{code}/huy',        [\App\Controllers\OrderController::class, 'cancel'],  [\App\Middleware\AuthMiddleware::class]);
+$router->post('/don-hang/{code}/dat-lai',    [\App\Controllers\OrderController::class, 'reorder'], [\App\Middleware\AuthMiddleware::class]);
+
+// Webhook do máy chủ SePay gọi: không có CSRF token (tham số cuối = false), xác thực bằng khoá SEPAY_WEBHOOK_KEY
+$router->post('/webhook/ngan-hang/sepay', [\App\Controllers\WebhookController::class, 'sepay'], [], false);
+// ----- Hết đặt hàng - thanh toán -----
+
+// ----- Quản trị -----
+// AdminMiddleware đọc lại tài khoản từ CSDL ở mỗi request (tài khoản vừa bị khoá/hạ quyền mất quyền ngay).
+// Khách chưa đăng nhập -> /dang-nhap; vai trò không được phép -> 403.
+$adminAll   = [new \App\Middleware\AdminMiddleware('owner', 'staff')];   // chủ tiệm + nhân viên
+$adminOwner = [new \App\Middleware\AdminMiddleware('owner')];            // chỉ chủ tiệm
+
+$router->get('/admin', [\App\Controllers\Admin\DashboardController::class, 'index'], $adminAll);
+
+// Danh mục
+$router->get('/admin/danh-muc',           [\App\Controllers\Admin\CategoryController::class, 'index'],   $adminOwner);
+$router->get('/admin/danh-muc/them',      [\App\Controllers\Admin\CategoryController::class, 'create'],  $adminOwner);
+$router->post('/admin/danh-muc/them',     [\App\Controllers\Admin\CategoryController::class, 'store'],   $adminOwner);
+$router->get('/admin/danh-muc/{id}/sua',  [\App\Controllers\Admin\CategoryController::class, 'edit'],    $adminOwner);
+$router->post('/admin/danh-muc/{id}/sua', [\App\Controllers\Admin\CategoryController::class, 'update'],  $adminOwner);
+$router->post('/admin/danh-muc/{id}/xoa', [\App\Controllers\Admin\CategoryController::class, 'destroy'], $adminOwner);
+
+// Sản phẩm: nhân viên chỉ được xem danh sách và bật/tắt "tạm hết"
+$router->get('/admin/san-pham',                     [\App\Controllers\Admin\ProductController::class, 'index'],   $adminAll);
+$router->post('/admin/san-pham/{id}/trang-thai',    [\App\Controllers\Admin\ProductController::class, 'status'],  $adminAll);
+$router->get('/admin/san-pham/them',                [\App\Controllers\Admin\ProductController::class, 'create'],  $adminOwner);
+$router->post('/admin/san-pham/them',               [\App\Controllers\Admin\ProductController::class, 'store'],   $adminOwner);
+$router->get('/admin/san-pham/cap-nhat-gia',        [\App\Controllers\Admin\PriceController::class,   'index'],   $adminOwner);
+$router->post('/admin/san-pham/cap-nhat-gia',       [\App\Controllers\Admin\PriceController::class,   'apply'],   $adminOwner);
+$router->get('/admin/san-pham/{id}/sua',            [\App\Controllers\Admin\ProductController::class, 'edit'],    $adminOwner);
+$router->post('/admin/san-pham/{id}/sua',           [\App\Controllers\Admin\ProductController::class, 'update'],  $adminOwner);
+$router->post('/admin/san-pham/{id}/xoa',           [\App\Controllers\Admin\ProductController::class, 'destroy'], $adminOwner);
+
+// Mã giảm giá
+$router->get('/admin/ma-giam-gia',                  [\App\Controllers\Admin\CouponController::class, 'index'],   $adminOwner);
+$router->get('/admin/ma-giam-gia/them',             [\App\Controllers\Admin\CouponController::class, 'create'],  $adminOwner);
+$router->post('/admin/ma-giam-gia/them',            [\App\Controllers\Admin\CouponController::class, 'store'],   $adminOwner);
+$router->get('/admin/ma-giam-gia/{id}/sua',         [\App\Controllers\Admin\CouponController::class, 'edit'],    $adminOwner);
+$router->post('/admin/ma-giam-gia/{id}/sua',        [\App\Controllers\Admin\CouponController::class, 'update'],  $adminOwner);
+$router->post('/admin/ma-giam-gia/{id}/bat-tat',    [\App\Controllers\Admin\CouponController::class, 'toggle'],  $adminOwner);
+$router->post('/admin/ma-giam-gia/{id}/xoa',        [\App\Controllers\Admin\CouponController::class, 'destroy'], $adminOwner);
+
+// Khuyến mãi tự áp dụng
+$router->get('/admin/khuyen-mai',                   [\App\Controllers\Admin\PromotionController::class, 'index'],   $adminOwner);
+$router->get('/admin/khuyen-mai/them',              [\App\Controllers\Admin\PromotionController::class, 'create'],  $adminOwner);
+$router->post('/admin/khuyen-mai/them',             [\App\Controllers\Admin\PromotionController::class, 'store'],   $adminOwner);
+$router->get('/admin/khuyen-mai/{id}/sua',          [\App\Controllers\Admin\PromotionController::class, 'edit'],    $adminOwner);
+$router->post('/admin/khuyen-mai/{id}/sua',         [\App\Controllers\Admin\PromotionController::class, 'update'],  $adminOwner);
+$router->post('/admin/khuyen-mai/{id}/bat-tat',     [\App\Controllers\Admin\PromotionController::class, 'toggle'],  $adminOwner);
+$router->post('/admin/khuyen-mai/{id}/xoa',         [\App\Controllers\Admin\PromotionController::class, 'destroy'], $adminOwner);
+
+// Khách hàng và hạng thành viên
+$router->get('/admin/khach-hang',                   [\App\Controllers\Admin\CustomerController::class, 'index'], $adminOwner);
+$router->get('/admin/khach-hang/{id}',              [\App\Controllers\Admin\CustomerController::class, 'show'],  $adminOwner);
+$router->post('/admin/khach-hang/{id}/khoa',        [\App\Controllers\Admin\CustomerController::class, 'lock'],  $adminOwner);
+
+$router->get('/admin/hang-thanh-vien',              [\App\Controllers\Admin\TierController::class, 'index'],   $adminOwner);
+$router->get('/admin/hang-thanh-vien/them',         [\App\Controllers\Admin\TierController::class, 'create'],  $adminOwner);
+$router->post('/admin/hang-thanh-vien/them',        [\App\Controllers\Admin\TierController::class, 'store'],   $adminOwner);
+$router->get('/admin/hang-thanh-vien/{id}/sua',     [\App\Controllers\Admin\TierController::class, 'edit'],    $adminOwner);
+$router->post('/admin/hang-thanh-vien/{id}/sua',    [\App\Controllers\Admin\TierController::class, 'update'],  $adminOwner);
+$router->post('/admin/hang-thanh-vien/{id}/xoa',    [\App\Controllers\Admin\TierController::class, 'destroy'], $adminOwner);
+
+// Nhân viên
+$router->get('/admin/nhan-vien',                    [\App\Controllers\Admin\StaffController::class, 'index'],    $adminOwner);
+$router->get('/admin/nhan-vien/them',               [\App\Controllers\Admin\StaffController::class, 'create'],   $adminOwner);
+$router->post('/admin/nhan-vien/them',              [\App\Controllers\Admin\StaffController::class, 'store'],    $adminOwner);
+$router->get('/admin/nhan-vien/{id}/sua',           [\App\Controllers\Admin\StaffController::class, 'edit'],     $adminOwner);
+$router->post('/admin/nhan-vien/{id}/sua',          [\App\Controllers\Admin\StaffController::class, 'update'],   $adminOwner);
+$router->post('/admin/nhan-vien/{id}/khoa',         [\App\Controllers\Admin\StaffController::class, 'lock'],     $adminOwner);
+$router->post('/admin/nhan-vien/{id}/mat-khau',     [\App\Controllers\Admin\StaffController::class, 'password'], $adminOwner);
+$router->post('/admin/nhan-vien/{id}/xoa',          [\App\Controllers\Admin\StaffController::class, 'destroy'],  $adminOwner);
+
+// Cấu hình: thông tin cửa hàng, khu vực giao hàng, kênh bán
+$router->get('/admin/cau-hinh',                       [\App\Controllers\Admin\SettingsController::class, 'index'],         $adminOwner);
+$router->post('/admin/cau-hinh',                      [\App\Controllers\Admin\SettingsController::class, 'update'],        $adminOwner);
+$router->post('/admin/cau-hinh/ma-qr',                [\App\Controllers\Admin\SettingsController::class, 'updatePaymentQr'], $adminOwner);
+$router->post('/admin/cau-hinh/hoa-don',              [\App\Controllers\Admin\SettingsController::class, 'updateReceipt'], $adminOwner);
+$router->post('/admin/cau-hinh/khu-vuc/them',         [\App\Controllers\Admin\SettingsController::class, 'storeZone'],     $adminOwner);
+$router->post('/admin/cau-hinh/khu-vuc/{id}/sua',     [\App\Controllers\Admin\SettingsController::class, 'updateZone'],    $adminOwner);
+$router->post('/admin/cau-hinh/khu-vuc/{id}/xoa',     [\App\Controllers\Admin\SettingsController::class, 'destroyZone'],   $adminOwner);
+$router->post('/admin/cau-hinh/kenh-ban/{id}/sua',    [\App\Controllers\Admin\SettingsController::class, 'updateChannel'], $adminOwner);
+
+// Đơn hàng: chủ tiệm và nhân viên. /thong-bao (JSON báo đơn mới) phải đứng trước /{id}
+$router->get('/admin/don-hang',                           [\App\Controllers\Admin\OrderController::class, 'index'],          $adminAll);
+$router->get('/admin/don-hang/thong-bao',                 [\App\Controllers\Admin\OrderController::class, 'pulse'],          $adminAll);
+$router->get('/admin/don-hang/{id}',                      [\App\Controllers\Admin\OrderController::class, 'show'],           $adminAll);
+$router->get('/admin/don-hang/{id}/in',                   [\App\Controllers\Admin\OrderController::class, 'receipt'],        $adminAll);
+$router->post('/admin/don-hang/{id}/trang-thai',          [\App\Controllers\Admin\OrderController::class, 'status'],         $adminAll);
+$router->post('/admin/don-hang/{id}/huy',                 [\App\Controllers\Admin\OrderController::class, 'cancel'],         $adminAll);
+$router->post('/admin/don-hang/{id}/xac-nhan-thanh-toan', [\App\Controllers\Admin\OrderController::class, 'confirmPayment'], $adminAll);
+$router->post('/admin/don-hang/{id}/hoan-tien',           [\App\Controllers\Admin\OrderController::class, 'refund'],         $adminAll);
+
+// Giao dịch ngân hàng chưa khớp đơn
+$router->get('/admin/giao-dich',                          [\App\Controllers\Admin\BankTransactionController::class, 'index'],  $adminAll);
+$router->post('/admin/giao-dich/{id}/gan',                [\App\Controllers\Admin\BankTransactionController::class, 'attach'], $adminAll);
+
+// Bán tại quầy
+$router->get('/admin/ban-hang',                           [\App\Controllers\Admin\PosController::class, 'index'], $adminAll);
+$router->post('/admin/ban-hang',                          [\App\Controllers\Admin\PosController::class, 'store'], $adminAll);
+
+// Tổng kết sàn theo ngày và thống kê: chỉ chủ tiệm
+$router->get('/admin/tong-ket-san',                       [\App\Controllers\Admin\ChannelSummaryController::class, 'index'],   $adminOwner);
+$router->post('/admin/tong-ket-san',                      [\App\Controllers\Admin\ChannelSummaryController::class, 'store'],   $adminOwner);
+$router->post('/admin/tong-ket-san/{id}/xoa',             [\App\Controllers\Admin\ChannelSummaryController::class, 'destroy'], $adminOwner);
+$router->get('/admin/thong-ke',                           [\App\Controllers\Admin\StatsController::class, 'index'],            $adminOwner);
+
+// Nhật ký thao tác
+$router->get('/admin/nhat-ky', [\App\Controllers\Admin\LogController::class, 'index'], $adminOwner);
+// ----- Hết quản trị -----
 
 // ----- Tương thích TẠM THỜI với các trang tĩnh cũ, xoá khi chuyển đổi xong -----
 $router->get('/index.htm', [HomeController::class, 'index']);

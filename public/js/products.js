@@ -1,41 +1,32 @@
-// Tương tác của trang danh sách và trang chi tiết sản phẩm.
-// Sản phẩm do PHP in sẵn trong trang; file này không tải dữ liệu sản phẩm và không lưu giỏ hàng ở trình duyệt.
+// Tương tác của trang danh sách và trang chi tiết món.
+// Món do PHP in sẵn trong trang; file này không tải dữ liệu món và không lưu giỏ hàng ở trình duyệt.
 (function () {
   'use strict';
 
-  // ----- Thông báo nổi (dùng kiểu .toast có sẵn trong detail.css) -----
-  function toast(message, ok) {
-    let box = document.getElementById('toast-box');
-    if (!box) {
-      box = document.createElement('div');
-      box.id = 'toast-box';
-      box.setAttribute('role', 'status');
-      document.body.appendChild(box);
-    }
-    const item = document.createElement('div');
-    item.className = 'toast' + (ok ? '' : ' toast-error');
-    const icon = document.createElement('i');
-    icon.className = 'icon fas ' + (ok ? 'fa-check-circle' : 'fa-exclamation-circle');
-    const text = document.createElement('div');
-    text.className = 'toast-msg';
-    text.textContent = message; // textContent: thông điệp từ server không bị hiểu là HTML
-    item.append(icon, text);
-    box.appendChild(item);
-    setTimeout(() => item.classList.add('show'), 50);
-    setTimeout(() => item.remove(), 3500);
-  }
+  const toast = (message, ok) => {
+    if (window.Site) Site.toast(message, ok);
+  };
 
   // ----- Trang danh sách -----
   function initListing() {
+    const sortSelect = document.getElementById('sortSelect');
+    if (sortSelect) {
+      // Đổi kiểu sắp xếp là tải lại danh sách từ server; có JS thì không cần nút "Xếp"
+      sortSelect.addEventListener('change', () => sortSelect.form.submit());
+      const submit = sortSelect.form.querySelector('[data-sort-submit]');
+      if (submit) submit.hidden = true;
+    }
+
     const gridBtn = document.getElementById('gridView');
     const listBtn = document.getElementById('listView');
-    if (!gridBtn || !listBtn) return;
-
     const list = document.getElementById('productList');
+    if (!gridBtn || !listBtn || !list) return;
+    gridBtn.parentElement.hidden = false;
+
     const applyView = (mode) => {
-      if (list) list.classList.toggle('list-view', mode === 'list');
-      listBtn.classList.toggle('active', mode === 'list');
-      gridBtn.classList.toggle('active', mode !== 'list');
+      list.classList.toggle('list-view', mode === 'list');
+      listBtn.setAttribute('aria-pressed', String(mode === 'list'));
+      gridBtn.setAttribute('aria-pressed', String(mode !== 'list'));
     };
     // Kiểu xem lưới/danh sách chỉ là tuỳ chọn giao diện nên được nhớ ở trình duyệt
     const remember = (mode) => {
@@ -47,24 +38,6 @@
     applyView(saved);
     gridBtn.addEventListener('click', () => remember('grid'));
     listBtn.addEventListener('click', () => remember('list'));
-
-    // Đổi kiểu sắp xếp là tải lại danh sách từ server
-    const sortSelect = document.getElementById('sortSelect');
-    if (sortSelect) sortSelect.addEventListener('change', () => sortSelect.form.submit());
-
-    // Thanh danh mục trượt ra trên điện thoại
-    const sidebar = document.getElementById('sidebar');
-    const overlay = document.getElementById('sidebarOverlay');
-    const toggle = document.getElementById('menuToggle');
-    if (sidebar && overlay && toggle) {
-      const setOpen = (open) => {
-        sidebar.classList.toggle('active', open);
-        overlay.classList.toggle('active', open);
-        document.body.style.overflow = open ? 'hidden' : '';
-      };
-      toggle.addEventListener('click', () => setOpen(true));
-      overlay.addEventListener('click', () => setOpen(false));
-    }
   }
 
   // ----- Trang chi tiết: form thêm vào giỏ -----
@@ -72,24 +45,43 @@
     const form = document.getElementById('addToCartForm');
     if (!form) return;
 
+    const money = (n) => n.toLocaleString('vi-VN') + '₫';
     const qty = form.querySelector('.qty-input');
-    const clampQty = (value) => Math.min(Math.max(value || 1, Number(qty.min) || 1), Number(qty.max) || 99);
-    form.querySelectorAll('[data-qty-step]').forEach((button) => {
-      button.addEventListener('click', () => {
-        qty.value = clampQty(parseInt(qty.value, 10) + Number(button.dataset.qtyStep));
+    const minQty = Number(qty.min) || 1;
+    const maxQty = Number(qty.max) || 99;
+    const clampQty = (value) => Math.min(Math.max(value || 1, minQty), maxQty);
+    const steppers = form.querySelectorAll('[data-qty-step]');
+    const syncSteppers = () => {
+      const value = clampQty(parseInt(qty.value, 10));
+      steppers.forEach((button) => {
+        button.disabled = Number(button.dataset.qtyStep) < 0 ? value <= minQty : value >= maxQty;
       });
-    });
-    qty.addEventListener('change', () => { qty.value = clampQty(parseInt(qty.value, 10)); });
+    };
 
     const checkedChoices = () => Array.from(form.querySelectorAll('.tag-item input:checked'));
 
     // Giá hiển thị = giá món + phụ thu các lựa chọn đang chọn; server luôn tự tính lại khi thêm vào giỏ
     const priceEl = document.getElementById('productPrice');
+    const stickyEl = document.getElementById('stickyPrice');
     const basePrice = Number(form.dataset.price);
     const updatePrice = () => {
-      const total = checkedChoices().reduce((sum, input) => sum + Number(input.dataset.delta || 0), basePrice);
-      priceEl.textContent = total.toLocaleString('vi-VN') + '₫';
+      const unit = checkedChoices().reduce((sum, input) => sum + Number(input.dataset.delta || 0), basePrice);
+      priceEl.textContent = money(unit);
+      if (stickyEl) stickyEl.textContent = money(unit * clampQty(parseInt(qty.value, 10)));
     };
+
+    steppers.forEach((button) => {
+      button.addEventListener('click', () => {
+        qty.value = clampQty(parseInt(qty.value, 10) + Number(button.dataset.qtyStep));
+        syncSteppers();
+        updatePrice();
+      });
+    });
+    qty.addEventListener('change', () => {
+      qty.value = clampQty(parseInt(qty.value, 10));
+      syncSteppers();
+      updatePrice();
+    });
 
     // Nhóm chọn nhiều: đủ số lượng tối đa thì khoá các ô còn lại
     const groups = Array.from(form.querySelectorAll('.option-group'));
@@ -102,38 +94,52 @@
       };
       boxes.forEach((box) => box.addEventListener('change', limit));
       limit();
+      // Chọn lại thì bỏ dòng báo lỗi của nhóm
+      group.addEventListener('change', () => setGroupError(group, ''));
     });
     form.querySelectorAll('.tag-item input').forEach((input) => input.addEventListener('change', updatePrice));
+    syncSteppers();
     updatePrice();
 
-    // Nhóm chọn nhiều không có kiểm tra sẵn của trình duyệt như radio "required"
+    function setGroupError(group, message) {
+      const error = group.querySelector('.opts__error');
+      if (!error) return;
+      error.textContent = message;
+      error.hidden = message === '';
+    }
+
+    // Nhóm chọn nhiều không có kiểm tra sẵn của trình duyệt như radio "required":
+    // báo lỗi ngay dưới nhóm còn thiếu và đưa tiêu điểm về đó
     const missingChoice = () => {
       for (const group of groups) {
         if (!group.querySelector('input[type="checkbox"]')) continue;
         const min = Number(group.dataset.min);
         if (group.querySelectorAll('input:checked').length < min) {
-          group.scrollIntoView({ behavior: 'smooth', block: 'center' });
-          return 'Vui lòng chọn ít nhất ' + min + ' lựa chọn cho "' + group.dataset.name + '".';
+          const message = 'Bạn chọn ít nhất ' + min + ' mục cho "' + group.dataset.name + '" nhé.';
+          setGroupError(group, message);
+          const first = group.querySelector('input:not(:disabled)');
+          if (first) first.focus();
+          group.scrollIntoView({ block: 'center' });
+          return message;
         }
       }
       return null;
     };
 
     form.addEventListener('submit', async (event) => {
-      const problem = missingChoice();
-      if (problem) {
+      if (missingChoice()) {
         event.preventDefault();
-        toast(problem, false);
         return;
       }
       // "Mua ngay" (hoặc thiếu app.js): để form gửi bình thường, server chuyển sang trang giỏ hàng
-      const buyNow = event.submitter && event.submitter.hasAttribute('data-buy-now');
+      const submitter = event.submitter;
+      const buyNow = submitter && submitter.hasAttribute('data-buy-now');
       if (buyNow || !window.App) return;
 
       event.preventDefault();
-      const button = form.querySelector('.btn-add-cart');
-      if (button.classList.contains('btn-loading')) return;
-      button.classList.add('btn-loading');
+      const buttons = document.querySelectorAll('.btn-add-cart');
+      if (buttons[0].classList.contains('is-loading')) return;
+      buttons.forEach((button) => button.classList.add('is-loading'));
 
       let result;
       try {
@@ -144,16 +150,13 @@
           note: form.elements.note.value,
         });
       } catch (e) {
-        result = { ok: false, message: 'Không kết nối được máy chủ, vui lòng thử lại.' };
+        result = { ok: false, message: 'Không kết nối được máy chủ, bạn thử lại nhé.' };
       }
-      button.classList.remove('btn-loading');
+      buttons.forEach((button) => button.classList.remove('is-loading'));
 
       const ok = result.ok === true;
-      toast(result.message || (ok ? 'Đã thêm vào giỏ hàng.' : 'Có lỗi xảy ra, vui lòng thử lại.'), ok);
-      if (ok && result.count !== undefined) {
-        // Cập nhật số món trên biểu tượng giỏ hàng ở header
-        document.querySelectorAll('.cart-count').forEach((badge) => { badge.textContent = result.count; });
-      }
+      toast(result.message || (ok ? 'Đã thêm vào giỏ hàng.' : 'Có lỗi xảy ra, bạn thử lại nhé.'), ok);
+      if (ok && result.count !== undefined) App.setCartCount(result.count);
     });
   }
 

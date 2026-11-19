@@ -14,9 +14,13 @@ class Router
         $this->routes[] = ['GET', $path, $handler, $middleware];
     }
 
-    public function post(string $path, array $handler, array $middleware = []): void
+    /**
+     * @param bool $csrf false CHỈ dành cho webhook do máy chủ khác gọi tới (không có phiên, không có token);
+     *                   route đó phải tự xác thực bằng khoá bí mật riêng.
+     */
+    public function post(string $path, array $handler, array $middleware = [], bool $csrf = true): void
     {
-        $this->routes[] = ['POST', $path, $handler, $middleware];
+        $this->routes[] = ['POST', $path, $handler, $middleware, $csrf];
     }
 
     public function dispatch(string $method, string $uri): void
@@ -24,7 +28,8 @@ class Router
         $path = rawurldecode(parse_url($uri, PHP_URL_PATH) ?: '/');
         $path = $path === '/' ? '/' : rtrim($path, '/');
 
-        foreach ($this->routes as [$routeMethod, $routePath, $handler, $middleware]) {
+        foreach ($this->routes as $route) {
+            [$routeMethod, $routePath, $handler, $middleware] = $route;
             if ($routeMethod !== $method) {
                 continue;
             }
@@ -33,8 +38,8 @@ class Router
                 continue;
             }
 
-            // Mọi request POST đều phải có CSRF token hợp lệ
-            if ($method === 'POST') {
+            // Mọi request POST đều phải có CSRF token hợp lệ, trừ route đã khai báo rõ là không cần (webhook)
+            if ($method === 'POST' && ($route[4] ?? true)) {
                 Csrf::verify();
             }
             // Middleware: tên lớp hoặc đối tượng có phương thức handle()
