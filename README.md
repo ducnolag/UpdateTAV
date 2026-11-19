@@ -19,9 +19,12 @@ dùng lệnh ở bước 5, hoặc trỏ DocumentRoot của Apache vào thư m�
 | Thư mục | Nội dung |
 |---|---|
 | `public/` | Thư mục duy nhất lộ ra web: `index.php`, css, js, ảnh |
-| `app/Core/` | Lõi MVC: Router, Controller, View, Database, Session, Csrf, Env |
-| `app/Controllers/` | Nhận request, gọi Model, trả View |
-| `app/Models/` | Truy vấn CSDL bằng PDO prepared statement |
+| `app/Core/` | Lõi: Router, Controller, View, Database, Session, Csrf, Auth, Env |
+| `app/Middleware/` | Chạy trước controller: kiểm tra đăng nhập, phân quyền |
+| `app/Controllers/` | Nhận request, gọi Service, trả View; không chứa SQL hay luật nghiệp vụ |
+| `app/Services/` | Luật nghiệp vụ (tính giá, khuyến mãi, đặt hàng...) |
+| `app/Repositories/` | Toàn bộ câu lệnh SQL, dùng PDO prepared statement |
+| `app/Models/` | Đối tượng dữ liệu (sản phẩm, đơn hàng...) |
 | `app/Views/` | Giao diện: `layouts/`, `partials/` và view theo từng trang |
 | `config/routes.php` | Bảng định tuyến URL |
 | `database/` | `schema.sql` (lược đồ), `seed.php` (dữ liệu mẫu) |

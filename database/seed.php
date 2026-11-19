@@ -40,7 +40,7 @@ foreach ($data as $slug => $items) {
     foreach ($items as $p) {
         // Giữ nguyên id cũ để các đường dẫn detail.htm?id=... vẫn đúng
         Database::run(
-            'INSERT INTO products (id, category_id, name, slug, description, price, price_old, image,
+            'INSERT INTO products (id, category_id, name, slug, description, price, price_old, image_url,
                                    status, sold_count, rating_avg, rating_count)
              VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)',
             [
@@ -51,7 +51,7 @@ foreach ($data as $slug => $items) {
             ]
         );
         foreach ($p['options'] ?? [] as $opt) {
-            Database::run('INSERT INTO product_options (product_id, name) VALUES (?, ?)', [$p['id'], $opt['name']]);
+            Database::run('INSERT INTO product_options (product_id, name, min_select, max_select) VALUES (?, ?, 1, 1)', [$p['id'], $opt['name']]);
             $optionId = (int) $pdo->lastInsertId();
             foreach ($opt['choices'] as $choice) {
                 Database::run(

@@ -1,46 +1,48 @@
 <?php
 namespace App\Models;
 
-use App\Core\Database;
-
+/** Đối tượng sản phẩm: chỉ giữ dữ liệu và vài hàm tiện ích, không chứa SQL. */
 class Product
 {
-    /** Các món bán chạy nhất đang hiển thị. */
-    public static function bestSellers(int $limit = 8): array
+    public int $id;
+    public int $categoryId;
+    public string $name;
+    public string $slug;
+    public string $description;
+    public int $price;
+    public ?int $priceOld;
+    public ?string $imageUrl;
+    public string $status;
+    public int $soldCount;
+    public float $ratingAvg;
+    public int $ratingCount;
+
+    public static function fromRow(array $row): self
     {
-        return Database::run(
-            "SELECT id, name, slug, price, price_old, image, status
-               FROM products
-              WHERE status <> 'hidden'
-              ORDER BY sold_count DESC, id
-              LIMIT ?",
-            [$limit]
-        )->fetchAll();
+        $p = new self();
+        $p->id          = (int) $row['id'];
+        $p->categoryId  = (int) $row['category_id'];
+        $p->name        = $row['name'];
+        $p->slug        = $row['slug'];
+        $p->description = (string) ($row['description'] ?? '');
+        $p->price       = (int) $row['price'];
+        $p->priceOld    = isset($row['price_old']) ? (int) $row['price_old'] : null;
+        $p->imageUrl    = $row['image_url'] ?? null;
+        $p->status      = $row['status'];
+        $p->soldCount   = (int) $row['sold_count'];
+        $p->ratingAvg   = (float) $row['rating_avg'];
+        $p->ratingCount = (int) $row['rating_count'];
+        return $p;
     }
 
-    /** Toàn bộ món đang hiển thị kèm mã danh mục và các lựa chọn (dùng cho JSON tương thích). */
-    public static function allWithOptions(): array
+    public function isSoldOut(): bool
     {
-        $products = Database::run(
-            "SELECT p.*, c.slug AS category_slug
-               FROM products p JOIN categories c ON c.id = p.category_id
-              WHERE p.status <> 'hidden'
-              ORDER BY c.sort_order, p.id"
-        )->fetchAll();
+        return $this->status === 'sold_out';
+    }
 
-        $rows = Database::run(
-            "SELECT o.product_id, o.name AS option_name, ch.name AS choice_name
-               FROM product_options o JOIN product_option_choices ch ON ch.option_id = o.id
-              ORDER BY o.id, ch.id"
-        )->fetchAll();
-
-        $options = [];
-        foreach ($rows as $r) {
-            $options[$r['product_id']][$r['option_name']][] = $r['choice_name'];
-        }
-        foreach ($products as &$p) {
-            $p['options'] = $options[$p['id']] ?? [];
-        }
-        return $products;
+    /** Có giá cũ cao hơn giá bán thì coi là đang giảm giá. */
+    public function isOnSale(): bool
+    {
+        return $this->priceOld !== null && $this->priceOld > $this->price;
     }
 }

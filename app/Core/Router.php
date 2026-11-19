@@ -1,19 +1,22 @@
 <?php
 namespace App\Core;
 
-/** Ánh xạ URL -> [Controller, phương thức]. Hỗ trợ tham số dạng /san-pham/{slug}. */
+/**
+ * Ánh xạ URL -> [Controller, phương thức]. Hỗ trợ tham số dạng /san-pham/{slug}
+ * và danh sách middleware chạy trước controller (kiểm tra đăng nhập, phân quyền).
+ */
 class Router
 {
     private array $routes = [];
 
-    public function get(string $path, array $handler): void
+    public function get(string $path, array $handler, array $middleware = []): void
     {
-        $this->routes[] = ['GET', $path, $handler];
+        $this->routes[] = ['GET', $path, $handler, $middleware];
     }
 
-    public function post(string $path, array $handler): void
+    public function post(string $path, array $handler, array $middleware = []): void
     {
-        $this->routes[] = ['POST', $path, $handler];
+        $this->routes[] = ['POST', $path, $handler, $middleware];
     }
 
     public function dispatch(string $method, string $uri): void
@@ -21,7 +24,7 @@ class Router
         $path = rawurldecode(parse_url($uri, PHP_URL_PATH) ?: '/');
         $path = $path === '/' ? '/' : rtrim($path, '/');
 
-        foreach ($this->routes as [$routeMethod, $routePath, $handler]) {
+        foreach ($this->routes as [$routeMethod, $routePath, $handler, $middleware]) {
             if ($routeMethod !== $method) {
                 continue;
             }
@@ -29,10 +32,16 @@ class Router
             if (!preg_match($pattern, $path, $m)) {
                 continue;
             }
+
             // Mọi request POST đều phải có CSRF token hợp lệ
             if ($method === 'POST') {
                 Csrf::verify();
             }
+            // Middleware: tên lớp hoặc đối tượng có phương thức handle()
+            foreach ($middleware as $mw) {
+                (is_string($mw) ? new $mw() : $mw)->handle();
+            }
+
             $params = array_filter($m, 'is_string', ARRAY_FILTER_USE_KEY);
             [$class, $action] = $handler;
             (new $class())->$action(...array_values($params));

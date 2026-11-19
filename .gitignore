@@ -6,3 +6,4 @@
 *.docx
 ~$*
 .vscode/
+/docs/tools/
