@@ -1,77 +1,97 @@
-<?php
-/**
- * Footer + nút trợ giúp nổi. Bản tĩnh cho các trang cũ nằm ở public/src/components/footer.html
- * (sinh từ file này bằng: php bin/build-legacy-footer.php), nên ở đây không in gì phụ thuộc phiên đăng nhập.
- */
-$shop    = shop_info();
-$address = $shop['address'] !== '' ? $shop['address'] : '68 Ngõ Trung Tiền, P. Khâm Thiên, Q. Đống Đa, Hà Nội';
-$hours   = $shop['open'] . ' – ' . $shop['close'] . ($shop['overnight'] ? ' sáng' : '');
-?>
-<footer class="site-footer">
-  <div class="site-wrap">
-    <div class="site-footer__grid">
-      <div>
-        <a class="site-footer__logo" href="/">Tiệm Ăn Vặt Ngon Nhất Thế Giới</a>
-        <p class="site-footer__hours">
-          Mở <?= e($hours) ?>
-          <small>Tất cả các ngày trong tuần, kể cả ngày lễ và Tết.</small>
+
+<footer class="footer">
+  <div class="footer_container">
+    <div class="footer_grid">
+      <!-- Cột 1: Logo + Liên hệ -->
+      <div class="footer_col box1">
+        <a class="footer_logo" href="/" aria-label="Trang chủ">
+          <img src="/assets/logo.svg" alt="Tiệm Ăn Vặt Ngon Nhất Thế Giới">
+        </a>
+        <ul class="footer_contact">
+          <li>
+            <i class="fa-solid fa-location-dot"></i>
+            <span>68 Ngõ Trung Tiền, P. Khâm Thiên, Q. Đống Đa, Hà Nội, Việt Nam</span>
+          </li>
+          <li>
+            <i class="fa-solid fa-phone"></i>
+            <a href="tel:0343130254">0343130254</a>
+          </li>
+          <li>
+            <i class="fa-solid fa-headset"></i>
+            <a href="tel:19001533">1900-1533</a>
+          </li>
+
+          <li>
+            <i class="fa-solid fa-envelope"></i>
+            <a href="mailto:tavnntg@gmail.com">tavnntg@gmail.com</a>
+          </li>
+        </ul>
+      </div>
+
+
+      <!-- Cột 2: Giờ mở cửa -->
+      <div class="footer_col box2">
+        <span class="footer_title">Giờ mở cửa</span>
+        <p class="footer_text">
+          Từ 10:30 a.m - 4:00 a.m tất cả các ngày trong tuần (bao gồm cả các ngày lễ, ngày Tết).
         </p>
       </div>
 
-      <div>
-        <h2>Ghé tiệm</h2>
-        <ul class="site-footer__list">
-          <li><?= icon('map-pin') ?> <p><?= e($address) ?></p></li>
-          <li><?= icon('phone') ?> <a href="tel:<?= e($shop['phone']) ?>"><?= e($shop['phone']) ?></a></li>
-          <li><?= icon('phone') ?> <a href="tel:19001533">Tổng đài 1900-1533</a></li>
-          <li><?= icon('mail') ?> <a href="mailto:<?= e($shop['email']) ?>"><?= e($shop['email']) ?></a></li>
-        </ul>
-      </div>
+      <!-- Cột 3: Chính sách (desktop list / mobile dropdown) -->
+      <div class="footer_col box3">
+        <button class="footer_acc" type="button" aria-expanded="false" aria-controls="ft-policy">
+          <span class="footer_title">Chính sách</span>
+          <span class="footer_acc-ico" aria-hidden="true">+</span>
+        </button>
 
-      <div>
-        <h2>Chính sách</h2>
-        <ul class="site-footer__list">
-          <li><a href="/page/Policy/payment-policy.html">Thanh toán khi đặt hàng</a></li>
-          <li><a href="/page/Policy/shipping-policy.html">Giao hàng</a></li>
-          <li><a href="/page/Policy/privacy-policy.html">Bảo mật thông tin</a></li>
-          <li><a href="/page/Policy/product-policy.html">Sản phẩm</a></li>
-          <li><a href="/page/Policy/return-policy.html">Đổi trả</a></li>
-        </ul>
-      </div>
-
-      <div>
-        <h2>Hướng dẫn</h2>
-        <ul class="site-footer__list">
-          <li><a href="/page/Guide/order-guide.html">Mua hàng</a></li>
-          <li><a href="/page/Guide/cancel-guide.html">Huỷ đơn</a></li>
-          <li><a href="/page/lienhe/lienhe.html">Liên hệ</a></li>
-        </ul>
-        <div class="site-footer__social">
-          <a href="https://www.facebook.com/profile.php?id=61584098903755" aria-label="Facebook của tiệm" rel="noopener"><?= icon('facebook') ?></a>
-          <a href="https://www.instagram.com/tiem_an_vat_ngon_nhat_the_gioi/" aria-label="Instagram của tiệm" rel="noopener"><?= icon('instagram') ?></a>
-          <a href="https://www.tiktok.com/@tiemanvatntg?lang=en" aria-label="TikTok của tiệm" rel="noopener"><?= icon('tiktok') ?></a>
+        <div id="ft-policy" class="footer_panel">
+          <ul class="footer_list">
+            <li><a href="/page/Policy/payment-policy.html">Chính sách thanh toán khi đặt hàng</a></li>
+            <li><a href="/page/Policy/shipping-policy.html">Chính sách giao hàng</a></li>
+            <li><a href="/page/Policy/privacy-policy.html">Chính sách bảo mật thông tin</a></li>
+            <li><a href="/page/Policy/product-policy.html">Chính sách về sản phẩm</a></li>
+            <li><a href="/page/Policy/return-policy.html">Chính sách đổi trả</a></li>
+          </ul>
         </div>
       </div>
+
+      <!-- Cột 4: Kết nối + Hướng dẫn -->
+      <div class="footer_col box4">
+        <div class="hd1">
+          <span class="footer_title">Kết nối với chúng tôi</span>
+
+          <div class="footer_social">
+            <a class="footer_social-btn" href="https://www.facebook.com/profile.php?id=61584098903755" aria-label="Facebook">
+              <i class="fa-brands fa-facebook-f"></i>
+            </a>
+            <a class="footer_social-btn" href="https://www.instagram.com/tiem_an_vat_ngon_nhat_the_gioi/" aria-label="Instagram">
+              <i class="fa-brands fa-instagram"></i>
+            </a>
+            <a class="footer_social-btn" href="https://www.tiktok.com/@tiemanvatntg?lang=en" aria-label="TikTok">
+              <i class="fa-brands fa-tiktok"></i>
+            </a>
+          </div>
+        </div>
+        <div class="hd2">
+            <button class="footer_acc footer_acc--mt" type="button" aria-expanded="false" aria-controls="ft-more">
+              <span class="footer_title">Hướng dẫn</span>
+              <span class="footer_acc-ico" aria-hidden="true">+</span>
+            </button>
+
+            <div id="ft-more" class="footer_panel">
+              <ul class="footer_list">
+                <li><a href="/page/lienhe/lienhe.html">Liên hệ</a></li>
+                <li><a href="/page/Guide/order-guide.html">Hướng dẫn mua hàng</a></li>
+                <li><a href="/page/Guide/cancel-guide.html">Hướng dẫn hủy đơn</a></li>
+              </ul>
+            </div>
+          </div>
+        </div>
     </div>
 
-    <p class="site-footer__legal">© <?= e(date('Y')) ?> Tiệm Ăn Vặt Ngon Nhất Thế Giới</p>
+    <div class="footer_bottom">
+      © 2022 <strong>Tiệm Ăn Vặt Ngon Nhất Thế Giới</strong>
+    </div>
   </div>
 </footer>
 
-<!-- Không có JS: nút là liên kết sang trang Liên hệ; có JS thì site.js mở bảng trợ giúp bên dưới -->
-<a class="site-help-btn" href="/page/lienhe/lienhe.html" role="button" aria-expanded="false" aria-controls="site-help" data-help-open>
-  <?= icon('message-circle') ?> <span>Trợ giúp</span>
-</a>
-<div class="site-help" id="site-help" role="dialog" aria-labelledby="site-help-title" hidden>
-  <button type="button" class="site-iconbtn site-help__close" aria-label="Đóng trợ giúp" data-help-close><?= icon('x') ?></button>
-  <h2 id="site-help-title">Tiệm giúp gì được bạn</h2>
-  <p>Tiệm nhận đơn <?= e($hours) ?>, giao trong các quận Đống Đa, Hoàn Kiếm và Hai Bà Trưng.</p>
-  <ul class="site-help__list">
-    <li><a href="tel:<?= e($shop['phone']) ?>"><?= icon('phone') ?> Gọi tiệm <?= e($shop['phone']) ?></a></li>
-    <li><a href="https://www.facebook.com/messages/t/888891197636534" target="_blank" rel="noopener"><?= icon('messenger') ?> Nhắn tin qua Messenger</a></li>
-    <li><button type="button" data-pick-open><?= icon('dices') ?> Hôm nay ăn gì? Chọn giúp tôi</button></li>
-    <li><a href="/page/promotion/promotion.html"><?= icon('receipt') ?> Mã giảm giá đang có</a></li>
-    <li><a href="/page/Guide/order-guide.html"><?= icon('info') ?> Hướng dẫn mua hàng</a></li>
-    <li><a href="/page/Policy/shipping-policy.html"><?= icon('bike') ?> Chính sách giao hàng</a></li>
-  </ul>
-</div>

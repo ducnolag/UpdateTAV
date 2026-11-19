@@ -1,0 +1,1153 @@
+/* --- cart.css --- */
+/* Import Font Roboto */
+@import url('https://fonts.googleapis.com/css2?family=Roboto:wght@300;400;500;700&display=swap');
+
+/* CSS Variables */
+:root {
+    --primary: #ff6b35;
+    --primary-dark: #e85d2a;
+    --text-heading: #1a1a1a;
+    --text-body: #4a4a4a;
+    --text-placeholder: #9ca3af;
+    --bg-page: #f8f9fa;
+    --bg-card: #ffffff;
+    --border-color: #e5e7eb;
+    --focus-ring: rgba(255, 107, 53, 0.25);
+    --radius-md: 12px;
+    --radius-sm: 8px;
+    --shadow-sm: 0 1px 2px 0 rgba(0, 0, 0, 0.05);
+    --shadow-md: 0 4px 6px -1px rgba(0, 0, 0, 0.1), 0 2px 4px -1px rgba(0, 0, 0, 0.06);
+    --shadow-lg: 0 10px 15px -3px rgba(0, 0, 0, 0.1), 0 4px 6px -2px rgba(0, 0, 0, 0.05);
+}
+
+/* Reset & Global */
+.cart-wrapper * {
+    box-sizing: border-box;
+}
+
+.cart-wrapper {
+    /* Đổi font chính sang Roboto */
+    font-family: 'Roboto', sans-serif;
+    background-color: var(--bg-page);
+    color: var(--text-body);
+    line-height: 1.5;
+    max-width: 1200px;
+    margin: 0 auto;
+    padding: 20px 20px;
+    min-height: calc(100vh - 100px);
+    background: linear-gradient(135deg, #f5f7fa 0%, #f0f4f8 100%);
+}
+
+/* --- Header Section --- */
+.cart-header-section {
+    margin-bottom: 20px;
+}
+
+.breadcrumb-nav {
+    margin-bottom: 10px;
+}
+
+/* Nút Tiếp tục mua sắm: Nền trùng màu trang, bo góc nhẹ */
+.back-link {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    color: var(--text-heading);
+    text-decoration: none;
+    font-weight: 500;
+    transition: all 0.3s ease;
+    padding: 8px 12px;
+    border-radius: 6px;
+}
+
+.back-link:hover {
+    color: var(--primary);
+    background-color: var(--focus-ring);
+    transform: translateX(-4px);
+}
+
+/* --- Header Section --- */
+
+.page-header {
+    background: var(--bg-card);
+    padding: 20px;
+    border-radius: var(--radius-md);
+    box-shadow: var(--shadow-sm);
+    margin-bottom: 10px;
+    border: 1px solid rgba(255, 107, 53, 0.1);
+    position: relative; /* Thêm relative để an toàn về layout */
+}
+
+.page-header-content {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 20px;
+}
+
+.page-title {
+    font-size: 30px;
+    font-weight: 900;
+    color: #3a4249;
+    margin: 0;
+}
+.item-badge {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    background: var(--primary-color, #ff6b35);
+    color: white;
+    padding: 8px 16px;
+    border-radius: 15px;
+    font-weight: 600;
+    font-size: 14px;
+}
+
+.item-badge i {
+    font-size: 16px;
+}
+
+/* ===== CART CONTAINER ===== */
+.cart-container {
+    display: grid;
+    grid-template-columns: 1fr 380px;
+    gap: 30px;
+    max-width: 1200px;
+    margin: 0 auto;
+}
+
+/* ===== CART ITEMS SECTION ===== */
+.cart-list-section {
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+}
+
+.empty-cart {
+    background: var(--bg-card);
+    padding: 60px 40px;
+    border-radius: var(--radius-md);
+    text-align: center;
+    box-shadow: var(--shadow-sm);
+}
+
+.empty-cart-icon {
+    font-size: 64px;
+    margin-bottom: 20px;
+    animation: bounce 2s infinite;
+}
+
+@keyframes bounce {
+    0%, 100% { transform: translateY(0); }
+    50% { transform: translateY(-10px); }
+}
+
+.empty-cart h3 {
+    font-size: 24px;
+    color: var(--text-heading);
+    margin: 0 0 12px 0;
+}
+
+.empty-cart p {
+    color: #666;
+    font-size: 16px;
+    margin: 0 0 24px 0;
+}
+
+.shop-now-btn {
+        background: linear-gradient(135deg, #ff6b35 20%, #df2626 100%);
+    color: white;
+    border: none;
+    padding: 12px 30px;
+    border-radius: 8px;
+    font-size: 16px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.3s ease;
+}
+
+.shop-now-btn:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 6px 16px rgba(255, 107, 53, 0.4);
+}
+
+/* ===== CART ITEM ===== */
+.cart-item {
+    background: var(--bg-card);
+    border-radius: var(--radius-md);
+    padding: 20px;
+    display: flex;
+    gap: 20px;
+    box-shadow: var(--shadow-sm);
+    transition: all 0.3s ease;
+    border-left: 4px solid transparent;
+}
+
+.cart-item:hover {
+    box-shadow: var(--shadow-md);
+    border-left-color: var(--primary);
+}
+
+.item-image {
+    flex-shrink: 0;
+    width: 100px;
+    height: 100px;
+    border-radius: 8px;
+    overflow: hidden;
+    background: var(--bg-page);
+    cursor: pointer;
+    transition: transform 0.2s ease;
+}
+
+.item-image:hover {
+    transform: scale(1.02);
+}
+
+.item-image img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    transition: transform 0.3s ease;
+}
+
+.cart-item:hover .item-image img {
+    transform: scale(1.05);
+}
+
+.item-details {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+}
+
+.item-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    margin-bottom: 10px;
+}
+
+.item-name {
+    font-size: 16px;
+    font-weight: 600;
+    color: var(--text-heading);
+    margin-bottom: 8px;
+    line-height: 1.4;
+    max-height: 3.2em;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    cursor: pointer;
+    transition: color 0.2s ease;
+}
+
+.item-name:hover {
+    color: var(--primary-dark, #e85d2a);
+}
+
+.item-price {
+    font-size: 18px;
+    font-weight: 700;
+    color: var(--primary-color, #ff6b35);
+}
+
+.delete-btn {
+    background: rgba(239, 68, 68, 0.08);
+    border: 1px solid rgba(239, 68, 68, 0.2);
+    font-size: 18px;
+    cursor: pointer;
+    padding: 10px 12px;
+    border-radius: 8px;
+    transition: all 0.3s ease;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: #ef4444;
+    min-width: 40px;
+    height: 40px;
+}
+
+.delete-btn:hover {
+    background: linear-gradient(135deg, #ff6b35 20%, #df2626 100%);
+    color: white;
+    border-color: #ef4444;
+    transform: translateY(-2px);
+    box-shadow: 0 4px 12px rgba(239, 68, 68, 0.3);
+}
+
+.delete-btn:active {
+    transform: translateY(0);
+    box-shadow: 0 2px 6px rgba(239, 68, 68, 0.2);
+}
+
+.item-footer {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 20px;
+}
+
+/* ===== QUANTITY CONTROL ===== */
+.quantity-control {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    background: var(--bg-page);
+    border-radius: 8px;
+    padding: 0px;
+}
+
+.qty-btn {
+    background: #fff;
+    border: 1px solid var(--border-color);
+    width: 32px;
+    height: 32px;
+    border-radius: 6px;
+    font-size: 18px;
+    cursor: pointer;
+    transition: all 0.2s ease;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-weight: 600;
+    color: #555;
+}
+
+.qty-btn:hover:not(:disabled) {
+    background: #f5f5f5;
+    color: #ff6b35;
+    
+}
+
+.qty-btn:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+    background: var(--bg-page);
+}
+
+.qty-display {
+    min-width: 30px;
+    text-align: center;
+    font-weight: 600;
+    color: var(--text-heading);
+}
+
+.item-total {
+    font-size: 16px;
+    font-weight: 600;
+    color: var(--text-heading);
+    white-space: nowrap;
+}
+
+.item-total span {
+    color: var(--primary-color, #ff6b35);
+    font-size: 18px;
+}
+
+/* ===== CART SUMMARY SECTION ===== */
+.cart-summary-section {
+    position: sticky;
+    top: 20px;
+    height: fit-content;
+}
+
+.summary-card {
+    background: var(--bg-card);
+    border-radius: var(--radius-md);
+    padding: 24px;
+    box-shadow: var(--shadow-md);
+}
+
+.summary-title {
+    font-size: 18px;
+    font-weight: 700;
+    color: var(--text-heading);
+    margin: 0 0 20px 0;
+}
+
+.summary-details {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    margin-bottom: 20px;
+}
+
+.summary-details .row {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    font-size: 14px;
+    color: var(--text-placeholder);
+    line-height: 1.6;
+}
+
+.summary-details .row .value {
+    font-weight: 600;
+    color: var(--text-heading);
+}
+
+.discount-row .value.highlight {
+    color: #27ae60;
+    font-weight: 700;
+}
+
+/* ===== PROMO SECTION ===== */
+.promo-section {
+    margin-bottom: 20px;
+}
+
+#promoDisplay {
+    margin-bottom: 12px;
+}
+
+/* Tối ưu lại thẻ hiển thị mã giảm giá */
+.promo-tag {
+    background: linear-gradient(135deg, #dcfce7 0%, #d1fae5 100%);
+    border: 1.5px solid #6ee7b7;
+    padding: 12px;
+    border-radius: 10px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 10px;
+    animation: slideIn 0.3s ease-out;
+    flex-wrap: wrap; /* Quan trọng: Cho phép xuống dòng khi không đủ chỗ */
+}
+
+.promo-tag-content {
+    display: flex;
+    align-items: flex-start; /* Căn lề trên để icon không bị lệch khi chữ dài */
+    gap: 10px;
+    flex: 1;
+    min-width: 150px; /* Đảm bảo nội dung không bị quá hẹp */
+}
+
+.promo-tag-info div {
+    display: flex;
+    flex-wrap: wrap; /* Cho phép mã code và mô tả xuống dòng nếu quá dài */
+    align-items: center;
+    gap: 4px;
+}
+
+.promo-remove-btn {
+    background: linear-gradient(135deg, #fca5a5 0%, #fca5a5 100%);
+    color: #991b1b;
+    border: none;
+    padding: 6px 12px; /* Giảm padding một chút */
+    border-radius: 8px;
+    cursor: pointer;
+    font-size: 13px;
+    font-weight: 600;
+    transition: all 0.3s ease;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    white-space: nowrap;
+    flex-shrink: 0; /* Không cho phép nút bị co lại */
+}
+
+@keyframes slideIn {
+    from {
+        opacity: 0;
+        transform: translateY(-10px);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+
+.promo-tag-badge {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 24px;
+    height: 24px;
+    background: #10b981;
+    color: white;
+    border-radius: 50%;
+    font-size: 12px;
+    font-weight: 700;
+}
+
+.promo-tag-info {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+}
+
+.promo-tag-label {
+    color: #059669;
+    font-size: 12px;
+    font-weight: 500;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+    opacity: 0.8;
+}
+
+.promo-tag-code {
+    color: #065f46;
+    font-weight: 700;
+    font-size: 14px;
+}
+
+.promo-tag-desc {
+    color: #047857;
+    font-size: 13px;
+    font-weight: 500;
+}
+
+
+.promo-remove-btn:hover {
+    background: linear-gradient(135deg, #f87171 0%, #f87171 100%);
+    color: white;
+    transform: translateY(-2px);
+    box-shadow: 0 4px 12px rgba(248, 113, 113, 0.3);
+}
+
+.promo-remove-btn:active {
+    transform: translateY(0);
+    box-shadow: 0 2px 6px rgba(248, 113, 113, 0.2);
+}
+
+.promo-remove-btn i {
+    font-size: 14px;
+}
+
+.input-group {
+    display: flex;
+}
+
+#promoInput {
+    flex: 1;
+    padding: 12px;
+    border: 2px solid var(--border-color);
+    border-radius: 8px;
+    font-size: 14px;
+    font-weight: 500;
+    text-transform: uppercase;
+    transition: all 0.3s ease;
+}
+
+#promoInput:focus {
+    outline: none;
+    border-color: var(--primary);
+    box-shadow: 0 0 0 3px var(--focus-ring);
+}
+
+.promo-section button {
+    padding: 12px 20px;
+    background: linear-gradient(135deg, #ff6b35 20%, #df2626 100%);
+    color: white;
+    border: none;
+    border-radius: 8px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.3s ease;
+    white-space: nowrap;
+}
+
+.promo-section button:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 6px 16px rgba(255, 107, 53, 0.4);
+}
+
+/* ===== DIVIDER ===== */
+.divider {
+    height: 1px;
+    background: linear-gradient(90deg, transparent, #ddd, transparent);
+    margin: 14px 0;
+}
+
+/* ===== TOTAL ROW ===== */
+.total-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 10px;
+    font-size: 16px;
+}
+
+.total-row > span:first-child {
+    font-weight: 600;
+    color: var(--text-heading);
+}
+
+.total-amount {
+    font-size: 24px !important;
+    font-weight: 700 !important;
+    color: var(--primary) !important;
+}
+
+/* ===== CHECKOUT BUTTON ===== */
+.checkout-btn {
+    width: 100%;
+    padding: 14px;
+    background: linear-gradient(135deg, #ff6b35 20%, #df2626 100%);
+    color: white;
+    border: none;
+    border-radius: 8px;
+    font-size: 16px;
+    font-weight: 700;
+    cursor: pointer;
+    transition: all 0.3s ease;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 10px;
+}
+
+.checkout-btn:hover:not(:disabled) {
+    transform: translateY(-2px);
+    box-shadow: 0 6px 16px rgba(255, 107, 53, 0.4);
+}
+
+.checkout-btn:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+}
+
+/* ===== TOAST NOTIFICATIONS ===== */
+.toast-container {
+    position: fixed;
+    top: 20px;
+    right: 20px;
+    z-index: 9999;
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    max-width: 400px;
+}
+
+.toast {
+    background: #fff;
+    padding: 16px;
+    border-radius: 8px;
+    box-shadow: var(--shadow-md);
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    animation: slideIn 0.3s ease;
+    border-left: 4px solid #27ae60;
+}
+
+/* Cập nhật màu sắc icon cho từng loại Toast */
+.toast.success .toast-icon {
+    color: #27ae60;
+}
+
+.toast.error .toast-icon {
+    color: #e74c3c;
+}
+
+.toast.warning .toast-icon {
+    color: #f39c12;
+}
+
+.toast.info .toast-icon {
+    color: #3498db;
+}
+
+.toast-icon {
+    font-size: 20px;
+    flex-shrink: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+@keyframes slideIn {
+    from {
+        opacity: 0;
+        transform: translateX(100%);
+    }
+    to {
+        opacity: 1;
+        transform: translateX(0);
+    }
+}
+
+.toast.remove {
+    animation: slideOut 0.3s ease;
+}
+
+@keyframes slideOut {
+    from {
+        opacity: 1;
+        transform: translateX(0);
+    }
+    to {
+        opacity: 0;
+        transform: translateX(100%);
+    }
+}
+
+
+
+.toast-icon {
+    font-size: 20px;
+    flex-shrink: 0;
+}
+
+.toast-text {
+    flex: 1;
+    font-size: 14px;
+    font-weight: 600;
+    color: var(--text-heading);
+}
+
+.toast-close {
+    background: none;
+    border: none;
+    font-size: 16px;
+    cursor: pointer;
+    color: var(--text-placeholder);
+    padding: 0;
+    transition: all 0.2s ease;
+}
+
+.toast-close:hover {
+    color: var(--text-heading);
+    transform: scale(1.2);
+}
+
+/* ===== RESPONSIVE DESIGN ===== */
+@media (max-width: 1024px) {
+    .cart-container {
+        grid-template-columns: 1fr;
+    }
+
+    .cart-summary-section {
+        position: static;
+    }
+
+    .summary-card {
+        position: sticky;
+        bottom: 0;
+        background: var(--bg-card);
+        border-radius: 12px 12px 0 0;
+        box-shadow: 0 -4px 12px rgba(0, 0, 0, 0.08);
+        padding-bottom: 20px;
+    }
+}
+
+@media (max-width: 768px) {
+    .cart-wrapper {
+        padding: 20px 15px;
+    }
+
+
+    .page-title {
+        font-size: 24px;
+    }
+
+
+
+
+    .item-footer {
+        flex-direction: column;
+        align-items: flex-start;
+    }
+
+    .item-total {
+        width: 100%;
+    }
+
+    .toast-container {
+        max-width: calc(100vw - 40px);
+        right: 20px;
+        left: 20px;
+    }
+
+    .summary-card {
+        border-radius: 12px;
+        position: sticky;
+        bottom: 0;
+    }
+}
+
+@media (max-width: 480px) {
+    .cart-wrapper {
+        padding: 15px 10px;
+    }
+
+    .page-title {
+        font-size: 20px;
+    }
+
+    .item-badge {
+        font-size: 12px;
+        padding: 6px 12px;
+    }
+
+    .summary-card {
+        padding: 16px;
+    }
+
+    .input-group {
+        flex-direction: column;
+    }
+
+    .promo-section button {
+        width: 100%;
+    }
+}
+@media (max-width: 480px) {
+    /* Khi màn hình quá nhỏ, chuyển mã giảm giá sang dạng cột dọc */
+    .promo-tag {
+        flex-direction: column;
+        align-items: flex-start;
+    }
+
+    .promo-remove-btn {
+        width: 100%; /* Nút xóa rộng toàn bộ trên mobile */
+        justify-content: center;
+        margin-top: 5px;
+    }
+
+    .promo-tag-content {
+        width: 100%;
+    }
+
+    /* Đảm bảo khung input nhập mã không bị lệch */
+    .input-group {
+        flex-direction: column;
+        gap: 10px;
+    }
+
+    .input-group button {
+        width: 100%;
+    }
+}
+/* =========================================
+   MODAL STYLES (SYNCHRONIZED WITH CART)
+   ========================================= */
+.modal-cart {
+    position: fixed;
+    top: 0;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    background: rgba(0, 0, 0, 0.5);
+    display: none;
+    justify-content: center;
+    align-items: center;
+    z-index: 1000;
+    padding: 20px;
+}
+
+.modal-cart.active {
+    display: flex;
+    animation: fadeInModal 0.3s ease;
+}
+
+@keyframes fadeInModal {
+    from {
+        opacity: 0;
+    }
+    to {
+        opacity: 1;
+    }
+}
+
+.modal-content-cart {
+    background: white;
+    border-radius: 12px;
+    box-shadow: 0 10px 40px rgba(0, 0, 0, 0.15);
+    width: 100%;
+    max-width: 450px;
+    animation: slideUpModal 0.3s ease;
+    overflow: hidden;
+}
+
+@keyframes slideUpModal {
+    from {
+        transform: translateY(30px);
+        opacity: 0;
+    }
+    to {
+        transform: translateY(0);
+        opacity: 1;
+    }
+}
+
+.modal-header-cart {
+    padding: 20px;
+    border-bottom: 1px solid #edf2f7;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+}
+
+.modal-header-cart h2 {
+    font-size: 18px;
+    font-weight: 600;
+    color: #1f2937;
+    margin: 0;
+}
+
+.close-btn-cart {
+    background: none;
+    border: none;
+    font-size: 28px;
+    color: #cbd5e0;
+    cursor: pointer;
+    padding: 0;
+    width: 30px;
+    height: 30px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transition: all 0.2s ease;
+}
+
+.close-btn-cart:hover {
+    color: #1f2937;
+    transform: scale(1.1);
+}
+
+.modal-body-cart {
+    padding: 20px;
+    color: #1f2937;
+    font-size: 15px;
+    line-height: 1.6;
+}
+
+.modal-body-cart p {
+    margin: 0;
+}
+
+.modal-actions-cart {
+    padding: 20px;
+    border-top: 1px solid #edf2f7;
+    display: flex;
+    gap: 12px;
+    justify-content: flex-end;
+}
+
+.modal-btn-cart {
+    padding: 10px 20px;
+    border: 1px solid #cbd5e0;
+    background: #ffffff;
+    color: #1f2937;
+    border-radius: 8px;
+    font-size: 14px;
+    font-weight: 500;
+    cursor: pointer;
+    transition: all 0.2s ease;
+    min-width: 100px;
+}
+
+.modal-btn-cart:hover {
+    background: #f7fafc;
+    border-color: #a0aec0;
+}
+
+.modal-btn-primary-cart {
+    background: #ff6b35;
+    color: white;
+    border-color: #ff6b35;
+}
+
+.modal-btn-primary-cart:hover {
+    background: #e85d2a;
+    border-color: #e85d2a;
+    box-shadow: 0 4px 12px rgba(232, 93, 42, 0.3);
+}
+
+/* Mobile Responsive */
+@media (max-width: 480px) {
+    .modal-cart {
+        padding: 10px;
+    }
+
+    .modal-content-cart {
+        max-width: 100%;
+    }
+
+    .modal-header-cart {
+        padding: 16px;
+    }
+
+    .modal-header-cart h2 {
+        font-size: 16px;
+    }
+
+    .modal-body-cart {
+        padding: 16px;
+        font-size: 14px;
+    }
+
+    .modal-actions-cart {
+        padding: 16px;
+        flex-direction: column;
+    }
+
+    .modal-btn-cart {
+        width: 100%;
+        min-width: unset;
+    }
+}
+
+/* =========================================
+   BỔ SUNG CHO BẢN PHP (giỏ hàng lưu trên server)
+   ========================================= */
+/* Tên món và ảnh giờ là liên kết tới trang chi tiết */
+a.item-image {
+    display: block;
+}
+
+a.item-name {
+    display: block;
+    text-decoration: none;
+}
+
+.item-options-display {
+    font-size: 12px;
+    color: #666;
+    margin-top: 4px;
+    margin-bottom: 6px;
+    background: #f9f9f9;
+    padding: 4px 8px;
+    border-radius: 4px;
+}
+
+.item-options-display > div {
+    margin-bottom: 2px;
+}
+
+.item-options-display i {
+    color: #ff6b35;
+    font-size: 10px;
+}
+
+.item-note {
+    font-size: 12px;
+    color: #666;
+    font-style: italic;
+    margin-bottom: 6px;
+    overflow-wrap: anywhere;
+}
+
+.remove-form {
+    margin: 0;
+    flex-shrink: 0;
+}
+
+form.quantity-control {
+    margin: 0;
+}
+
+.cart-item.is-updating {
+    opacity: 0.6;
+    pointer-events: none;
+}
+
+/* Món tạm hết hoặc lựa chọn không còn hợp lệ: vẫn hiện nhưng không tính tiền */
+.cart-item.is-unavailable {
+    border-left-color: #9ca3af;
+    background: #fafafa;
+}
+
+.cart-item.is-unavailable .item-image img {
+    filter: grayscale(1);
+    opacity: 0.6;
+}
+
+.cart-item.is-unavailable .item-name,
+.cart-item.is-unavailable .item-price {
+    color: var(--text-placeholder);
+}
+
+.cart-item.is-unavailable .item-price {
+    text-decoration: line-through;
+}
+
+.item-unavailable {
+    margin-top: 6px;
+    font-size: 13px;
+    font-weight: 600;
+    color: #b45309;
+}
+
+.item-total-muted {
+    font-size: 14px;
+    font-weight: 500;
+    color: var(--text-placeholder);
+    white-space: normal;
+}
+
+/* Nút xoá tất cả nằm dưới danh sách món */
+.cart-actions {
+    display: flex;
+    justify-content: flex-end;
+    margin: 0;
+}
+
+.clear-cart-btn {
+    background: none;
+    border: 1px solid rgba(239, 68, 68, 0.3);
+    color: #ef4444;
+    padding: 8px 14px;
+    border-radius: 8px;
+    font-size: 14px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.2s ease;
+}
+
+.clear-cart-btn:hover {
+    background: rgba(239, 68, 68, 0.08);
+}
+
+a.shop-now-btn {
+    display: inline-block;
+    text-decoration: none;
+}
+
+/* Thông báo sau khi gửi form không qua JS */
+.cart-alert {
+    padding: 12px 16px;
+    border-radius: var(--radius-sm);
+    font-size: 14px;
+    font-weight: 500;
+    margin-top: 10px;
+}
+
+.cart-alert.ok {
+    background: #ecfdf5;
+    color: #047857;
+    border: 1px solid #a7f3d0;
+}
+
+.cart-alert.err {
+    background: #fef2f2;
+    color: #b91c1c;
+    border: 1px solid #fecaca;
+}
+
+.summary-note {
+    font-size: 13px;
+    color: var(--text-placeholder);
+    line-height: 1.5;
+    margin: 0;
+}
+
+/* Nút thanh toán giờ là liên kết tới /thanh-toan */
+a.checkout-btn {
+    text-decoration: none;
+    box-sizing: border-box;
+}
+
+.checkout-btn.is-disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+    pointer-events: none;
+}
+
+/* Layout chung nạp CSS trang chủ có .page-title viết hoa; giữ tiêu đề giỏ hàng như bản cũ */
+.cart-wrapper .page-title {
+    text-transform: none;
+}

@@ -1,163 +1,187 @@
-<?php
-/**
- * Header của mọi trang. Các trang tĩnh cũ cũng nạp file này qua /src/components/header.htm,
- * nên mọi thứ header cần (danh mục, số món trong giỏ, trạng thái đăng nhập) đều tự lấy ở đây.
- */
-use App\Core\Auth;
 
-$shop     = shop_info();
-$path     = (string) parse_url($_SERVER['REQUEST_URI'] ?? '/', PHP_URL_PATH);
-$loggedIn = Auth::check();
-$isStaff  = in_array(Auth::role(), ['staff', 'owner'], true);
-
-// Danh mục chưa có món nào thì không đưa lên menu
-$menuCategories = array_filter(
-    (new \App\Services\CatalogService())->categories(),
-    static function ($c) { return $c->productCount > 0; }
-);
-$cartCount = (new \App\Services\CartService())->count();
-
-$navLinks = [
-    ['/san-pham', 'Thực đơn'],
-    ['/page/promotion/promotion.html', 'Khuyến mãi'],
-    ['/page/news/news.html', 'Tin tức'],
-    ['/page/about/about.html', 'Giới thiệu'],
-    ['/page/ptmh/phuongthucmuahang.html', 'Cách mua hàng'],
-    ['/page/lienhe/lienhe.html', 'Liên hệ'],
-];
-$isCurrent = static function (string $href) use ($path): bool {
-    return $href === '/san-pham' ? strncmp($path, '/san-pham', 9) === 0 : $path === $href;
-};
-
-$lampText = $shop['isOpen']
-    ? 'Đang mở, nhận đơn đến ' . $shop['close']
-    : 'Đã nghỉ, mở lại lúc ' . $shop['open'];
-?>
-<a class="site-skip" href="#main">Đến nội dung chính</a>
-
-<header class="site-header">
-  <div class="site-top">
-    <div class="site-wrap site-top__in">
-      <div class="site-top__group">
-        <span class="site-lamp" data-open="<?= $shop['isOpen'] ? '1' : '0' ?>"><?= e($lampText) ?></span>
-        <a class="site-top__desk" href="tel:<?= e($shop['phone']) ?>"><?= icon('phone') ?> <?= e($shop['phone']) ?></a>
-        <a class="site-top__desk" href="mailto:<?= e($shop['email']) ?>"><?= icon('mail') ?> <?= e($shop['email']) ?></a>
-      </div>
-
-      <div class="site-top__group">
-        <?php if ($loggedIn): ?>
-          <?php if ($isStaff): ?>
-            <a class="site-top__desk" href="/admin"><?= icon('gauge') ?> Quản trị</a>
-          <?php endif ?>
-          <a href="/tai-khoan"><?= icon('user') ?> Tài khoản</a>
-          <!-- Không có JS: nút này gửi thẳng form đăng xuất; có JS thì site.js hỏi lại trước khi gửi -->
-          <button type="submit" form="logoutForm" class="site-top__desk" data-logout><?= icon('log-out') ?> Đăng xuất</button>
-        <?php else: ?>
-          <a href="/dang-nhap"><?= icon('log-in') ?> Đăng nhập</a>
-          <a class="site-top__desk" href="/dang-ky"><?= icon('user-plus') ?> Đăng ký</a>
-        <?php endif ?>
-      </div>
-    </div>
-  </div>
-
-  <div class="site-wrap site-bar">
-    <a class="site-iconbtn site-bar__menu" href="#site-menu" role="button" aria-label="Mở menu"
-       aria-controls="site-menu" aria-expanded="false" data-drawer-open><?= icon('menu') ?></a>
-
-    <a class="site-logo" href="/" aria-label="Tiệm Ăn Vặt Ngon Nhất Thế Giới, về trang chủ">
-      <img src="<?= e(asset('/assets/logo.svg')) ?>" alt="" width="162" height="56">
-    </a>
-
-    <nav class="site-nav" aria-label="Menu chính">
-      <ul class="site-nav__list">
-        <?php foreach ($navLinks as [$href, $label]): ?>
-          <li class="site-nav__item">
-            <a class="site-nav__link" href="<?= e($href) ?>"<?= $isCurrent($href) ? ' aria-current="page"' : '' ?>><?= e($label) ?></a>
-            <?php if ($href === '/san-pham' && $menuCategories): ?>
-              <button type="button" class="site-nav__more" aria-expanded="false" aria-controls="site-mega"
-                      aria-label="Danh mục món" data-mega><?= icon('chevron-down') ?></button>
-              <div class="site-mega" id="site-mega">
-                <div class="site-mega__grid">
-                  <?php foreach ($menuCategories as $megaCategory): ?>
-                    <a class="site-mega__link" href="<?= e($megaCategory->url()) ?>">
-                      <?= e($megaCategory->name) ?> <span><?= e($megaCategory->productCount) ?> món</span>
-                    </a>
-                  <?php endforeach ?>
-                  <a class="site-mega__link site-mega__all" href="/san-pham">Xem cả thực đơn <?= icon('arrow-right') ?></a>
-                </div>
-              </div>
-            <?php endif ?>
-          </li>
-        <?php endforeach ?>
-      </ul>
-    </nav>
-
-    <form class="site-search" action="/san-pham" method="get" role="search">
-      <label class="site-sr" for="site-q">Tìm món</label>
-      <input type="search" id="site-q" name="q" placeholder="Tìm món" maxlength="100" required>
-      <button type="submit" aria-label="Tìm"><?= icon('search') ?></button>
-    </form>
-
-    <a class="site-iconbtn site-bar__find" href="/san-pham#tim-mon" aria-label="Tìm món"><?= icon('search') ?></a>
-
-    <!-- Số món do PHP in sẵn (giỏ nằm trên server); JS cập nhật qua App.setCartCount() khi giỏ thay đổi -->
-    <a class="site-iconbtn site-cart" href="/gio-hang" aria-label="Giỏ hàng">
-      <?= icon('shopping-bag') ?>
-      <span class="cart-count"><?= e($cartCount) ?></span>
-    </a>
-  </div>
-</header>
-
-<!-- Menu trên điện thoại -->
-<div class="site-drawer" id="site-menu" role="dialog" aria-modal="true" aria-label="Menu">
-  <a class="site-drawer__shade" href="#" tabindex="-1" aria-hidden="true" data-drawer-close></a>
-  <div class="site-drawer__panel">
-    <div class="site-drawer__head">
-      <img src="<?= e(asset('/assets/logo.svg')) ?>" alt="" width="104" height="36">
-      <a class="site-iconbtn" href="#" role="button" aria-label="Đóng menu" data-drawer-close><?= icon('x') ?></a>
+<!-- TOPBAR -->
+<section>
+<div class="header-topbar">
+  <div class="container">
+    <div class="topbar-contact">
+      <a href="tel:0343130254">
+        <i class="fas fa-phone-alt"></i>
+        0343130254
+      </a>
+      <a href="mailto:tavntg@gmail.com">
+        <i class="far fa-envelope"></i>
+        tavntg@gmail.com
+      </a>
     </div>
 
-    <form class="site-drawer__search" action="/san-pham" method="get" role="search">
-      <label class="site-sr" for="site-q-m">Tìm món</label>
-      <input type="search" id="site-q-m" name="q" placeholder="Tìm món" maxlength="100" required>
-      <button type="submit" aria-label="Tìm"><?= icon('search') ?></button>
-    </form>
+    <div class="topbar-account">
+      <!-- Phần hiển thị KHI ĐÃ ĐĂNG NHẬP -->
+      <div class="logged-in-section<?= \App\Core\Auth::check() ? ' show' : '' ?>" id="loggedInSection">
 
-    <p class="site-drawer__label">Thực đơn</p>
-    <ul class="site-drawer__list site-drawer__cats">
-      <?php foreach ($menuCategories as $megaCategory): ?>
-        <li><a href="<?= e($megaCategory->url()) ?>"><?= e($megaCategory->name) ?> <span><?= e($megaCategory->productCount) ?> món</span></a></li>
-      <?php endforeach ?>
-    </ul>
-
-    <p class="site-drawer__label">Tiệm</p>
-    <ul class="site-drawer__list">
-      <?php foreach ($navLinks as [$href, $label]): ?>
-        <?php if ($href === '/san-pham') { $label = 'Tất cả món'; } ?>
-        <li><a href="<?= e($href) ?>"<?= $isCurrent($href) ? ' aria-current="page"' : '' ?>><?= e($label) ?></a></li>
-      <?php endforeach ?>
-    </ul>
-
-    <p class="site-drawer__label">Tài khoản</p>
-    <ul class="site-drawer__list">
-      <?php if ($loggedIn): ?>
-        <li><a href="/tai-khoan">Tài khoản của tôi</a></li>
-        <li><a href="/tai-khoan/don-hang">Đơn hàng</a></li>
-        <?php if ($isStaff): ?>
-          <li><a href="/admin">Quản trị</a></li>
+        <?php if (in_array(\App\Core\Auth::role(), ['staff', 'owner'], true)): ?>
+          <a href="/admin"><i class="fas fa-gauge"></i> Quản trị</a>
         <?php endif ?>
-        <li><button type="submit" form="logoutForm" data-logout>Đăng xuất</button></li>
-      <?php else: ?>
-        <li><a href="/dang-nhap">Đăng nhập</a></li>
-        <li><a href="/dang-ky">Đăng ký</a></li>
-      <?php endif ?>
-    </ul>
+        <a href="/tai-khoan">
+          <i class="fas fa-user"></i> Tài khoản
+        </a>
+        <button id="logoutBtn">
+          <i class="fas fa-sign-out-alt"></i> Đăng xuất
+        </button>
+      </div>
 
-    <div class="site-drawer__foot">
-      <span class="site-lamp" data-open="<?= $shop['isOpen'] ? '1' : '0' ?>"><?= e($lampText) ?></span>
-      <a href="tel:<?= e($shop['phone']) ?>"><?= icon('phone') ?> Gọi tiệm <?= e($shop['phone']) ?></a>
+      <!-- Phần hiển thị KHI CHƯA ĐĂNG NHẬP -->
+      <div class="auth-dropdown<?= \App\Core\Auth::check() ? '' : ' show' ?>" id="authDropdown">
+        <a href="/dang-nhap">
+          <i class="fas fa-sign-in-alt"></i> Đăng nhập
+        </a>
+        <a href="/dang-ky">
+          <i class="fas fa-user-plus"></i> Đăng ký
+        </a>
+      </div>
     </div>
   </div>
 </div>
 
-<form id="logoutForm" method="post" action="/dang-xuat" hidden><?= csrf_field() ?></form>
+    <!-- MAIN HEADER -->
+    <header class="header-main">
+      <div class="container">
+        <!-- Logo -->
+        <div class="header-logo">
+          <a href="/">
+            <img src="/assets/logo.svg" alt="Logo" />
+          </a>
+        </div>
+
+        <!-- Desktop Navigation -->
+        <nav class="header-nav">
+          <ul class="nav-menu">
+            <li class="nav-item active">
+              <a href="/" class="nav-link">Trang chủ</a>
+            </li>
+            <li class="nav-item">
+              <a href="/page/about/about.html" class="nav-link">Giới thiệu</a>
+            </li>
+            <li class="nav-item has-mega">
+              <a href="/san-pham" class="nav-link">
+                Sản phẩm
+                <i class="fas fa-chevron-down"></i>
+              </a>
+              <div class="mega-menu">
+                <!-- Danh mục lấy từ CSDL; header có ở mọi trang nên tự gọi service thay vì bắt từng controller truyền vào -->
+                <div class="mega-grid" id="megaCategory">
+                  <?php foreach ((new \App\Services\CatalogService())->categories() as $megaCategory): ?>
+                    <a href="<?= e($megaCategory->url()) ?>" class="mega-category-link"><?= e($megaCategory->name) ?></a>
+                  <?php endforeach ?>
+                </div>
+              </div>
+            </li>
+            <li class="nav-item">
+              <a href="/page/promotion/promotion.html" class="nav-link">Khuyến mãi</a>
+            </li>
+            <li class="nav-item">
+              <a href="/page/news/news.html" class="nav-link">Tin tức</a>
+            </li>
+            <li class="nav-item">
+              <a href="/page/ptmh/phuongthucmuahang.html" class="nav-link">Phương thức mua hàng</a>
+            </li>
+            <li class="nav-item">
+              <a href="/page/lienhe/lienhe.html" class="nav-link">Liên hệ</a>
+            </li>
+          </ul>
+        </nav>
+
+        <!-- Header Actions -->
+        <div class="header-actions">
+          <!-- Search -->
+          <form action="/san-pham" method="get" class="search-box">
+            <input
+              type="text"
+              name="q"
+              class="search-input"
+              placeholder="Tìm kiếm sản phẩm..."
+              maxlength="100"
+              required
+            />
+            <button type="submit" class="search-btn">
+              <i class="fas fa-search"></i>
+            </button>
+          </form>
+
+          <!-- Cart -->
+          <!-- Số món do PHP in sẵn (lưu trong session); JS cập nhật qua App.setCartCount() khi giỏ thay đổi -->
+          <a href="/gio-hang" class="cart-btn" aria-label="Giỏ hàng">
+            <p class="cart-count"><?= e((new \App\Services\CartService())->count()) ?></p>
+            <i class="fas fa-shopping-cart"></i>
+          </a>
+
+          <!-- Mobile Menu Toggle -->
+          <button class="mobile-toggle" id="mobileToggle">
+            <i class="fas fa-bars"></i>
+          </button>
+        </div>
+      </div>
+    </header>
+
+    <!-- MOBILE SEARCH -->
+    <div class="mobile-search-bar">
+      <form action="/san-pham" method="get">
+        <input type="text" name="q" placeholder="Tìm kiếm sản phẩm..." maxlength="100" required />
+        <button type="submit"><i class="fas fa-search"></i></button>
+      </form>
+    </div>
+
+    <!-- MOBILE MENU -->
+    <div class="mobile-menu" id="mobileMenu">
+      <div class="mobile-menu-header">
+        <h3 style="color: #fff;">Menu</h3>
+        <button class="mobile-close" id="mobileClose">
+          <i class="fas fa-times"></i>
+        </button>
+      </div>
+
+      <ul class="mobile-nav-list">
+        <li class="mobile-nav-item">
+          <a href="/">Trang chủ</a>
+        </li>
+        <li class="mobile-nav-item">
+          <a href="/page/about/about.html">Giới thiệu</a>
+        </li>
+        <li class="mobile-nav-item">
+          <a href="/san-pham">Sản phẩm</a>
+        </li>
+        <li class="mobile-nav-item">
+          <a href="/page/promotion/promotion.html">Khuyến mãi</a>
+        </li>
+        <li class="mobile-nav-item">
+          <a href="/page/news/news.html">Tin tức</a>
+        </li>
+        <li class="mobile-nav-item">
+          <a href="/page/ptmh/phuongthucmuahang.html">Phương thức mua hàng</a>
+        </li>
+        <li class="mobile-nav-item">
+          <a href="/page/lienhe/lienhe.html">Liên hệ</a>
+        </li>
+      </ul>
+    </div>
+
+    <div class="mobile-overlay" id="mobileOverlay"></div>
+
+    <form id="logoutForm" method="post" action="/dang-xuat" hidden><?= csrf_field() ?></form>
+
+    <div class="header-modal" id="headerLogoutModal">
+      <div class="header-modal-content">
+        <div class="header-modal-header">
+          <h2>Xác nhận đăng xuất</h2>
+          <button class="header-close-btn" id="closeLogoutModal">&times;</button>
+        </div>
+        <div class="header-modal-body">
+          <p>Bạn có chắc chắn muốn đăng xuất khỏi tài khoản không?</p>
+        </div>
+        <div class="header-modal-actions">
+          <button class="header-modal-btn" id="cancelLogoutBtn">Hủy</button>
+          <button class="header-modal-btn header-btn-primary" id="confirmLogoutBtn">Đăng xuất</button>
+        </div>
+      </div>
+    </div>
+
+</section>
