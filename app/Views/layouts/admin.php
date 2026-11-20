@@ -36,9 +36,24 @@ $menu = [
         ['coupons',    'Mã giảm giá', 'fa-ticket',   '/admin/ma-giam-gia', ['owner']],
         ['promotions', 'Khuyến mãi',  'fa-bullhorn', '/admin/khuyen-mai',  ['owner']],
     ],
+    'Nội dung' => [
+        ['banners',  'Banner',    'fa-images',    '/admin/banner',    ['owner']],
+        ['posts',    'Tin tức',   'fa-newspaper', '/admin/tin-tuc',   ['owner']],
+        ['comments', 'Bình luận', 'fa-comments',  '/admin/binh-luan', ['owner']],
+        ['contacts', 'Liên hệ',   'fa-envelope',  '/admin/lien-he',   ['owner', 'staff']],
+    ],
     'Khách hàng' => [
         ['customers', 'Khách hàng',      'fa-users', '/admin/khach-hang',      ['owner']],
         ['tiers',     'Hạng thành viên', 'fa-medal', '/admin/hang-thanh-vien', ['owner']],
+        ['reviews',   'Đánh giá',        'fa-star',  '/admin/danh-gia',        ['owner', 'staff']],
+    ],
+    'Kho' => [
+        ['inventory',   'Tồn kho',       'fa-boxes-stacked',  '/admin/kho',              ['owner', 'staff']],
+        ['purchases',   'Nhập hàng',     'fa-truck-ramp-box', '/admin/kho/nhap-hang',    ['owner', 'staff']],
+        ['stockcounts', 'Kiểm kho',      'fa-clipboard-check', '/admin/kho/kiem-kho',    ['owner', 'staff']],
+        ['ingredients', 'Nguyên liệu',   'fa-carrot',         '/admin/kho/nguyen-lieu',  ['owner']],
+        ['recipes',     'Định mức món',  'fa-scale-balanced', '/admin/kho/dinh-muc',     ['owner']],
+        ['suppliers',   'Nhà cung cấp',  'fa-handshake',      '/admin/kho/nha-cung-cap', ['owner']],
     ],
     'Hệ thống' => [
         ['staff',    'Nhân viên', 'fa-id-badge',          '/admin/nhan-vien', ['owner']],
@@ -46,6 +61,9 @@ $menu = [
         ['logs',     'Nhật ký',   'fa-clock-rotate-left', '/admin/nhat-ky',   ['owner']],
     ],
 ];
+
+// Huy hiệu ở mục "Liên hệ": số tin nhắn khách gửi chưa xử lý
+$newContacts = (new \App\Services\ContactService())->countNew();
 
 // Huy hiệu ở mục "Đơn hàng": số đơn chờ xác nhận; đổi màu khi có khách đã báo chuyển khoản
 $pulse = ($orderPulse ?? []) + ['pending' => 0, 'notified' => 0, 'latest_id' => 0];
@@ -92,6 +110,9 @@ $flashes    = [
                         <span class="adm-nav__badge<?= $pulse['notified'] > 0 ? ' is-urgent' : '' ?>" id="admOrderBadge"
                               <?= $pulse['pending'] > 0 ? '' : 'hidden' ?>
                               title="Đơn chờ xác nhận<?= $pulse['notified'] > 0 ? ' - có khách báo đã chuyển khoản' : '' ?>"><?= e($pulse['pending']) ?></span>
+                    <?php endif ?>
+                    <?php if ($key === 'contacts' && $newContacts > 0): ?>
+                        <span class="adm-nav__badge" title="Tin nhắn liên hệ chưa xử lý"><?= e($newContacts) ?></span>
                     <?php endif ?>
                 </a>
             <?php endforeach ?>

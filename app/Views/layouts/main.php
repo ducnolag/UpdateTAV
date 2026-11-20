@@ -18,6 +18,7 @@
 <?= $content ?>
 <?php View::partial('partials/chatbot') ?>
 <?php View::partial('partials/footer') ?>
+<?php View::partial('partials/popup') ?>
 <script src="/js/app.js"></script>
 <script type="module" src="/src/js/main.js"></script>
 <script src="/src/js/popup/popup.js"></script>

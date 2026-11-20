@@ -354,14 +354,17 @@ class CheckoutService
                 $this->pricingRepo->addCouponUsage($coupon->id, $userId, $orderId, $now);
             }
 
-            if ($method === 'bank_qr') {
-                $this->payments->createForOrder($orderId, $code, $total, $now);
+            if (in_array($method, Order::TRANSFER_METHODS, true)) {
+                $this->payments->createForOrder($orderId, $code, $total, $now, $method);
             }
 
             if ($receiver['save'] !== null) {
                 $s = $receiver['save'];
-                if (!$this->addresses->exists($userId, $s['receiver_name'], $s['phone'], $s['address_line'], $s['zone_id'])) {
-                    $isFirst = $this->addresses->countOfUser($userId) === 0;
+                // Sổ đã đầy (AddressService::MAX_ADDRESSES) thì bỏ qua việc lưu: đơn vẫn được đặt bình thường
+                $saved = $this->addresses->countOfUser($userId);
+                if ($saved < AddressService::MAX_ADDRESSES
+                    && !$this->addresses->exists($userId, $s['receiver_name'], $s['phone'], $s['address_line'], $s['zone_id'])) {
+                    $isFirst = $saved === 0;
                     $this->addresses->create($userId, $s['receiver_name'], $s['phone'], $s['address_line'], $s['zone_id'], $isFirst);
                 }
             }

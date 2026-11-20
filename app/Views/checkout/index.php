@@ -169,10 +169,17 @@ foreach ($lines as $line) {
             </label>
           <?php endforeach ?>
           <?php if (isset($methods['bank_qr'])): ?>
-            <p class="payment-hint">
+            <p class="payment-hint" data-payment-hint="bank_qr">
               <i class="fa-solid fa-qrcode"></i>
-              Chọn chuyển khoản: sau khi đặt, trang đơn hàng sẽ hiện mã VietQR có sẵn số tiền và nội dung.
+              Chuyển khoản ngân hàng: sau khi đặt, trang đơn hàng sẽ hiện mã VietQR có sẵn số tiền và nội dung.
               Đơn được giữ trong thời gian chờ thanh toán và tự xác nhận khi tiệm nhận được tiền.
+            </p>
+          <?php endif ?>
+          <?php if (isset($methods['momo_qr'])): ?>
+            <p class="payment-hint" data-payment-hint="momo_qr">
+              <i class="fa-solid fa-mobile-screen"></i>
+              Quét mã QR của tiệm: sau khi đặt, trang đơn hàng hiện mã QR của tiệm kèm số tiền và lời nhắn cần nhập.
+              Chuyển xong bấm "Tôi đã chuyển khoản", tiệm kiểm tra rồi xác nhận đơn.
             </p>
           <?php endif ?>
         </div>

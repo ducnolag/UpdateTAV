@@ -25,7 +25,7 @@ class ImageStorage
     ];
 
     /** Thư mục con cho phép (cũng là tên folder trên Cloudinary). */
-    private const FOLDERS = ['products', 'categories', 'payment'];
+    private const FOLDERS = ['products', 'categories', 'payment', 'banners', 'posts'];
 
     private const LOCAL_PREFIX = '/uploads/';
     private const CLOUD_FOLDER = 'tiem-an-vat';
@@ -46,7 +46,7 @@ class ImageStorage
      * Kiểm tra rồi lưu một file trong $_FILES.
      *
      * @param array  $file   phần tử của $_FILES (name, tmp_name, error, size)
-     * @param string $folder 'products', 'categories' hoặc 'payment' (ảnh mã QR nhận tiền)
+     * @param string $folder 'products', 'categories', 'payment' (ảnh mã QR nhận tiền), 'banners' (ảnh trình chiếu, popup) hoặc 'posts' (ảnh bài viết)
      * @return array{url: string, public_id: ?string} url để ghi vào *.image_url; public_id chỉ có với Cloudinary
      * @throws ValidationException file không hợp lệ hoặc không lưu được
      */
@@ -81,6 +81,29 @@ class ImageStorage
         } catch (\Throwable $e) {
             error_log('Không xoá được ảnh cũ: ' . $e->getMessage());
         }
+    }
+
+    /**
+     * Đưa một file ảnh ĐANG CÓ trên máy chủ (không phải file vừa tải lên) lên Cloudinary bằng cùng chữ ký REST như store().
+     * Dùng cho script chuyển ảnh sang Cloudinary khi triển khai (bin/media-cloudinary.php).
+     *
+     * @param string $path   đường dẫn tuyệt đối tới file ảnh
+     * @param string $folder thư mục con trên Cloudinary (chữ thường, số, gạch ngang)
+     * @return array{url: string, public_id: string}
+     * @throws ValidationException khi chưa cấu hình Cloudinary, file không đọc được hoặc Cloudinary báo lỗi
+     */
+    public function uploadExistingFile(string $path, string $folder): array
+    {
+        if ($this->driver() !== 'cloudinary') {
+            throw new ValidationException('Chưa cấu hình Cloudinary (CLOUDINARY_CLOUD_NAME, CLOUDINARY_API_KEY, CLOUDINARY_API_SECRET).');
+        }
+        if (!preg_match('/^[a-z0-9-]{1,40}$/', $folder)) {
+            throw new \InvalidArgumentException("Thư mục ảnh không hợp lệ: $folder");
+        }
+        if (!is_file($path) || !is_readable($path)) {
+            throw new ValidationException('Không đọc được file ảnh: ' . $path);
+        }
+        return $this->storeOnCloudinary($path, $folder);
     }
 
     // ------------------------------------------------------------------

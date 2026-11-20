@@ -80,6 +80,6 @@
 	Tiệm hiện giao nhanh trong 30–45 phút, chỉ nhận đơn trong bán kính dưới 5km gồm các quận Đống Đa, Hoàn Kiếm và Hai Bà Trưng để đảm bảo món ăn luôn nóng hổi khi đến tay khách. Tất cả đơn hàng đều được đóng gói chuẩn chất lượng với đồ nóng giữ nhiệt và đồ uống tách đá riêng, cùng mức phí ship minh bạch theo từng khu vực để khách yên tâm khi đặt món.
     </p>
 
-    <a href="/page/about/about.html" class="banner-btn">Xem Thêm</a>
+    <a href="/gioi-thieu" class="banner-btn">Xem Thêm</a>
   </div>
 </div>

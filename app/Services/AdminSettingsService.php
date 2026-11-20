@@ -181,6 +181,61 @@ class AdminSettingsService
         ActivityLog::record('settings.update', 'settings', null, $detail);
     }
 
+    /**
+     * Số điện thoại thứ hai (tổng đài), bản đồ nhúng của trang Liên hệ và các trang mạng xã hội.
+     * Bản đồ chỉ nhận địa chỉ nhúng của Google Maps (trang web chỉ cho phép khung nhúng từ google.com);
+     * mạng xã hội chỉ nhận https của đúng trang đó. Để trống thì không hiện.
+     */
+    public function updateContact(array $input): void
+    {
+        $new = [
+            'store_phone_2'       => preg_replace('/[\s.\-]/', '', AdminInput::text($input['store_phone_2'] ?? null, 'số điện thoại thứ hai', 0, 15)),
+            'store_map_embed_url' => AdminInput::text($input['store_map_embed_url'] ?? null, 'địa chỉ bản đồ', 0, 1000),
+            'social_facebook'     => AdminInput::text($input['social_facebook'] ?? null, 'trang Facebook', 0, 255),
+            'social_instagram'    => AdminInput::text($input['social_instagram'] ?? null, 'trang Instagram', 0, 255),
+            'social_tiktok'       => AdminInput::text($input['social_tiktok'] ?? null, 'trang TikTok', 0, 255),
+        ];
+        if ($new['store_phone_2'] !== '' && !preg_match('/^(0\d{9,10}|1[89]00\d{4,6})$/', $new['store_phone_2'])) {
+            throw new ValidationException('Số điện thoại thứ hai phải là số điện thoại 10-11 chữ số bắt đầu bằng 0, hoặc tổng đài 1800/1900.');
+        }
+        if ($new['store_map_embed_url'] !== '' && !preg_match('#^https://www\.google\.com/maps[/?][^\s"\'<>]*$#', $new['store_map_embed_url'])) {
+            throw new ValidationException('Bản đồ phải là địa chỉ nhúng của Google Maps, bắt đầu bằng https://www.google.com/maps (mở Google Maps > Chia sẻ > Nhúng bản đồ, chép phần src).');
+        }
+        $hosts = [
+            'social_facebook'  => ['facebook.com', 'Facebook'],
+            'social_instagram' => ['instagram.com', 'Instagram'],
+            'social_tiktok'    => ['tiktok.com', 'TikTok'],
+        ];
+        foreach ($hosts as $key => [$domain, $label]) {
+            $url = $new[$key];
+            if ($url === '') {
+                continue;
+            }
+            $host = (string) parse_url($url, PHP_URL_HOST);
+            $ok   = strncmp($url, 'https://', 8) === 0 && filter_var($url, FILTER_VALIDATE_URL)
+                && ($host === $domain || substr($host, -strlen('.' . $domain)) === '.' . $domain);
+            if (!$ok) {
+                throw new ValidationException("Địa chỉ $label phải bắt đầu bằng https:// và thuộc $domain.");
+            }
+        }
+
+        $changed = [];
+        foreach ($new as $key => $value) {
+            if ($value !== Settings::get($key)) {
+                $changed[$key] = $value;
+            }
+        }
+        if (!$changed) {
+            return;
+        }
+        $this->repo->transaction(function () use ($changed): void {
+            foreach ($changed as $key => $value) {
+                Settings::set($key, $value);
+            }
+        });
+        ActivityLog::record('settings.update', 'settings', null, 'Đã đổi: ' . implode(', ', array_keys($changed)));
+    }
+
     /** Thông tin in trên hoá đơn: tên tiệm ở đầu hoá đơn, các số điện thoại, lời chào cuối hoá đơn. */
     public function updateReceipt(array $input): void
     {

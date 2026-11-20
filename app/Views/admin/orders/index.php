@@ -178,7 +178,7 @@ $time     = function (string $datetime): string { return date('H:i d/m/Y', strto
                         <td class="num"><strong><?= e(money($order->total)) ?></strong></td>
                         <td>
                             <span class="badge <?= e($paymentBadges[$order->paymentStatus] ?? '') ?>"><?= e($order->paymentStatusLabel()) ?></span>
-                            <br><small><?= e($order->paymentMethod === 'bank_qr' ? 'Chuyển khoản' : ($order->paymentMethod === 'cod' ? 'COD' : $order->paymentMethodLabel())) ?></small>
+                            <br><small><?= e($order->paymentMethod === 'bank_qr' ? 'Chuyển khoản VietQR' : ($order->paymentMethod === 'momo_qr' ? 'QR của tiệm' : ($order->paymentMethod === 'cod' ? 'COD' : $order->paymentMethodLabel()))) ?></small>
                             <?php if ($notified): ?>
                                 <br><span class="badge badge--urgent" title="Khách báo lúc <?= e($time($row['notified_at'])) ?>">
                                     <i class="fa-solid fa-money-bill-transfer"></i> Khách báo đã chuyển khoản

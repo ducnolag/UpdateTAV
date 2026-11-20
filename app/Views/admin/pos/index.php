@@ -91,6 +91,20 @@ $selectedChannel = $val('channel_id', $channels ? (string) $channels[0]->id : ''
             <div class="pos__lines" id="posLines" aria-live="polite"></div>
             <p class="pos__empty muted" id="posEmpty">Chưa có món nào. Bấm vào món bên cạnh để thêm.</p>
 
+            <!-- Chỉ với kênh Tại quầy: khuyến mãi tự động + mã giảm giá, máy chủ tính bằng PricingService (/admin/ban-hang/tinh-tien) -->
+            <div class="pos__promo" id="posPromo">
+                <div class="field">
+                    <label for="posCoupon">Mã giảm giá</label>
+                    <div class="input-group">
+                        <input class="input" type="text" id="posCoupon" name="coupon_code" maxlength="30" autocomplete="off"
+                               value="<?= e($val('coupon_code')) ?>" placeholder="Không bắt buộc" style="text-transform:uppercase">
+                        <button type="button" class="btn" id="posCouponApply">Áp dụng</button>
+                    </div>
+                    <span class="field__hint" id="posCouponError" role="alert" hidden></span>
+                </div>
+                <dl class="money-list pos__discounts" id="posDiscounts" hidden></dl>
+            </div>
+
             <div class="form-grid pos__customer">
                 <div class="field">
                     <label for="posName">Tên khách</label>

@@ -14,6 +14,8 @@ class DashboardController extends AdminController
             'active'  => 'dashboard',
             'summary' => (new AdminDashboardService())->summary(),
             'sales'   => (new AdminDashboardService())->sales(Auth::role() === 'owner'),
+            // Nguyên liệu tồn <= ngưỡng cảnh báo (kể cả âm kho), cho cả chủ tiệm và nhân viên
+            'lowStock' => (new \App\Services\InventoryService())->lowStock(8),
         ]);
     }
 }

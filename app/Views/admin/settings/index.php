@@ -8,7 +8,8 @@
 require BASE_PATH . '/app/Views/admin/partials/form_helpers.php';
 
 $v = function (string $key) use ($val, $values): string { return $val($key, $values[$key] ?? ''); };
-$qrReady = $values['bank_bin'] !== '' && $values['bank_account_no'] !== '';
+// Hai phương thức chuyển khoản độc lập (PaymentService): VietQR cần đủ 3 ô bank_*, mã QR của tiệm cần ảnh payment_qr_image
+$qrReady = $values['bank_bin'] !== '' && $values['bank_account_no'] !== '' && $values['bank_account_name'] !== '';
 $qrImage = $values['payment_qr_image'];
 ?>
 <div class="page-head">
@@ -57,14 +58,17 @@ $qrImage = $values['payment_qr_image'];
     <div class="card">
         <div class="card__head">
             <div>
-                <h3>Tài khoản nhận chuyển khoản (VietQR)</h3>
-                <p>Dùng để tạo mã QR thanh toán cho từng đơn. Để trống cả 4 ô nếu chưa nhận chuyển khoản.
-                    <?php if ($qrImage !== ''): ?><strong>Đang có ảnh mã QR nhận tiền (mục bên dưới) nên trang thanh toán dùng ảnh đó thay cho mã VietQR.</strong><?php endif ?></p>
+                <h3>Phương thức "Chuyển khoản ngân hàng (VietQR)"</h3>
+                <p>Mỗi đơn có một mã VietQR riêng, điền sẵn số tiền và nội dung; khi tiền về, dịch vụ SePay báo cho website và
+                    <strong>đơn tự được xác nhận</strong>. Cần: mã BIN, số tài khoản và tên chủ tài khoản ở dưới, cùng webhook SePay
+                    trỏ tới <code>/webhook/ngan-hang/sepay</code> với khoá <code>SEPAY_WEBHOOK_KEY</code> trong .env
+                    (thiếu webhook thì nhân viên phải tự xác nhận). Để trống các ô này để tắt phương thức.
+                    Phương thức này độc lập với "Quét mã QR của tiệm" ở mục bên dưới: cấu hình cả hai thì khách được chọn một trong hai.</p>
             </div>
             <?php if ($qrReady): ?>
-                <span class="badge badge--green">Đang bật thanh toán QR</span>
+                <span class="badge badge--green">Đang bật VietQR</span>
             <?php else: ?>
-                <span class="badge">Chưa bật thanh toán QR</span>
+                <span class="badge">Chưa bật VietQR</span>
             <?php endif ?>
         </div>
         <div class="card__body">
@@ -126,8 +130,8 @@ $qrImage = $values['payment_qr_image'];
 <div class="card" id="ma-qr">
     <div class="card__head">
         <div>
-            <h3>Mã QR nhận tiền</h3>
-            <p>Ảnh mã QR có sẵn của tiệm (ví dụ mã QR MoMo) để khách quét khi chọn thanh toán chuyển khoản.</p>
+            <h3>Phương thức "Quét mã QR của tiệm (MoMo)"</h3>
+            <p>Ảnh mã QR có sẵn của tiệm (ví dụ mã QR MoMo hoặc mã QR ngân hàng in sẵn). Có ảnh thì khách thấy phương thức này ở trang thanh toán.</p>
         </div>
         <?php if ($qrImage !== ''): ?>
             <span class="badge badge--green">Đang dùng ảnh mã QR</span>
@@ -141,9 +145,9 @@ $qrImage = $values['payment_qr_image'];
             <div class="alert alert--info">
                 <i class="fa-solid fa-circle-info"></i>
                 <span>
-                    Khi đã có ảnh ở đây, trang thanh toán của khách <strong>hiện đúng ảnh này</strong> (thay cho mã VietQR tự sinh),
-                    khách tự nhập số tiền rồi bấm "Tôi đã chuyển khoản", và <strong>nhân viên phải tự kiểm tra tiền về rồi bấm
-                    "Xác nhận đã nhận tiền"</strong> ở màn hình Đơn hàng. Gỡ ảnh thì quay lại dùng mã VietQR (nếu đã khai tài khoản ở trên).
+                    Khách chọn "Quét mã QR của tiệm" sẽ thấy <strong>đúng ảnh này</strong>, tự nhập số tiền và lời nhắn (mã đơn) rồi bấm
+                    "Tôi đã chuyển khoản"; <strong>nhân viên phải tự kiểm tra tiền về rồi bấm "Xác nhận đã nhận tiền"</strong> ở màn hình
+                    Đơn hàng (không tự xác nhận). Gỡ ảnh thì tắt phương thức này; phương thức VietQR ở trên không bị ảnh hưởng.
                 </span>
             </div>
             <div class="form-grid">
@@ -173,6 +177,47 @@ $qrImage = $values['payment_qr_image'];
         </div>
         <div class="card__foot">
             <button type="submit" class="btn btn--primary"><i class="fa-solid fa-floppy-disk"></i> Lưu mã QR nhận tiền</button>
+        </div>
+    </form>
+</div>
+
+<div class="card" id="lien-he">
+    <div class="card__head">
+        <div>
+            <h3>Liên hệ và mạng xã hội</h3>
+            <p>Hiện ở trang Liên hệ, chân trang và câu trả lời của trợ lý tự động. Để trống ô nào thì mục đó không hiện.</p>
+        </div>
+    </div>
+    <form method="post" action="/admin/cau-hinh/lien-he">
+        <?= csrf_field() ?>
+        <div class="card__body">
+            <div class="form-grid">
+                <div class="field">
+                    <label for="store_phone_2">Số điện thoại thứ hai / tổng đài</label>
+                    <input class="input" type="tel" id="store_phone_2" name="store_phone_2" maxlength="15" value="<?= e($values['store_phone_2']) ?>">
+                    <span class="field__hint">Ví dụ: 19001533 hoặc một số di động khác.</span>
+                </div>
+                <div class="field field--full">
+                    <label for="store_map_embed_url">Bản đồ nhúng (Google Maps)</label>
+                    <input class="input" type="url" id="store_map_embed_url" name="store_map_embed_url" maxlength="1000" value="<?= e($values['store_map_embed_url']) ?>">
+                    <span class="field__hint">Mở Google Maps &gt; Chia sẻ &gt; Nhúng bản đồ, chép địa chỉ trong src="...". Phải bắt đầu bằng https://www.google.com/maps</span>
+                </div>
+                <div class="field">
+                    <label for="social_facebook">Trang Facebook</label>
+                    <input class="input" type="url" id="social_facebook" name="social_facebook" maxlength="255" placeholder="https://www.facebook.com/..." value="<?= e($values['social_facebook']) ?>">
+                </div>
+                <div class="field">
+                    <label for="social_instagram">Trang Instagram</label>
+                    <input class="input" type="url" id="social_instagram" name="social_instagram" maxlength="255" placeholder="https://www.instagram.com/..." value="<?= e($values['social_instagram']) ?>">
+                </div>
+                <div class="field">
+                    <label for="social_tiktok">Trang TikTok</label>
+                    <input class="input" type="url" id="social_tiktok" name="social_tiktok" maxlength="255" placeholder="https://www.tiktok.com/@..." value="<?= e($values['social_tiktok']) ?>">
+                </div>
+            </div>
+        </div>
+        <div class="card__foot">
+            <button type="submit" class="btn btn--primary"><i class="fa-solid fa-floppy-disk"></i> Lưu thông tin liên hệ</button>
         </div>
     </form>
 </div>

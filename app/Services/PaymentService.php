@@ -8,11 +8,12 @@ use App\Repositories\OrderRepository;
 use App\Repositories\PaymentRepository;
 
 /**
- * Thanh toán chuyển khoản bằng mã QR. Có hai chế độ:
- *  - Ảnh mã QR có sẵn của tiệm (ví dụ MoMo): khách quét, tự nhập số tiền, bấm "Tôi đã chuyển khoản";
- *    nhân viên kiểm tra tiền về rồi xác nhận -> đơn chuyển sang "Đã xác nhận".
- *  - Mã VietQR tự sinh theo từng đơn: tiền về được dịch vụ ngân hàng báo và hệ thống tự xác nhận.
- * Chế độ ảnh được ưu tiên khi chủ tiệm đã khai ảnh mã QR trong phần cấu hình.
+ * Thanh toán chuyển khoản bằng mã QR: hai phương thức riêng, khách chọn ở trang thanh toán
+ * (cấu hình được cả hai thì hiện cả hai):
+ *  - 'momo_qr': ảnh mã QR có sẵn của tiệm (ví dụ MoMo). Khách quét, tự nhập số tiền, bấm "Tôi đã chuyển khoản";
+ *    nhân viên kiểm tra tiền về rồi xác nhận -> đơn chuyển sang "Đã xác nhận". Cần Settings payment_qr_image.
+ *  - 'bank_qr': mã VietQR tự sinh theo từng đơn; tiền về được dịch vụ ngân hàng (SePay) báo và hệ thống tự xác nhận.
+ *    Cần Settings bank_bin, bank_account_no, bank_account_name (và webhook SePay để tự xác nhận).
  */
 class PaymentService
 {
@@ -59,10 +60,22 @@ class PaymentService
             && Settings::get('bank_account_name') !== '';
     }
 
-    /** Chỉ nhận chuyển khoản khi chủ tiệm đã khai ảnh mã QR hoặc tài khoản nhận tiền trong phần cấu hình. */
+    /** Có ít nhất một phương thức chuyển khoản đang dùng được. */
     public function bankQrEnabled(): bool
     {
         return $this->staticQrEnabled() || $this->vietQrConfigured();
+    }
+
+    /** Phương thức chuyển khoản $method ('bank_qr' | 'momo_qr') đang được cấu hình đủ để khách chọn. */
+    public function methodEnabled(string $method): bool
+    {
+        if ($method === 'bank_qr') {
+            return $this->vietQrConfigured();
+        }
+        if ($method === 'momo_qr') {
+            return $this->staticQrEnabled();
+        }
+        return false;
     }
 
     /** @return array<string, array{title: string, description: string}> Các phương thức khách chọn được, theo mã. */
@@ -74,16 +87,17 @@ class PaymentService
                 'description' => 'Trả tiền mặt cho tiệm lúc nhận món',
             ],
         ];
-        if ($this->bankQrEnabled()) {
-            $methods['bank_qr'] = $this->staticQrEnabled()
-                ? [
-                    'title'       => 'Chuyển khoản qua mã QR',
-                    'description' => 'Quét mã QR của tiệm để chuyển khoản; tiệm xác nhận đơn khi nhận được tiền',
-                ]
-                : [
-                    'title'       => 'Chuyển khoản ngân hàng',
-                    'description' => 'Quét mã VietQR bằng app ngân hàng, đơn được xác nhận tự động',
-                ];
+        if ($this->vietQrConfigured()) {
+            $methods['bank_qr'] = [
+                'title'       => 'Chuyển khoản ngân hàng (VietQR)',
+                'description' => 'Quét mã VietQR bằng app ngân hàng, đơn được xác nhận tự động',
+            ];
+        }
+        if ($this->staticQrEnabled()) {
+            $methods['momo_qr'] = [
+                'title'       => 'Quét mã QR của tiệm (MoMo)',
+                'description' => 'Quét mã QR của tiệm để chuyển khoản; tiệm xác nhận đơn khi nhận được tiền',
+            ];
         }
         return $methods;
     }
@@ -97,9 +111,9 @@ class PaymentService
      * Nội dung chuyển khoản chính là mã đơn - chỉ gồm chữ hoa và số vì ngân hàng thường bỏ dấu cách, ký tự đặc biệt -
      * để khi cần đối soát tay nhân viên tìm được đơn ngay.
      */
-    public function createForOrder(int $orderId, string $orderCode, int $amount, string $now): Payment
+    public function createForOrder(int $orderId, string $orderCode, int $amount, string $now, string $method = 'bank_qr'): Payment
     {
-        if (!$this->bankQrEnabled()) {
+        if (!$this->methodEnabled($method)) {
             throw new ValidationException('Tiệm hiện chưa nhận thanh toán chuyển khoản. Vui lòng chọn phương thức khác.');
         }
         if ($amount < 1) {
@@ -116,7 +130,7 @@ class PaymentService
 
         $minutes   = max(1, Settings::int('payment_expire_minutes'));
         $expiresAt = date('Y-m-d H:i:s', strtotime($now) + $minutes * 60);
-        $id        = $this->payments->create($orderId, 'bank_qr', $content, $amount, $expiresAt, $now);
+        $id        = $this->payments->create($orderId, $method, $content, $amount, $expiresAt, $now);
         return $this->payments->findById($id);
     }
 
@@ -124,11 +138,15 @@ class PaymentService
      * Thông tin để khách chuyển khoản cho một yêu cầu đang chờ. Khoá 'mode' cho biết kiểu hiển thị:
      *  - 'image':  ảnh mã QR của tiệm kèm số tiền và nội dung khách cần nhập
      *  - 'vietqr': tài khoản nhận, số tiền, nội dung và chuỗi mã VietQR đã điền sẵn
-     * Trả về null nếu tiệm đã gỡ cấu hình nhận chuyển khoản.
+     * Chế độ theo phương thức của yêu cầu: 'momo_qr' -> 'image', 'bank_qr' -> 'vietqr'.
+     * Trả về null nếu tiệm đã gỡ cấu hình của phương thức đó.
      */
     public function transferInfo(Payment $payment): ?array
     {
-        if ($this->staticQrEnabled()) {
+        if ($payment->method === 'momo_qr') {
+            if (!$this->staticQrEnabled()) {
+                return null;
+            }
             return [
                 'mode'       => 'image',
                 'qr_image'   => Settings::get('payment_qr_image'),

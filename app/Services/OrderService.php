@@ -6,6 +6,7 @@ use App\Models\CartLine;
 use App\Models\Order;
 use App\Models\OrderItem;
 use App\Models\Payment;
+use App\Models\PriceBreakdown;
 use App\Repositories\OrderRepository;
 use App\Repositories\PaymentRepository;
 use App\Repositories\PricingRepository;
@@ -36,12 +37,18 @@ class OrderService
     private OrderRepository $orders;
     private PaymentRepository $payments;
     private PricingRepository $pricing;
+    private InventoryService $inventory;
 
-    public function __construct(?OrderRepository $orders = null, ?PaymentRepository $payments = null, ?PricingRepository $pricing = null)
-    {
-        $this->orders   = $orders ?? new OrderRepository();
-        $this->payments = $payments ?? new PaymentRepository();
-        $this->pricing  = $pricing ?? new PricingRepository();
+    public function __construct(
+        ?OrderRepository $orders = null,
+        ?PaymentRepository $payments = null,
+        ?PricingRepository $pricing = null,
+        ?InventoryService $inventory = null
+    ) {
+        $this->orders    = $orders ?? new OrderRepository();
+        $this->payments  = $payments ?? new PaymentRepository();
+        $this->pricing   = $pricing ?? new PricingRepository();
+        $this->inventory = $inventory ?? new InventoryService();
     }
 
     /** Mã ngẫu nhiên dạng "TAV" + 8 ký tự: đủ khó đoán để dùng trong URL, đủ ngắn để đọc qua điện thoại. */
@@ -158,7 +165,8 @@ class OrderService
 
     /**
      * Đổi trạng thái đơn, ghi lịch sử và thực hiện các việc kéo theo:
-     *  - completed: đơn COD thành đã thanh toán; cộng lượt bán của món; cộng chi tiêu, điểm và xét lại hạng cho khách.
+     *  - completed: đơn COD thành đã thanh toán; cộng lượt bán của món; trừ nguyên liệu theo định mức (InventoryService);
+     *    cộng chi tiêu, điểm và xét lại hạng cho khách.
      *  - cancelled: trả lại lượt dùng mã giảm giá, vô hiệu yêu cầu chuyển khoản còn chờ
      *    (đơn đã thanh toán vẫn giữ "đã thanh toán" - việc hoàn tiền do nhân viên xử lý).
      *
@@ -184,7 +192,7 @@ class OrderService
                 );
             }
             // Đơn chọn chuyển khoản chỉ được xử lý tiếp khi tiền đã về (tự động hoặc nhân viên xác nhận tay)
-            if ($newStatus !== 'cancelled' && $order->paymentMethod === 'bank_qr' && !$order->isPaid()) {
+            if ($newStatus !== 'cancelled' && $order->isPrepaidTransfer() && !$order->isPaid()) {
                 throw new ValidationException('Đơn này thanh toán chuyển khoản nhưng chưa nhận được tiền nên chưa thể xử lý tiếp.');
             }
 
@@ -199,18 +207,20 @@ class OrderService
             }
 
             if ($newStatus === 'completed') {
-                $this->onCompleted($order, $now);
+                $this->onCompleted($order, $now, $actorId);
             }
             return $this->orders->findById($order->id);
         });
     }
 
-    private function onCompleted(Order $order, string $now): void
+    private function onCompleted(Order $order, string $now, ?int $actorId = null): void
     {
         if ($order->paymentMethod === 'cod' && $order->paymentStatus === 'unpaid') {
             $this->orders->setPaymentStatus($order->id, 'paid');     // khách đã trả tiền mặt khi nhận hàng
         }
         $this->orders->increaseSoldCounts($order->id);
+        // Trừ nguyên liệu theo định mức của từng món (đơn website hoàn tất và đơn bán tại quầy/đơn sàn đều đi qua đây)
+        $this->inventory->deductForOrder($order->id, $order->code, $actorId ?? $order->staffId, $now);
 
         if ($order->userId === null) {
             return;
@@ -238,9 +248,11 @@ class OrderService
      *
      * @param array      $sale  channel_id, payment_method ('cash' | 'channel'), channel_fee, external_code?, receiver_name?, phone?, note?
      * @param CartLine[] $lines các dòng món ĐÃ được kiểm tra và tính giá từ CSDL (CartService::priceSelection)
-     * @throws ValidationException khi không có món nào hoặc mã đơn sàn đã được ghi
+     * @param PriceBreakdown|null $quote bảng tính tiền của PricingService::quoteForCounter() cho đơn tại quầy
+     *                                   (khuyến mãi + mã giảm giá); null: đơn sàn, bán đúng giá, không giảm
+     * @throws ValidationException khi không có món nào, mã đơn sàn đã được ghi hoặc mã giảm giá vừa hết lượt
      */
-    public function createCounterSale(array $sale, array $lines, int $staffId, string $historyNote): Order
+    public function createCounterSale(array $sale, array $lines, int $staffId, string $historyNote, ?PriceBreakdown $quote = null): Order
     {
         if (!$lines) {
             throw new ValidationException('Đơn chưa có món nào.');
@@ -251,10 +263,17 @@ class OrderService
         }
         $external = $sale['external_code'] ?? null;
 
-        return $this->orders->transaction(function () use ($sale, $lines, $staffId, $historyNote, $subtotal, $external): Order {
+        return $this->orders->transaction(function () use ($sale, $lines, $staffId, $historyNote, $subtotal, $external, $quote): Order {
             if ($external !== null && $this->orders->externalCodeExists((int) $sale['channel_id'], $external)) {
                 throw new ValidationException('Mã đơn sàn "' . $external . '" đã được ghi cho kênh này rồi.');
             }
+            // Giữ lượt dùng mã TRƯỚC khi ghi đơn (cùng thứ tự khoá với lúc khách đặt trên website)
+            if ($quote !== null && $quote->coupon !== null && !$this->pricing->reserveCoupon($quote->coupon->id)) {
+                throw new ValidationException('Mã ' . $quote->coupon->code . ' vừa hết lượt sử dụng. Hãy bỏ mã rồi lưu lại.');
+            }
+            // Khoá các món (id tăng dần) trước khi ghi dòng món: nếu không, hai đơn tại quầy cùng món sẽ cùng giữ khoá đọc
+            // của dòng món (kiểm tra khoá ngoại) rồi kẹt chéo nhau khi cộng lượt bán lúc hoàn tất.
+            $this->orders->lockProducts(array_map(static function (CartLine $line): int { return $line->productId; }, $lines));
             $now     = date('Y-m-d H:i:s');
             $orderId = null;
             for ($try = 0; $orderId === null; $try++) {
@@ -262,21 +281,24 @@ class OrderService
                     throw new \RuntimeException('Không sinh được mã đơn hàng duy nhất.');
                 }
                 $orderId = $this->orders->insert([
-                    'code'           => self::newCode(),
-                    'channel_id'     => (int) $sale['channel_id'],
-                    'external_code'  => $external,
-                    'staff_id'       => $staffId,
-                    'fulfillment'    => 'pickup',
-                    'receiver_name'  => $sale['receiver_name'] ?? null,
-                    'phone'          => $sale['phone'] ?? null,
-                    'note'           => $sale['note'] ?? null,
-                    'subtotal'       => $subtotal,
-                    'channel_fee'    => (int) ($sale['channel_fee'] ?? 0),
-                    'total'          => $subtotal,
-                    'payment_method' => $sale['payment_method'],
-                    'payment_status' => 'paid',
-                    'status'         => 'completed',
-                    'created_at'     => $now,
+                    'code'               => self::newCode(),
+                    'channel_id'         => (int) $sale['channel_id'],
+                    'external_code'      => $external,
+                    'staff_id'           => $staffId,
+                    'fulfillment'        => 'pickup',
+                    'receiver_name'      => $sale['receiver_name'] ?? null,
+                    'phone'              => $sale['phone'] ?? null,
+                    'note'               => $sale['note'] ?? null,
+                    'subtotal'           => $subtotal,
+                    'promotion_discount' => $quote !== null ? $quote->promotionDiscount() : 0,
+                    'coupon_discount'    => $quote !== null ? $quote->couponDiscount : 0,
+                    'coupon_id'          => $quote !== null && $quote->coupon !== null ? $quote->coupon->id : null,
+                    'channel_fee'        => (int) ($sale['channel_fee'] ?? 0),
+                    'total'              => $quote !== null ? $quote->total() : $subtotal,
+                    'payment_method'     => $sale['payment_method'],
+                    'payment_status'     => 'paid',
+                    'status'             => 'completed',
+                    'created_at'         => $now,
                 ]);
             }
             foreach ($lines as $line) {
@@ -286,7 +308,7 @@ class OrderService
                 );
             }
             $this->orders->addHistory($orderId, 'completed', $staffId, $historyNote, $now);
-            $this->onCompleted($this->orders->findById($orderId), $now);
+            $this->onCompleted($this->orders->findById($orderId), $now, $staffId);
 
             return $this->orders->findById($orderId);
         });

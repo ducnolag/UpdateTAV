@@ -57,6 +57,24 @@ class OrderRepository
         Database::run('SELECT id FROM users WHERE id = ? FOR UPDATE', [$userId]);
     }
 
+    /**
+     * Khoá các dòng món theo id tăng dần đến hết giao dịch (đơn bán tại quầy ghi dòng món rồi cộng lượt bán trong cùng giao dịch).
+     *
+     * @param int[] $productIds
+     */
+    public function lockProducts(array $productIds): void
+    {
+        $ids = array_values(array_unique(array_map('intval', $productIds)));
+        if (!$ids) {
+            return;
+        }
+        sort($ids);
+        Database::run(
+            'SELECT id FROM products WHERE id IN (' . implode(',', array_fill(0, count($ids), '?')) . ') ORDER BY id FOR UPDATE',
+            $ids
+        );
+    }
+
     public function channelIdByCode(string $code): ?int
     {
         $id = Database::run('SELECT id FROM sales_channels WHERE code = ?', [$code])->fetchColumn();
@@ -290,5 +308,30 @@ class OrderRepository
               WHERE u.id = ?',
             [$userId]
         );
+    }
+
+    // ------------------------------------------------------------------
+    // Đơn gần đây cho thông báo "vừa có người đặt" (không có dữ liệu cá nhân)
+    // ------------------------------------------------------------------
+
+    /**
+     * Các đơn thật đã được tiệm xác nhận (hoặc đã hoàn tất) đặt từ $since, mới nhất trước, của kênh website và tại quầy
+     * (đơn sàn bỏ qua). Chỉ lấy những cột không định danh được khách: thời điểm, cách nhận, tên khu vực, tên món đầu tiên.
+     *
+     * @return array[] created_at, fulfillment, channel_code, zone_name, product_name
+     */
+    public function recentPublic(string $since, int $limit): array
+    {
+        return Database::run(
+            "SELECT o.created_at, o.fulfillment, c.code AS channel_code, z.name AS zone_name,
+                    (SELECT i.product_name FROM order_items i WHERE i.order_id = o.id ORDER BY i.id LIMIT 1) AS product_name
+               FROM orders o
+               JOIN sales_channels c ON c.id = o.channel_id AND c.type = 'own'
+               LEFT JOIN delivery_zones z ON z.id = o.zone_id
+              WHERE o.created_at >= ? AND o.status IN ('confirmed', 'preparing', 'shipping', 'completed')
+              ORDER BY o.created_at DESC, o.id DESC
+              LIMIT ?",
+            [$since, $limit]
+        )->fetchAll();
     }
 }

@@ -1,10 +1,12 @@
 <?php
 namespace App\Controllers;
 
+use App\Core\Auth;
 use App\Core\Controller;
 use App\Models\Category;
 use App\Services\CartService;
 use App\Services\CatalogService;
+use App\Services\ReviewService;
 
 /** Trang danh sách và trang chi tiết sản phẩm. */
 class ProductController extends Controller
@@ -42,6 +44,8 @@ class ProductController extends Controller
             'reviews'       => $catalog->reviewsOf($product),
             'reviewSummary' => $catalog->reviewSummary($product),
             'maxQuantity'   => CartService::MAX_QUANTITY_PER_LINE,
+            'reviewForm'    => (new ReviewService())->eligibility($product, Auth::id()),
+            'reviewOrder'   => $this->query('don') !== '' ? strtoupper($this->query('don')) : null,
         ]);
     }
 

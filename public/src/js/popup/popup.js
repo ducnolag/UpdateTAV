@@ -1,8 +1,34 @@
 (function() {
-    // 1. Cấu hình
-    const imgUrl = "/../uploads/banners/popup.png"; 
-    const targetLink = "/../page/promotion/promotion.html"; 
-    const displayDuration = 5000; 
+    // 1. Cấu hình: ảnh, liên kết và tiêu đề do PHP in vào #sitePopupData (bảng banners, loại 'popup').
+    //    Không có thẻ này (chưa có popup đang bật, hoặc đang ở trang thanh toán/tài khoản) thì không làm gì.
+    const data = document.getElementById('sitePopupData');
+    if (!data || !data.dataset.image) return;
+
+    const imgUrl = data.dataset.image;
+    const targetLink = data.dataset.link || '';
+    const title = data.dataset.title || 'Khuyến mãi';
+    const isExternal = data.dataset.external === '1';
+    const displayDuration = 5000;
+    const STORAGE_KEY = 'tav_popup_seen';
+    // Mỗi ngày hiện tối đa một lần; đổi ảnh popup thì hiện lại
+    const today = new Date();
+    const seenValue = today.getFullYear() + '-' + (today.getMonth() + 1) + '-' + today.getDate() + '|' + (data.dataset.key || imgUrl);
+
+    function alreadySeen() {
+        try {
+            if (localStorage.getItem(STORAGE_KEY) === seenValue) return true;
+        } catch (e) { /* trình duyệt chặn lưu trữ: dùng sessionStorage bên dưới */ }
+        try {
+            return sessionStorage.getItem(STORAGE_KEY) === seenValue;
+        } catch (e) {
+            return false;
+        }
+    }
+
+    function markSeen() {
+        try { localStorage.setItem(STORAGE_KEY, seenValue); } catch (e) { /* bỏ qua */ }
+        try { sessionStorage.setItem(STORAGE_KEY, seenValue); } catch (e) { /* bỏ qua */ }
+    }
 
     // 2. Chèn CSS (Giữ nguyên)
     const css = `
@@ -39,6 +65,8 @@
             top: -15px; right: -15px;
             width: 35px; height: 35px;
             color: #fff;
+            background: none;
+            border: 0;
             border-radius: 50%;
             display: flex;
             justify-content: center;
@@ -54,82 +82,79 @@
         }
     `;
 
-    const styleSheet = document.createElement("style");
-    styleSheet.innerText = css;
-    document.head.appendChild(styleSheet);
-
-    // 3. Hàm hiển thị Popup
+    // 3. Hàm hiển thị Popup (dựng bằng DOM, không ghép chuỗi HTML từ dữ liệu)
     function showImagePopup() {
         if (document.getElementById('js-popup-overlay')) return;
 
-        const popupHTML = `
-            <div id="js-popup-overlay">
-                <div class="js-popup-container">
-                    <div class="js-popup-close">&times;</div>
-                    <a href="${targetLink}" target="_blank">
-                        <img src="${imgUrl}" alt="Promotion">
-                    </a>
-                </div>
-            </div>
-        `;
+        const styleSheet = document.createElement('style');
+        styleSheet.textContent = css;
+        document.head.appendChild(styleSheet);
 
-        document.body.insertAdjacentHTML('beforeend', popupHTML);
+        const overlay = document.createElement('div');
+        overlay.id = 'js-popup-overlay';
+        overlay.setAttribute('role', 'dialog');
+        overlay.setAttribute('aria-modal', 'true');
+        overlay.setAttribute('aria-label', title);
 
-        const overlay = document.getElementById('js-popup-overlay');
-        const closeBtn = overlay.querySelector('.js-popup-close');
+        const container = document.createElement('div');
+        container.className = 'js-popup-container';
+
+        const closeBtn = document.createElement('button');
+        closeBtn.type = 'button';
+        closeBtn.className = 'js-popup-close';
+        closeBtn.setAttribute('aria-label', 'Đóng');
+        closeBtn.textContent = '×';
+
+        const img = document.createElement('img');
+        img.src = imgUrl;
+        img.alt = title;
+
+        container.appendChild(closeBtn);
+        if (targetLink) {
+            const link = document.createElement('a');
+            link.href = targetLink;
+            if (isExternal) {
+                link.target = '_blank';
+                link.rel = 'noopener';
+            }
+            link.appendChild(img);
+            container.appendChild(link);
+        } else {
+            container.appendChild(img);
+        }
+        overlay.appendChild(container);
+        document.body.appendChild(overlay);
+        markSeen();
 
         requestAnimationFrame(() => {
             overlay.classList.add('active');
         });
 
+        let closed = false;
+        const onKey = (e) => { if (e.key === 'Escape') closePopup(); };
         const closePopup = () => {
+            if (closed) return;
+            closed = true;
+            document.removeEventListener('keydown', onKey);
             overlay.classList.remove('active');
-            setTimeout(() => {
-                if(overlay) overlay.remove();
-            }, 300);
+            setTimeout(() => overlay.remove(), 300);
         };
 
-        closeBtn.onclick = closePopup;
-        overlay.onclick = (e) => { if (e.target === overlay) closePopup(); };
+        closeBtn.addEventListener('click', closePopup);
+        overlay.addEventListener('click', (e) => { if (e.target === overlay) closePopup(); });
+        document.addEventListener('keydown', onKey);
+        closeBtn.focus({ preventScroll: true });
 
         if (displayDuration > 0) {
             setTimeout(closePopup, displayDuration);
         }
     }
 
-    // 4. Logic kiểm tra điều kiện (ĐÃ CẬP NHẬT)
+    // 4. Kích hoạt: chỉ khi hôm nay trình duyệt này chưa thấy popup
     function checkAndRun() {
-        // A. Kiểm tra có phải trang chủ không
-        const path = window.location.pathname;
-        const isHomePage = path === "/" || path.indexOf("index") !== -1 || path.length < 2;
-        
-        if (!isHomePage) return; // Không phải trang chủ thì dừng ngay
-
-        // B. Ưu tiên: Nếu là RELOAD trang (F5) -> Luôn hiện
-        const navEntries = performance.getEntriesByType("navigation");
-        if (navEntries.length > 0 && navEntries[0].type === 'reload') {
-            showImagePopup();
-            return;
-        }
-
-        // C. Kiểm tra Nguồn truy cập (Referrer) để chặn truy cập nội bộ
-        const referrer = document.referrer; // Lấy link trang trước đó
-        const currentDomain = window.location.hostname; // Lấy tên miền hiện tại (ví dụ: mywebsite.com)
-
-        // Nếu có referrer VÀ referrer chứa tên miền hiện tại 
-        // => Tức là đang đi từ trang con ra trang chủ => KHÔNG HIỆN
-        if (referrer && referrer.indexOf(currentDomain) !== -1) {
-            return; 
-        }
-
-        // D. Các trường hợp còn lại: 
-        // - Không có referrer (Gõ trực tiếp link, mở tab mới)
-        // - Referrer từ domain khác (Google, Facebook...)
-        // => HIỆN
-        showImagePopup();
+        if (!alreadySeen()) showImagePopup();
     }
 
-    // 5. Kích hoạt
     if (document.readyState === 'complete') {
         checkAndRun();
     } else {

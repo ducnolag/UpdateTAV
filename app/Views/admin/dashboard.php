@@ -114,6 +114,37 @@ $shortcuts = $isOwner
     <?php endforeach ?>
 </div>
 
+<?php if (!empty($lowStock['items'])): ?>
+    <!-- Nguyên liệu sắp hết (tồn <= ngưỡng cảnh báo) hoặc đang âm kho -->
+    <div class="card" id="lowStock">
+        <div class="card__head">
+            <div>
+                <h3>Nguyên liệu sắp hết</h3>
+                <p><?= e($lowStock['total']) ?> nguyên liệu có tồn kho từ ngưỡng cảnh báo trở xuống.</p>
+            </div>
+            <a class="btn btn--sm" href="/admin/kho/nhap-hang/them"><i class="fa-solid fa-truck-ramp-box"></i> Nhập hàng</a>
+        </div>
+        <div class="table-wrap">
+            <table class="table table--fit">
+                <thead><tr><th>Nguyên liệu</th><th class="num">Tồn</th><th class="num">Ngưỡng</th><th></th></tr></thead>
+                <tbody>
+                <?php foreach ($lowStock['items'] as $item): ?>
+                    <tr class="<?= $item['negative'] ? 'is-negative' : 'is-low' ?>">
+                        <td><a href="/admin/kho/nguyen-lieu/<?= e($item['id']) ?>"><?= e($item['name']) ?></a></td>
+                        <td class="num"><?= e(App\Services\InventoryService::qty($item['stock'])) ?> <small><?= e($item['unit']) ?></small></td>
+                        <td class="num"><?= e(App\Services\InventoryService::qty($item['min'])) ?></td>
+                        <td><span class="badge <?= $item['negative'] ? 'badge--red' : 'badge--amber' ?>"><?= $item['negative'] ? 'Âm kho' : 'Sắp hết' ?></span></td>
+                    </tr>
+                <?php endforeach ?>
+                </tbody>
+            </table>
+        </div>
+        <?php if ($lowStock['total'] > count($lowStock['items'])): ?>
+            <div class="card__foot"><a href="/admin/kho">Xem tất cả trong Tồn kho</a></div>
+        <?php endif ?>
+    </div>
+<?php endif ?>
+
 <div class="card">
     <div class="card__head"><h3>Lối tắt</h3></div>
     <div class="card__body">

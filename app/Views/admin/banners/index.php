@@ -1,0 +1,71 @@
+<?php
+/**
+ * @var App\Models\Banner[]   $banners
+ * @var string                $type  '' (tất cả), 'slide' hoặc 'popup'
+ * @var array<string, string> $types
+ */
+$back = '/admin/banner' . ($type !== '' ? '?' . http_build_query(['loai' => $type]) : '');
+?>
+<div class="page-head">
+    <div>
+        <h2>Banner</h2>
+        <p>Ảnh trình chiếu đầu trang chủ và popup quảng cáo. Popup chỉ dùng banner đang bật có thứ tự nhỏ nhất, mỗi khách thấy tối đa một lần mỗi ngày.</p>
+    </div>
+    <div class="page-head__actions">
+        <a class="btn btn--primary" href="/admin/banner/them"><i class="fa-solid fa-plus"></i> Thêm banner</a>
+    </div>
+</div>
+
+<nav class="tabs" aria-label="Lọc theo loại">
+    <a class="tabs__item<?= $type === '' ? ' is-active' : '' ?>" href="/admin/banner">Tất cả</a>
+    <?php foreach ($types as $code => $label): ?>
+        <a class="tabs__item<?= $type === $code ? ' is-active' : '' ?>" href="/admin/banner?<?= e(http_build_query(['loai' => $code])) ?>"><?= e($label) ?></a>
+    <?php endforeach ?>
+</nav>
+
+<div class="card">
+    <?php if (!$banners): ?>
+        <div class="empty">
+            <i class="fa-solid fa-images"></i>
+            <p>Chưa có banner nào.</p>
+            <a class="btn btn--primary" href="/admin/banner/them">Thêm banner</a>
+        </div>
+    <?php else: ?>
+        <div class="table-wrap">
+            <table class="table">
+                <thead>
+                <tr>
+                    <th>Ảnh</th>
+                    <th>Tiêu đề</th>
+                    <th>Loại</th>
+                    <th>Liên kết</th>
+                    <th class="num">Thứ tự</th>
+                    <th>Trạng thái</th>
+                    <th class="actions">Thao tác</th>
+                </tr>
+                </thead>
+                <tbody>
+                <?php foreach ($banners as $banner): ?>
+                    <tr>
+                        <td><img src="<?= e($banner->imageUrl) ?>" alt="" style="width:120px;height:60px;object-fit:cover;border-radius:6px" loading="lazy"></td>
+                        <td><a class="table__title" href="/admin/banner/<?= e($banner->id) ?>/sua"><?= e($banner->title !== '' ? $banner->title : '(không tiêu đề)') ?></a></td>
+                        <td><?= e($banner->typeLabel()) ?></td>
+                        <td><?= $banner->link !== '' ? '<code>' . e($banner->link) . '</code>' : '<span class="muted">Không có</span>' ?></td>
+                        <td class="num"><?= e($banner->sortOrder) ?></td>
+                        <td><span class="badge <?= $banner->isActive ? 'badge--green' : '' ?>"><?= $banner->isActive ? 'Đang bật' : 'Đang tắt' ?></span></td>
+                        <td class="actions">
+                            <a class="btn btn--sm" href="/admin/banner/<?= e($banner->id) ?>/sua"><i class="fa-solid fa-pen"></i> Sửa</a>
+                            <form class="inline-form" method="post" action="/admin/banner/<?= e($banner->id) ?>/xoa"
+                                  data-confirm="Xoá banner này? Thao tác này không hoàn tác được." data-confirm-label="Xoá">
+                                <?= csrf_field() ?>
+                                <input type="hidden" name="_back" value="<?= e($back) ?>">
+                                <button type="submit" class="btn btn--sm btn--danger" title="Xoá"><i class="fa-solid fa-trash"></i></button>
+                            </form>
+                        </td>
+                    </tr>
+                <?php endforeach ?>
+                </tbody>
+            </table>
+        </div>
+    <?php endif ?>
+</div>

@@ -14,7 +14,13 @@ class Settings
         'store_name'    => 'Tiệm Ăn Vặt Ngon Nhất Thế Giới',
         'store_phone'   => '0343130254',
         'store_email'   => 'tavntg@gmail.com',
-        'store_address' => '',
+        'store_address' => '68 Ngõ Trung Tiền, P. Khâm Thiên, Q. Đống Đa, Hà Nội, Việt Nam',
+        // Liên hệ và mạng xã hội (trang Liên hệ, chân trang, trợ lý trả lời tự động); để trống thì không hiện
+        'store_phone_2'        => '19001533',
+        'store_map_embed_url'  => 'https://www.google.com/maps?q=68%20Ng%C3%B5%20Trung%20Ti%E1%BB%81n%20H%C3%A0%20N%E1%BB%99i&t=k&z=17&output=embed',
+        'social_facebook'      => 'https://www.facebook.com/profile.php?id=61584098903755',
+        'social_instagram'     => 'https://www.instagram.com/tiem_an_vat_ngon_nhat_the_gioi/',
+        'social_tiktok'        => 'https://www.tiktok.com/@tiemanvatntg?lang=en',
         // Giờ nhận đơn online (HH:MM); giờ đóng nhỏ hơn giờ mở nghĩa là qua nửa đêm
         'open_time'     => '10:30',
         'close_time'    => '04:00',
@@ -25,7 +31,7 @@ class Settings
         'bank_account_name' => '',
         'payment_expire_minutes' => '15',   // thời gian chờ chuyển khoản của một đơn
         // Ảnh mã QR nhận tiền có sẵn của tiệm (ví dụ mã QR MoMo). Có ảnh này thì trang thanh toán hiện ảnh
-        // thay cho mã VietQR tự sinh, và nhân viên là người xác nhận tiền đã về.
+        // khi khách chọn "Quét mã QR của tiệm (MoMo)"; nhân viên là người xác nhận tiền đã về.
         'payment_qr_image'   => '',
         'payment_qr_title'   => 'MÌ TRỘN',
         'payment_qr_caption' => 'Mì trộn ngon nhất thế giới',

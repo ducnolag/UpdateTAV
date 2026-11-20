@@ -4,9 +4,9 @@ import './layouts/floating-navigation.js'
 import './layouts/header.js';
 import './layouts/footer.js';
 import './layouts/chatbot.js';
-import '/page/home/js/slide.js';
-import '/page/home/js/bestseller.js';
-import '/page/home/js/feature.js';
+import '/js/content/home/slide.js';
+import '/js/content/home/bestseller.js';
+import '/js/content/home/feature.js';
 
 
 

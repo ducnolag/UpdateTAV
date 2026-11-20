@@ -19,6 +19,9 @@ use App\Repositories\PricingRepository;
  */
 class PricingService
 {
+    /** userId dùng cho đơn bán tại quầy: khách lẻ không có tài khoản (không có hạng thành viên, không có ví mã). */
+    public const COUNTER_CUSTOMER = 0;
+
     private PricingRepository $repo;
 
     public function __construct(?PricingRepository $repo = null)
@@ -65,6 +68,18 @@ class PricingService
             $this->applyCoupon($quote, $couponCode, $userId, $fulfillment, $now);
         }
         return $quote;
+    }
+
+    /**
+     * Tính tiền một đơn bán tại quầy (kênh "Tại quầy"): cùng cách tính với website - chương trình tự động và một mã giảm giá -
+     * nhưng khách lẻ không có hạng thành viên, không có phí giao hàng, và không dùng được mã đổi điểm hay mã chỉ cho khách mới
+     * (tại quầy không xác định được khách là ai).
+     *
+     * @param CartLine[] $lines
+     */
+    public function quoteForCounter(array $lines, ?string $couponCode = null, ?\DateTimeImmutable $now = null): PriceBreakdown
+    {
+        return $this->quote($lines, self::COUNTER_CUSTOMER, 'pickup', null, $couponCode, $now);
     }
 
     // ------------------------------------------------------------------
@@ -162,6 +177,9 @@ class PricingService
 
     private function applyTierDiscount(PriceBreakdown $quote, int $userId): void
     {
+        if ($userId === self::COUNTER_CUSTOMER) {
+            return;
+        }
         $tier = $this->repo->tierOfUser($userId);
         if ($tier === null || $tier->discountPercent <= 0) {
             return;
@@ -249,6 +267,9 @@ class PricingService
         if ($at > $coupon->endsAt) {
             return 'Mã ' . $code . ' đã hết hạn.';
         }
+        if ($userId === self::COUNTER_CUSTOMER && ($coupon->pointsCost !== null || $coupon->newCustomerOnly)) {
+            return 'Mã ' . $code . ' gắn với tài khoản khách (mã đổi điểm hoặc mã khách mới) nên chỉ dùng được khi đặt trên website.';
+        }
         if ($coupon->pointsCost !== null && !$this->repo->userOwnsUnusedCoupon($userId, $coupon->id)) {
             return 'Mã ' . $code . ' là mã đổi bằng điểm; bạn chưa có mã này trong ví hoặc đã dùng rồi.';
         }
@@ -258,7 +279,7 @@ class PricingService
         if ($coupon->usageLimit !== null && $coupon->usedCount >= $coupon->usageLimit) {
             return 'Mã ' . $code . ' đã hết lượt sử dụng.';
         }
-        if ($this->repo->couponUsageCountOfUser($coupon->id, $userId) >= $coupon->perUserLimit) {
+        if ($userId !== self::COUNTER_CUSTOMER && $this->repo->couponUsageCountOfUser($coupon->id, $userId) >= $coupon->perUserLimit) {
             return 'Bạn đã dùng mã ' . $code . ' đủ ' . $coupon->perUserLimit . ' lần cho phép.';
         }
         if ($merchandise < $coupon->minOrder) {

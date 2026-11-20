@@ -9,6 +9,8 @@ use App\Core\View;
  * @var App\Models\Review[] $reviews
  * @var array{total: int, average: float, counts: array<int, int>} $reviewSummary
  * @var int $maxQuantity  Số lượng tối đa cho một dòng giỏ hàng
+ * @var array $reviewForm  khách có được đánh giá không (ReviewService::eligibility), dùng trong products/_reviews
+ * @var string|null $reviewOrder  mã đơn để chọn sẵn trong form đánh giá (?don=...)
  */
 
 // Dãy 5 ngôi sao cho một điểm đánh giá; phần lẻ từ 0,5 trở lên hiện nửa sao
@@ -229,70 +231,14 @@ $crumbs[] = ['name' => $product->name];
     </section>
   <?php endif ?>
 
-  <section class="review-section container" id="review-section">
-    <div class="review-header-container">
-      <h3 class="review-title">Đánh giá thực tế từ khách hàng</h3>
-      <div class="review-decor-line"></div>
-    </div>
-
-    <div class="review-box-wrapper">
-      <?php if (!$reviews): ?>
-        <div class="empty-reviews">
-          <i class="fa-regular fa-comment-dots"></i>
-          <p>Chưa có đánh giá</p>
-        </div>
-      <?php else: ?>
-        <div class="review-dashboard">
-          <div class="rd-summary">
-            <div class="rd-average">
-              <span class="rd-score-big"><?= e(number_format($reviewSummary['average'], 1, ',', '.')) ?></span>
-              <div class="rd-stars-big"><?= $stars($reviewSummary['average']) ?></div>
-              <p class="rd-total-text">Dựa trên <b><?= e($reviewSummary['total']) ?></b> nhận xét</p>
-            </div>
-          </div>
-
-          <div class="rd-progress">
-            <?php foreach ($reviewSummary['counts'] as $star => $count): ?>
-              <?php $percent = round($count / $reviewSummary['total'] * 100); ?>
-              <div class="progress-row">
-                <span style="width: 30px;"><?= e($star) ?> <i class="fa-solid fa-star" style="font-size:10px"></i></span>
-                <div class="progress-bar-bg">
-                  <div class="progress-bar-fill" style="width: <?= e($percent) ?>%"></div>
-                </div>
-                <span style="width: 30px; text-align: right;"><?= e($count) ?></span>
-              </div>
-            <?php endforeach ?>
-          </div>
-        </div>
-
-        <div class="review-list-container">
-          <?php foreach ($reviews as $review): ?>
-            <div class="review-card">
-              <div class="rc-header">
-                <div class="rc-user">
-                  <?php if ($review->userAvatarUrl): ?>
-                    <img src="<?= e($review->userAvatarUrl) ?>" class="rc-avatar" alt="<?= e($review->userName) ?>">
-                  <?php else: ?>
-                    <div class="rc-avatar rc-avatar-letter"><?= e(mb_strtoupper(mb_substr($review->userName, 0, 1))) ?></div>
-                  <?php endif ?>
-                  <div class="rc-info">
-                    <h4><?= e($review->userName) ?></h4>
-                    <!-- Mỗi đánh giá đều gắn với một đơn hàng nên người viết chắc chắn đã mua -->
-                    <div class="rc-verified"><i class="fa-solid fa-circle-check"></i> Đã mua hàng</div>
-                    <div class="rc-rating"><?= $stars((float) $review->rating) ?></div>
-                  </div>
-                </div>
-                <div class="rc-date"><?= e(date('d/m/Y', strtotime($review->createdAt))) ?></div>
-              </div>
-              <?php if ($review->comment !== ''): ?>
-                <div class="rc-content"><?= nl2br(e($review->comment)) ?></div>
-              <?php endif ?>
-            </div>
-          <?php endforeach ?>
-        </div>
-      <?php endif ?>
-    </div>
-  </section>
+  <?php View::partial('products/_reviews', [
+    'product'       => $product,
+    'reviews'       => $reviews,
+    'reviewSummary' => $reviewSummary,
+    'reviewForm'    => $reviewForm,
+    'reviewOrder'   => $reviewOrder ?? null,
+    'stars'         => $stars,
+  ]) ?>
 
   <!-- Khung phóng to ảnh, điều khiển bởi image-zoom.js -->
   <div id="img-lightbox" class="lightbox-overlay" onclick="closeZoom()">

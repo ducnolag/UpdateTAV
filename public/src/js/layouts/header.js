@@ -147,35 +147,20 @@ document.addEventListener("htmlIncluded", function () {
             (normalizedHref === '/index.htm' || normalizedHref === '/')) {
           isActive = true;
         }
-        // Trang sản phẩm (danh sách, danh mục và chi tiết) và trang thanh toán cũ
-        else if ((normalizedPath.startsWith('/san-pham') || normalizedPath.includes('/page/checkout/')) &&
+        // Trang sản phẩm (danh sách, danh mục và chi tiết)
+        else if (normalizedPath.startsWith('/san-pham') &&
                  normalizedHref.startsWith('/san-pham')) {
           isActive = true;
         }
-        // Trang khuyến mãi
-        else if (normalizedPath.includes('/page/promotion/') && 
-                 normalizedHref.includes('/page/promotion/')) {
-          isActive = true;
-        }
-        // Trang giới thiệu
-        else if (normalizedPath.includes('/page/about/') && 
-                 normalizedHref.includes('/page/about/')) {
-          isActive = true;
-        }
-        // Trang tin tức
-        else if (normalizedPath.includes('/page/news/') && 
-                 normalizedHref.includes('/page/news/')) {
-          isActive = true;
-        }
-        // Trang phương thức mua hàng
-        else if (normalizedPath.includes('/page/ptmh/') && 
-                 normalizedHref.includes('/page/ptmh/')) {
-          isActive = true;
-        }
-        // Trang liên hệ
-        else if (normalizedPath.includes('/page/lienhe/') && 
-                 normalizedHref.includes('/page/lienhe/')) {
-          isActive = true;
+        // Các trang nội dung: menu sáng khi đang ở đúng mục đó (kể cả trang con, ví dụ /tin-tuc/ten-bai)
+        else {
+          const sections = ['/khuyen-mai', '/gioi-thieu', '/tin-tuc', '/phuong-thuc-mua-hang', '/lien-he'];
+          for (const section of sections) {
+            if ((normalizedPath === section || normalizedPath.startsWith(section + '/')) && normalizedHref === section) {
+              isActive = true;
+              break;
+            }
+          }
         }
         
         if (isActive) {

@@ -1,4 +1,22 @@
-
+<?php
+// Thông tin cửa hàng lấy từ cấu hình (Quản trị > Cấu hình); ô nào để trống thì không hiện
+$footShop = shop_info();
+$footGet  = static function (string $key): string {
+    try {
+        return App\Services\Settings::get($key);
+    } catch (\Throwable $e) {
+        return (string) (App\Services\Settings::DEFAULTS[$key] ?? '');
+    }
+};
+$footPhone2 = $footGet('store_phone_2');
+// Tổng đài 1800/1900 viết tách cho dễ đọc: 19001533 -> 1900-1533
+$footPhone2Label = preg_replace('/^(1[89]00)(\d+)$/', '$1-$2', $footPhone2);
+$footSocial = [
+    ['social_facebook',  'Facebook',  'fa-facebook-f'],
+    ['social_instagram', 'Instagram', 'fa-instagram'],
+    ['social_tiktok',    'TikTok',    'fa-tiktok'],
+];
+?>
 <footer class="footer">
   <div class="footer_container">
     <div class="footer_grid">
@@ -8,23 +26,31 @@
           <img src="/assets/logo.svg" alt="Tiệm Ăn Vặt Ngon Nhất Thế Giới">
         </a>
         <ul class="footer_contact">
+          <?php if ($footShop['address'] !== ''): ?>
           <li>
             <i class="fa-solid fa-location-dot"></i>
-            <span>68 Ngõ Trung Tiền, P. Khâm Thiên, Q. Đống Đa, Hà Nội, Việt Nam</span>
+            <span><?= e($footShop['address']) ?></span>
           </li>
+          <?php endif ?>
+          <?php if ($footShop['phone'] !== ''): ?>
           <li>
             <i class="fa-solid fa-phone"></i>
-            <a href="tel:0343130254">0343130254</a>
+            <a href="tel:<?= e($footShop['phone']) ?>"><?= e($footShop['phone']) ?></a>
           </li>
+          <?php endif ?>
+          <?php if ($footPhone2 !== ''): ?>
           <li>
             <i class="fa-solid fa-headset"></i>
-            <a href="tel:19001533">1900-1533</a>
+            <a href="tel:<?= e($footPhone2) ?>"><?= e($footPhone2Label) ?></a>
           </li>
+          <?php endif ?>
 
+          <?php if ($footShop['email'] !== ''): ?>
           <li>
             <i class="fa-solid fa-envelope"></i>
-            <a href="mailto:tavnntg@gmail.com">tavnntg@gmail.com</a>
+            <a href="mailto:<?= e($footShop['email']) ?>"><?= e($footShop['email']) ?></a>
           </li>
+          <?php endif ?>
         </ul>
       </div>
 
@@ -33,7 +59,7 @@
       <div class="footer_col box2">
         <span class="footer_title">Giờ mở cửa</span>
         <p class="footer_text">
-          Từ 10:30 a.m - 4:00 a.m tất cả các ngày trong tuần (bao gồm cả các ngày lễ, ngày Tết).
+          Từ <?= e($footShop['open']) ?> - <?= e($footShop['close']) ?><?= $footShop['overnight'] ? ' (sáng hôm sau)' : '' ?> tất cả các ngày trong tuần (bao gồm cả các ngày lễ, ngày Tết).
         </p>
       </div>
 
@@ -46,11 +72,11 @@
 
         <div id="ft-policy" class="footer_panel">
           <ul class="footer_list">
-            <li><a href="/page/Policy/payment-policy.html">Chính sách thanh toán khi đặt hàng</a></li>
-            <li><a href="/page/Policy/shipping-policy.html">Chính sách giao hàng</a></li>
-            <li><a href="/page/Policy/privacy-policy.html">Chính sách bảo mật thông tin</a></li>
-            <li><a href="/page/Policy/product-policy.html">Chính sách về sản phẩm</a></li>
-            <li><a href="/page/Policy/return-policy.html">Chính sách đổi trả</a></li>
+            <li><a href="/chinh-sach/thanh-toan">Chính sách thanh toán khi đặt hàng</a></li>
+            <li><a href="/chinh-sach/giao-hang">Chính sách giao hàng</a></li>
+            <li><a href="/chinh-sach/bao-mat">Chính sách bảo mật thông tin</a></li>
+            <li><a href="/chinh-sach/san-pham">Chính sách về sản phẩm</a></li>
+            <li><a href="/chinh-sach/doi-tra">Chính sách đổi trả</a></li>
           </ul>
         </div>
       </div>
@@ -61,15 +87,14 @@
           <span class="footer_title">Kết nối với chúng tôi</span>
 
           <div class="footer_social">
-            <a class="footer_social-btn" href="https://www.facebook.com/profile.php?id=61584098903755" aria-label="Facebook">
-              <i class="fa-brands fa-facebook-f"></i>
-            </a>
-            <a class="footer_social-btn" href="https://www.instagram.com/tiem_an_vat_ngon_nhat_the_gioi/" aria-label="Instagram">
-              <i class="fa-brands fa-instagram"></i>
-            </a>
-            <a class="footer_social-btn" href="https://www.tiktok.com/@tiemanvatntg?lang=en" aria-label="TikTok">
-              <i class="fa-brands fa-tiktok"></i>
-            </a>
+            <?php foreach ($footSocial as [$footKey, $footLabel, $footIcon]): ?>
+              <?php $footUrl = $footGet($footKey); ?>
+              <?php if ($footUrl !== ''): ?>
+                <a class="footer_social-btn" href="<?= e($footUrl) ?>" target="_blank" rel="noopener" aria-label="<?= e($footLabel) ?>">
+                  <i class="fa-brands <?= e($footIcon) ?>"></i>
+                </a>
+              <?php endif ?>
+            <?php endforeach ?>
           </div>
         </div>
         <div class="hd2">
@@ -80,9 +105,9 @@
 
             <div id="ft-more" class="footer_panel">
               <ul class="footer_list">
-                <li><a href="/page/lienhe/lienhe.html">Liên hệ</a></li>
-                <li><a href="/page/Guide/order-guide.html">Hướng dẫn mua hàng</a></li>
-                <li><a href="/page/Guide/cancel-guide.html">Hướng dẫn hủy đơn</a></li>
+                <li><a href="/lien-he">Liên hệ</a></li>
+                <li><a href="/huong-dan/mua-hang">Hướng dẫn mua hàng</a></li>
+                <li><a href="/huong-dan/huy-don">Hướng dẫn hủy đơn</a></li>
               </ul>
             </div>
           </div>
@@ -94,4 +119,3 @@
     </div>
   </div>
 </footer>
-

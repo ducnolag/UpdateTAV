@@ -150,8 +150,8 @@ class Mailer
             ? 'Giao đến: ' . e($order->fullAddress())
             : 'Đến lấy tại tiệm';
         $payment = e($order->paymentMethodLabel());
-        if ($order->paymentMethod === 'bank_qr' && !$order->isPaid()) {
-            $payment .= '<br><strong>Đơn chỉ được xử lý sau khi bạn chuyển khoản.</strong> Mở trang đơn hàng để quét mã VietQR.';
+        if ($order->isPrepaidTransfer() && !$order->isPaid()) {
+            $payment .= '<br><strong>Đơn chỉ được xử lý sau khi bạn chuyển khoản.</strong> Mở trang đơn hàng để quét mã QR thanh toán.';
         }
         $link = app_url($order->url());
 

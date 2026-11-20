@@ -116,6 +116,8 @@ class AdminStatsService
                 'rate'      => $recorded > 0 ? round($cancelled * 100 / $recorded, 1) : 0.0,
             ],
             'hasData'    => $total['orders'] > 0 || $recorded > 0,
+            // Giá vốn và lãi gộp ước tính của các đơn hoàn tất ghi chi tiết (chỉ món có định mức), xem InventoryService::costSummary()
+            'cost'       => (new InventoryService())->costSummary($from, $to),
         ];
     }
 

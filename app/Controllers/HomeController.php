@@ -36,6 +36,9 @@ class HomeController extends Controller
             'title'       => 'Tiệm Ăn Vặt Ngon Nhất Thế Giới',
             'bestSellers' => $catalog->bestSellers(8),
             'menu'        => $menu,
+            // Banner trình chiếu và tin mới nhất do chủ tiệm quản lý trong trang quản trị
+            'slides'      => (new \App\Services\BannerService())->active('slide'),
+            'news'        => (new \App\Services\PostService())->latest(3),
         ]);
     }
 }

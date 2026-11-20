@@ -7,6 +7,7 @@ use App\Core\ValidationException;
 use App\Models\Order;
 use App\Services\OrderService;
 use App\Services\PaymentService;
+use App\Services\ReviewService;
 
 /** Các trang đơn hàng của khách: danh sách, chi tiết, trạng thái (JSON), huỷ đơn, đặt lại. */
 class OrderController extends Controller
@@ -47,6 +48,8 @@ class OrderController extends Controller
             'transfer'  => $waiting ? $this->payments->transferInfo($payment) : null,
             'waiting'   => $waiting,
             'canCancel' => $this->orders->canCustomerCancel($order),
+            // Món của đơn đã hoàn tất mà khách còn đánh giá được: id món => true
+            'reviewable' => $order->status === 'completed' ? (new ReviewService())->reviewableInOrder($order->id, (int) Auth::id()) : [],
         ]);
     }
 

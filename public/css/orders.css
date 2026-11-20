@@ -225,3 +225,13 @@
   background: var(--primary-color, #ff5722); color: #fff; font-size: 16px; font-weight: 700;
 }
 .pay-notify-btn:hover { background: var(--primary-color-dark, #e64a19); }
+
+/* ----- Đánh giá món từ trang đơn hàng ----- */
+.order-page .review-box { margin-top: 8px; }
+.order-page .review-box summary { list-style: none; display: inline-flex; width: auto; padding: 6px 12px; font-size: 13px; }
+.order-page .review-box summary::-webkit-details-marker { display: none; }
+.order-page .review-btn { background: #fff7ed; color: var(--o-primary-dark); border-color: #fed7aa; }
+.order-page .review-inline-form { margin-top: 10px; display: grid; gap: 8px; max-width: 420px; }
+.order-page .review-inline-form label { display: grid; gap: 4px; font-size: 13px; font-weight: 600; color: var(--o-heading); }
+.order-page .review-inline-form select,
+.order-page .review-inline-form textarea { width: 100%; padding: 8px 10px; border: 1px solid var(--o-border); border-radius: 8px; font: inherit; font-weight: 400; }

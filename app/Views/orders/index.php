@@ -8,10 +8,12 @@ $success = flash('success');
 $error   = flash('error');
 ?>
 <link rel="stylesheet" href="/css/orders.css">
+<link rel="stylesheet" href="/css/account.css">
 
 <div class="order-page">
   <div class="order-wrap">
     <a href="/tai-khoan" class="order-back"><i class="fa-solid fa-arrow-left"></i> Tài khoản của tôi</a>
+    <?php App\Core\View::partial('account/_nav', ['active' => 'orders']) ?>
 
     <div class="order-head">
       <div>

@@ -35,6 +35,32 @@ class PosController extends AdminController
         ]);
     }
 
+    /** Tính thử đơn đang soạn (JSON): các dòng khuyến mãi / mã giảm giá và tổng tiền, cùng cách tính với lúc lưu. */
+    public function preview(): void
+    {
+        try {
+            $result = $this->pos->preview($_POST);
+        } catch (ValidationException $e) {
+            $this->json(['ok' => false, 'message' => $e->getMessage()], 422);
+            return;
+        }
+        $rows = [];
+        foreach ($result['rows'] as $row) {
+            $rows[] = [
+                'kind'   => $row['kind'],
+                'label'  => $row['label'],
+                'amount' => ($row['amount'] < 0 ? '-' : '') . money(abs($row['amount'])),
+            ];
+        }
+        $this->json([
+            'ok'           => true,
+            'rows'         => $rows,
+            'total'        => money($result['total']),
+            'discount'     => $result['discount'],
+            'coupon_error' => $result['coupon_error'],
+        ]);
+    }
+
     public function store(): void
     {
         try {

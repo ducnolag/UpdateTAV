@@ -550,3 +550,17 @@ body.adm {
   .summary-grid td { min-width: 150px; }
   .stat__value--money { font-size: 17px; }
 }
+
+/* ----- Thương mại mở rộng: kho, đánh giá, khuyến mãi tại quầy ----- */
+.table tr.is-negative td { background: #fef2f2; }
+.table tr.is-low td { background: #fffbeb; }
+.table tr.is-muted td { opacity: .6; }
+.inv-lines .select { min-width: 220px; }
+.inv-lines .input--num { max-width: 140px; margin-left: auto; }
+.review-stars { color: #f59e0b; letter-spacing: 1px; white-space: nowrap; }
+.review-cell { max-width: 360px; }
+.pos__promo { margin-top: 12px; }
+.pos__promo[hidden] { display: none; }
+.pos__discounts { margin: 8px 0 0; }
+.pos__discounts dd { color: #047857; }
+.order-cost { margin-top: 12px; padding-top: 12px; border-top: 1px dashed #e5e7eb; }

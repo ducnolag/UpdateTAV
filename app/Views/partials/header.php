@@ -4,14 +4,19 @@
 <div class="header-topbar">
   <div class="container">
     <div class="topbar-contact">
-      <a href="tel:0343130254">
+      <?php $topShop = shop_info(); ?>
+      <?php if ($topShop['phone'] !== ''): ?>
+      <a href="tel:<?= e($topShop['phone']) ?>">
         <i class="fas fa-phone-alt"></i>
-        0343130254
+        <?= e($topShop['phone']) ?>
       </a>
-      <a href="mailto:tavntg@gmail.com">
+      <?php endif ?>
+      <?php if ($topShop['email'] !== ''): ?>
+      <a href="mailto:<?= e($topShop['email']) ?>">
         <i class="far fa-envelope"></i>
-        tavntg@gmail.com
+        <?= e($topShop['email']) ?>
       </a>
+      <?php endif ?>
     </div>
 
     <div class="topbar-account">
@@ -59,7 +64,7 @@
               <a href="/" class="nav-link">Trang chủ</a>
             </li>
             <li class="nav-item">
-              <a href="/page/about/about.html" class="nav-link">Giới thiệu</a>
+              <a href="/gioi-thieu" class="nav-link">Giới thiệu</a>
             </li>
             <li class="nav-item has-mega">
               <a href="/san-pham" class="nav-link">
@@ -76,16 +81,16 @@
               </div>
             </li>
             <li class="nav-item">
-              <a href="/page/promotion/promotion.html" class="nav-link">Khuyến mãi</a>
+              <a href="/khuyen-mai" class="nav-link">Khuyến mãi</a>
             </li>
             <li class="nav-item">
-              <a href="/page/news/news.html" class="nav-link">Tin tức</a>
+              <a href="/tin-tuc" class="nav-link">Tin tức</a>
             </li>
             <li class="nav-item">
-              <a href="/page/ptmh/phuongthucmuahang.html" class="nav-link">Phương thức mua hàng</a>
+              <a href="/phuong-thuc-mua-hang" class="nav-link">Phương thức mua hàng</a>
             </li>
             <li class="nav-item">
-              <a href="/page/lienhe/lienhe.html" class="nav-link">Liên hệ</a>
+              <a href="/lien-he" class="nav-link">Liên hệ</a>
             </li>
           </ul>
         </nav>
@@ -144,22 +149,22 @@
           <a href="/">Trang chủ</a>
         </li>
         <li class="mobile-nav-item">
-          <a href="/page/about/about.html">Giới thiệu</a>
+          <a href="/gioi-thieu">Giới thiệu</a>
         </li>
         <li class="mobile-nav-item">
           <a href="/san-pham">Sản phẩm</a>
         </li>
         <li class="mobile-nav-item">
-          <a href="/page/promotion/promotion.html">Khuyến mãi</a>
+          <a href="/khuyen-mai">Khuyến mãi</a>
         </li>
         <li class="mobile-nav-item">
-          <a href="/page/news/news.html">Tin tức</a>
+          <a href="/tin-tuc">Tin tức</a>
         </li>
         <li class="mobile-nav-item">
-          <a href="/page/ptmh/phuongthucmuahang.html">Phương thức mua hàng</a>
+          <a href="/phuong-thuc-mua-hang">Phương thức mua hàng</a>
         </li>
         <li class="mobile-nav-item">
-          <a href="/page/lienhe/lienhe.html">Liên hệ</a>
+          <a href="/lien-he">Liên hệ</a>
         </li>
       </ul>
     </div>

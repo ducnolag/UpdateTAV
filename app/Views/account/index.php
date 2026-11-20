@@ -7,6 +7,7 @@ $error   = flash('error');
 <section class="account-page">
   <div class="account-wrap">
     <h1>Tài khoản của tôi</h1>
+    <?php App\Core\View::partial('account/_nav', ['active' => 'profile']) ?>
 
     <?php if ($success): ?><div class="account-alert ok" role="status"><?= e($success) ?></div><?php endif ?>
     <?php if ($error): ?><div class="account-alert err" role="alert"><?= e($error) ?></div><?php endif ?>
@@ -55,6 +56,7 @@ $error   = flash('error');
         <p>Điểm tích luỹ: <strong><?= number_format($user->points, 0, ',', '.') ?></strong></p>
         <p>Tổng chi tiêu: <strong><?= money($user->totalSpent) ?></strong></p>
         <p><a href="/tai-khoan/don-hang" class="account-link"><i class="fa-solid fa-receipt"></i> Đơn hàng của tôi</a></p>
+        <p><a href="/tai-khoan/diem" class="account-link"><i class="fa-solid fa-star"></i> Điểm &amp; ưu đãi</a></p>
       </div>
     </div>
   </div>

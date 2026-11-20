@@ -6,12 +6,13 @@
 /** @var array|null              $transfer   thông tin chuyển khoản khi đơn còn chờ tiền */
 /** @var bool                    $waiting    đơn đang chờ khách chuyển khoản */
 /** @var bool                    $canCancel  khách còn tự huỷ được */
+/** @var array<int, true>        $reviewable id các món khách còn đánh giá được (đơn đã hoàn tất) */
 $success = flash('success');
 $error   = flash('error');
 $time    = static function (string $datetime): string {
     return date('H:i d/m/Y', strtotime($datetime));
 };
-$bankQr  = $order->paymentMethod === 'bank_qr';
+$bankQr  = $order->isPrepaidTransfer();
 ?>
 <link rel="stylesheet" href="/css/orders.css">
 
@@ -177,7 +178,7 @@ $bankQr  = $order->paymentMethod === 'bank_qr';
         <section class="order-card">
           <h2>Món đã đặt</h2>
           <?php foreach ($items as $item): ?>
-            <div class="order-item">
+            <div class="order-item"<?= $item->productId !== null ? ' id="mon-' . e($item->productId) . '"' : '' ?>>
               <div class="order-item-thumb">
                 <img src="<?= e($item->imageUrl ?: '/assets/logo.svg') ?>" alt="">
               </div>
@@ -190,6 +191,26 @@ $bankQr  = $order->paymentMethod === 'bank_qr';
                 <?php if ($item->optionsText !== ''): ?><div class="order-item-meta"><?= e($item->optionsText) ?></div><?php endif ?>
                 <?php if ($item->note !== null): ?><div class="order-item-meta">Ghi chú: <?= e($item->note) ?></div><?php endif ?>
                 <div class="order-item-meta"><?= e(money($item->unitPrice)) ?> × <?= e($item->quantity) ?></div>
+                <?php if ($item->productId !== null && !empty($reviewable[$item->productId]) && $item->productSlug !== null): ?>
+                  <?php $reviewable[$item->productId] = false; // mỗi món chỉ một form dù đơn có nhiều dòng cùng món ?>
+                  <details class="review-box" data-review-product="<?= e($item->productId) ?>">
+                    <summary class="order-btn review-btn"><i class="fa-solid fa-star"></i> Đánh giá</summary>
+                    <form method="post" action="/san-pham/<?= e(rawurlencode($item->productSlug)) ?>/danh-gia" class="review-inline-form">
+                      <?= csrf_field() ?>
+                      <input type="hidden" name="order_id" value="<?= e($order->id) ?>">
+                      <input type="hidden" name="back" value="<?= e($order->code) ?>">
+                      <label>Số sao
+                        <select name="rating" required>
+                          <?php for ($i = 5; $i >= 1; $i--): ?><option value="<?= $i ?>"><?= $i ?> sao</option><?php endfor ?>
+                        </select>
+                      </label>
+                      <label>Nhận xét (không bắt buộc)
+                        <textarea name="comment" rows="2" maxlength="1000" placeholder="Món có ngon không?"></textarea>
+                      </label>
+                      <button type="submit" class="order-btn primary">Gửi đánh giá</button>
+                    </form>
+                  </details>
+                <?php endif ?>
               </div>
               <div class="order-item-total"><?= e(money($item->lineTotal)) ?></div>
             </div>

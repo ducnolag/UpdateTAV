@@ -14,6 +14,7 @@
  * @var array[] $payments     label, orders, revenue
  * @var array $cancel         recorded, cancelled, rate
  * @var bool  $hasData
+ * @var array $cost         giá vốn ước tính: xem InventoryService::costSummary()
  */
 $n    = function (int $value): string { return number_format($value, 0, ',', '.'); };
 $date = function (string $d): string { return date('d/m/Y', strtotime($d)); };
@@ -358,6 +359,37 @@ $barMax = function (array $rows, string $key): int {
                     </li>
                 <?php endforeach ?>
             </ol>
+        <?php endif ?>
+    </div>
+</div>
+<div class="card" id="costStats">
+    <div class="card__head">
+        <div>
+            <h3>Giá vốn và lãi gộp (ước tính)</h3>
+            <p>Theo định mức món và giá vốn bình quân hiện tại; chỉ tính các món đã có định mức trong các đơn hoàn tất được ghi chi tiết.</p>
+        </div>
+        <a class="btn btn--sm" href="/admin/kho/dinh-muc">Định mức món</a>
+    </div>
+    <div class="card__body">
+        <?php if ($cost['orders'] === 0): ?>
+            <p class="muted">Chưa có đơn hoàn tất nào được ghi chi tiết trong khoảng ngày này.</p>
+        <?php elseif ($cost['covered_revenue'] === 0): ?>
+            <p class="muted">Chưa món nào bán trong khoảng này có định mức nên chưa ước tính được giá vốn.
+                <a href="/admin/kho/dinh-muc">Lập định mức món</a> để xem lãi gộp.</p>
+        <?php else: ?>
+            <dl class="money-list">
+                <div><dt>Doanh thu món có định mức (trước giảm giá theo đơn)</dt><dd><?= e(money($cost['covered_revenue'])) ?></dd></div>
+                <div><dt>Giá vốn ước tính</dt><dd><?= e(money($cost['cogs'])) ?></dd></div>
+                <div class="money-list__total"><dt>Lãi gộp ước tính</dt><dd><?= e(money($cost['gross'])) ?><?= $cost['margin_percent'] !== null ? ' (' . e(number_format($cost['margin_percent'], 1, ',', '.')) . '%)' : '' ?></dd></div>
+                <div><dt>Giá vốn trung bình mỗi đơn (<?= e($n($cost['covered_orders'])) ?> đơn có món định mức)</dt><dd><?= e(money($cost['avg_cogs_per_order'])) ?></dd></div>
+            </dl>
+            <p class="muted">
+                Độ phủ: món có định mức chiếm <strong><?= e(number_format((float) $cost['coverage_percent'], 1, ',', '.')) ?>%</strong> doanh thu món
+                (<?= e(money($cost['covered_revenue'])) ?> / <?= e(money($cost['item_revenue'])) ?>), <?= e($n($cost['covered_orders'])) ?>/<?= e($n($cost['orders'])) ?> đơn.
+                <?php if ($cost['zero_cost_ingredients'] > 0): ?>
+                    <br><strong><?= e($cost['zero_cost_ingredients']) ?> nguyên liệu trong định mức chưa có giá vốn</strong> (chưa từng nhập hàng) nên giá vốn đang bị tính thấp hơn thực tế.
+                <?php endif ?>
+            </p>
         <?php endif ?>
     </div>
 </div>

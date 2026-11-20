@@ -15,10 +15,13 @@ class Order
     public const PAYMENT_METHOD_LABELS = [
         'cod'     => 'Thanh toán khi nhận hàng (COD)',
         'bank_qr' => 'Chuyển khoản ngân hàng (VietQR)',
+        'momo_qr' => 'Quét mã QR của tiệm (MoMo)',
         'vnpay'   => 'VNPAY',
         'cash'    => 'Tiền mặt',
         'channel' => 'Thanh toán qua sàn',
     ];
+    /** Các phương thức chuyển khoản trước (có yêu cầu thanh toán trong bảng payments). */
+    public const TRANSFER_METHODS = ['bank_qr', 'momo_qr'];
     public const PAYMENT_STATUS_LABELS = [
         'unpaid'   => 'Chưa thanh toán',
         'paid'     => 'Đã thanh toán',
@@ -120,6 +123,12 @@ class Order
     public function isPaid(): bool
     {
         return $this->paymentStatus === 'paid';
+    }
+
+    /** Đơn trả trước bằng chuyển khoản (VietQR hoặc ảnh mã QR của tiệm): chỉ xử lý tiếp khi tiền đã về. */
+    public function isPrepaidTransfer(): bool
+    {
+        return in_array($this->paymentMethod, self::TRANSFER_METHODS, true);
     }
 
     public function isRefunded(): bool

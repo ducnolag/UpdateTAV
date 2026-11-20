@@ -49,6 +49,7 @@ $adjustments = array_filter([
         <p><strong>Khách hàng:</strong> <?= e($order->receiverName ?: 'Khách lẻ') ?></p>
         <p><strong>Nhân viên:</strong> <?= e($order->staffName ?: 'Nhân viên') ?></p>
         <p><strong>Ngày bán:</strong> <?= e(date('d/m/Y H:i', strtotime($order->createdAt))) ?></p>
+        <p><strong>Thanh toán:</strong> <?= e($order->paymentMethodLabel()) ?></p>
     </div>
 
     <table class="rc-items">

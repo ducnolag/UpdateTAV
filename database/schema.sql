@@ -239,7 +239,8 @@ CREATE TABLE orders (
   total              INT UNSIGNED NOT NULL,              -- khách phải trả
   coupon_id          INT UNSIGNED NULL,
   points_earned      INT UNSIGNED NOT NULL DEFAULT 0,
-  payment_method     ENUM('cod','bank_qr','vnpay','cash','channel') NOT NULL DEFAULT 'cod',
+  -- bank_qr: mã VietQR tự sinh, tiền về được xác nhận tự động; momo_qr: ảnh mã QR có sẵn của tiệm, nhân viên xác nhận
+  payment_method     ENUM('cod','bank_qr','momo_qr','vnpay','cash','channel') NOT NULL DEFAULT 'cod',
   payment_status     ENUM('unpaid','paid','refunded') NOT NULL DEFAULT 'unpaid',
   status             ENUM('pending','confirmed','preparing','shipping','completed','cancelled') NOT NULL DEFAULT 'pending',
   cancel_reason      VARCHAR(255) NULL,
@@ -288,7 +289,7 @@ CREATE TABLE order_status_history (
 CREATE TABLE payments (
   id               INT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
   order_id         INT UNSIGNED NOT NULL,
-  method           ENUM('bank_qr','vnpay') NOT NULL,
+  method           ENUM('bank_qr','momo_qr','vnpay') NOT NULL,
   transfer_content VARCHAR(30) NOT NULL UNIQUE,
   amount           INT UNSIGNED NOT NULL,
   status           ENUM('pending','paid','expired','refunded') NOT NULL DEFAULT 'pending',

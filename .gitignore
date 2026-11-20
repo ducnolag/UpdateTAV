@@ -2,6 +2,7 @@
 /vendor/
 /storage/logs/*
 !/storage/logs/.gitkeep
+/storage/cache/
 /public/uploads/*
 !/public/uploads/.htaccess
 *.docx
@@ -14,3 +15,4 @@
 # Ảnh sinh ra khi dựng báo cáo (tạo lại bằng script, không cần lưu trong Git)
 /docs/report/img/
 /docs/diagrams/*.png
+/storage/cache/*

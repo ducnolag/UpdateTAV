@@ -159,6 +159,8 @@
     const current = channel();
     el('posEmpty').hidden = lines.length > 0;
     el('posTotal').textContent = money(total);
+    el('posPromo').hidden = !!(current && current.platform);
+    schedulePreview();
     el('posCount').textContent = count ? '(' + count + ' phần)' : '';
     el('posSubmit').disabled = lines.length === 0;
     el('posSubmitLabel').textContent = current && current.platform ? 'Lưu đơn ' + current.name : 'Thu tiền mặt và lưu đơn';
@@ -181,6 +183,49 @@
       product_id: l.productId, choice_ids: l.choiceIds, quantity: l.quantity, note: l.note,
     })));
   }
+
+  // ---------- Khuyến mãi và mã giảm giá (kênh Tại quầy) ----------
+  // Máy chủ tính bằng đúng PricingService như lúc lưu đơn; ở đây chỉ hiện kết quả để nhân viên đọc cho khách.
+  let previewTimer = null, previewSeq = 0;
+  function schedulePreview() {
+    clearTimeout(previewTimer);
+    previewTimer = setTimeout(runPreview, 250);
+  }
+  function runPreview() {
+    const current = channel();
+    const box = el('posDiscounts'), err = el('posCouponError');
+    if (!lines.length || !current || current.platform) {
+      box.hidden = true; err.hidden = true;
+      return;
+    }
+    sync();
+    const body = new FormData();
+    body.append('_csrf', form.querySelector('input[name="_csrf"]').value);
+    body.append('channel_id', channelSelect.value);
+    body.append('items_json', itemsField.value);
+    body.append('coupon_code', el('posCoupon').value.trim());
+    const seq = ++previewSeq;
+    fetch('/admin/ban-hang/tinh-tien', { method: 'POST', body, headers: { Accept: 'application/json' }, credentials: 'same-origin' })
+      .then(r => r.json())
+      .then(res => {
+        if (seq !== previewSeq) return;        // đã có lần tính mới hơn
+        if (!res.ok) { err.textContent = res.message || 'Không tính được tiền.'; err.hidden = false; return; }
+        box.textContent = '';
+        res.rows.forEach(row => {
+          if (row.kind !== 'discount') return;
+          const div = node('div', 'pos__discount');
+          div.append(node('dt', '', row.label), node('dd', '', row.amount));
+          box.append(div);
+        });
+        box.hidden = !box.children.length;
+        el('posTotal').textContent = res.total;
+        err.textContent = res.coupon_error || '';
+        err.hidden = !res.coupon_error;
+      })
+      .catch(() => { /* mất mạng: vẫn hiện tổng tạm tính, máy chủ tính lại khi lưu */ });
+  }
+  el('posCouponApply').addEventListener('click', runPreview);
+  el('posCoupon').addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); runPreview(); } });
 
   channelSelect.addEventListener('change', () => { renderMenu(); renderCart(); });
   el('posClear').addEventListener('click', () => { lines = []; renderCart(); });

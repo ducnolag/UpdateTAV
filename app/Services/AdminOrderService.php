@@ -127,9 +127,12 @@ class AdminOrderService
             }
         }
 
+        $items = $this->orders->itemsOf($id);
         return [
             'order'             => $order,
-            'items'             => $this->orders->itemsOf($id),
+            'items'             => $items,
+            // Giá vốn ước tính theo định mức và giá vốn bình quân hiện tại (chỉ món có định mức)
+            'cost'              => (new InventoryService())->orderCost($id, $items),
             'payment'           => $payment,
             'history'           => $this->repo->history($id),
             'bankTransactions'  => $this->repo->bankTransactionsOfOrder($id),

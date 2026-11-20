@@ -1,5 +1,5 @@
 <?php use App\Core\View; ?>
-<?php View::partial('home/_slide') ?>
+<?php View::partial('home/_slide', ['slides' => $slides]) ?>
 <?php View::partial('home/_feature') ?>
 
 <!-- SẢN PHẨM BÁN CHẠY: lấy từ CSDL -->
@@ -54,4 +54,4 @@
 </section>
 
 <?php View::partial('home/_co-folder') ?>
-<?php View::partial('home/_news') ?>
+<?php View::partial('home/_news', ['news' => $news]) ?>

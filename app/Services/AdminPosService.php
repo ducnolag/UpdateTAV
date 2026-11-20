@@ -24,13 +24,47 @@ class AdminPosService
     private CartRepository $cartRepo;
     private CartService $cart;
     private OrderService $orders;
+    private PricingService $pricing;
 
-    public function __construct(?AdminPosRepository $repo = null, ?CartRepository $cartRepo = null, ?OrderService $orders = null)
-    {
+    public function __construct(
+        ?AdminPosRepository $repo = null,
+        ?CartRepository $cartRepo = null,
+        ?OrderService $orders = null,
+        ?PricingService $pricing = null
+    ) {
         $this->repo     = $repo ?? new AdminPosRepository();
         $this->cartRepo = $cartRepo ?? new CartRepository();
         $this->cart     = new CartService($this->cartRepo);
         $this->orders   = $orders ?? new OrderService();
+        $this->pricing  = $pricing ?? new PricingService();
+    }
+
+    /**
+     * Tính thử đơn đang soạn (màn hình gọi mỗi khi đổi món/mã) để nhân viên thấy các dòng giảm giá trước khi thu tiền.
+     * Cùng cách tính với lúc lưu đơn: PricingService::quoteForCounter() cho kênh tại quầy; đơn sàn bán đúng giá, không giảm.
+     *
+     * @return array{rows: array[], total: int, coupon_error: ?string, discount: int}
+     * @throws ValidationException khi dữ liệu món không hợp lệ
+     */
+    public function preview(array $input): array
+    {
+        $channel = $this->channel($input['channel_id'] ?? null);
+        $lines   = $this->priceLines($channel, $this->items($input['items_json'] ?? null));
+        if ($channel->isPlatform()) {
+            $subtotal = 0;
+            foreach ($lines as $line) {
+                $subtotal += $line->lineTotal();
+            }
+            return ['rows' => [['kind' => 'total', 'label' => 'Tổng cộng', 'amount' => $subtotal]], 'total' => $subtotal,
+                    'coupon_error' => null, 'discount' => 0];
+        }
+        $quote = $this->pricing->quoteForCounter($lines, $this->couponCode($input['coupon_code'] ?? null));
+        return [
+            'rows'         => $quote->rows(false),
+            'total'        => $quote->total(),
+            'coupon_error' => $quote->couponError,
+            'discount'     => $quote->promotionDiscount() + $quote->couponDiscount,
+        ];
     }
 
     /**
@@ -99,25 +133,24 @@ class AdminPosService
             $external = $external === '' ? null : $external;
         }
 
-        // Giá gốc theo kênh: có dòng trong product_channel_prices thì dùng, không thì CartService lấy products.price
-        $productIds    = array_values(array_unique(array_column($items, 'product_id')));
-        $channelPrices = $this->repo->channelPricesOf($channel->id, $productIds);
-
-        $lines = [];
+        $lines = $this->priceLines($channel, $items);
         $total = 0;
-        foreach ($items as $item) {
-            $line = $this->cart->priceSelection(
-                $item['product_id'],
-                $item['choice_ids'],
-                $item['quantity'],
-                $item['note'],
-                $channelPrices[$item['product_id']] ?? null
-            );
-            $lines[] = $line;
-            $total  += $line->lineTotal();
+        foreach ($lines as $line) {
+            $total += $line->lineTotal();
         }
         if ($total > self::MAX_TOTAL) {
             throw new ValidationException('Tổng tiền đơn vượt quá ' . money(self::MAX_TOTAL) . '. Vui lòng kiểm tra lại số lượng.');
+        }
+
+        // Bán tại quầy: chương trình khuyến mãi tự động + mã giảm giá (nếu nhân viên nhập), tính bằng PricingService.
+        // Đơn sàn ghi đúng số tiền sàn bán, không áp khuyến mãi của tiệm.
+        $quote = null;
+        if (!$channel->isPlatform()) {
+            $coupon = $this->couponCode($input['coupon_code'] ?? null);
+            $quote  = $this->pricing->quoteForCounter($lines, $coupon);
+            if ($coupon !== null && $quote->couponError !== null) {
+                throw new ValidationException($quote->couponError . ' Hãy bỏ mã rồi lưu lại.');
+            }
         }
 
         // Phí sàn = tổng tiền x % phí của kênh, làm tròn tới đồng (kênh của tiệm có phí 0)
@@ -135,7 +168,8 @@ class AdminPosService
             ],
             $lines,
             $staffId,
-            $channel->isPlatform() ? 'Nhân viên ghi nhận đơn ' . $channel->name : 'Bán tại quầy'
+            $channel->isPlatform() ? 'Nhân viên ghi nhận đơn ' . $channel->name : 'Bán tại quầy',
+            $quote
         );
 
         ActivityLog::record(
@@ -143,11 +177,43 @@ class AdminPosService
             'order',
             $order->id,
             $order->code . ' - ' . $channel->name . ' - ' . money($order->total) . ($fee > 0 ? ' (phí sàn ' . money($fee) . ')' : '')
+            . ($order->discountTotal() > 0 ? ' (giảm ' . money($order->discountTotal()) . ($order->couponId !== null && $quote !== null && $quote->coupon !== null ? ', mã ' . $quote->coupon->code : '') . ')' : '')
         );
         return $order;
     }
 
     // ------------------------------------------------------------------
+
+    /**
+     * Tính giá từng dòng từ CSDL. Giá gốc theo kênh: có dòng trong product_channel_prices thì dùng,
+     * không thì CartService lấy products.price; lựa chọn được kiểm tra bằng đúng luật của giỏ hàng.
+     *
+     * @return \App\Models\CartLine[]
+     */
+    private function priceLines(SalesChannel $channel, array $items): array
+    {
+        $productIds    = array_values(array_unique(array_column($items, 'product_id')));
+        $channelPrices = $this->repo->channelPricesOf($channel->id, $productIds);
+
+        $lines = [];
+        foreach ($items as $item) {
+            $lines[] = $this->cart->priceSelection(
+                $item['product_id'],
+                $item['choice_ids'],
+                $item['quantity'],
+                $item['note'],
+                $channelPrices[$item['product_id']] ?? null
+            );
+        }
+        return $lines;
+    }
+
+    /** Mã giảm giá nhân viên nhập (viết hoa, bỏ khoảng trắng); để trống trả về null. */
+    private function couponCode($value): ?string
+    {
+        $code = is_string($value) ? strtoupper(trim($value)) : '';
+        return $code === '' ? null : mb_substr($code, 0, 40);
+    }
 
     /** Kênh được chọn phải là một kênh đang bật trong danh sách bán được (không nhận kênh web hay kênh đã tắt). */
     private function channel($value): SalesChannel

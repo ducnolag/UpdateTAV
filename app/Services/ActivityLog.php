@@ -57,6 +57,30 @@ class ActivityLog
         'bank.attach'          => 'Gắn giao dịch ngân hàng vào đơn',
         'summary.save'         => 'Nhập tổng kết sàn',
         'summary.delete'       => 'Xoá tổng kết sàn',
+        // Nội dung
+        'banner.create'        => 'Thêm banner',
+        'banner.update'        => 'Sửa banner',
+        'banner.delete'        => 'Xoá banner',
+        'post.create'          => 'Thêm bài viết',
+        'post.update'          => 'Sửa bài viết',
+        'post.delete'          => 'Xoá bài viết',
+        'post.publish'         => 'Đăng/ẩn bài viết',
+        'comment.visibility'   => 'Ẩn/hiện bình luận',
+        'comment.delete'       => 'Xoá bình luận',
+        'contact.handled'      => 'Đánh dấu đã xử lý liên hệ',
+        'contact.delete'       => 'Xoá tin nhắn liên hệ',
+        // Thương mại mở rộng: đánh giá, kho
+        'review.hide'          => 'Ẩn đánh giá',
+        'review.show'          => 'Hiện lại đánh giá',
+        'supplier.create'      => 'Thêm nhà cung cấp',
+        'supplier.update'      => 'Sửa nhà cung cấp',
+        'supplier.delete'      => 'Xoá nhà cung cấp',
+        'ingredient.create'    => 'Thêm nguyên liệu',
+        'ingredient.update'    => 'Sửa nguyên liệu',
+        'ingredient.delete'    => 'Xoá nguyên liệu',
+        'recipe.update'        => 'Sửa định mức món',
+        'purchase.create'      => 'Tạo phiếu nhập kho',
+        'stockcount.create'    => 'Tạo phiếu kiểm kho',
     ];
 
     /**

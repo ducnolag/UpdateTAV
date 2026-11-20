@@ -47,4 +47,58 @@ class AddressRepository
         );
         return (int) Database::pdo()->lastInsertId();
     }
+
+    public function update(int $id, int $userId, string $receiverName, string $phone, string $addressLine, int $zoneId): void
+    {
+        Database::run(
+            'UPDATE addresses SET receiver_name = ?, phone = ?, address_line = ?, zone_id = ? WHERE id = ? AND user_id = ?',
+            [$receiverName, $phone, $addressLine, $zoneId, $id, $userId]
+        );
+    }
+
+    public function delete(int $id, int $userId): void
+    {
+        Database::run('DELETE FROM addresses WHERE id = ? AND user_id = ?', [$id, $userId]);
+    }
+
+    /** Đặt một địa chỉ làm mặc định, bỏ mặc định ở các địa chỉ còn lại của cùng người dùng. */
+    public function setDefault(int $id, int $userId): void
+    {
+        Database::run('UPDATE addresses SET is_default = (id = ?) WHERE user_id = ?', [$id, $userId]);
+    }
+
+    /** Địa chỉ mới nhất của người dùng (để làm mặc định khi địa chỉ mặc định bị xoá); null nếu sổ trống. */
+    public function latestIdOfUser(int $userId): ?int
+    {
+        $id = Database::run('SELECT id FROM addresses WHERE user_id = ? ORDER BY id DESC LIMIT 1', [$userId])->fetchColumn();
+        return $id === false ? null : (int) $id;
+    }
+
+    /** Khoá dòng người dùng đến hết giao dịch: các thao tác trên sổ địa chỉ của cùng một khách chạy lần lượt. */
+    public function lockUser(int $userId): void
+    {
+        Database::run('SELECT id FROM users WHERE id = ? FOR UPDATE', [$userId]);
+    }
+
+    /**
+     * Chạy $work trong một giao dịch; đang ở trong giao dịch khác thì chạy chung.
+     *
+     * @return mixed
+     */
+    public function transaction(callable $work)
+    {
+        $pdo = Database::pdo();
+        if ($pdo->inTransaction()) {
+            return $work();
+        }
+        $pdo->beginTransaction();
+        try {
+            $result = $work();
+            $pdo->commit();
+            return $result;
+        } catch (\Throwable $e) {
+            $pdo->rollBack();
+            throw $e;
+        }
+    }
 }

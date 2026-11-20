@@ -164,7 +164,119 @@ $router->get('/admin/thong-ke',                           [\App\Controllers\Admi
 $router->get('/admin/nhat-ky', [\App\Controllers\Admin\LogController::class, 'index'], $adminOwner);
 // ----- Hết quản trị -----
 
+// ----- Nội dung -----
+// Trang nội dung cho khách
+$router->get('/gioi-thieu',                 [\App\Controllers\PageController::class, 'about']);
+$router->get('/phuong-thuc-mua-hang',       [\App\Controllers\PageController::class, 'buying']);
+$router->get('/chinh-sach/{slug}',          [\App\Controllers\PageController::class, 'policy']);
+$router->get('/huong-dan/{slug}',           [\App\Controllers\PageController::class, 'guide']);
+$router->get('/khuyen-mai',                 [\App\Controllers\PageController::class, 'promotions']);
+
+// Tin tức. /tin-tuc/{slug}/binh-luan (GET) chỉ để đăng nhập xong quay lại đúng ô bình luận
+$router->get('/tin-tuc',                    [\App\Controllers\NewsController::class, 'index']);
+$router->get('/tin-tuc/{slug}',             [\App\Controllers\NewsController::class, 'show']);
+$router->get('/tin-tuc/{slug}/binh-luan',   [\App\Controllers\NewsController::class, 'commentForm'], [\App\Middleware\AuthMiddleware::class]);
+$router->post('/tin-tuc/{slug}/binh-luan',  [\App\Controllers\NewsController::class, 'comment'],     [\App\Middleware\AuthMiddleware::class]);
+
+// Liên hệ
+$router->get('/lien-he',                    [\App\Controllers\ContactController::class, 'show']);
+$router->post('/lien-he',                   [\App\Controllers\ContactController::class, 'submit']);
+
+// API JSON cho khung chat và các tiện ích phía trình duyệt
+$router->get('/api/tro-ly',                 [\App\Controllers\AssistantController::class, 'ask']);
+$router->get('/api/goi-y-mon',              [\App\Controllers\AssistantController::class, 'suggest']);
+$router->get('/api/thuc-don',               [\App\Controllers\AssistantController::class, 'menu']);
+
+// Quản trị nội dung: banner, tin tức, bình luận (chủ tiệm); hộp thư liên hệ (chủ tiệm + nhân viên)
+$router->get('/admin/banner',                       [\App\Controllers\Admin\BannerController::class, 'index'],   $adminOwner);
+$router->get('/admin/banner/them',                  [\App\Controllers\Admin\BannerController::class, 'create'],  $adminOwner);
+$router->post('/admin/banner/them',                 [\App\Controllers\Admin\BannerController::class, 'store'],   $adminOwner);
+$router->get('/admin/banner/{id}/sua',              [\App\Controllers\Admin\BannerController::class, 'edit'],    $adminOwner);
+$router->post('/admin/banner/{id}/sua',             [\App\Controllers\Admin\BannerController::class, 'update'],  $adminOwner);
+$router->post('/admin/banner/{id}/xoa',             [\App\Controllers\Admin\BannerController::class, 'destroy'], $adminOwner);
+
+$router->get('/admin/tin-tuc',                      [\App\Controllers\Admin\PostController::class, 'index'],   $adminOwner);
+$router->get('/admin/tin-tuc/them',                 [\App\Controllers\Admin\PostController::class, 'create'],  $adminOwner);
+$router->post('/admin/tin-tuc/them',                [\App\Controllers\Admin\PostController::class, 'store'],   $adminOwner);
+$router->get('/admin/tin-tuc/{id}/sua',             [\App\Controllers\Admin\PostController::class, 'edit'],    $adminOwner);
+$router->post('/admin/tin-tuc/{id}/sua',            [\App\Controllers\Admin\PostController::class, 'update'],  $adminOwner);
+$router->post('/admin/tin-tuc/{id}/dang',           [\App\Controllers\Admin\PostController::class, 'publish'], $adminOwner);
+$router->post('/admin/tin-tuc/{id}/xoa',            [\App\Controllers\Admin\PostController::class, 'destroy'], $adminOwner);
+
+$router->get('/admin/binh-luan',                    [\App\Controllers\Admin\CommentController::class, 'index'],      $adminOwner);
+$router->post('/admin/binh-luan/{id}/an-hien',      [\App\Controllers\Admin\CommentController::class, 'visibility'], $adminOwner);
+$router->post('/admin/binh-luan/{id}/xoa',          [\App\Controllers\Admin\CommentController::class, 'destroy'],    $adminOwner);
+
+$router->get('/admin/lien-he',                      [\App\Controllers\Admin\ContactController::class, 'index'],   $adminAll);
+$router->get('/admin/lien-he/{id}',                 [\App\Controllers\Admin\ContactController::class, 'show'],    $adminAll);
+$router->post('/admin/lien-he/{id}/xu-ly',          [\App\Controllers\Admin\ContactController::class, 'handled'], $adminAll);
+$router->post('/admin/lien-he/{id}/xoa',            [\App\Controllers\Admin\ContactController::class, 'destroy'], $adminOwner);
+
+// Cấu hình: mục "Liên hệ và mạng xã hội"
+$router->post('/admin/cau-hinh/lien-he',            [\App\Controllers\Admin\SettingsController::class, 'updateContact'], $adminOwner);
+
+// Địa chỉ của các trang HTML tĩnh cũ (/page/...) chuyển hẳn (301) sang trang mới
+$router->get('/page/news/new-detail/news-detail.html', [\App\Controllers\PageController::class, 'legacyNewsDetail']);
+$router->get('/page/{section}/{file}',                 [\App\Controllers\PageController::class, 'legacy']);
+// ----- Hết nội dung -----
+// ----- Thương mại mở rộng -----
+// Đánh giá, điểm thưởng, sổ địa chỉ, đơn gần đây, kho nguyên liệu. Khối tự khai báo middleware để không phụ thuộc khối khác.
+$commerceAuth  = [\App\Middleware\AuthMiddleware::class];
+$commerceAll   = [new \App\Middleware\AdminMiddleware('owner', 'staff')];
+$commerceOwner = [new \App\Middleware\AdminMiddleware('owner')];
+
+// Khách: đánh giá món (chỉ món trong đơn đã hoàn tất của chính mình)
+$router->post('/san-pham/{slug}/danh-gia',             [\App\Controllers\ReviewController::class, 'store'], $commerceAuth);
+
+// Khách: điểm & ưu đãi, đổi điểm lấy mã
+$router->get('/tai-khoan/diem',                        [\App\Controllers\LoyaltyController::class, 'index'],  $commerceAuth);
+$router->post('/tai-khoan/doi-diem/{couponId}',        [\App\Controllers\LoyaltyController::class, 'redeem'], $commerceAuth);
+
+// Khách: sổ địa chỉ
+$router->get('/tai-khoan/dia-chi',                     [\App\Controllers\AddressController::class, 'index'],       $commerceAuth);
+$router->post('/tai-khoan/dia-chi',                    [\App\Controllers\AddressController::class, 'store'],       $commerceAuth);
+$router->get('/tai-khoan/dia-chi/{id}/sua',            [\App\Controllers\AddressController::class, 'edit'],        $commerceAuth);
+$router->post('/tai-khoan/dia-chi/{id}/sua',           [\App\Controllers\AddressController::class, 'update'],      $commerceAuth);
+$router->post('/tai-khoan/dia-chi/{id}/xoa',           [\App\Controllers\AddressController::class, 'destroy'],     $commerceAuth);
+$router->post('/tai-khoan/dia-chi/{id}/mac-dinh',      [\App\Controllers\AddressController::class, 'makeDefault'], $commerceAuth);
+
+// Công khai: đơn thật gần đây cho thông báo "vừa có khách đặt" (không dữ liệu cá nhân, lưu đệm 60 giây)
+$router->get('/api/don-hang-gan-day',                  [\App\Controllers\RecentOrdersController::class, 'index']);
+
+// Quản trị: đánh giá (chủ tiệm + nhân viên)
+$router->get('/admin/danh-gia',                        [\App\Controllers\Admin\ReviewController::class, 'index'],  $commerceAll);
+$router->post('/admin/danh-gia/{id}/an-hien',          [\App\Controllers\Admin\ReviewController::class, 'toggle'], $commerceAll);
+
+// Quản trị: tính thử đơn bán tại quầy (khuyến mãi + mã giảm giá), trả JSON
+$router->post('/admin/ban-hang/tinh-tien',             [\App\Controllers\Admin\PosController::class, 'preview'], $commerceAll);
+
+// Quản trị: kho. Nhân viên xem tồn/sổ kho, tạo phiếu nhập và phiếu kiểm kho; còn lại chỉ chủ tiệm.
+// "/them" phải đứng trước "/{id}" vì router khớp theo thứ tự khai báo.
+$router->get('/admin/kho',                             [\App\Controllers\Admin\InventoryController::class, 'index'],             $commerceAll);
+$router->get('/admin/kho/nha-cung-cap',                [\App\Controllers\Admin\InventoryController::class, 'suppliers'],         $commerceOwner);
+$router->post('/admin/kho/nha-cung-cap/them',          [\App\Controllers\Admin\InventoryController::class, 'storeSupplier'],     $commerceOwner);
+$router->get('/admin/kho/nha-cung-cap/{id}/sua',       [\App\Controllers\Admin\InventoryController::class, 'editSupplier'],      $commerceOwner);
+$router->post('/admin/kho/nha-cung-cap/{id}/sua',      [\App\Controllers\Admin\InventoryController::class, 'updateSupplier'],    $commerceOwner);
+$router->post('/admin/kho/nha-cung-cap/{id}/xoa',      [\App\Controllers\Admin\InventoryController::class, 'destroySupplier'],   $commerceOwner);
+$router->get('/admin/kho/nguyen-lieu',                 [\App\Controllers\Admin\InventoryController::class, 'ingredients'],       $commerceOwner);
+$router->post('/admin/kho/nguyen-lieu/them',           [\App\Controllers\Admin\InventoryController::class, 'storeIngredient'],   $commerceOwner);
+$router->get('/admin/kho/nguyen-lieu/{id}',            [\App\Controllers\Admin\InventoryController::class, 'ledger'],            $commerceAll);
+$router->get('/admin/kho/nguyen-lieu/{id}/sua',        [\App\Controllers\Admin\InventoryController::class, 'editIngredient'],    $commerceOwner);
+$router->post('/admin/kho/nguyen-lieu/{id}/sua',       [\App\Controllers\Admin\InventoryController::class, 'updateIngredient'],  $commerceOwner);
+$router->post('/admin/kho/nguyen-lieu/{id}/xoa',       [\App\Controllers\Admin\InventoryController::class, 'destroyIngredient'], $commerceOwner);
+$router->get('/admin/kho/dinh-muc',                    [\App\Controllers\Admin\InventoryController::class, 'recipes'],           $commerceOwner);
+$router->get('/admin/kho/dinh-muc/{productId}',        [\App\Controllers\Admin\InventoryController::class, 'editRecipe'],        $commerceOwner);
+$router->post('/admin/kho/dinh-muc/{productId}',       [\App\Controllers\Admin\InventoryController::class, 'updateRecipe'],      $commerceOwner);
+$router->get('/admin/kho/nhap-hang',                   [\App\Controllers\Admin\InventoryController::class, 'purchases'],         $commerceAll);
+$router->get('/admin/kho/nhap-hang/them',              [\App\Controllers\Admin\InventoryController::class, 'createPurchase'],    $commerceAll);
+$router->post('/admin/kho/nhap-hang/them',             [\App\Controllers\Admin\InventoryController::class, 'storePurchase'],     $commerceAll);
+$router->get('/admin/kho/nhap-hang/{id}',              [\App\Controllers\Admin\InventoryController::class, 'showPurchase'],      $commerceAll);
+$router->get('/admin/kho/kiem-kho',                    [\App\Controllers\Admin\InventoryController::class, 'counts'],            $commerceAll);
+$router->get('/admin/kho/kiem-kho/them',               [\App\Controllers\Admin\InventoryController::class, 'createCount'],       $commerceAll);
+$router->post('/admin/kho/kiem-kho/them',              [\App\Controllers\Admin\InventoryController::class, 'storeCount'],        $commerceAll);
+$router->get('/admin/kho/kiem-kho/{id}',               [\App\Controllers\Admin\InventoryController::class, 'showCount'],         $commerceAll);
+// ----- Hết thương mại mở rộng -----
+
 // ----- Tương thích TẠM THỜI với các trang tĩnh cũ, xoá khi chuyển đổi xong -----
 $router->get('/index.htm', [HomeController::class, 'index']);
 $router->get('/data/product.json', [CompatController::class, 'productJson']);
-$router->get('/src/components/header.htm', [CompatController::class, 'header']);

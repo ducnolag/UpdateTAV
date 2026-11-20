@@ -9,6 +9,7 @@
  * @var bool                    $canConfirmPayment đơn chuyển khoản còn chờ tiền
  * @var bool                    $canCancel
  * @var bool                    $canRefund         đơn đã huỷ nhưng tiền đã nhận, chưa hoàn
+ * @var array                   $cost              giá vốn ước tính: xem InventoryService::orderCost()
  */
 $statusBadges  = [
     'pending' => 'badge--amber', 'confirmed' => 'badge--blue', 'preparing' => 'badge--blue',
@@ -109,6 +110,13 @@ $base          = '/admin/don-hang/' . $order->id;
                         <div><dt>Tiệm thực nhận</dt><dd><?= e(money($order->total - $order->channelFee)) ?></dd></div>
                     <?php endif ?>
                 </dl>
+                <?php if (($adminRole ?? '') === 'owner' && $cost['covered_items'] > 0): ?>
+                    <!-- Giá vốn ước tính: định mức hiện tại x giá vốn bình quân hiện tại; chỉ tính các món đã có định mức -->
+                    <dl class="money-list order-cost" id="orderCost">
+                        <div><dt>Giá vốn ước tính (<?= e($cost['covered_items']) ?>/<?= e($cost['total_items']) ?> dòng món có định mức)</dt><dd><?= e(money($cost['cost'])) ?></dd></div>
+                        <div><dt>Lãi gộp ước tính trên các món đó</dt><dd><?= e(money($cost['margin'])) ?><?= $cost['covered_revenue'] > 0 ? ' (' . e(number_format($cost['margin'] * 100 / $cost['covered_revenue'], 1, ',', '.')) . '%)' : '' ?></dd></div>
+                    </dl>
+                <?php endif ?>
             </div>
         </div>
 

@@ -50,6 +50,17 @@ class SettingsController extends AdminController
         $this->done(self::BASE . '#ma-qr', 'Đã lưu mã QR nhận tiền.');
     }
 
+    /** Mục "Liên hệ và mạng xã hội" (trang Liên hệ, chân trang, trợ lý trả lời tự động). */
+    public function updateContact(): void
+    {
+        try {
+            $this->settings->updateContact($_POST);
+        } catch (ValidationException $e) {
+            $this->fail(self::BASE . '#lien-he', $e->getMessage());
+        }
+        $this->done(self::BASE . '#lien-he', 'Đã lưu thông tin liên hệ.');
+    }
+
     /** Mục "Hoá đơn in". */
     public function updateReceipt(): void
     {

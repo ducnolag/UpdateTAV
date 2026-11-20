@@ -24,3 +24,47 @@
 .account-alert.err { background: #fdecea; color: #b3261e; }
 .account-link { color: var(--primary-color, #ff5722); font-weight: 600; text-decoration: none; }
 .account-link:hover { text-decoration: underline; }
+
+/* ----- Thương mại mở rộng: điều hướng tài khoản, điểm & ưu đãi, sổ địa chỉ ----- */
+.account-nav { display: flex; flex-wrap: wrap; gap: 8px; margin: 0 0 20px; }
+.account-nav__link {
+  display: inline-flex; align-items: center; gap: 6px; padding: 8px 14px; border-radius: 999px;
+  background: #fff; color: var(--text-color-dark, #2d3748); text-decoration: none; font-size: 14px;
+  box-shadow: 0 1px 4px rgba(0,0,0,.06);
+}
+.account-nav__link:hover { color: var(--primary-color, #ff5722); }
+.account-nav__link.is-active { background: var(--primary-color, #ff5722); color: #fff; }
+.account-section { margin-top: 20px; }
+.points-balance { font-size: 18px !important; }
+.points-balance strong { font-size: 32px; color: var(--primary-color, #ff5722); }
+.tier-progress { width: 100%; height: 10px; accent-color: var(--primary-color, #ff5722); margin: 4px 0 8px; }
+.coupon-list { list-style: none; margin: 0; padding: 0; }
+.coupon-item { display: flex; justify-content: space-between; align-items: center; gap: 12px; padding: 12px 0; border-bottom: 1px dashed #e5e7eb; }
+.coupon-item:last-child { border-bottom: 0; }
+.coupon-item.is-used { opacity: .55; }
+.coupon-item__info { display: flex; flex-direction: column; gap: 2px; font-size: 14px; min-width: 0; }
+.coupon-item__info small { color: var(--text-color-light, #4a5568); }
+.coupon-item__action { text-align: right; display: flex; flex-direction: column; align-items: flex-end; gap: 4px; }
+.coupon-item__action small { font-size: 12px; color: var(--text-color-light, #4a5568); }
+.coupon-item__action button:disabled { background: #cbd5e1; cursor: not-allowed; }
+.coupon-code { font-family: Consolas, 'Courier New', monospace; letter-spacing: 1px; }
+.points-table { width: 100%; border-collapse: collapse; font-size: 14px; }
+.points-table th, .points-table td { padding: 8px 6px; border-bottom: 1px solid #f1f5f9; text-align: left; }
+.points-table .num { text-align: right; white-space: nowrap; }
+.points-table .is-plus { color: #047857; font-weight: 600; }
+.points-table .is-minus { color: #b91c1c; font-weight: 600; }
+.account-pages { display: flex; gap: 6px; margin-top: 12px; }
+.account-pages a, .account-pages span { padding: 4px 10px; border-radius: 6px; background: #f3f4f6; text-decoration: none; color: inherit; }
+.account-pages span { background: var(--primary-color, #ff5722); color: #fff; }
+.address-book { list-style: none; margin: 0; padding: 0; }
+.address-entry { padding: 12px 0; border-bottom: 1px dashed #e5e7eb; font-size: 14px; }
+.address-entry:last-child { border-bottom: 0; }
+.address-entry__actions { display: flex; gap: 12px; align-items: center; margin-top: 6px; }
+.address-entry__actions form { margin: 0; }
+.address-default-tag { font-style: normal; font-size: 12px; background: #fff3e0; color: #e65100; padding: 1px 8px; border-radius: 999px; margin-left: 6px; }
+.address-warn { color: #b91c1c; }
+.account-card .link-button { background: none; color: var(--primary-color, #ff5722); padding: 0; font-size: 14px; font-weight: 600; }
+.account-card .link-button:hover { background: none; text-decoration: underline; }
+.account-card .link-button.danger { color: #b91c1c; }
+.account-card select { display: block; width: 100%; margin-top: 6px; padding: 10px 12px; border: 1px solid #ddd; border-radius: 6px; font-size: 15px; background: #fff; }
+.account-card .check-label input { display: inline; width: auto; margin: 0 6px 0 0; }
