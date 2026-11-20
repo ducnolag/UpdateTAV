@@ -22,6 +22,8 @@ rectangle "Phân hệ khách hàng" {
   usecase "UC02 Xem, lọc sản phẩm\ntheo danh mục" as UC02
   usecase "UC03 Tìm kiếm sản phẩm" as UC03
   usecase "UC04 Xem chi tiết\nsản phẩm, đánh giá" as UC04
+  usecase "UC05 Xem khuyến mãi,\ntin tức" as UC05
+  usecase "UC08 Gửi liên hệ,\nhỏi trợ lý" as UC08
   usecase "UC06 Quản lý giỏ hàng" as UC06
   usecase "UC07 Đăng ký" as UC07
   usecase "UC09 Đăng nhập" as UC09
@@ -31,7 +33,7 @@ rectangle "Phân hệ khách hàng" {
   usecase "UC13 Áp mã giảm giá" as UC13
   usecase "UC14 Thanh toán\n(COD, chuyển khoản QR)" as UC14
   usecase "UC15 Theo dõi, huỷ,\nđặt lại đơn" as UC15
-  usecase "UC16 Đánh giá món đã mua" as UC16
+  usecase "UC16 Đánh giá món,\nbình luận tin tức" as UC16
   usecase "UC17 Xem điểm, hạng,\nđổi điểm" as UC17
 }
 
@@ -39,6 +41,8 @@ Guest --> UC01
 Guest --> UC02
 Guest --> UC03
 Guest --> UC04
+Guest --> UC05
+Guest --> UC08
 Guest --> UC06
 Guest --> UC07
 Member --> UC12

@@ -1,0 +1,79 @@
+@startuml erd-noi-dung
+!pragma layout smetana
+skinparam defaultFontName "Times New Roman"
+skinparam defaultFontSize 14
+skinparam classBackgroundColor White
+skinparam classBorderColor Black
+skinparam classAttributeIconSize 0
+skinparam linetype ortho
+hide circle
+hide empty members
+
+entity posts {
+  * id <<PK>>
+  --
+  * category
+  * title
+  * slug
+  thumbnail_url
+  excerpt
+  content
+  author_id <<FK>>
+  * is_published
+  * published_at
+}
+entity post_comments {
+  * id <<PK>>
+  --
+  * post_id <<FK>>
+  * user_id <<FK>>
+  * content
+  * is_visible
+  * created_at
+}
+entity banners {
+  * id <<PK>>
+  --
+  * type
+  title
+  * image_url
+  link
+  * sort_order
+  * is_active
+}
+entity contacts {
+  * id <<PK>>
+  --
+  * name
+  * email
+  phone
+  * message
+  * status
+  * created_at
+}
+entity reviews {
+  * id <<PK>>
+  --
+  * product_id <<FK>>
+  * user_id <<FK>>
+  * order_id <<FK>>
+  * rating
+  comment
+  * is_visible
+  * created_at
+}
+entity users #EEEEEE {
+  * id <<PK>>
+}
+entity products #EEEEEE {
+  * id <<PK>>
+}
+entity orders #EEEEEE {
+  * id <<PK>>
+}
+posts ||--o{ post_comments
+users ||--o{ post_comments
+products ||--o{ reviews
+users ||--o{ reviews
+orders ||--o{ reviews
+@enduml

@@ -28,12 +28,24 @@ GROUPS = {
                    'coupons', 'coupon_usages', 'user_coupons', 'sales_channels', 'channel_daily_summaries'],
         'refs': ['users', 'products', 'delivery_zones'],
     },
+    'erd-noi-dung': {
+        'title': 'Nội dung – đánh giá',
+        'tables': ['posts', 'post_comments', 'banners', 'contacts', 'reviews'],
+        'refs': ['users', 'products', 'orders'],
+    },
+    'erd-kho': {
+        'title': 'Kho – nhập hàng',
+        'tables': ['suppliers', 'ingredients', 'product_ingredients', 'purchase_orders', 'purchase_order_items',
+                   'stock_counts', 'stock_count_items', 'stock_movements'],
+        'refs': ['products', 'users'],
+    },
 }
 
 # Khoá ngoại ghi người thao tác (nhân viên xác nhận, người tạo...): vẫn ghi <<FK>> trong bảng nhưng không vẽ đường nối
 # để sơ đồ không rối; liên kết này được nêu trong phần mô tả bảng.
 AUDIT_FKS = {('orders', 'staff_id'), ('payments', 'confirmed_by'), ('order_status_history', 'changed_by'),
-             ('channel_daily_summaries', 'created_by')}
+             ('channel_daily_summaries', 'created_by'), ('purchase_orders', 'staff_id'), ('stock_counts', 'staff_id'),
+             ('stock_movements', 'staff_id'), ('posts', 'author_id')}
 
 HEADER = '''!pragma layout smetana
 skinparam defaultFontName "Times New Roman"

@@ -228,6 +228,9 @@ class Report:
             for row in t.rows:
                 for i, w in enumerate(widths):
                     row.cells[i].width = Cm(w)
+        for cell in t.rows[0].cells:                      # dòng tiêu đề không bị bỏ lại một mình cuối trang
+            for para in cell.paragraphs:
+                para.paragraph_format.keep_with_next = True
         tr_pr = t.rows[0]._tr.get_or_add_trPr()          # lặp lại dòng tiêu đề khi bảng sang trang
         rep = OxmlElement('w:tblHeader'); rep.set(qn('w:val'), 'true'); tr_pr.append(rep)
         self.doc.add_paragraph().paragraph_format.space_after = Pt(0)
