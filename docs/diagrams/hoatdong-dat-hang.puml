@@ -1,0 +1,44 @@
+@startuml hoatdong-dat-hang
+skinparam defaultFontName "Times New Roman"
+skinparam defaultFontSize 14
+skinparam ActivityBackgroundColor White
+skinparam ActivityBorderColor Black
+skinparam ActivityDiamondBackgroundColor White
+|Thành viên|
+start
+:Mở trang Thanh toán (đã đăng nhập);
+|Hệ thống|
+:Đọc giỏ, tính giá từ CSDL, hiện tóm tắt;
+|Thành viên|
+:Chọn cách nhận hàng, địa chỉ / khu vực,
+nhập mã giảm giá (nếu có);
+|Hệ thống|
+:Kiểm tra mã, tính lại tổng tiền
+hoặc báo lý do mã không dùng được;
+|Thành viên|
+:Chọn phương thức thanh toán,
+bấm "Đặt hàng";
+|Hệ thống|
+if (Kênh web bật và trong giờ nhận đơn?) then (không)
+  :Báo ngoài giờ hoặc
+  tạm ngừng nhận đơn;
+  stop
+else (có)
+endif
+:BẮT ĐẦU GIAO DỊCH: khoá dòng người dùng,
+đọc lại giỏ, tính lại giá;
+if (Giỏ và mã còn hợp lệ?) then (không)
+  :Huỷ giao dịch,
+  báo lỗi cho khách;
+  stop
+else (có)
+endif
+:Giữ lượt dùng mã, ghi đơn, chi tiết đơn,
+lịch sử, tạo yêu cầu chuyển khoản (nếu QR),
+xoá giỏ, KẾT THÚC GIAO DỊCH;
+:Trả trang đơn hàng,
+sau đó gửi thư xác nhận;
+|Thành viên|
+:Xem đơn vừa đặt;
+stop
+@enduml

@@ -1,0 +1,88 @@
+@startuml lop-dich-vu
+!pragma layout smetana
+skinparam defaultFontName "Times New Roman"
+skinparam defaultFontSize 14
+skinparam classBackgroundColor White
+skinparam classBorderColor Black
+skinparam classAttributeIconSize 0
+hide circle
+hide empty members
+
+class CheckoutService {
+  + page(): array
+  + applyCoupon()
+  + placeOrder(): Order
+  + sendConfirmation()
+}
+class AdminPosService {
+  + createSale(): Order
+}
+class PricingService {
+  + quote(): PriceBreakdown
+  - applyPromotions()
+  - applyTierDiscount()
+  - applyCoupon()
+}
+class CartService {
+  + add(): CartLine
+  + lines(): CartLine[]
+  + priceSelection(): CartLine
+  + mergeGuestCartIntoUser()
+  + clear()
+}
+class PaymentService {
+  + createForOrder(): Payment
+  + notifyTransferred()
+  + confirmManually()
+  + recordBankTransfer(): string
+  + attachBankTransaction()
+  + refund()
+}
+class OrderService {
+  + changeStatus(): Order
+  + cancelByCustomer(): Order
+  + reorder(): array
+  + createCounterSale(): Order
+  + expireOverduePayments(): int
+}
+class VietQrService {
+  + payload(): string
+  + crc16(): string
+}
+interface BankWebhookProvider {
+  + isAuthorized(): bool
+  + parse(): ?BankTransfer
+}
+class SepayWebhook
+class PriceBreakdown {
+  subtotal: int
+  autoPromotionDiscount: int
+  tierDiscount: int
+  couponDiscount: int
+  shippingFee: int
+  shippingDiscount: int
+  + total(): int
+}
+class CartLine {
+  productId: int
+  quantity: int
+  unitPrice: int
+  available: bool
+  + lineTotal(): int
+}
+
+CheckoutService --> PricingService
+CheckoutService --> CartService
+CheckoutService --> PaymentService
+AdminPosService --> CartService
+AdminPosService --> OrderService
+PricingService ..> PriceBreakdown : tạo
+PricingService ..> CartLine : đọc
+CartService ..> CartLine : tạo
+PaymentService --> OrderService
+PaymentService --> VietQrService
+PaymentService ..> BankWebhookProvider : nhận\ndữ liệu từ
+BankWebhookProvider <|.. SepayWebhook
+CartLine -[hidden]-> PriceBreakdown
+VietQrService -[hidden]-> OrderService
+@enduml

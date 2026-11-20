@@ -1,6 +1,14 @@
 @startuml tuantu-dang-nhap-google
 skinparam defaultFontName "Times New Roman"
 skinparam sequenceMessageAlign center
+skinparam maxMessageSize 150
+skinparam ParticipantBackgroundColor White
+skinparam ParticipantBorderColor Black
+skinparam ActorBackgroundColor White
+skinparam ActorBorderColor Black
+skinparam DatabaseBackgroundColor White
+skinparam ParticipantPadding 4
+hide footbox
 autonumber
 
 actor "Khách hàng" as U

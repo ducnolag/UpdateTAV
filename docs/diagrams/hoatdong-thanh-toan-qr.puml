@@ -1,0 +1,49 @@
+@startuml hoatdong-thanh-toan-qr
+skinparam defaultFontName "Times New Roman"
+skinparam defaultFontSize 14
+skinparam ActivityBackgroundColor White
+skinparam ActivityBorderColor Black
+skinparam ActivityDiamondBackgroundColor White
+|Khách hàng|
+start
+:Đặt đơn, chọn
+chuyển khoản QR;
+|Hệ thống|
+:Tạo yêu cầu thanh toán
+(nội dung = mã đơn, hạn 15 phút),
+hiện mã QR, số tiền, đếm ngược;
+|Khách hàng|
+:Quét mã, chuyển tiền
+kèm nội dung, bấm
+"Tôi đã chuyển khoản";
+|Hệ thống|
+if (Còn chờ và chưa quá hạn?) then (không)
+  :Báo hết hạn,
+  đơn đã tự huỷ;
+  stop
+else (có)
+endif
+:Ghi lúc khách báo
+(đơn thôi tự huỷ);
+|Nhân viên|
+:Thấy đơn ở mục
+"Chờ kiểm tra tiền",
+kiểm tra tiền về trên
+ứng dụng ngân hàng / ví;
+if (Đã nhận đủ?) then (chưa)
+  :Liên hệ khách,
+  huỷ đơn nếu cần;
+  stop
+else (đủ)
+endif
+:Bấm "Xác nhận
+đã nhận tiền";
+|Hệ thống|
+:Khoá đơn và yêu cầu, kiểm tra còn chờ,
+đánh dấu đã thanh toán, ghi người xác nhận,
+đơn "Chờ xác nhận" → "Đã xác nhận";
+|Khách hàng|
+:Trang đơn tự cập nhật
+(hỏi trạng thái 3 giây/lần);
+stop
+@enduml

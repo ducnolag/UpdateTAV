@@ -1,0 +1,49 @@
+@startuml usecase-chu-cua-hang
+!pragma layout smetana
+left to right direction
+skinparam packageStyle rectangle
+skinparam defaultFontName "Times New Roman"
+skinparam defaultFontSize 15
+skinparam noteBackgroundColor White
+skinparam noteBorderColor Black
+skinparam usecase {
+  BackgroundColor White
+  BorderColor Black
+}
+
+actor "Nhân viên" as Staff
+actor "Chủ cửa hàng" as Owner
+Owner -|> Staff
+
+rectangle "Phân hệ quản trị (vai trò chủ cửa hàng)" {
+  usecase "UC23 Quản lý sản phẩm,\ndanh mục, lựa chọn" as UC23
+  usecase "Tải ảnh sản phẩm" as IMG
+  usecase "UC24 Cập nhật giá hàng loạt,\ngiá theo kênh bán" as UC24
+  usecase "UC25 Quản lý mã giảm giá,\nchương trình khuyến mãi" as UC25
+  usecase "UC26 Quản lý tin tức,\nbanner, pop-up" as UC26
+  usecase "UC27 Quản lý khách hàng,\nhạng thành viên" as UC27
+  usecase "UC28 Quản lý nhân viên,\nphân quyền" as UC28
+  usecase "UC29 Quản lý nhà cung cấp,\nnguyên liệu, tồn kho" as UC29
+  usecase "UC30 Nhập tổng kết sàn\ntheo ngày, đối soát" as UC30
+  usecase "UC31 Cấu hình cửa hàng,\nkhu vực giao, kênh bán" as UC31
+  usecase "UC32 Xem thống kê" as UC32
+  usecase "UC33 Xem nhật ký thao tác,\nduyệt đánh giá, liên hệ" as UC33
+}
+
+Owner --> UC23
+Owner --> UC24
+Owner --> UC25
+Owner --> UC26
+Owner --> UC27
+Owner --> UC28
+Owner --> UC29
+Owner --> UC30
+Owner --> UC31
+Owner --> UC32
+Owner --> UC33
+UC23 <.. IMG : <<extend>>
+note right of Staff
+  Chủ cửa hàng kế thừa
+  mọi ca sử dụng của nhân viên
+end note
+@enduml

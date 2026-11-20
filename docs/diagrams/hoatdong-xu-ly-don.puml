@@ -1,0 +1,39 @@
+@startuml hoatdong-xu-ly-don
+skinparam defaultFontName "Times New Roman"
+skinparam defaultFontSize 14
+skinparam ActivityBackgroundColor White
+skinparam ActivityBorderColor Black
+skinparam ActivityDiamondBackgroundColor White
+|Nhân viên|
+start
+:Nhận báo đơn mới (số đơn chờ, tiếng chuông),
+mở chi tiết đơn;
+if (Chuyển khoản chưa nhận tiền?) then (có)
+  :Xác nhận thanh toán trước;
+  stop
+else (không)
+endif
+if (Nhận đơn?) then (không)
+  :Huỷ đơn, nhập lý do;
+  |Hệ thống|
+  :Trả lượt dùng mã, vô hiệu
+  yêu cầu chuyển khoản;
+  stop
+else (có)
+endif
+|Nhân viên|
+:Xác nhận đơn, in hoá đơn, báo bếp,
+chuyển "Đang chuẩn bị";
+if (Giao tận nơi?) then (có)
+  :Giao cho shipper,
+  chuyển "Đang giao";
+else (đến lấy)
+endif
+:Chuyển "Hoàn tất";
+|Hệ thống|
+:Đơn COD → đã thanh toán,
+cộng số lượng đã bán của món,
+cộng chi tiêu, điểm = tổng ÷ mức chi tiêu/điểm,
+xét nâng hạng, ghi lịch sử trạng thái;
+stop
+@enduml

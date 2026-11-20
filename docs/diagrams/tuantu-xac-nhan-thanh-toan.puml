@@ -1,0 +1,51 @@
+@startuml tuantu-xac-nhan-thanh-toan
+skinparam defaultFontName "Times New Roman"
+skinparam defaultFontSize 14
+skinparam sequenceMessageAlign center
+skinparam maxMessageSize 150
+hide footbox
+skinparam ParticipantBackgroundColor White
+skinparam ParticipantBorderColor Black
+skinparam ActorBackgroundColor White
+skinparam ActorBorderColor Black
+skinparam noteBackgroundColor White
+skinparam noteBorderColor Black
+skinparam ParticipantPadding 4
+autonumber
+participant "Trang đơn\n(order.js)" as B
+participant "Order\nController" as OC
+participant "Payment\nService" as PS
+participant "Order/Payment\nRepository" as R
+participant "Admin\nOrderController" as AC
+participant "Trang quản trị\n(admin.js)" as A
+actor "Nhân viên" as NV
+
+note over B : Khách bấm "Tôi\nđã chuyển khoản"
+B -> OC : POST\n.../da-chuyen-khoan
+OC -> PS : notifyTransferred()
+PS -> R : khoá đơn, khoá\nyêu cầu, ghi\ncustomer_notified_at
+OC --> B : "Đang chờ tiệm\nkiểm tra"
+loop mỗi 3 giây
+  B -> OC : GET .../trang-thai
+  OC --> B : JSON trạng thái
+end
+loop mỗi 20 giây
+  A -> AC : GET\n.../thong-bao
+  AC --> A : số đơn chờ
+end
+A -> NV : báo, phát\nchuông
+NV -> AC : POST .../xac-nhan-thanh-toan
+AC -> PS : confirmManually()
+PS -> R : khoá đơn,\nkhoá yêu cầu
+alt không còn chờ (đã xác nhận / hết hạn)
+  PS --> AC : lỗi, ROLLBACK
+  AC --> NV : báo lỗi
+else còn chờ
+  PS -> R : đã thanh toán,\nghi người xác nhận
+  PS -> R : pending → confirmed,\nlịch sử, COMMIT
+  AC --> NV : "Đã xác nhận"
+end
+B -> OC : GET .../trang-thai
+OC --> B : confirmed, paid
+note over B : hiện "Đã nhận\nthanh toán"
+@enduml
