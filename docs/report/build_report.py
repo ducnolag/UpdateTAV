@@ -10,6 +10,7 @@ import sys
 
 sys.path.insert(0, os.path.dirname(__file__))
 from docx_helpers import Report  # noqa: E402
+import figures  # noqa: E402
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.dirname(os.path.dirname(HERE))
@@ -85,6 +86,26 @@ def scenario(title, code, actor, pre, post, main, alt):
 
 def tests(caption, rows):
     r.table(caption, ['Mã', 'Ca kiểm thử', 'Kết quả mong đợi', 'Kết quả'], rows, widths=[1.5, 6.3, 6.4, 1.8], font_size=11)
+
+
+def make_figures():
+    """Cắt, ghép ảnh chụp màn hình (ảnh gốc trong img/ giữ nguyên) thành các hình bc-*.png cho báo cáo."""
+    def i(n):
+        return img(n)
+    if not os.path.exists(i('trang-chu.png')):
+        return
+    figures.row(i('bc-trang-chu-truoc-sau.png'), [(i('truoc-trang-chu.png'), 0, 2400), (i('trang-chu.png'), 0, 2400)])
+    figures.row(i('bc-trang-chu-mobile.png'), [(i('trang-chu-mobile.png'), 0, 1688), (i('trang-chu-mobile.png'), 1688, 1688),
+                                               (i('trang-chu-mobile.png'), 3376, 1688)])
+    figures.row(i('bc-thuc-don-truoc-sau.png'), [(i('truoc-san-pham.png'), 0, 2100), (i('san-pham.png'), 0, 2100)])
+    figures.row(i('bc-chi-tiet-truoc-sau.png'), [(i('truoc-chi-tiet.png'), 0, 2000), (i('chi-tiet-san-pham.png'), 0, 2000)])
+    figures.row(i('bc-mobile-mua-hang.png'), [(i('chi-tiet-san-pham-mobile.png'), 0, 844), (i('gio-hang-mobile.png'), 0, 1250),
+                                              (i('them-nhanh.png'), 0, 844)])
+    figures.grid(i('bc-tai-khoan.png'), [[(i('dang-nhap.png'), 0, 900), (i('dang-ky.png'), 0, 900)],
+                                         [(i('quen-mat-khau.png'), 0, 900), (i('dat-lai-mat-khau.png'), 0, 900)]])
+    figures.crop(i('bc-danh-gia.png'), i('chi-tiet-san-pham.png'), 2140, 330)
+    figures.crop(i('bc-chi-tiet-tin.png'), i('chi-tiet-tin.png'), 0, 1700)
+    figures.crop(i('bc-khuyen-mai.png'), i('khuyen-mai.png'), 0, 1700)
 
 
 # =====================================================================================
@@ -163,20 +184,24 @@ def front_matter():
     r.table('Các chữ viết tắt', ['STT', 'Chữ viết tắt', 'Ý nghĩa'], [
         [1, 'API', 'Application Programming Interface: giao diện lập trình để hai phần mềm trao đổi dữ liệu'],
         [2, 'CDN', 'Content Delivery Network: mạng phân phối nội dung'],
-        [3, 'COD', 'Cash On Delivery: thanh toán khi nhận hàng'],
-        [4, 'CSDL', 'Cơ sở dữ liệu'],
-        [5, 'CSRF', 'Cross-Site Request Forgery: tấn công giả mạo yêu cầu từ trang khác'],
-        [6, 'JSON', 'JavaScript Object Notation: định dạng dữ liệu dạng văn bản dùng cho các API'],
-        [7, 'MVC', 'Model – View – Controller: mô hình tách dữ liệu, giao diện và điều khiển'],
-        [8, 'OAuth', 'Giao thức uỷ quyền, dùng cho đăng nhập bằng Google'],
-        [9, 'PDO', 'PHP Data Objects: lớp truy cập CSDL của PHP'],
-        [10, 'POS', 'Point Of Sale: màn hình bán hàng tại quầy'],
-        [11, 'QR', 'Quick Response: mã vạch hai chiều, dùng cho chuyển khoản VietQR'],
-        [12, 'SMTP', 'Simple Mail Transfer Protocol: giao thức gửi thư điện tử'],
-        [13, 'SQL', 'Structured Query Language: ngôn ngữ truy vấn CSDL'],
-        [14, 'UC', 'Use case: ca sử dụng'],
-        [15, 'URL', 'Uniform Resource Locator: địa chỉ trang web'],
-        [16, 'XSS', 'Cross-Site Scripting: tấn công chèn mã script vào trang'],
+        [3, 'CLS', 'Cumulative Layout Shift: chỉ số đo mức xô lệch bố cục khi trang đang tải'],
+        [4, 'COD', 'Cash On Delivery: thanh toán khi nhận hàng'],
+        [5, 'CSDL', 'Cơ sở dữ liệu'],
+        [6, 'CSP', 'Content Security Policy: chính sách giới hạn nguồn script, ảnh, phông mà trang được tải'],
+        [7, 'CSRF', 'Cross-Site Request Forgery: tấn công giả mạo yêu cầu từ trang khác'],
+        [8, 'JSON', 'JavaScript Object Notation: định dạng dữ liệu dạng văn bản dùng cho các API'],
+        [9, 'LCP', 'Largest Contentful Paint: thời điểm phần nội dung lớn nhất của trang hiện ra'],
+        [10, 'MVC', 'Model – View – Controller: mô hình tách dữ liệu, giao diện và điều khiển'],
+        [11, 'OAuth', 'Giao thức uỷ quyền, dùng cho đăng nhập bằng Google'],
+        [12, 'PDO', 'PHP Data Objects: lớp truy cập CSDL của PHP'],
+        [13, 'POS', 'Point Of Sale: màn hình bán hàng tại quầy'],
+        [14, 'QR', 'Quick Response: mã vạch hai chiều, dùng cho chuyển khoản VietQR'],
+        [15, 'SEO', 'Search Engine Optimization: tối ưu để công cụ tìm kiếm hiểu và hiển thị trang'],
+        [16, 'SMTP', 'Simple Mail Transfer Protocol: giao thức gửi thư điện tử'],
+        [17, 'SQL', 'Structured Query Language: ngôn ngữ truy vấn CSDL'],
+        [18, 'UC', 'Use case: ca sử dụng'],
+        [19, 'URL', 'Uniform Resource Locator: địa chỉ trang web'],
+        [20, 'XSS', 'Cross-Site Scripting: tấn công chèn mã script vào trang'],
     ], widths=[1.5, 3.5, 11])
 
 
@@ -662,15 +687,15 @@ def chapter2_analysis():
     r.h2('2.6. Thiết kế giao diện')
     r.h3('2.6.1. Các nhóm giao diện')
     r.table('Các nhóm giao diện', ['Nhóm giao diện', 'Người dùng', 'Đặc điểm'], [
-        ['Giao diện cửa hàng', 'Khách vãng lai, thành viên', 'Kế thừa giao diện đã thiết kế ở học phần Thiết kế Web: màu cam chủ đạo, '
-         'hiển thị tốt trên điện thoại; có header, footer, khung trợ lý dùng chung'],
+        ['Giao diện cửa hàng', 'Khách vãng lai, thành viên', 'Giữ chất quán vỉa hè của website gốc (thanh cam, tiêu đề đỏ chữ hoa, ảnh của tiệm) trên một hệ thiết kế '
+         'thống nhất; ưu tiên điện thoại; header, footer, ngăn kéo giỏ hàng, khung trợ lý dùng chung'],
         ['Giao diện tài khoản', 'Khách vãng lai, thành viên', 'Trang đăng nhập, đăng ký riêng; khu vực tài khoản có thanh điều hướng: '
          'hồ sơ, đơn hàng, điểm và ưu đãi, sổ địa chỉ'],
         ['Giao diện quản trị', 'Nhân viên, chủ cửa hàng', 'Bố cục thanh bên trái và vùng nội dung; ưu tiên bảng dữ liệu và thao tác nhanh'],
     ], widths=[3.8, 4, 8.2])
-    r.p('Giao diện phía khách hiện đang được thiết kế lại theo góp ý của chủ tiệm, nên báo cáo chưa đưa ảnh chụp các trang '
-        'này vào (xem mục 3.2). Khi thiết kế lại, nhóm em dùng ba bộ hướng dẫn thiết kế giao diện công khai trên GitHub làm '
-        f'tài liệu tham khảo {cite("unslop", "taste", "impeccable")}.')
+    r.p('Giao diện phía khách được làm lại ba lần trước khi chủ tiệm đồng ý; quá trình đó, hệ thiết kế và ảnh chụp các '
+        'trang chính được trình bày ở mục 3.2.15. Trang quản trị dùng một bố cục riêng, đơn giản hơn, vì người dùng là chủ '
+        'tiệm và nhân viên làm việc nhiều giờ trên máy tính.')
     r.h3('2.6.2. Bản đồ giao diện')
     r.p('Địa chỉ trang được đặt bằng tiếng Việt không dấu và đọc lên là hiểu. Bản tĩnh cũ dùng đường dẫn theo tên tệp, '
         'ví dụ `/page/category/detail/detail.htm?id=1`, nay trở thành `/san-pham/mi-cay-hai-san`. Những địa chỉ `/page/...` '
@@ -1219,6 +1244,8 @@ def chapter3_build(schema):
         ['Kho – nhập hàng', 'Nhà cung cấp, nguyên liệu, định mức, phiếu nhập, kiểm kho, sổ kho, tự trừ kho khi bán', 'Đặt hàng, Thống kê', 'Đã xong'],
         ['Nội dung', 'Tin tức, bình luận, banner, pop-up, liên hệ, giới thiệu, chính sách, hướng dẫn, trang khuyến mãi', 'Quản trị', 'Đã xong'],
         ['Trợ lý và API', 'Trợ lý trả lời tự động, gợi ý món, thực đơn rút gọn, đơn gần đây', 'Sản phẩm, Khuyến mãi, Cấu hình', 'Đã xong'],
+        ['Giao diện phía khách', 'Hệ thiết kế thống nhất, ngăn kéo giỏ hàng, bảng chọn món, ảnh WebP nhiều cỡ, khả năng tiếp cận, SEO',
+         'Mọi trang phía khách', 'Đã xong'],
     ], widths=[3, 5.8, 4.8, 2.4], font_size=11)
 
     r.h3('3.2.3. Công nghệ sử dụng')
@@ -1227,7 +1254,8 @@ def chapter3_build(schema):
          'Laravel: nhiều tính năng sẵn có nhưng che mất cơ chế bên dưới, khó giải thích khi bảo vệ'],
         ['CSDL', 'MySQL/MariaDB, InnoDB', 'Có giao dịch và khoá ngoại; có sẵn trong XAMPP và hosting', 'SQLite: không phù hợp nhiều người ghi đồng thời'],
         ['Truy cập CSDL', 'PDO, câu lệnh chuẩn bị sẵn', 'Chống chèn mã SQL; tắt chế độ giả lập để tham số được gửi tách khỏi câu lệnh', 'mysqli'],
-        ['Giao diện', 'HTML, CSS, JavaScript, Swiper, Font Awesome', 'Kế thừa giao diện đã có', 'Bootstrap'],
+        ['Giao diện', 'HTML, CSS, JavaScript thuần; phông tự lưu; một tệp biểu tượng SVG', 'Trang nhẹ, không phụ thuộc thư viện '
+         'ngoài; kiểm soát được từng chi tiết', 'Bootstrap, Swiper, Font Awesome (bản cũ dùng, đã gỡ ở phía khách)'],
         ['Đăng nhập ngoài', f'Google OAuth 2.0 / OpenID Connect {cite("rfc6749", "google")}', 'Khách không phải tạo mật khẩu mới', 'Facebook: phải xét duyệt ứng dụng'],
         ['Gửi thư', 'SMTP của Gmail qua kết nối mã hoá', 'Miễn phí, đủ cho quy mô cửa hàng; nhóm tự viết lớp gửi thư', 'Dịch vụ gửi thư trả phí'],
         ['Thanh toán', f'VietQR theo chuẩn EMVCo {cite("napas", "emvco")}; webhook SePay {cite("sepay")}',
@@ -1243,10 +1271,10 @@ def chapter3_build(schema):
         'Git kèm mô tả bằng tiếng Việt không dấu.')
     r.p('Kế hoạch ở mục 1.1.4 dự kiến phần phía khách xong vào đầu tháng 12. Thực tế khung MVC và CSDL được dựng ngay buổi '
         'đầu, nên các mô-đun bán hàng và quản trị xong sớm, trong hai ngày 19 và 20/11. Các Sprint còn lại được dành cho '
-        'giao diện cuối cùng, kiểm thử kỹ hơn và triển khai.')
+        'giao diện, kiểm thử trên nhiều trình duyệt và điện thoại, triển khai và bàn giao.')
     r.table('Các vòng phát triển (Sprint) và kết quả', ['Sprint', 'Thời gian', 'Mục tiêu', 'Kết quả'], [
         ['1', '19/11 – 22/11', 'CSDL 41 bảng, khung MVC, toàn bộ mô-đun bán hàng, quản trị, kho, nội dung, trợ lý', 'Hoàn thành'],
-        ['2', '23/11 – 29/11', 'Hoàn thiện giao diện phía khách, chụp ảnh màn hình, đo tốc độ tải trang', 'Đang thực hiện'],
+        ['2', '23/11 – 29/11', 'Làm lại giao diện phía khách theo góp ý của chủ tiệm, chụp ảnh màn hình, đo tốc độ tải trang', 'Hoàn thành'],
         ['3', '30/11 – 06/12', 'Kiểm thử toàn hệ thống trên nhiều trình duyệt và điện thoại, rà soát bảo mật', 'Kế hoạch'],
         ['4', '07/12 – 13/12', 'Triển khai lên hosting có HTTPS, chuyển ảnh lên Cloudinary, chạy thử cấu hình Apache', 'Kế hoạch'],
         ['5', '14/12 – 20/12', 'Hướng dẫn chủ cửa hàng sử dụng, hoàn thiện báo cáo', 'Kế hoạch'],
@@ -1257,10 +1285,11 @@ def chapter3_build(schema):
 
     # ---------------- mô-đun tài khoản
     r.h3('3.2.5. Mô-đun tài khoản')
-    r.p('Khách đăng nhập được bằng email và mật khẩu hoặc bằng tài khoản Google. Trang đăng nhập và đăng ký dùng chung một '
-        'giao diện có hai bảng trượt. Đăng ký xong là đăng nhập luôn, không phải chờ thư xác thực. Bản đầu của mô-đun có '
+    r.p('Khách đăng nhập được bằng email và mật khẩu hoặc bằng tài khoản Google. Trang đăng nhập và đăng ký có chung bố cục: '
+        'nửa trái là dải cam với ảnh món, nửa phải là form, phía trên form có hai nút chuyển qua lại. Đăng ký xong là đăng nhập luôn, không phải chờ thư xác thực. Bản đầu của mô-đun có '
         'thêm cách đăng nhập bằng mã gửi qua email; sau đó nhóm em bỏ cách này để luồng đăng nhập gọn hơn, và chỉ dùng mã '
         'email cho việc quên mật khẩu.')
+    r.figure(img('bc-tai-khoan.png'), 'Đăng nhập, đăng ký (hàng trên); quên mật khẩu, nhập mã và mật khẩu mới (hàng dưới)', width_cm=15.5)
     r.p('Gửi thư qua SMTP mất vài giây. Nếu gửi xong mới trả trang thì khách phải ngồi chờ, và trong lúc đó phiên làm việc '
         'bị khoá nên khách mở thêm trang khác cũng bị treo. Vì vậy hàm `defer()` đóng phiên, đẩy phản hồi về trình duyệt '
         'trước, rồi mới kết nối tới máy chủ thư.')
@@ -1293,6 +1322,7 @@ def chapter3_build(schema):
         'do người dùng gõ vào bị vô hiệu hoá. Trang chi tiết (`/san-pham/{ten-mon}`) hiện ảnh, giá, mô tả, các nhóm lựa '
         'chọn đọc từ CSDL theo số chọn tối thiểu và tối đa, món cùng danh mục và đánh giá của khách. Món tạm hết vẫn hiện '
         'nhưng không có nút thêm vào giỏ; món đã ẩn hoặc thuộc danh mục đã tắt thì trả về trang 404.')
+    r.p('Ảnh chụp trang thực đơn và trang chi tiết món, đặt cạnh bản gốc, nằm ở mục 3.2.15.')
     r.p('Mệnh đề ORDER BY không truyền được bằng tham số của câu lệnh chuẩn bị sẵn. Vì thế giá trị sắp xếp trên địa chỉ '
         'trang chỉ được dùng để tra trong một bảng cố định trong mã; giá trị lạ đều quay về kiểu mặc định.')
     r.code(snippet('app/Repositories/ProductRepository.php', 'search'), 'Mã nguồn truy vấn danh sách sản phẩm có lọc, tìm kiếm, sắp xếp và phân trang')
@@ -1300,6 +1330,7 @@ def chapter3_build(schema):
         'của mỗi đơn chỉ được đánh giá một lần (khoá duy nhất trên bộ ba món, khách, đơn). Ô đánh giá ở trang món hiện thông '
         'báo khác nhau tuỳ trường hợp: chưa đăng nhập, chưa mua, đơn chưa hoàn tất, đã đánh giá rồi. Ở trang đơn hàng đã '
         'hoàn tất, món nào còn đánh giá được thì có nút "Đánh giá".')
+    r.figure(img('bc-danh-gia.png'), 'Khu vực đánh giá ở trang chi tiết món khi khách chưa đăng nhập', width_cm=14)
     r.p('Cột `rating_avg` và `rating_count` của bảng sản phẩm không được cộng dồn từng lần. Mỗi khi có đánh giá mới, hoặc '
         'quản trị ẩn hay hiện lại một đánh giá, hệ thống tính lại hai cột này từ các đánh giá đang hiển thị, trong cùng giao '
         'dịch với thao tác đó. Nhờ vậy điểm của món không bị lệch dần theo thời gian.')
@@ -1320,6 +1351,7 @@ def chapter3_build(schema):
     r.p('Giỏ hàng không lưu giá. Mỗi lần hiển thị, giá từng dòng được tính lại từ CSDL bằng giá món cộng phụ thu của các '
         'lựa chọn. Không có trường nào trong yêu cầu gửi lên mang giá, nên khách không có cách nào sửa giá. Số món trên '
         'biểu tượng giỏ hàng được nhớ trong phiên để các trang khác không phải truy vấn giỏ.')
+    r.figure(img('gio-hang.png'), 'Trang giỏ hàng', width_cm=12)
     r.code(snippet('app/Services/CartService.php', 'mergeGuestCartIntoUser'), 'Mã nguồn gộp giỏ hàng của khách vào tài khoản khi đăng nhập')
 
     # ---------------- đặt hàng – thanh toán
@@ -1344,6 +1376,7 @@ def chapter3_build(schema):
         '"Quét mã QR của tiệm (MoMo)". Hai cách chuyển khoản dùng mã khác nhau trong CSDL (`bank_qr` và `momo_qr`) và chỉ '
         'hiện ra khi chủ tiệm đã cấu hình đủ: VietQR cần mã ngân hàng, số tài khoản và tên chủ tài khoản; MoMo cần ảnh mã '
         'QR nhận tiền. Cấu hình cả hai thì khách được chọn.')
+    r.figure(img('thanh-toan.png'), 'Trang thanh toán', width_cm=12)
     r.p(f'Với VietQR, hệ thống tự sinh chuỗi dữ liệu mã QR theo chuẩn EMVCo {cite("emvco")} mà NAPAS áp dụng cho VietQR '
         f'{cite("napas")}. Mỗi trường gồm mã trường, độ dài và giá trị. Trường 38 chứa mã định danh của NAPAS, mã BIN ngân '
         'hàng và số tài khoản nhận; trường 54 là số tiền; trường 62 chứa nội dung chuyển khoản, tức mã đơn. Cuối chuỗi là '
@@ -1357,6 +1390,7 @@ def chapter3_build(schema):
         'của khách tự cập nhật. Khách không bấm báo trong 15 phút thì đơn bị huỷ và lượt dùng mã được trả lại. Việc huỷ '
         'này không cần tác vụ định kỳ: hệ thống kiểm tra mỗi khi đơn được mở, ngoài ra có lệnh `php bin/expire-payments.php` '
         'để dọn những đơn không ai mở lại.')
+    r.figure(img('cho-thanh-toan.png'), 'Trang đơn hàng đang chờ thanh toán bằng mã QR', width_cm=13)
     r.code(snippet('app/Services/PaymentService.php', 'confirmManually'), 'Mã nguồn nhân viên xác nhận đã nhận tiền')
 
     # ---------------- thành viên
@@ -1370,11 +1404,14 @@ def chapter3_build(schema):
         'đổi cùng lúc cũng không làm điểm âm. Mã trong ví chỉ dùng được bởi chính chủ, và khi đặt hàng thành công thì mã được '
         'đánh dấu đã dùng cho đơn đó.')
     r.code(snippet('app/Repositories/LoyaltyRepository.php', 'deductPoints'), 'Mã nguồn trừ điểm có điều kiện số dư')
+    r.figure(img('diem-thanh-vien.png'), 'Trang điểm và ưu đãi của thành viên', width_cm=12)
     r.p('Sổ địa chỉ (`/tai-khoan/dia-chi`) lưu tối đa 10 địa chỉ, mỗi địa chỉ gắn với một khu vực tiệm đang giao. Địa chỉ '
         'mặc định được chọn sẵn ở trang thanh toán, nên khách quen đặt lại chỉ cần vài lần bấm. Mọi thao tác sửa, xoá, đặt '
         'mặc định đều tìm địa chỉ theo cặp (mã địa chỉ, mã khách), nên đổi số trên đường dẫn để sửa địa chỉ của người khác '
         'sẽ chỉ nhận được thông báo không tìm thấy. Các thao tác ghi khoá dòng người dùng trước, để hai lần bấm cùng lúc '
         'không vượt quá 10 địa chỉ hay làm mất địa chỉ mặc định.')
+    r.figure(img('so-dia-chi.png'), 'Trang sổ địa chỉ', width_cm=12)
+    r.figure(img('tai-khoan.png'), 'Trang hồ sơ trong khu vực tài khoản', width_cm=12)
 
     # ---------------- quản trị
     r.h3('3.2.10. Phân hệ quản trị và vận hành cửa hàng')
@@ -1460,6 +1497,8 @@ def chapter3_build(schema):
         'bình luận được; bình luận dài từ 2 đến 1000 ký tự, mỗi tài khoản phải cách 30 giây mới gửi tiếp được, và chủ tiệm '
         'có thể ẩn bình luận không phù hợp. Nội dung bình luận được in ra qua hàm mã hoá ký tự đặc biệt, nên một bình luận '
         'chứa thẻ script chỉ hiện ra dưới dạng chữ.')
+    r.figure(img('tin-tuc.png'), 'Trang tin tức', width_cm=12)
+    r.figure(img('bc-chi-tiet-tin.png'), 'Trang chi tiết bài viết (phần đầu)', width_cm=11)
     r.p('Banner trình chiếu trang chủ và pop-up quảng cáo có ảnh, liên kết, thứ tự và trạng thái bật/tắt. Mỗi pop-up chỉ '
         'hiện một lần mỗi ngày trên một trình duyệt. Liên kết của banner phải là đường dẫn nội bộ bắt đầu bằng "/" hoặc địa chỉ '
         'https; những dạng như `javascript:...` hay `//ten-mien-khac` (trình duyệt hiểu là trang ngoài) đều bị từ chối.')
@@ -1468,10 +1507,12 @@ def chapter3_build(schema):
         'bẫy bị ẩn với người thật; ô này có dữ liệu thì tin không được lưu nhưng trang vẫn báo thành công. Mỗi địa chỉ IP '
         'gửi tối đa 3 tin trong 10 phút. Việc đếm theo IP lưu trong các tệp nhỏ ở `storage/cache`, tên tệp là bản băm của '
         'khoá nên không lộ địa chỉ IP.')
+    r.figure(img('lien-he.png'), 'Trang liên hệ', width_cm=12)
     r.p('Các trang Giới thiệu, Phương thức mua hàng, năm trang chính sách và hai trang hướng dẫn được chuyển thành giao diện '
         'PHP với địa chỉ mới. Mọi địa chỉ `/page/...html` cũ được chuyển hướng 301 sang địa chỉ tương ứng, kể cả ba bài tin '
         'cũ dạng `news-detail.html?id=N`, nên liên kết đã chia sẻ trên mạng xã hội vẫn mở được. Trang Khuyến mãi giờ đọc mã '
         'giảm giá và chương trình đang chạy từ CSDL, nên luôn khớp với số tiền được giảm khi đặt hàng.')
+    r.figure(img('bc-khuyen-mai.png'), 'Trang khuyến mãi đọc mã giảm giá và chương trình từ cơ sở dữ liệu (phần đầu)', width_cm=11)
     r.p('Trong lúc chuyển, nhóm em gỡ những nội dung không có thật của bản cũ. Trang Giới thiệu cũ có mục lời nhận xét của '
         'khách, nhưng đó không phải lời của khách thật và ảnh đại diện được lấy từ dịch vụ ảnh mẫu (pravatar.cc). Mục này '
         'đã được bỏ. Các mã giảm giá trước đây viết cứng trong HTML của trang Khuyến mãi và trong câu trả lời của khung '
@@ -1486,6 +1527,7 @@ def chapter3_build(schema):
         'cấu hình, khu vực giao và phí trong bảng khu vực, các cách thanh toán đang bật, các ưu đãi đang chạy. Câu hỏi không '
         'thuộc nhóm nào thì được coi là tên món và tìm trong thực đơn, trả về tối đa 5 món. Nếu vẫn không tìm thấy, trợ lý '
         'nói thẳng là chưa có câu trả lời và mời khách gọi cho tiệm. Trợ lý không bao giờ tự đặt ra thông tin.')
+    r.figure(img('chatbot.png'), 'Khung trợ lý: câu trả lời kèm thẻ món có nút thêm nhanh', width_cm=14)
     r.p('Mỗi phiên được hỏi tối đa 20 câu mỗi phút. Ngoài ra có `/api/goi-y-mon` chọn ngẫu nhiên một món đang bán cho nút '
         '"Hôm nay ăn gì?" và `/api/thuc-don` trả về thực đơn rút gọn, cho phép trình duyệt giữ lại 60 giây.')
     r.p('API `/api/don-hang-gan-day` cấp dữ liệu cho thông báo nhỏ "vừa có khách đặt món..." ở góc màn hình. API chỉ lấy '
@@ -1503,7 +1545,103 @@ def chapter3_build(schema):
         'giải nén mà không ghi đè ảnh đã có. Khi triển khai, lệnh `php bin/media-cloudinary.php` chạy thử trước (chỉ in ra '
         'những ảnh sẽ được tải lên), thêm tuỳ chọn `--apply` thì mới tải lên Cloudinary và ghi địa chỉ mới vào CSDL.')
 
-    r.todo('giao diện cuối cùng và số liệu tốc độ — cập nhật sau khi hoàn thiện giao diện (giao diện phía khách đang được thiết kế lại theo yêu cầu của chủ tiệm; khi xong cần thêm ảnh chụp: trang chủ, đăng nhập, đăng ký, quên mật khẩu, danh sách và chi tiết sản phẩm, khu vực đánh giá, giỏ hàng, thanh toán, chờ thanh toán, điểm và ưu đãi, sổ địa chỉ, tin tức, khuyến mãi, khung trợ lý)')
+    # ---------------- giao diện
+    r.h3('3.2.15. Giao diện và tối ưu phi chức năng')
+    r.p('Giao diện phía khách là phần nhóm em phải làm đi làm lại nhiều nhất. Bản dựng lại đầu tiên theo hướng tối giản bị '
+        'chủ tiệm từ chối vì "nhìn không ra quán ăn". Bản thứ hai bị chê là "phèn, rõ dấu vết AI": chấm trạng thái ở khắp '
+        'nơi, dòng nào cũng có một biểu tượng đứng trước, tiêu đề nào cũng kèm một dòng phụ đề, góc bo quá tròn. Bản cuối '
+        'cùng quay lại với chất quán vỉa hè của website gốc: thanh trên cùng màu cam, tiêu đề mục viết hoa màu đỏ như "SẢN '
+        'PHẨM BÁN CHẠY NHẤT" hay "HÔM NAY ĂN GÌ?", banner và ảnh món do chính tiệm làm. Khác với bản gốc, những thứ đó giờ '
+        'được dựng trên một hệ thiết kế thống nhất.')
+    r.p(f'Ba bộ hướng dẫn được dùng để soát lại giao diện {cite("unslop", "taste", "impeccable")}. Với unslop, nhóm em đi '
+        'qua danh sách các dấu hiệu "giao diện do AI làm" trên từng trang ở hai độ rộng 390 và 1366 điểm ảnh rồi gỡ từng '
+        'dấu hiệu một. Bộ impeccable có thang chấm dựa trên các nguyên tắc khả dụng của Nielsen; nhóm em chấm theo cách rút '
+        'gọn, một người tự chấm trong một lượt. Điểm của bản thứ hai và bản cuối được ghi trong bảng dưới. Một số chỗ nhóm em '
+        'cố ý làm khác các hướng dẫn này theo yêu cầu của chủ tiệm: giữ thanh trình chiếu banner, pop-up, nút chat, thông '
+        'báo nhỏ ở góc màn hình và kiểu tiêu đề chữ đậm.')
+    r.table('Điểm tự đánh giá theo thang của bộ impeccable', ['Trang', 'Bản thứ hai (bị từ chối)', 'Bản cuối cùng'], [
+        ['Trang chủ', '21/32', '26/32'],
+        ['Thực đơn', '27/40', '31/40'],
+        ['Chi tiết món', '28/40', '31/40'],
+        ['Thanh toán', '29/40', '32/40'],
+    ], widths=[5, 5.5, 5.5])
+
+    r.h4('a) Hệ thiết kế')
+    r.p('Màu chính của các tiêu đề, nút và giá là đỏ tương cà #C8102E; trên nền trắng tỷ lệ tương phản là 5,9:1. Cam '
+        'thương hiệu #FF5722 chỉ dùng cho những dải nền lớn, và chữ trên đó là màu mực tối (5,7:1). Màu mực #1C1410 dùng '
+        'cho chữ và cho các dải nền tối tràn viền, chữ trắng trên nền này đạt 18:1. Nền phụ là xám ấm #F6F1EC, còn vàng mù '
+        'tạt #FFC94A chỉ dùng cho cuống phiếu giảm giá và nhãn giảm giá. Mọi cặp chữ – nền đều đạt mức AA.')
+    r.p('Tiêu đề, nút và giá dùng phông Oswald 700 viết hoa; nội dung dùng Be Vietnam Pro 400 và 600. Cả ba tệp phông '
+        'được lưu ngay trên máy chủ, chỉ gồm bộ ký tự tiếng Việt cần dùng, tổng cộng khoảng 70 KB. Toàn trang chỉ có một độ '
+        'bo góc 4 điểm ảnh (6 điểm ảnh cho bảng trượt từ dưới lên và khung chat), và bóng đổ chỉ xuất hiện ở những lớp thật '
+        'sự nổi lên trên trang. Nhóm em gỡ 125 chỗ dùng biểu tượng chỉ để trang trí; biểu tượng chỉ còn ở nơi nó mang nghĩa, '
+        'và tất cả nằm trong một tệp SVG dùng chung, thay cho hai phiên bản Font Awesome và Bootstrap của bản cũ. Điểm nhận '
+        'diện riêng của giao diện là bộ chọn độ cay 8 cấp, tô màu từ kem nhạt tới đỏ đậm theo từng cấp.')
+
+    r.h4('b) Bố cục các trang chính')
+    r.p('Trang chủ đi từ trên xuống như sau: thanh trình chiếu banner tràn chiều ngang trên nền cam (kéo vuốt bằng CSS '
+        'scroll-snap, phần JavaScript chỉ 1,3 KB, có nút tạm dừng), dải đặt hàng màu cam với tiêu đề chính, giờ nhận đơn, '
+        'khu vực giao và nút xem thực đơn, các ô ảnh danh mục, lưới món bán chạy có nút "+" để thêm nhanh, dải đỏ "HÔM NAY '
+        'ĂN GÌ?", các phiếu giảm giá và danh sách chương trình khuyến mãi, dải tối có ảnh tiệm và thông tin giao hàng, phần '
+        'giới thiệu bốn người sáng lập, cuối cùng là tin tức.')
+    r.figure(img('bc-trang-chu-truoc-sau.png'), 'Trang chủ: bản gốc (trái) và bản cuối cùng (phải), phần đầu trang', width_cm=15.5)
+    r.figure(img('bc-trang-chu-mobile.png'), 'Trang chủ trên điện thoại (390 điểm ảnh), ba đoạn liên tiếp từ đầu trang', width_cm=13)
+    r.p('Trang thực đơn có hàng tab danh mục chữ hoa, tab đang xem được gạch chân đỏ. Hàng tab dính trên đầu khi cuộn và '
+        'tự đổi tab theo mục đang hiện trên màn hình. Lưới món có 2, 3 hoặc 4 cột tuỳ độ rộng màn hình. Trang chi tiết món có '
+        'ảnh lớn, bộ chọn độ cay, nút tăng giảm số lượng, tổng tiền cập nhật ngay khi đổi lựa chọn, thanh mua dính dưới đáy '
+        'trên điện thoại, và phần đánh giá. Món có lựa chọn bắt buộc khi bấm "+" ở lưới sẽ mở một bảng trượt từ dưới lên để '
+        'chọn độ cay trước khi vào giỏ.')
+    r.figure(img('bc-thuc-don-truoc-sau.png'), 'Trang thực đơn: bản gốc (trái) và bản cuối cùng (phải)', width_cm=15.5)
+    r.figure(img('bc-chi-tiet-truoc-sau.png'), 'Trang chi tiết món: bản gốc (trái) và bản cuối cùng (phải)', width_cm=15.5)
+    r.figure(img('bc-mobile-mua-hang.png'), 'Trên điện thoại: chi tiết món, giỏ hàng và bảng chọn độ cay khi thêm nhanh', width_cm=14)
+    r.p('Giỏ hàng mở thành ngăn kéo bên phải mà không rời trang; trên điện thoại có thêm thanh giỏ hàng dính dưới đáy, hiện '
+        'số món và tạm tính. Trang thanh toán chia thành các phần đánh số, ngăn cách bằng đường kẻ màu mực: chọn giao tận '
+        'nơi hay đến lấy, địa chỉ, cách thanh toán (COD, VietQR, mã QR MoMo, cách nào chủ tiệm đã cấu hình mới hiện), mã '
+        'giảm giá, bảng tiền cập nhật ngay; trên điện thoại nút đặt hàng dính dưới đáy. Các thành phần cũ mà chủ tiệm muốn '
+        'giữ vẫn còn: pop-up quảng cáo hiện một lần mỗi ngày, khung trợ lý có thẻ món kèm nút thêm nhanh, thông báo đơn gần '
+        'đây lấy từ đơn thật, và nút "Hôm nay ăn gì?" chọn ngẫu nhiên một món.')
+    r.figure(img('popup.png'), 'Pop-up quảng cáo lấy từ banner do chủ tiệm quản lý', width_cm=13)
+    r.p('Ảnh món giờ có nhiều bản WebP với độ rộng từ 320 đến 1600 điểm ảnh, trình duyệt tự chọn bản vừa với màn hình qua '
+        'thuộc tính srcset. Lệnh `php bin/images.php` tạo các bản này cho ảnh có sẵn, còn ảnh tải lên ở trang quản trị được '
+        'tạo bản thu nhỏ ngay lúc tải. Lớp tương thích với bản tĩnh cũ (thư mục `public/src`, `public/page`, tệp '
+        '`/data/product.json` và CompatController) đã được gỡ hẳn.')
+
+    r.h4('c) Tốc độ tải trang')
+    r.p('Tốc độ được đo trên điện thoại giả lập 390×844 điểm ảnh, mạng "Fast 4G" (độ trễ 150 ms, 9 Mbps), CPU chậm đi 4 lần, '
+        'tắt bộ đệm, mỗi trang đo 3 lần. Cột "Bản gốc" là website tĩnh ban đầu. Số yêu cầu và dung lượng ảnh sau khi tối ưu '
+        'được đo ở bản dựng lại đầu tiên; bản cuối cùng giữ nguyên cách tổ chức tệp nên các con số này không đổi đáng kể.')
+    r.table('Tốc độ tải trang trước và sau khi làm lại giao diện', ['Trang', 'LCP bản gốc', 'LCP bản cuối', 'Số yêu cầu', 'Ảnh tải về'], [
+        ['Trang chủ', '8,1 – 8,4 s', '1,34 – 2,26 s', '92 → 24', '10,6 MB → 272 KB'],
+        ['Thực đơn', '6,0 – 6,2 s', '1,76 – 2,28 s', '84 → 25', '3,6 MB → 251 KB'],
+        ['Chi tiết món', '1,7 s', '1,63 – 2,23 s', '84 → 21', '1,68 MB → 186 KB'],
+        ['Thanh toán', '1,9 – 2,2 s', '1,61 – 1,77 s', '74 → 17', ''],
+    ], widths=[2.8, 2.9, 3.1, 2.8, 4.4], font_size=11)
+    r.p('Ở cả bốn trang, chỉ số dịch chuyển bố cục (CLS) bằng 0. Mỗi trang tải khoảng 12–14 KB JavaScript và 13–14 KB CSS '
+        'sau khi nén, phông chữ tổng cộng 71 KB. Thời gian từ lúc bấm tới lúc màn hình đổi đều dưới 200 ms: mở bảng chọn độ '
+        'cay 96–144 ms, thêm nhanh 56–120 ms, thêm vào giỏ ở trang món 40–176 ms, đổi cách nhận hàng ở trang thanh toán '
+        '88–128 ms. Sau khi trang tải xong không còn tác vụ nào chạy quá 200 ms.')
+    r.p('Cũng phải nói thẳng hai điểm chưa tốt. Trang chi tiết món vốn đã nhanh ở bản gốc, nên bản cuối không nhanh hơn rõ '
+        'rệt; có lần đo còn chậm hơn một chút. Trang thực đơn hiện cả 99 món trên một trang, nên trước khi tải xong có một '
+        'tác vụ dựng trang dài 467–557 ms. Các số đo này lấy trên máy chủ phát triển chỉ chạy một luồng; khi triển khai lên '
+        'hosting thật cần đo lại.')
+
+    r.h4('d) Khả năng tiếp cận, tìm kiếm và bảo mật phía trình duyệt')
+    r.p('Các hộp thoại (giỏ hàng, bảng chọn món, khung chat, pop-up) giữ phím Tab ở bên trong, đóng được bằng phím Esc và '
+        'trả con trỏ về đúng nút đã mở chúng. Khi thêm món vào giỏ, trình đọc màn hình được báo qua vùng aria-live. Vùng bấm '
+        'trên điện thoại rộng tối thiểu 44 điểm ảnh, mọi ô nhập có nhãn và thông báo lỗi gắn với ô qua aria-describedby, '
+        'thanh trình chiếu có nút dừng, và các hiệu ứng chuyển động được tắt khi người dùng bật chế độ giảm chuyển động. Một '
+        'kịch bản kiểm tra tự động chạy trên 23 trang ở hai độ rộng 390 và 1366 điểm ảnh không còn phát hiện nút thiếu tên, '
+        'ảnh thiếu chữ thay thế, ô nhập thiếu nhãn, tiêu đề nhảy cấp, chữ thiếu tương phản hay trang bị tràn ngang; lỗi '
+        'tràn duy nhất tìm thấy là bảng ở trang chính sách đổi trả và đã được sửa.')
+    r.p('Mỗi trang có tiêu đề, mô tả, địa chỉ chuẩn (canonical) và thẻ Open Graph riêng để chia sẻ lên mạng xã hội đẹp hơn. '
+        'Dữ liệu có cấu trúc JSON-LD được gắn theo loại trang: Restaurant cho tiệm, Product cho món, BlogPosting cho bài '
+        'viết và BreadcrumbList cho đường dẫn. Các trang giỏ hàng, thanh toán, tài khoản được đánh dấu noindex để công cụ '
+        'tìm kiếm không đưa vào kết quả.')
+    r.p('Trang phía khách không còn đoạn mã JavaScript nào viết trực tiếp trong HTML, nên tệp cấu hình Apache đặt được chính '
+        'sách nguồn nội dung (CSP) chặt cho các trang này: chỉ chạy script từ chính website và cdnjs (thư viện vẽ mã VietQR). '
+        'Trang quản trị còn dùng Font Awesome và một số thuộc tính onclick nên vẫn phải cho phép script nội tuyến. Cấu hình '
+        'này chưa được chạy thử trên máy chủ Apache thật.')
+
 
 
 def chapter3_test_and_review():
@@ -1678,7 +1816,25 @@ def chapter3_test_and_review():
         ['TL09', 'Hỏi "mì cay hải sản"', 'Không trúng nhóm từ khoá nào nên tìm món: trả về thẻ món và liên kết xem tất cả kết quả', 'Đạt'],
         ['TL10', 'Gọi API đơn gần đây', 'Chỉ có nhãn khu vực, tên món, số phút; không có tên, số điện thoại hay địa chỉ của khách', 'Đạt'],
     ])
-    r.todo('kiểm thử trên nhiều trình duyệt và điện thoại sau khi hoàn thiện giao diện cuối cùng')
+    tests('Kết quả kiểm thử giao diện và yêu cầu phi chức năng', [
+        ['GD01', 'Bấm "+" ở thẻ món không có lựa chọn bắt buộc', 'Món vào giỏ ngay; số trên biểu tượng giỏ tăng; trình đọc màn hình được báo qua aria-live', 'Đạt'],
+        ['GD02', 'Bấm "+" ở món có lựa chọn bắt buộc (độ cay)', 'Mở bảng chọn từ dưới lên; chưa chọn độ cay thì không thêm được; tổng tiền đổi theo số lượng', 'Đạt'],
+        ['GD03', 'Mở ngăn kéo giỏ hàng, tăng giảm số lượng, xoá món', 'Thành tiền và tạm tính cập nhật ngay, không tải lại trang', 'Đạt'],
+        ['GD04', 'Xem trang ở độ rộng 390 điểm ảnh khi giỏ có món', 'Thanh giỏ hàng dính dưới đáy, hiện số món và tạm tính', 'Đạt'],
+        ['GD05', 'Mở trang chủ hai lần trong cùng một ngày', 'Pop-up chỉ hiện ở lần đầu', 'Đạt'],
+        ['GD06', 'Hỏi khung trợ lý "món nào bán chạy?" rồi bấm "+" ở thẻ món', 'Có câu trả lời kèm thẻ món; món được thêm vào giỏ', 'Đạt'],
+        ['GD07', 'Có và không có đơn được xác nhận trong 24 giờ qua', 'Có đơn: hiện thông báo đơn gần đây không kèm dữ liệu cá nhân; không có: không hiện gì', 'Đạt'],
+        ['GD08', 'Dùng bàn phím trong ngăn kéo giỏ, bảng chọn món, khung chat', 'Tab không thoát ra ngoài hộp thoại; Esc đóng; con trỏ trở về nút đã mở', 'Đạt'],
+        ['GD09', 'Tắt JavaScript rồi thêm món vào giỏ', 'Form gửi bằng POST thông thường; món vẫn vào giỏ', 'Đạt'],
+        ['GD10', 'Mở 23 trang phía khách, theo dõi các yêu cầu tải tệp', 'Không có tệp nào trả về lỗi 404', 'Đạt'],
+        ['GD11', 'Mở 23 trang phía khách, theo dõi bảng điều khiển của trình duyệt', 'Không có lỗi JavaScript', 'Đạt'],
+        ['GD12', 'Đo tương phản các cặp màu chữ – nền', 'Tất cả đạt mức AA; nút đỏ chữ trắng 5,9:1, chữ trắng trên nền mực 18:1', 'Đạt'],
+        ['GD13', 'Kiểm tra tự động 23 trang ở 390 và 1366 điểm ảnh', 'Không thiếu nhãn, chữ thay thế, không nhảy cấp tiêu đề, không tràn ngang', 'Đạt'],
+        ['GD14', 'Bấm nút dừng của thanh trình chiếu; bật chế độ giảm chuyển động', 'Banner dừng chuyển; các hiệu ứng chuyển động được tắt', 'Đạt'],
+    ])
+    r.p('Các ca kiểm thử giao diện ở trên mới được chạy trên Chrome (chế độ không giao diện, giả lập cả màn hình điện '
+        'thoại). Nhóm em chưa thử trên Firefox, Safari và trên điện thoại thật; việc này nằm trong Sprint 3. Riêng phần tính '
+        'tiền, đặt hàng và thanh toán được kiểm thử qua yêu cầu HTTP nên không phụ thuộc trình duyệt.')
 
     # ---------------- 3.4
     r.h2('3.4. Đánh giá hệ thống')
@@ -1744,10 +1900,11 @@ def chapter3_test_and_review():
         ['A04 Insecure Design', 'Giá và tổng tiền luôn tính ở máy chủ; đặt hàng, đổi điểm, xác nhận thanh toán, nhập kho chạy trong giao '
          'dịch với khoá dòng; trừ điểm bằng câu lệnh có điều kiện số dư; giới hạn số lần đăng nhập sai, gửi mã, gửi liên hệ, bình luận, hỏi trợ lý'],
         ['A05 Security Misconfiguration', 'Chỉ thư mục `public` được phục vụ ra web; thư mục ảnh tải lên tắt PHP và chỉ phục vụ tệp ảnh; '
-         'thông báo lỗi chi tiết chỉ hiện khi bật chế độ phát triển'],
+         'thông báo lỗi chi tiết chỉ hiện khi bật chế độ phát triển; trang phía khách có chính sách CSP không cho script nội tuyến'],
         ['A06 Vulnerable and Outdated Components', 'Phía máy chủ không dùng thư viện bên ngoài (không có Composer), chỉ dùng PHP 8 và các '
-         'phần mở rộng có sẵn; thư viện giao diện (Font Awesome, Swiper, qrcode-generator) tải từ CDN theo phiên bản ghi trong '
-         'đường dẫn. Hạn chế: chưa gắn mã kiểm tra toàn vẹn (Subresource Integrity) cho các tệp này'],
+         'phần mở rộng có sẵn; phía khách đã bỏ Bootstrap, Swiper, Font Awesome, phông và biểu tượng lưu ngay trên máy chủ. '
+         'Còn thư viện vẽ mã VietQR (phía khách) và Font Awesome (trang quản trị) tải từ cdnjs theo phiên bản ghi trong đường '
+         'dẫn; hạn chế: chưa gắn mã kiểm tra toàn vẹn (Subresource Integrity) cho hai tệp này'],
         ['A07 Identification and Authentication Failures', 'Đổi mã phiên khi đăng nhập, đăng xuất; khoá tạm khi nhập sai nhiều lần; '
          'thông báo lỗi không tiết lộ email có tồn tại; luồng Google kiểm tra state, nơi cấp, nơi nhận, hạn dùng'],
         ['A08 Software and Data Integrity Failures', 'Webhook xác thực bằng khoá API so sánh thời gian cố định; mỗi giao dịch ngân hàng ghi '
@@ -1801,6 +1958,9 @@ def conclusion_and_references():
         'chuông báo, xác nhận tiền chuyển khoản, in hoá đơn đúng mẫu giấy của tiệm, bán tại quầy, nhập tổng kết từng sàn, '
         'quản lý kho với giá vốn bình quân, xem doanh thu, giá vốn và lãi gộp của mọi kênh ở một chỗ. Tin tức, banner, '
         'trang khuyến mãi và trợ lý trả lời tự động đều đọc từ CSDL, nên chủ tiệm tự cập nhật được mà không cần sửa mã.')
+    r.p('Giao diện phía khách được làm lại ba lần mới được chủ tiệm chấp nhận. Bản cuối giữ được chất riêng của tiệm '
+        'nhưng nhẹ hơn nhiều: trang chủ từ 92 yêu cầu và 10,6 MB ảnh còn 24 yêu cầu và khoảng 272 KB ảnh, thời gian hiện '
+        'nội dung chính trên điện thoại giả lập từ hơn 8 giây xuống khoảng 1,3 đến 2,3 giây.')
     r.p('Phần chúng em học được nhiều nhất là xử lý khi nhiều người thao tác cùng lúc. Hai lỗi khoá chết, một ở bước giữ '
         'lượt mã giảm giá và một ở màn hình bán tại quầy, chỉ lộ ra khi cố tình gửi hai yêu cầu song song. Sửa xong hai lỗi '
         'đó, nhóm em hiểu rõ hơn vì sao thứ tự khoá dòng trong giao dịch lại quan trọng. Ngoài ra các thành viên cũng nắm '
@@ -1816,6 +1976,9 @@ def conclusion_and_references():
         'thủ công, chưa có bộ kiểm thử tự động lưu trong kho mã nguồn để chạy lại sau mỗi lần sửa. Giá vốn trên đơn và trên '
         'trang thống kê là số ước tính theo định mức và giá vốn hiện tại, không phải giá vốn tại đúng thời điểm bán. Trạng '
         'thái đơn được cập nhật bằng cách hỏi định kỳ chứ chưa phải thời gian thực, và giao diện mới có tiếng Việt.')
+    r.p('Về giao diện, các ca kiểm thử mới chạy trên Chrome; Firefox, Safari và điện thoại thật chưa được thử. Một phần '
+        'hình ảnh vẫn phải chờ chủ tiệm cung cấp: ảnh món chụp sạch không dính logo, một bản logo nhỏ gọn hơn, banner '
+        'thiết kế vừa khung nền cam và ảnh cho từng danh mục. Hiện giao diện đang dùng tạm ảnh có sẵn của tiệm.')
     r.h3('3. Hướng phát triển')
     r.p('Trong thời gian tới, nhóm em muốn làm thêm chức năng nhập đơn sàn hàng loạt từ tệp xuất của ứng dụng nhà hàng, để '
         'chủ tiệm không phải gõ tổng kết bằng tay. Khi tiệm đăng ký được cổng thanh toán hoặc dịch vụ báo giao dịch cho ví, '
@@ -1845,6 +2008,7 @@ def conclusion_and_references():
 
 def main():
     schema = json.load(io.open(os.path.join(HERE, 'schema.json'), encoding='utf-8'))
+    make_figures()
     front_matter()
     introduction()
     chapter1()
