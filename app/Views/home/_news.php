@@ -10,7 +10,7 @@ if (!$news) {
 <section class="section section--alt" aria-labelledby="newsTitle">
   <div class="wrap">
     <div class="section__head">
-      <h2 class="h2" id="newsTitle">Tin từ Tiệm</h2>
+      <h2 class="h2" id="newsTitle"><?= e(theme('home.news.title')) ?></h2>
       <a class="link-arrow" href="/tin-tuc">Tất cả tin</a>
     </div>
     <div class="post-grid">

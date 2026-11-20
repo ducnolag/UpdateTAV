@@ -9,7 +9,8 @@
  * @var bool $transactional  trang giỏ hàng/thanh toán/đơn hàng/đăng nhập
  */
 $shop = shop_info();
-$messenger = 'https://www.facebook.com/messages/t/888891197636534';
+$messenger = theme('widgets.messenger_url');   // '' = chủ tiệm tắt nút Messenger
+$chatSubtitle = theme('widgets.chat_subtitle');
 $categories = (new App\Services\CatalogService())->categories();
 ?>
 <div class="scrim" id="scrim" hidden></div>
@@ -68,7 +69,9 @@ $categories = (new App\Services\CatalogService())->categories();
     <?php if ($shop['phone'] !== ''): ?>
       <a class="fab fab-tip" href="tel:<?= e($shop['phone']) ?>" data-tip="Gọi <?= e($shop['phone']) ?>" aria-label="Gọi tiệm <?= e($shop['phone']) ?>"><?= icon('phone') ?></a>
     <?php endif ?>
-    <a class="fab fab-tip" href="<?= e($messenger) ?>" target="_blank" rel="noopener" data-tip="Nhắn Messenger" aria-label="Nhắn tin cho tiệm qua Messenger (mở tab mới)"><?= icon('messenger') ?></a>
+    <?php if ($messenger !== ''): ?>
+      <a class="fab fab-tip" href="<?= e($messenger) ?>" target="_blank" rel="noopener" data-tip="Nhắn Messenger" aria-label="Nhắn tin cho tiệm qua Messenger (mở tab mới)"><?= icon('messenger') ?></a>
+    <?php endif ?>
   </div>
   <button type="button" class="fab fab-tip" data-picker data-tip="Hôm nay ăn gì?" aria-label="Hôm nay ăn gì? Chọn ngẫu nhiên một món"><?= icon('dices') ?></button>
   <button type="button" class="fab fab--main fab-tip" id="chatToggle" data-tip="Hỏi trợ lý của tiệm" aria-controls="chat" aria-expanded="false" aria-label="Mở khung chat với trợ lý của tiệm">
@@ -80,13 +83,13 @@ $categories = (new App\Services\CatalogService())->categories();
 <section class="chat" id="chat" role="dialog" aria-modal="false" aria-labelledby="chatTitle" hidden>
   <div class="chat__head">
     <div>
-      <strong id="chatTitle">Trợ lý của Tiệm</strong>
-      <small>Hỏi về món, giờ mở, giao hàng</small>
+      <strong id="chatTitle"><?= e(theme('widgets.chat_title')) ?></strong>
+      <?php if ($chatSubtitle !== ''): ?><small><?= e($chatSubtitle) ?></small><?php endif ?>
     </div>
     <button type="button" class="icon-btn" data-chat-close aria-label="Đóng khung chat"><?= icon('x', 'ico--lg') ?></button>
   </div>
   <div class="chat__body" id="chatBody" aria-live="polite">
-    <p class="msg msg--bot">Chào bạn, mình là trợ lý của Tiệm. Bạn muốn hỏi gì nè?</p>
+    <p class="msg msg--bot"><?= e(theme('widgets.chat_greeting')) ?></p>
     <div class="chat__chips" id="chatChips">
       <button type="button" class="chip" data-ask="Món nào bán chạy?">Món bán chạy</button>
       <button type="button" class="chip" data-ask="Giờ mở cửa">Giờ mở cửa</button>
@@ -96,6 +99,12 @@ $categories = (new App\Services\CatalogService())->categories();
       <button type="button" class="chip" data-ask="Mì cay có mấy cấp độ?">Cấp độ cay</button>
     </div>
   </div>
+  <?php if ($shop['phone'] !== '' || $messenger !== ''): ?>
+  <p class="chat__direct">
+    <?php if ($shop['phone'] !== ''): ?><a href="tel:<?= e($shop['phone']) ?>">Gọi <?= e($shop['phone']) ?></a><?php endif ?>
+    <?php if ($messenger !== ''): ?><a href="<?= e($messenger) ?>" target="_blank" rel="noopener">Nhắn Messenger</a><?php endif ?>
+  </p>
+  <?php endif ?>
   <form class="chat__form" id="chatForm">
     <label class="sr-only" for="chatInput">Câu hỏi của bạn</label>
     <input class="input" id="chatInput" name="q" type="text" maxlength="200" placeholder="Hỏi về món, giờ mở cửa..." autocomplete="off" enterkeyhint="send">

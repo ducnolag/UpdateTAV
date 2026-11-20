@@ -28,7 +28,7 @@
 .pd__buy { display: flex; gap: 12px; align-items: center; margin-top: 20px; }
 .pd__buy .btn-add-cart { flex: 1; }
 .pd__buynow { margin-top: 8px; }
-.pd__facts { list-style: none; display: grid; gap: 0; margin-top: 16px; border-top: 2px solid var(--ink); font-size: var(--t-sm); color: var(--ink-2); }
+.pd__facts { list-style: none; display: grid; gap: 0; margin-top: 16px; border-top: 1px solid var(--line-2); font-size: var(--t-sm); color: var(--ink-2); }
 .pd__facts li { padding: 8px 0; border-bottom: 1px solid var(--line); }
 .pd__form .field-error { margin-top: 10px; }
 
@@ -60,7 +60,7 @@ body.has-buybar { --cartbar-h: 72px; }
 .reviews__bars { list-style: none; display: grid; gap: 6px; margin-top: 8px; font-size: var(--t-sm); }
 .reviews__bars li { display: grid; grid-template-columns: 48px 1fr 32px; gap: 10px; align-items: center; }
 .reviews__bars .num { text-align: right; color: var(--muted); }
-.bar { height: 8px; border-radius: var(--r); background: var(--alt); overflow: hidden; }
+.bar { height: 8px; border-radius: var(--r-pill); background: var(--alt); overflow: hidden; }
 .bar > span { display: block; height: 100%; background: #e8a317; border-radius: inherit; }
 .reviews__empty { display: flex; align-items: center; gap: 10px; color: var(--muted); }
 .reviews__empty .ico { color: #d6c8bd; }
@@ -74,7 +74,7 @@ body.has-buybar { --cartbar-h: 72px; }
 .reviews__list { list-style: none; display: grid; gap: 12px; }
 .review-card { padding: 18px 20px; border: 1px solid var(--line); border-radius: var(--r); background: var(--paper); }
 .review-card__head { display: flex; gap: 12px; align-items: center; }
-.review-card__avatar { display: grid; place-items: center; width: 40px; height: 40px; border-radius: var(--r); background: var(--alt); color: var(--red); font-weight: 600; object-fit: cover; flex: none; }
+.review-card__avatar { display: grid; place-items: center; width: 40px; height: 40px; border-radius: 50%; background: var(--alt); color: var(--red); font-weight: 600; object-fit: cover; flex: none; }
 .review-card__name { font-weight: 600; color: var(--ink); display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
 .review-card__meta { display: flex; align-items: center; gap: 6px; font-size: var(--t-xs); color: var(--muted); }
 .review-card__text { margin-top: 10px; color: var(--ink-2); }

@@ -58,8 +58,8 @@ $menuCurrent = $isCurrent('/san-pham');
       <?= icon('menu', 'ico--lg') ?>
     </button>
 
-    <a class="logo" href="/" aria-label="Tiệm Ăn Vặt Ngon Nhất Thế Giới - Trang chủ">
-      <img src="/assets/logo.svg" alt="" width="203" height="70">
+    <a class="logo" href="/" aria-label="<?= e($shop['name']) ?> - Trang chủ">
+      <img src="<?= e(theme_img('brand.logo')) ?>" alt="" <?= theme_img_attrs('brand.logo', 203, 70) ?>>
     </a>
 
     <nav class="nav" aria-label="Menu chính">
@@ -140,7 +140,7 @@ $menuCurrent = $isCurrent('/san-pham');
 <!-- Menu điện thoại -->
 <div class="panel panel--left" id="mnav" role="dialog" aria-modal="true" aria-label="Menu" tabindex="-1">
   <div class="panel__head">
-    <img class="panel__logo" src="/assets/logo.svg" alt="Tiệm Ăn Vặt Ngon Nhất Thế Giới" width="110" height="38">
+    <img class="panel__logo" src="<?= e(theme_img('brand.logo_small')) ?>" alt="<?= e($shop['name']) ?>" <?= theme_img_attrs('brand.logo_small', 110, 38) ?>>
     <button type="button" class="icon-btn" data-close aria-label="Đóng menu"><?= icon('x', 'ico--lg') ?></button>
   </div>
   <div class="panel__body">

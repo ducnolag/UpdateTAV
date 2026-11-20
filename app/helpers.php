@@ -188,7 +188,66 @@ function shop_info(): array
         'phone'     => $get('store_phone'),
         'email'     => $get('store_email'),
         'address'   => $get('store_address'),
+        'name'      => $get('store_name'),
     ];
+}
+
+/**
+ * Chữ của giao diện khách mà chủ tiệm sửa trong Quản trị > Giao diện (khoá khai báo ở App\Services\ThemeRegistry).
+ * Trả về chuỗi THÔ: view phải tự escape, ví dụ <?= e(theme('home.order_band.title')) ?>.
+ * Chưa sửa thì trả về nội dung mặc định (đúng chữ website đang hiện).
+ */
+function theme(string $key): string
+{
+    return App\Services\ThemeService::get($key);
+}
+
+/**
+ * Đường dẫn ảnh của giao diện (logo, ảnh các khối...), '' khi trường không có ảnh.
+ * $width > 0: trả về bản WebP thu nhỏ đúng bề rộng đó nếu có (ví dụ 1200 cho ảnh chia sẻ og:image, JSON-LD),
+ * không có thì trả về ảnh gốc. Dùng với img() để có srcset: img(theme_img('home.shop_band.photo'), '', [...]).
+ */
+function theme_img(string $key, int $width = 0): string
+{
+    $url = App\Services\ThemeService::get($key);
+    if ($width > 0 && $url !== '') {
+        $info = (new App\Services\ImageVariants())->describe($url);
+        if ($info !== null && isset($info['variants'][$width])) {
+            return $info['variants'][$width];
+        }
+    }
+    return $url;
+}
+
+/** Đường dẫn tuyệt đối (kèm tên miền) cho thẻ chia sẻ, JSON-LD: "/uploads/a.jpg" -> app_url(...); "https://..." (Cloudinary) giữ nguyên. */
+function absolute_url(string $url): string
+{
+    return $url === '' || strncmp($url, 'http', 4) === 0 ? $url : app_url($url);
+}
+
+/** Loại MIME của ảnh giao diện theo đuôi file, cho thuộc tính type của <link rel="icon">. */
+function theme_img_type(string $key): string
+{
+    $path = (string) parse_url(theme_img($key), PHP_URL_PATH);
+    $types = ['svg' => 'image/svg+xml', 'png' => 'image/png', 'ico' => 'image/x-icon', 'webp' => 'image/webp', 'jpg' => 'image/jpeg', 'jpeg' => 'image/jpeg'];
+    return $types[strtolower(pathinfo($path, PATHINFO_EXTENSION))] ?? 'image/png';
+}
+
+/**
+ * Thuộc tính width/height cho thẻ <img> của ảnh giao diện (giữ chỗ để trang không xô lệch khi ảnh tải xong).
+ * Đang dùng ảnh mặc định: in đúng $width × $height view đang ghi sẵn (giao diện giữ nguyên).
+ * Ảnh chủ tiệm tải lên: giữ chiều cao $height, bề rộng tính theo tỉ lệ thật của ảnh; không đọc được cỡ ảnh thì in ''.
+ */
+function theme_img_attrs(string $key, int $width, int $height): string
+{
+    if (App\Services\ThemeService::isDefault($key)) {
+        return 'width="' . $width . '" height="' . $height . '"';
+    }
+    $info = (new App\Services\ImageVariants())->describe(theme_img($key));
+    if ($info === null || $info['height'] < 1) {
+        return '';
+    }
+    return 'width="' . max(1, (int) round($height * $info['width'] / $info['height'])) . '" height="' . $height . '"';
 }
 
 /** Phần trăm giảm của một món đang có giá cũ (làm tròn), 0 nếu không giảm. */
@@ -209,7 +268,8 @@ function discount_percent(int $price, ?int $priceOld): int
  */
 function img(?string $url, string $alt, array $opt = []): string
 {
-    $url = ($url === null || $url === '') ? '/assets/logo.svg' : $url;
+    // Chưa có ảnh: dùng "Ảnh thay thế khi chưa có ảnh" của Quản trị > Giao diện (mặc định /assets/logo.svg)
+    $url = ($url === null || $url === '') ? theme_img('brand.placeholder') : $url;
     $info = (new App\Services\ImageVariants())->describe($url);
     $priority = !empty($opt['priority']);
     $lazy = $opt['lazy'] ?? !$priority;

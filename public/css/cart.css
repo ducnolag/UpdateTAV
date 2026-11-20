@@ -10,7 +10,7 @@
 @media (min-width: 640px) { .cart-item { grid-template-columns: 96px minmax(0, 1fr) auto; gap: 18px; } }
 .cart-item.is-updating { opacity: .55; pointer-events: none; }
 .cart-item.is-unavailable .cart-item__img { opacity: .5; }
-.cart-item__img img { width: 80px; height: 80px; border-radius: var(--r); object-fit: cover; background: var(--alt); }
+.cart-item__img img { width: 80px; height: 80px; border-radius: var(--r-in); object-fit: cover; background: var(--alt); }
 @media (min-width: 640px) { .cart-item__img img { width: 96px; height: 96px; } }
 .cart-item__name { font-family: var(--f-body); font-size: var(--t-base); font-weight: 600; line-height: 1.35; }
 .cart-item__name a:hover { color: var(--red); text-decoration: underline; }

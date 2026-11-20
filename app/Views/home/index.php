@@ -15,6 +15,8 @@ use App\Core\View;
 
 $hours = $shop['open'] . ' – ' . $shop['close'];
 $zoneNames = array_map(static function ($z) { return $z->name; }, $zones);
+$deliveryTime = theme('home.order_band.delivery_time');   // '' = ẩn dòng thời gian giao
+$shopPhoto    = theme_img('home.shop_band.photo');
 
 // Ảnh trình chiếu đầu tiên là phần tử lớn nhất màn hình đầu (LCP): tải trước, ưu tiên cao
 $heroSizes = '(min-width: 1100px) 1100px, 100vw';
@@ -25,10 +27,10 @@ if ($slides) {
 $restaurant = [
     '@context'      => 'https://schema.org',
     '@type'         => 'Restaurant',
-    'name'          => 'Tiệm Ăn Vặt Ngon Nhất Thế Giới',
+    'name'          => $shop['name'],
     'url'           => app_url('/'),
-    'image'         => app_url('/uploads/home/feature/feature2-1200.webp'),
-    'logo'          => app_url('/assets/logo.svg'),
+    'image'         => absolute_url(theme_img('home.shop_band.photo', 1200)),
+    'logo'          => absolute_url(theme_img('brand.logo')),
     'servesCuisine' => ['Mì cay', 'Mì trộn', 'Đồ ăn vặt'],
     'hasMenu'       => app_url('/san-pham'),
     'acceptsReservations' => false,
@@ -47,7 +49,7 @@ if ($shop['phone'] !== '') {
     $restaurant['telephone'] = $shop['phone'];
 }
 page_meta([
-    'title'       => 'Tiệm Ăn Vặt Ngon Nhất Thế Giới',
+    'title'       => $shop['name'],
     'description' => 'Mì cay 8 cấp độ, mì trộn, đồ ăn vặt và đồ uống. Đặt món trên web, giao ' . implode(', ', $zoneNames) . ', mở ' . $hours . ' hằng ngày.',
     'css'         => ['/css/home.css'],
     'js'          => ['/js/home.js'],
@@ -86,13 +88,13 @@ page_meta([
 
   <div class="order-band">
     <div class="wrap order-band__inner">
-      <h1 class="order-band__title" id="heroTitle">Mì cay, mì trộn và ăn vặt giao tận nơi</h1>
+      <h1 class="order-band__title" id="heroTitle"><?= e(theme('home.order_band.title')) ?></h1>
       <ul class="order-band__facts">
         <li><?= $shop['isOpen'] ? 'Đang nhận đơn' : 'Đang đóng cửa' ?>, mở <?= e($hours) ?></li>
         <?php if ($zoneNames): ?><li>Giao <?= e(implode(', ', $zoneNames)) ?></li><?php endif ?>
-        <li>Giao trong 30–45 phút</li>
+        <?php if ($deliveryTime !== ''): ?><li><?= e($deliveryTime) ?></li><?php endif ?>
       </ul>
-      <a class="btn btn--dark btn--lg order-band__cta" href="/san-pham">Xem thực đơn</a>
+      <a class="btn btn--dark btn--lg order-band__cta" href="/san-pham"><?= e(theme('home.order_band.cta')) ?></a>
     </div>
   </div>
 </section>
@@ -101,7 +103,7 @@ page_meta([
 <section class="section" aria-labelledby="catTitle">
   <div class="wrap">
     <div class="section__head">
-      <h2 class="h2" id="catTitle">Thực đơn</h2>
+      <h2 class="h2" id="catTitle"><?= e(theme('home.menu.title')) ?></h2>
       <a class="link-arrow" href="/san-pham">Xem cả thực đơn</a>
     </div>
     <ul class="cats">
@@ -122,7 +124,7 @@ page_meta([
 <section class="section section--alt" aria-labelledby="bestTitle">
   <div class="wrap">
     <div class="section__head">
-      <h2 class="h2" id="bestTitle">Món bán chạy nhất</h2>
+      <h2 class="h2" id="bestTitle"><?= e(theme('home.best.title')) ?></h2>
       <a class="link-arrow only-desktop" href="/san-pham?sap-xep=ban-chay">Xem thêm</a>
     </div>
     <div class="p-grid">
@@ -137,9 +139,9 @@ page_meta([
 <section class="pick-band" aria-labelledby="pickTitle">
   <div class="wrap pick-band__inner">
     <div class="pick-band__text">
-      <h2 class="pick-band__title" id="pickTitle">Hôm nay ăn gì?</h2>
-      <p>Phân vân giữa mì cay với mì trộn? Bấm một cái, tiệm chọn giúp một món đang bán, thích thì thêm luôn vào giỏ.</p>
-      <button type="button" class="btn btn--lg pick-band__btn" data-picker>Chọn giúp tôi</button>
+      <h2 class="pick-band__title" id="pickTitle"><?= e(theme('home.picker.title')) ?></h2>
+      <p><?= e(theme('home.picker.text')) ?></p>
+      <button type="button" class="btn btn--lg pick-band__btn" data-picker><?= e(theme('home.picker.button')) ?></button>
     </div>
     <div class="pick-band__photos" aria-hidden="true">
       <?php foreach (array_slice($menu, 0, 3) as $item): ?>
@@ -153,7 +155,7 @@ page_meta([
 <section class="section" aria-labelledby="dealTitle">
   <div class="wrap">
     <div class="section__head">
-      <h2 class="h2" id="dealTitle">Ưu đãi</h2>
+      <h2 class="h2" id="dealTitle"><?= e(theme('home.deals.title')) ?></h2>
       <a class="link-arrow" href="/khuyen-mai">Tất cả ưu đãi</a>
     </div>
     <?php if ($coupons): ?>
@@ -190,10 +192,10 @@ page_meta([
 <?php endif ?>
 
 <section class="shop-band" aria-labelledby="shopTitle">
-  <?= img('/uploads/home/feature/feature2.png', '', ['sizes' => '100vw', 'class' => 'shop-band__bg']) ?>
+  <?php if ($shopPhoto !== ''): ?><?= img($shopPhoto, '', ['sizes' => '100vw', 'class' => 'shop-band__bg']) ?><?php endif ?>
   <div class="wrap shop-band__inner">
-    <h2 class="shop-band__title" id="shopTitle">Tiệm Ăn Vặt Ngon Nhất Thế Giới</h2>
-    <p>Tiệm giao nhanh trong 30–45 phút, chỉ nhận đơn trong bán kính dưới 5 km để món còn nóng khi tới tay. Đồ nóng để trong túi giữ nhiệt, đồ uống tách đá riêng<?= $zones && !array_filter($zones, static function ($z) { return $z->shippingFee > 0; }) ? ', và hiện tiệm miễn phí giao ở cả ' . e(count($zones)) . ' quận' : '' ?>.</p>
+    <h2 class="shop-band__title" id="shopTitle"><?= e(theme('home.shop_band.title')) ?></h2>
+    <p><?= e(rtrim(theme('home.shop_band.text'), '. ')) ?><?= $zones && !array_filter($zones, static function ($z) { return $z->shippingFee > 0; }) ? ', và hiện tiệm miễn phí giao ở cả ' . e(count($zones)) . ' quận' : '' ?>.</p>
     <dl class="shop-band__facts">
       <div><dt>Giờ nhận đơn</dt><dd><?= e($hours) ?><?= $shop['overnight'] ? ' sáng hôm sau' : '' ?>, cả lễ, Tết</dd></div>
       <?php if ($zoneNames): ?><div><dt>Khu vực giao</dt><dd><?= e(implode(', ', $zoneNames)) ?></dd></div><?php endif ?>

@@ -564,3 +564,32 @@ body.adm {
 .pos__discounts { margin: 8px 0 0; }
 .pos__discounts dd { color: #047857; }
 .order-cost { margin-top: 12px; padding-top: 12px; border-top: 1px dashed #e5e7eb; }
+
+/* ----- Giao diện (Quản trị > Giao diện) ----- */
+.sr-only { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0, 0, 0, 0); white-space: nowrap; border: 0; }
+.theme-intro { margin: 0 0 14px; }
+.theme-elsewhere > summary { cursor: pointer; list-style: none; border-bottom: 0; }
+.theme-elsewhere > summary::-webkit-details-marker { display: none; }
+.theme-elsewhere[open] > summary { border-bottom: 1px solid var(--adm-line); }
+.theme-elsewhere__list { margin: 0; padding: 12px 18px; list-style: none; display: grid; gap: 6px; }
+.theme-elsewhere__list i { width: 18px; color: var(--adm-muted); text-align: center; }
+.theme-images { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 420px), 1fr)); }
+.theme-image { display: flex; gap: 14px; align-items: flex-start; padding: 16px 18px; border-bottom: 1px solid var(--adm-line); scroll-margin-top: 80px; }
+.theme-image__preview { flex: none; width: 140px; height: 105px; border-radius: 10px; border: 1px solid var(--adm-line); background: #f8fafb; display: flex; align-items: center; justify-content: center; overflow: hidden; }
+.theme-image__preview img { width: 100%; height: 100%; object-fit: cover; }
+/* Logo, favicon: hiện trọn ảnh trên nền ô vuông xám để thấy phần trong suốt */
+.theme-image__preview--logo { background: repeating-conic-gradient(#eef1f4 0 25%, #fff 0 50%) 0 0 / 16px 16px; }
+.theme-image__preview--logo img { object-fit: contain; padding: 8px; }
+.theme-image__empty { padding: 8px; font-size: 12px; color: var(--adm-muted); text-align: center; }
+.theme-image__body { flex: 1; min-width: 0; }
+.theme-image__body h4 { margin: 0 0 4px; font-size: 14px; display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
+.theme-image__body p { margin: 0 0 6px; font-size: 13px; }
+.theme-image__form { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin-top: 8px; }
+.theme-image__form .input { flex: 1 1 200px; min-width: 0; }
+.theme-image__reset { margin-top: 8px; }
+.theme-default { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+.field[id^="f-"] { scroll-margin-top: 80px; }
+@media (max-width: 640px) {
+  .theme-image { flex-direction: column; }
+  .theme-image__preview { width: 100%; height: 160px; }
+}

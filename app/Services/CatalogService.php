@@ -163,7 +163,7 @@ class CatalogService
             if ($category->productCount === 0) {
                 continue;
             }
-            $image = $category->imageUrl;
+            $image = ($category->imageUrl ?? '') !== '' ? $category->imageUrl : null;   // ảnh chủ tiệm đặt, chưa có thì lấy ảnh món bán chạy
             if ($image === null) {
                 foreach ($byCategory[$category->id] ?? [] as $candidate) {
                     $image ??= $candidate;

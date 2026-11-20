@@ -58,6 +58,7 @@ $menu = [
     'Hệ thống' => [
         ['staff',    'Nhân viên', 'fa-id-badge',          '/admin/nhan-vien', ['owner']],
         ['settings', 'Cấu hình',  'fa-gear',              '/admin/cau-hinh',  ['owner']],
+        ['theme',    'Giao diện', 'fa-palette',           '/admin/giao-dien', ['owner']],
         ['logs',     'Nhật ký',   'fa-clock-rotate-left', '/admin/nhat-ky',   ['owner']],
     ],
 ];

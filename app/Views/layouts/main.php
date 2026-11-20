@@ -16,7 +16,7 @@ $transactional = (bool) preg_match('#^/(gio-hang|thanh-toan|don-hang|dang-nhap|d
 <?php View::partial('partials/head', ['title' => $title ?? null]) ?>
 </head>
 <body class="<?= e($meta['bodyClass'] ?? '') ?><?= $cartCount > 0 && !$transactional ? ' has-cartbar' : '' ?>"
-      data-cart-count="<?= e($cartCount) ?>"<?= $transactional ? ' data-transactional' : '' ?>>
+      data-cart-count="<?= e($cartCount) ?>" data-placeholder="<?= e(theme_img('brand.placeholder')) ?>"<?= $transactional ? ' data-transactional' : '' ?>>
 <a class="skip-link" href="#main">Bỏ qua, đến nội dung chính</a>
 <?php View::partial('partials/header', ['path' => $path, 'cartCount' => $cartCount]) ?>
 <main id="main" tabindex="-1">

@@ -279,3 +279,16 @@ $router->get('/admin/kho/kiem-kho/{id}',               [\App\Controllers\Admin\I
 
 // Địa chỉ trang chủ của bản HTML tĩnh cũ: chuyển hẳn (301) về trang chủ
 $router->get('/index.htm', [\App\Controllers\PageController::class, 'legacyHome']);
+
+// ----- Giao diện -----
+// Chủ tiệm đổi logo, ảnh và chữ của giao diện khách (App\Services\ThemeRegistry). Khối tự khai báo middleware.
+$themeOwner = [new \App\Middleware\AdminMiddleware('owner')];
+$router->get('/admin/giao-dien',             [\App\Controllers\Admin\ThemeController::class, 'index'],     $themeOwner);
+$router->post('/admin/giao-dien/chu',        [\App\Controllers\Admin\ThemeController::class, 'saveTexts'], $themeOwner);
+$router->post('/admin/giao-dien/anh',        [\App\Controllers\Admin\ThemeController::class, 'saveImage'], $themeOwner);
+$router->post('/admin/giao-dien/khoi-phuc',  [\App\Controllers\Admin\ThemeController::class, 'reset'],     $themeOwner);
+// ----- Hết giao diện -----
+
+// ----- SEO -----
+$router->get('/robots.txt',  [\App\Controllers\SeoController::class, 'robots']);
+$router->get('/sitemap.xml', [\App\Controllers\SeoController::class, 'sitemap']);

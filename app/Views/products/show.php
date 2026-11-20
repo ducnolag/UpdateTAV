@@ -38,7 +38,7 @@ if ($category !== null) {
 $crumbs[] = ['name' => $product->name];
 
 $heroSizes = '(min-width: 1024px) 560px, 100vw';
-$image     = $product->imageUrl ?: '/assets/logo.svg';
+$image     = $product->imageUrl ?: theme_img('brand.placeholder');
 $offer     = [
     '@type'         => 'Offer',
     'price'         => (string) $product->price,

@@ -6,16 +6,16 @@
  * @var string|null $title  tiêu đề do controller truyền (dùng khi view không đặt page_meta title)
  */
 $meta     = page_meta();
-$siteName = 'Tiệm Ăn Vặt Ngon Nhất Thế Giới';
+$siteName = shop_info()['name'];
 $path     = (string) parse_url($_SERVER['REQUEST_URI'] ?? '/', PHP_URL_PATH);
 
 // Tiêu đề: "<trang> | <tên tiệm>"; controller cũ truyền dạng "X - Tiệm Ăn Vặt" nên bỏ phần đuôi đó
 $pageTitle = $meta['title'] ?? (string) ($title ?? '');
-$pageTitle = trim((string) preg_replace('/\s+[-|]\s+Tiệm Ăn Vặt.*$/u', '', $pageTitle));
-$fullTitle = ($pageTitle === '' || $pageTitle === $siteName) ? $siteName . ' - Mì cay, mì trộn, ăn vặt giao tận nơi Hà Nội' : $pageTitle . ' | ' . $siteName;
+$pageTitle = trim((string) preg_replace('/\s+[-|]\s+(Tiệm Ăn Vặt|' . preg_quote($siteName, '/') . ').*$/u', '', $pageTitle));
+$tagline   = theme('brand.title_tagline');
+$fullTitle = ($pageTitle === '' || $pageTitle === $siteName) ? $siteName . ($tagline !== '' ? ' - ' . $tagline : '') : $pageTitle . ' | ' . $siteName;
 
-$description = $meta['description']
-    ?? 'Mì cay 8 cấp độ, mì trộn, đồ ăn vặt và đồ uống của Tiệm Ăn Vặt Ngon Nhất Thế Giới. Đặt trên web, giao tận nơi ở Hà Nội.';
+$description = $meta['description'] ?? theme('brand.meta_description');
 
 // Trang riêng tư hoặc trang kết quả tìm kiếm: không cho máy tìm kiếm lập chỉ mục
 $private = ['/gio-hang', '/thanh-toan', '/tai-khoan', '/don-hang', '/dang-nhap', '/dang-ky', '/quen-mat-khau'];
@@ -26,10 +26,7 @@ foreach ($private as $prefix) {
     }
 }
 $canonical = $meta['canonical'] ?? app_url($path);
-$ogImage   = $meta['image'] ?? '/uploads/banners/slide/slider_1-1200.webp';
-if (strncmp($ogImage, 'http', 4) !== 0) {
-    $ogImage = app_url($ogImage);
-}
+$ogImage   = absolute_url($meta['image'] ?? theme_img('brand.share_image', 1200));
 ?>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
@@ -50,7 +47,7 @@ if (strncmp($ogImage, 'http', 4) !== 0) {
 <meta property="og:url" content="<?= e($canonical) ?>">
 <meta property="og:image" content="<?= e($ogImage) ?>">
 <meta name="twitter:card" content="summary_large_image">
-<link rel="icon" href="/assets/logo.svg" type="image/svg+xml">
+<link rel="icon" href="<?= e(theme_img('brand.favicon')) ?>" type="<?= e(theme_img_type('brand.favicon')) ?>">
 <!-- CSS trước, tải trước ảnh LCP và phông sau: máy chủ trả lần lượt nên CSS không phải xếp hàng sau ảnh -->
 <link rel="stylesheet" href="<?= e(asset('/css/base.css')) ?>">
 <?php foreach ($meta['css'] as $css): ?>

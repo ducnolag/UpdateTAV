@@ -1,0 +1,90 @@
+<?php
+namespace App\Controllers\Admin;
+
+use App\Core\ValidationException;
+use App\Services\ImageStorage;
+use App\Services\ThemeRegistry;
+use App\Services\ThemeService;
+
+/**
+ * Trang Giao diện (chỉ chủ tiệm): đổi logo, ảnh và chữ của các khối trên website mà không cần sửa mã.
+ * Mỗi thẻ (?nhom=...) là một nhóm trong ThemeRegistry.
+ */
+class ThemeController extends AdminController
+{
+    private const BASE = '/admin/giao-dien';
+
+    private ThemeService $theme;
+
+    public function __construct()
+    {
+        $this->theme = new ThemeService();
+    }
+
+    public function index(): void
+    {
+        $groups = ThemeRegistry::groups();
+        $group  = $this->query('nhom');
+        if (!isset($groups[$group])) {
+            $group = (string) array_key_first($groups);
+        }
+        $this->admin('admin/theme/index', [
+            'title'       => 'Giao diện',
+            'active'      => 'theme',
+            'groups'      => $groups,
+            'group'       => $group,
+            'rows'        => $this->theme->fieldsOf($group),
+            'imageDriver' => (new ImageStorage())->driver(),
+        ]);
+    }
+
+    /** Lưu các ô chữ của một thẻ. */
+    public function saveTexts(): void
+    {
+        $group = $this->input('nhom');
+        $back  = $this->tab($group);
+        try {
+            $count = $this->theme->saveTexts($group, $_POST);
+        } catch (ValidationException $e) {
+            $this->fail($back . '#chu', $e->getMessage(), $this->oldInput());
+        }
+        $this->done($back . '#chu', $count > 0 ? 'Đã lưu ' . $count . ' mục chữ. Website đã cập nhật.' : 'Không có thay đổi nào.');
+    }
+
+    /** Tải ảnh mới cho một trường ảnh. */
+    public function saveImage(): void
+    {
+        $key  = $this->input('key');
+        $back = $this->tab((string) ThemeRegistry::groupOf($key)) . '#' . $this->anchor($key);
+        try {
+            $this->theme->saveImage($key, $_FILES['image'] ?? null);
+        } catch (ValidationException $e) {
+            $this->fail($back, $e->getMessage());
+        }
+        $this->done($back, 'Đã thay ảnh. Website đã cập nhật.');
+    }
+
+    /** Khôi phục một trường (ảnh hoặc chữ) về mặc định. */
+    public function reset(): void
+    {
+        $key  = $this->input('key');
+        $back = $this->tab((string) ThemeRegistry::groupOf($key)) . '#' . $this->anchor($key);
+        try {
+            $changed = $this->theme->reset($key);
+        } catch (ValidationException $e) {
+            $this->fail($back, $e->getMessage());
+        }
+        $this->done($back, $changed ? 'Đã khôi phục mặc định.' : 'Mục này đang dùng mặc định.');
+    }
+
+    private function tab(string $group): string
+    {
+        return ThemeRegistry::group($group) === null ? self::BASE : self::BASE . '?nhom=' . rawurlencode($group);
+    }
+
+    /** id của khối trên trang để quay về đúng chỗ. */
+    private function anchor(string $key): string
+    {
+        return ThemeRegistry::has($key) ? 'f-' . str_replace('.', '-', $key) : 'chu';
+    }
+}

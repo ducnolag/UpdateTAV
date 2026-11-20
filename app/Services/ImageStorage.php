@@ -22,10 +22,15 @@ class ImageStorage
         'image/jpeg' => 'jpg',
         'image/png'  => 'png',
         'image/webp' => 'webp',
+        // Chỉ nhận khi nơi gọi cho phép rõ ($rules['types'], ví dụ biểu tượng tab trình duyệt của Giao diện)
+        'image/vnd.microsoft.icon' => 'ico',
     ];
 
+    /** Loại mặc định khi nơi gọi không truyền $rules['types']. */
+    private const DEFAULT_TYPES = ['image/jpeg', 'image/png', 'image/webp'];
+
     /** Thư mục con cho phép (cũng là tên folder trên Cloudinary). */
-    private const FOLDERS = ['products', 'categories', 'payment', 'banners', 'posts'];
+    private const FOLDERS = ['products', 'categories', 'payment', 'banners', 'posts', 'theme'];
 
     private const LOCAL_PREFIX = '/uploads/';
     private const CLOUD_FOLDER = 'tiem-an-vat';
@@ -46,21 +51,26 @@ class ImageStorage
      * Kiểm tra rồi lưu một file trong $_FILES.
      *
      * @param array  $file   phần tử của $_FILES (name, tmp_name, error, size)
-     * @param string $folder 'products', 'categories', 'payment' (ảnh mã QR nhận tiền), 'banners' (ảnh trình chiếu, popup) hoặc 'posts' (ảnh bài viết)
+     * @param string $folder 'products', 'categories', 'payment' (ảnh mã QR nhận tiền), 'banners' (ảnh trình chiếu, popup),
+     *                       'posts' (ảnh bài viết) hoặc 'theme' (ảnh giao diện: logo, ảnh các khối trang chủ...)
+     * @param array  $rules  luật thêm, không bắt buộc:
+     *                       types (MIME được nhận, mặc định JPG/PNG/WebP; thêm 'image/vnd.microsoft.icon' để nhận ICO), typeError (câu báo sai loại),
+     *                       min_width, max_width, min_height, max_height (px), square (phải là ảnh vuông),
+     *                       variants (false: không sinh bản WebP thu nhỏ)
      * @return array{url: string, public_id: ?string} url để ghi vào *.image_url; public_id chỉ có với Cloudinary
      * @throws ValidationException file không hợp lệ hoặc không lưu được
      */
-    public function store(array $file, string $folder): array
+    public function store(array $file, string $folder, array $rules = []): array
     {
         if (!in_array($folder, self::FOLDERS, true)) {
             throw new \InvalidArgumentException("Thư mục ảnh không hợp lệ: $folder");
         }
-        $extension = $this->validate($file);
+        $extension = $this->validate($file, $rules);
         $tmpPath   = (string) $file['tmp_name'];
 
         return $this->driver() === 'cloudinary'
             ? $this->storeOnCloudinary($tmpPath, $folder)
-            : $this->storeLocally($tmpPath, $folder, $extension);
+            : $this->storeLocally($tmpPath, $folder, $extension, ($rules['variants'] ?? true) && $extension !== 'ico');
     }
 
     /**
@@ -111,7 +121,7 @@ class ImageStorage
     // ------------------------------------------------------------------
 
     /** @return string đuôi file ứng với loại ảnh thật */
-    private function validate(array $file): string
+    private function validate(array $file, array $rules = []): string
     {
         $error = $file['error'] ?? UPLOAD_ERR_NO_FILE;
         if (is_array($error) || !isset($file['tmp_name']) || !is_string($file['tmp_name'])) {
@@ -143,23 +153,52 @@ class ImageStorage
             throw new ValidationException($tooLarge);
         }
 
-        $mime = (string) (new \finfo(FILEINFO_MIME_TYPE))->file($tmpPath);
-        if (!isset(self::TYPES[$mime])) {
-            throw new ValidationException('Chỉ nhận ảnh JPG, PNG hoặc WebP.');
+        $mime    = $this->normalizeMime((string) (new \finfo(FILEINFO_MIME_TYPE))->file($tmpPath));
+        $allowed = $rules['types'] ?? self::DEFAULT_TYPES;
+        if (!isset(self::TYPES[$mime]) || !in_array($mime, $allowed, true)) {
+            throw new ValidationException($rules['typeError'] ?? 'Chỉ nhận ảnh JPG, PNG hoặc WebP.');
         }
         // Đọc được kích thước mới là ảnh thật (loại file chỉ có vài byte đầu giống ảnh)
         $info = @getimagesize($tmpPath);
-        if ($info === false || $info[0] < 1 || $info[1] < 1 || ($info['mime'] ?? '') !== $mime) {
+        if ($info === false || $info[0] < 1 || $info[1] < 1 || $this->normalizeMime((string) ($info['mime'] ?? '')) !== $mime) {
             throw new ValidationException('File không phải là ảnh hợp lệ.');
         }
+        $this->checkDimensions((int) $info[0], (int) $info[1], $rules);
         return self::TYPES[$mime];
+    }
+
+    /** Hai tên MIME của file ICO được coi là một. */
+    private function normalizeMime(string $mime): string
+    {
+        return $mime === 'image/x-icon' ? 'image/vnd.microsoft.icon' : $mime;
+    }
+
+    /** Kích thước ảnh theo $rules (min_width, max_width, min_height, max_height, square). */
+    private function checkDimensions(int $width, int $height, array $rules): void
+    {
+        $size = $width . '×' . $height . ' px';
+        if (!empty($rules['square']) && $width !== $height) {
+            throw new ValidationException("Ảnh phải là ảnh vuông (ảnh vừa chọn là $size).");
+        }
+        if (isset($rules['min_width']) && $width < (int) $rules['min_width']) {
+            throw new ValidationException('Ảnh quá nhỏ: cần rộng ít nhất ' . (int) $rules['min_width'] . " px (ảnh vừa chọn là $size).");
+        }
+        if (isset($rules['min_height']) && $height < (int) $rules['min_height']) {
+            throw new ValidationException('Ảnh quá nhỏ: cần cao ít nhất ' . (int) $rules['min_height'] . " px (ảnh vừa chọn là $size).");
+        }
+        if (isset($rules['max_width']) && $width > (int) $rules['max_width']) {
+            throw new ValidationException('Ảnh quá lớn: rộng tối đa ' . (int) $rules['max_width'] . " px (ảnh vừa chọn là $size).");
+        }
+        if (isset($rules['max_height']) && $height > (int) $rules['max_height']) {
+            throw new ValidationException('Ảnh quá lớn: cao tối đa ' . (int) $rules['max_height'] . " px (ảnh vừa chọn là $size).");
+        }
     }
 
     // ------------------------------------------------------------------
     // Lưu trên máy chủ
     // ------------------------------------------------------------------
 
-    private function storeLocally(string $tmpPath, string $folder, string $extension): array
+    private function storeLocally(string $tmpPath, string $folder, string $extension, bool $variants = true): array
     {
         $dir = $this->uploadRoot() . '/' . $folder;
         if (!is_dir($dir) && !@mkdir($dir, 0755, true) && !is_dir($dir)) {
@@ -171,11 +210,14 @@ class ImageStorage
             error_log("Không lưu được ảnh vào: $dir/$name");
             throw new ValidationException('Máy chủ không lưu được ảnh. Vui lòng thử lại sau.');
         }
-        // Bản WebP thu nhỏ cho srcset; lỗi ở bước này không làm hỏng việc lưu ảnh (trang dùng ảnh gốc)
-        try {
-            (new ImageVariants($this->uploadRoot()))->generate($dir . '/' . $name);
-        } catch (\Throwable $e) {
-            error_log('Không tạo được bản WebP thu nhỏ: ' . $e->getMessage());
+        // Bản WebP thu nhỏ cho srcset; lỗi ở bước này không làm hỏng việc lưu ảnh (trang dùng ảnh gốc).
+        // Logo, biểu tượng tab (ICO) không cần: trang hiện thẳng ảnh gốc.
+        if ($variants) {
+            try {
+                (new ImageVariants($this->uploadRoot()))->generate($dir . '/' . $name);
+            } catch (\Throwable $e) {
+                error_log('Không tạo được bản WebP thu nhỏ: ' . $e->getMessage());
+            }
         }
         return ['url' => self::LOCAL_PREFIX . $folder . '/' . $name, 'public_id' => null];
     }
@@ -183,7 +225,7 @@ class ImageStorage
     private function deleteLocalFile(string $url): void
     {
         // Chỉ nhận đúng dạng do storeLocally() sinh ra, nên không thể trỏ ra ngoài thư mục uploads
-        if (!preg_match('#^/uploads/(' . implode('|', self::FOLDERS) . ')/([a-f0-9]{32}\.(?:jpg|png|webp))$#', $url, $m)) {
+        if (!preg_match('#^/uploads/(' . implode('|', self::FOLDERS) . ')/([a-f0-9]{32}\.(?:jpg|png|webp|ico))$#', $url, $m)) {
             return;
         }
         $path = $this->uploadRoot() . '/' . $m[1] . '/' . $m[2];

@@ -81,6 +81,10 @@ class ActivityLog
         'recipe.update'        => 'Sửa định mức món',
         'purchase.create'      => 'Tạo phiếu nhập kho',
         'stockcount.create'    => 'Tạo phiếu kiểm kho',
+        // Giao diện (ThemeService)
+        'theme.update'         => 'Sửa chữ giao diện',
+        'theme.image'          => 'Đổi ảnh giao diện',
+        'theme.reset'          => 'Khôi phục giao diện mặc định',
     ];
 
     /**

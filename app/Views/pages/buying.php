@@ -54,7 +54,7 @@ View::partial('pages/_doc_open', [
       </li>
     <?php endforeach ?>
   </ul>
-  <?= img('/uploads/pages/ptmh/mi_tron.jpg', 'Đĩa mì trộn thập cẩm của tiệm với tôm, xúc xích, trứng cút và rau củ', ['sizes' => '(min-width: 1024px) 360px, 100vw', 'class' => 'store-photo']) ?>
+  <?= img(theme_img('buying.photo'), theme('buying.photo_alt'), ['sizes' => '(min-width: 1024px) 360px, 100vw', 'class' => 'store-photo']) ?>
 </div>
 
 <h2>Mẹo đặt món</h2>

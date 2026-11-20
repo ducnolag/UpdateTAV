@@ -14,16 +14,16 @@ page_meta([
     'title'       => 'Khuyến mãi',
     'description' => 'Mã giảm giá và chương trình khuyến mãi đang chạy của Tiệm Ăn Vặt Ngon Nhất Thế Giới. Nhập mã ở bước thanh toán.',
     'css'         => ['/css/content.css'],
-    'image'       => '/uploads/promotions/banner/Design2-1200.webp',
+    'image'       => theme_img('promotions.hero.photo', 1200),
 ]);
 ?>
 <section class="page-head promo-head">
   <div class="wrap promo-head__grid">
     <div>
       <?php View::partial('partials/breadcrumb', ['items' => [['name' => 'Khuyến mãi']]]) ?>
-      <h1 class="h1">Khuyến mãi đang chạy</h1>
+      <h1 class="h1"><?= e(theme('promotions.hero.title')) ?></h1>
     </div>
-    <?= img('/uploads/promotions/banner/Design2.png', 'Săn deal hời, ăn thả ga', ['sizes' => '(min-width: 1024px) 520px, 100vw', 'priority' => true, 'class' => 'promo-head__img']) ?>
+    <?= img(theme_img('promotions.hero.photo'), theme('promotions.hero.photo_alt'), ['sizes' => '(min-width: 1024px) 520px, 100vw', 'priority' => true, 'class' => 'promo-head__img']) ?>
   </div>
 </section>
 

@@ -22,8 +22,8 @@ $footCategories = (new App\Services\CatalogService())->categories();
   <div class="wrap">
     <div class="footer-grid">
       <div class="footer-brand">
-        <img src="/assets/logo.svg" alt="Tiệm Ăn Vặt Ngon Nhất Thế Giới" width="150" height="52" loading="lazy">
-        <p>Mì cay 8 cấp độ, mì trộn, đồ ăn vặt và đồ uống. Đặt trên web, tiệm giao tận nơi hoặc bạn ghé tiệm lấy.</p>
+        <img src="<?= e(theme_img('brand.logo')) ?>" alt="<?= e(shop_info()['name']) ?>" <?= theme_img_attrs('brand.logo', 150, 52) ?> loading="lazy">
+        <?php if (theme('footer.blurb') !== ''): ?><p><?= e(theme('footer.blurb')) ?></p><?php endif ?>
         <div class="socials">
           <?php foreach ($footSocial as [$footKey, $footLabel, $footIcon]): ?>
             <?php $footUrl = $footGet($footKey); ?>
@@ -87,7 +87,7 @@ $footCategories = (new App\Services\CatalogService())->categories();
     </div>
 
     <div class="footer-legal">
-      <span>© <?= e(date('Y')) ?> Tiệm Ăn Vặt Ngon Nhất Thế Giới</span>
+      <span>© <?= e(date('Y')) ?> <?= e(shop_info()['name']) ?></span>
       <span><a href="/chinh-sach/bao-mat">Bảo mật thông tin</a> · <a href="/chinh-sach/doi-tra">Đổi trả</a></span>
     </div>
   </div>

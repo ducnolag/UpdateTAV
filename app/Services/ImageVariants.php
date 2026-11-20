@@ -22,6 +22,7 @@ class ImageVariants
         'home'       => [320, 480, 800, 1200],
         'pages'      => [320, 480, 800],
         'promotions' => [480, 800, 1200],
+        'theme'      => [320, 480, 800, 1200, 1600],   // ảnh Giao diện (ThemeRegistry): cỡ đủ cho ảnh nền rộng và ảnh chia sẻ 1200 px
     ];
 
     /** Tên file là bản thu nhỏ (không lấy làm ảnh gốc). */

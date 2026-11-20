@@ -9,6 +9,8 @@
   const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
   const money = (n) => Number(n).toLocaleString('vi-VN') + '₫';
   const SPRITE = (document.querySelector('use[href*="icons.svg"]') || { getAttribute: () => '/assets/icons.svg#x' }).getAttribute('href').split('#')[0];
+  // Ảnh thay thế khi món chưa có ảnh (Quản trị > Giao diện), layouts/main.php đặt vào body
+  const PLACEHOLDER = document.body.dataset.placeholder || '/assets/logo.svg';
 
   function el(tag, attrs = {}, ...children) {
     const node = document.createElement(tag);
@@ -273,7 +275,7 @@
   function renderSheet(product) {
     sheetProduct = product;
     const hero = el('div', { class: 'qa__hero' },
-      el('img', { src: product.image || '/assets/logo.svg', srcset: product.srcset || null, sizes: '96px', alt: '', width: 96, height: 96 }),
+      el('img', { src: product.image || PLACEHOLDER, srcset: product.srcset || null, sizes: '96px', alt: '', width: 96, height: 96 }),
       el('div', {},
         el('p', { class: 'qa__name', id: 'quickAddName', text: product.name }),
         el('p', {}, el('span', { class: 'price', text: money(product.price) }), product.priceOld ? el('s', { class: 'price-old', text: ' ' + money(product.priceOld) }) : null),
@@ -540,7 +542,7 @@
     }
     pickerResult = data.product;
     stage.replaceChildren(
-      el('img', { class: 'picker__img', src: data.product.image || '/assets/logo.svg', alt: '', width: 180, height: 180 }),
+      el('img', { class: 'picker__img', src: data.product.image || PLACEHOLDER, alt: '', width: 180, height: 180 }),
       el('a', { class: 'picker__name', href: data.product.url, text: data.product.name }),
       el('p', { class: 'price', text: money(data.product.price) + (data.product.category ? ' · ' + data.product.category : '') }));
     addButton.hidden = false;
@@ -611,7 +613,7 @@
       const list = el('div', { class: 'chat__products' });
       data.products.slice(0, 6).forEach((p) => {
         list.append(el('div', { class: 'chat-prod' },
-          el('img', { src: p.image || '/assets/logo.svg', alt: '', width: 56, height: 56, loading: 'lazy' }),
+          el('img', { src: p.image || PLACEHOLDER, alt: '', width: 56, height: 56, loading: 'lazy' }),
           el('div', {}, el('a', { href: p.url, text: p.name }), el('span', { class: 'price', text: money(p.price) })),
           p.id ? el('button', { type: 'button', class: 'add-btn', 'data-quick-add': p.id, 'aria-label': 'Thêm ' + p.name + ' vào giỏ' }, icon('plus')) : null));
       });
