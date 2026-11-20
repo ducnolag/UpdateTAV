@@ -47,8 +47,11 @@ REFERENCES = [
         ('google', 'Google, Using OAuth 2.0 to Access Google APIs, https://developers.google.com/identity/protocols/oauth2, '
                    'truy cập tháng 11/2026.'),
         ('rfc6749', 'Dick Hardt (biên tập), The OAuth 2.0 Authorization Framework (RFC 6749), Internet Engineering Task Force, 2012.'),
+        ('unslop', 'heydamir, unslop, GitHub, 2026.'),
+        ('taste', 'Leonxlnx, taste-skill, GitHub, 2026.'),
         ('mariadb', 'MariaDB Foundation, MariaDB Server Documentation, https://mariadb.com/kb/en/documentation/, truy cập tháng 11/2026.'),
         ('owasp', 'OWASP Foundation, OWASP Top 10:2021, https://owasp.org/Top10/, 2021.'),
+        ('impeccable', 'pbakaus, impeccable, GitHub, 2026.'),
         ('php', 'The PHP Group, PHP Manual, https://www.php.net/manual/, truy cập tháng 11/2026.'),
         ('plantuml', 'PlantUML, PlantUML Language Reference Guide, https://plantuml.com, truy cập tháng 11/2026.'),
     ]),
@@ -665,6 +668,9 @@ def chapter2_analysis():
          'hồ sơ, đơn hàng, điểm và ưu đãi, sổ địa chỉ'],
         ['Giao diện quản trị', 'Nhân viên, chủ cửa hàng', 'Bố cục thanh bên trái và vùng nội dung; ưu tiên bảng dữ liệu và thao tác nhanh'],
     ], widths=[3.8, 4, 8.2])
+    r.p('Giao diện phía khách hiện đang được thiết kế lại theo góp ý của chủ tiệm, nên báo cáo chưa đưa ảnh chụp các trang '
+        'này vào (xem mục 3.2). Khi thiết kế lại, nhóm em dùng ba bộ hướng dẫn thiết kế giao diện công khai trên GitHub làm '
+        f'tài liệu tham khảo {cite("unslop", "taste", "impeccable")}.')
     r.h3('2.6.2. Bản đồ giao diện')
     r.p('Địa chỉ trang được đặt bằng tiếng Việt không dấu và đọc lên là hiểu. Bản tĩnh cũ dùng đường dẫn theo tên tệp, '
         'ví dụ `/page/category/detail/detail.htm?id=1`, nay trở thành `/san-pham/mi-cay-hai-san`. Những địa chỉ `/page/...` '
@@ -1166,7 +1172,6 @@ def chapter3_build(schema):
     r.p('Việc đầu tiên nhóm em làm là chuyển giao diện tĩnh sang các tệp giao diện PHP. Ở bản cũ, phần đầu trang, chân '
         'trang và khung chat được tải bằng JavaScript sau khi trang hiện ra, nên có lúc trang bị nháy. Bây giờ các phần này '
         'là thành phần dùng chung và được ghép ở máy chủ. Trạng thái đăng nhập trên đầu trang cũng do máy chủ quyết định.')
-    r.figure(img('trang-chu.png'), 'Trang chủ, mục "Sản phẩm bán chạy" lấy từ cơ sở dữ liệu', width_cm=11)
     r.p(f'CSDL được tạo từ tệp `database/schema.sql`, gồm {len(schema)} bảng và '
         f'{sum(1 for t in schema.values() for c in t if c["fk"])} khoá ngoại. Dữ liệu cũ được nạp lại bằng ba tệp lệnh: '
         '`database/seed.php` chuyển 5 danh mục và 99 món cùng các lựa chọn như độ cay từ tệp JSON của bản tĩnh; '
@@ -1256,10 +1261,6 @@ def chapter3_build(schema):
         'giao diện có hai bảng trượt. Đăng ký xong là đăng nhập luôn, không phải chờ thư xác thực. Bản đầu của mô-đun có '
         'thêm cách đăng nhập bằng mã gửi qua email; sau đó nhóm em bỏ cách này để luồng đăng nhập gọn hơn, và chỉ dùng mã '
         'email cho việc quên mật khẩu.')
-    r.figure(img('dang-nhap.png'), 'Trang đăng nhập', width_cm=13)
-    r.figure(img('dang-ky.png'), 'Trang đăng ký', width_cm=13)
-    r.figure(img('quen-mat-khau.png'), 'Trang quên mật khẩu: nhập email để nhận mã', width_cm=13)
-    r.figure(img('dat-lai-mat-khau.png'), 'Trang nhập mã xác nhận và mật khẩu mới', width_cm=13)
     r.p('Gửi thư qua SMTP mất vài giây. Nếu gửi xong mới trả trang thì khách phải ngồi chờ, và trong lúc đó phiên làm việc '
         'bị khoá nên khách mở thêm trang khác cũng bị treo. Vì vậy hàm `defer()` đóng phiên, đẩy phản hồi về trình duyệt '
         'trước, rồi mới kết nối tới máy chủ thư.')
@@ -1292,8 +1293,6 @@ def chapter3_build(schema):
         'do người dùng gõ vào bị vô hiệu hoá. Trang chi tiết (`/san-pham/{ten-mon}`) hiện ảnh, giá, mô tả, các nhóm lựa '
         'chọn đọc từ CSDL theo số chọn tối thiểu và tối đa, món cùng danh mục và đánh giá của khách. Món tạm hết vẫn hiện '
         'nhưng không có nút thêm vào giỏ; món đã ẩn hoặc thuộc danh mục đã tắt thì trả về trang 404.')
-    r.figure(img('san-pham.png'), 'Trang danh sách sản phẩm', width_cm=12)
-    r.figure(img('chi-tiet-san-pham.png'), 'Trang chi tiết sản phẩm với nhóm lựa chọn "Độ cay"', width_cm=12)
     r.p('Mệnh đề ORDER BY không truyền được bằng tham số của câu lệnh chuẩn bị sẵn. Vì thế giá trị sắp xếp trên địa chỉ '
         'trang chỉ được dùng để tra trong một bảng cố định trong mã; giá trị lạ đều quay về kiểu mặc định.')
     r.code(snippet('app/Repositories/ProductRepository.php', 'search'), 'Mã nguồn truy vấn danh sách sản phẩm có lọc, tìm kiếm, sắp xếp và phân trang')
@@ -1305,7 +1304,6 @@ def chapter3_build(schema):
         'quản trị ẩn hay hiện lại một đánh giá, hệ thống tính lại hai cột này từ các đánh giá đang hiển thị, trong cùng giao '
         'dịch với thao tác đó. Nhờ vậy điểm của món không bị lệch dần theo thời gian.')
     r.code(snippet('app/Repositories/ReviewRepository.php', 'recomputeProductRating'), 'Mã nguồn tính lại điểm đánh giá của món')
-    r.figure(img('danh-gia.png'), 'Khu vực đánh giá ở trang chi tiết món', width_cm=12)
 
     # ---------------- mô-đun giỏ hàng
     r.h3('3.2.7. Mô-đun giỏ hàng')
@@ -1322,7 +1320,6 @@ def chapter3_build(schema):
     r.p('Giỏ hàng không lưu giá. Mỗi lần hiển thị, giá từng dòng được tính lại từ CSDL bằng giá món cộng phụ thu của các '
         'lựa chọn. Không có trường nào trong yêu cầu gửi lên mang giá, nên khách không có cách nào sửa giá. Số món trên '
         'biểu tượng giỏ hàng được nhớ trong phiên để các trang khác không phải truy vấn giỏ.')
-    r.figure(img('gio-hang.png'), 'Trang giỏ hàng', width_cm=12)
     r.code(snippet('app/Services/CartService.php', 'mergeGuestCartIntoUser'), 'Mã nguồn gộp giỏ hàng của khách vào tài khoản khi đăng nhập')
 
     # ---------------- đặt hàng – thanh toán
@@ -1343,7 +1340,6 @@ def chapter3_build(schema):
         'kiểu bắt đầu ≤ giờ ≤ kết thúc được. Hàm kiểm tra khung giờ xử lý riêng trường hợp giờ kết thúc nhỏ hơn giờ bắt đầu: '
         'khi đó thời điểm hợp lệ nếu nó từ giờ bắt đầu trở đi hoặc trước giờ kết thúc. Cả hai mốc đều tính là trong khung.')
     r.code(snippet('app/Services/PricingService.php', 'inDailyWindow'), 'Mã nguồn kiểm tra khung giờ khuyến mãi, kể cả khung giờ qua nửa đêm')
-    r.figure(img('thanh-toan.png'), 'Trang thanh toán', width_cm=12)
     r.p('Về thanh toán, khách chọn một trong ba cách: thanh toán khi nhận hàng (COD), "Chuyển khoản ngân hàng (VietQR)" và '
         '"Quét mã QR của tiệm (MoMo)". Hai cách chuyển khoản dùng mã khác nhau trong CSDL (`bank_qr` và `momo_qr`) và chỉ '
         'hiện ra khi chủ tiệm đã cấu hình đủ: VietQR cần mã ngân hàng, số tài khoản và tên chủ tài khoản; MoMo cần ảnh mã '
@@ -1361,7 +1357,6 @@ def chapter3_build(schema):
         'của khách tự cập nhật. Khách không bấm báo trong 15 phút thì đơn bị huỷ và lượt dùng mã được trả lại. Việc huỷ '
         'này không cần tác vụ định kỳ: hệ thống kiểm tra mỗi khi đơn được mở, ngoài ra có lệnh `php bin/expire-payments.php` '
         'để dọn những đơn không ai mở lại.')
-    r.figure(img('cho-thanh-toan.png'), 'Trang chờ thanh toán chuyển khoản', width_cm=12)
     r.code(snippet('app/Services/PaymentService.php', 'confirmManually'), 'Mã nguồn nhân viên xác nhận đã nhận tiền')
 
     # ---------------- thành viên
@@ -1375,13 +1370,11 @@ def chapter3_build(schema):
         'đổi cùng lúc cũng không làm điểm âm. Mã trong ví chỉ dùng được bởi chính chủ, và khi đặt hàng thành công thì mã được '
         'đánh dấu đã dùng cho đơn đó.')
     r.code(snippet('app/Repositories/LoyaltyRepository.php', 'deductPoints'), 'Mã nguồn trừ điểm có điều kiện số dư')
-    r.figure(img('tai-khoan-diem.png'), 'Trang điểm và ưu đãi của thành viên', width_cm=12)
     r.p('Sổ địa chỉ (`/tai-khoan/dia-chi`) lưu tối đa 10 địa chỉ, mỗi địa chỉ gắn với một khu vực tiệm đang giao. Địa chỉ '
         'mặc định được chọn sẵn ở trang thanh toán, nên khách quen đặt lại chỉ cần vài lần bấm. Mọi thao tác sửa, xoá, đặt '
         'mặc định đều tìm địa chỉ theo cặp (mã địa chỉ, mã khách), nên đổi số trên đường dẫn để sửa địa chỉ của người khác '
         'sẽ chỉ nhận được thông báo không tìm thấy. Các thao tác ghi khoá dòng người dùng trước, để hai lần bấm cùng lúc '
         'không vượt quá 10 địa chỉ hay làm mất địa chỉ mặc định.')
-    r.figure(img('tai-khoan-dia-chi.png'), 'Trang sổ địa chỉ', width_cm=12)
 
     # ---------------- quản trị
     r.h3('3.2.10. Phân hệ quản trị và vận hành cửa hàng')
@@ -1454,8 +1447,10 @@ def chapter3_build(schema):
     r.p('Từ giá vốn bình quân và định mức, hệ thống ước tính giá vốn của từng đơn (hiện ở trang chi tiết đơn) và giá vốn, '
         'lãi gộp của các đơn hoàn tất trong khoảng ngày (hiện ở trang Thống kê), kèm tỷ lệ doanh thu đã có định mức. Đây chỉ '
         'là số ước tính, vì hệ thống dùng định mức và giá vốn ở thời điểm xem chứ không lưu lại giá vốn của từng lần bán.')
-    r.figure(img('admin-kho.png'), 'Màn hình tồn kho nguyên liệu', width_cm=14)
-    r.figure(img('admin-nhap-hang.png'), 'Phiếu nhập hàng', width_cm=14)
+    r.p('Hai hình dưới được chụp trên CSDL thử nghiệm khi chủ tiệm chưa nhập nguyên liệu nào, nên màn hình đang ở trạng '
+        'thái trống. Ở trạng thái này hệ thống không cho lập phiếu nhập mà chỉ dẫn tới chỗ khai nhà cung cấp và nguyên liệu.')
+    r.figure(img('admin-kho.png'), 'Màn hình tồn kho khi tiệm chưa khai nguyên liệu', width_cm=14)
+    r.figure(img('admin-nhap-hang.png'), 'Màn hình tạo phiếu nhập: hệ thống nhắc khai nhà cung cấp và nguyên liệu trước', width_cm=14)
 
     # ---------------- nội dung
     r.h3('3.2.12. Mô-đun nội dung')
@@ -1481,8 +1476,6 @@ def chapter3_build(schema):
         'khách, nhưng đó không phải lời của khách thật và ảnh đại diện được lấy từ dịch vụ ảnh mẫu (pravatar.cc). Mục này '
         'đã được bỏ. Các mã giảm giá trước đây viết cứng trong HTML của trang Khuyến mãi và trong câu trả lời của khung '
         'chat, nên mỗi lần đổi mã lại phải sửa mã nguồn; giờ cả hai nơi đều đọc từ CSDL.')
-    r.figure(img('tin-tuc.png'), 'Trang tin tức', width_cm=12)
-    r.figure(img('khuyen-mai.png'), 'Trang khuyến mãi đọc từ cơ sở dữ liệu', width_cm=12)
 
     # ---------------- trợ lý
     r.h3('3.2.13. Trợ lý trả lời tự động và các API')
@@ -1495,7 +1488,6 @@ def chapter3_build(schema):
         'nói thẳng là chưa có câu trả lời và mời khách gọi cho tiệm. Trợ lý không bao giờ tự đặt ra thông tin.')
     r.p('Mỗi phiên được hỏi tối đa 20 câu mỗi phút. Ngoài ra có `/api/goi-y-mon` chọn ngẫu nhiên một món đang bán cho nút '
         '"Hôm nay ăn gì?" và `/api/thuc-don` trả về thực đơn rút gọn, cho phép trình duyệt giữ lại 60 giây.')
-    r.figure(img('tro-ly.png'), 'Khung trợ lý trả lời tự động', width_cm=8)
     r.p('API `/api/don-hang-gan-day` cấp dữ liệu cho thông báo nhỏ "vừa có khách đặt món..." ở góc màn hình. API chỉ lấy '
         'tối đa 5 đơn thật đã được xác nhận trong 24 giờ qua và không trả về dữ '
         'liệu cá nhân nào: thay cho tên khách là "Khách ở <khu vực giao>" hoặc "Khách tại quầy", đơn sàn không được đưa '
@@ -1511,7 +1503,7 @@ def chapter3_build(schema):
         'giải nén mà không ghi đè ảnh đã có. Khi triển khai, lệnh `php bin/media-cloudinary.php` chạy thử trước (chỉ in ra '
         'những ảnh sẽ được tải lên), thêm tuỳ chọn `--apply` thì mới tải lên Cloudinary và ghi địa chỉ mới vào CSDL.')
 
-    r.todo('ảnh chụp giao diện cuối cùng của các trang phía khách và số liệu tốc độ tải trang (cập nhật sau khi hoàn thiện giao diện)')
+    r.todo('giao diện cuối cùng và số liệu tốc độ — cập nhật sau khi hoàn thiện giao diện (giao diện phía khách đang được thiết kế lại theo yêu cầu của chủ tiệm; khi xong cần thêm ảnh chụp: trang chủ, đăng nhập, đăng ký, quên mật khẩu, danh sách và chi tiết sản phẩm, khu vực đánh giá, giỏ hàng, thanh toán, chờ thanh toán, điểm và ưu đãi, sổ địa chỉ, tin tức, khuyến mãi, khung trợ lý)')
 
 
 def chapter3_test_and_review():
