@@ -1,8 +1,8 @@
 <?php
 /**
- * Dữ liệu popup quảng cáo (bảng banners, loại 'popup'), đọc bởi /src/js/popup/popup.js.
- * Không hiện ở các trang đang mua hàng/tài khoản để không cản khách đặt đơn. Popup chỉ hiện tối đa
- * một lần mỗi ngày trên một trình duyệt (popup.js tự nhớ).
+ * Dữ liệu popup quảng cáo (bảng banners, loại 'popup'), /js/site.js đọc và dựng hộp thoại.
+ * Không hiện ở trang đang mua hàng/tài khoản (layout không gọi partial này ở đó, và kiểm tra lại ở đây).
+ * Popup hiện tối đa một lần mỗi ngày trên một trình duyệt.
  */
 $path = (string) parse_url($_SERVER['REQUEST_URI'] ?? '/', PHP_URL_PATH);
 foreach (['/thanh-toan', '/gio-hang', '/don-hang', '/tai-khoan', '/dang-nhap', '/dang-ky', '/quen-mat-khau'] as $prefix) {
@@ -22,6 +22,7 @@ if ($popup === null) {
 ?>
 <div id="sitePopupData" hidden
      data-image="<?= e($popup->imageUrl) ?>"
+     data-srcset="<?= e(img_srcset($popup->imageUrl)) ?>"
      data-link="<?= e($popup->link) ?>"
      data-title="<?= e($popup->title !== '' ? $popup->title : 'Khuyến mãi') ?>"
      data-external="<?= $popup->isExternal() ? '1' : '0' ?>"

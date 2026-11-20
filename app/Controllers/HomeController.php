@@ -2,43 +2,32 @@
 namespace App\Controllers;
 
 use App\Core\Controller;
+use App\Repositories\PricingRepository;
+use App\Services\BannerService;
 use App\Services\CatalogService;
+use App\Services\OfferService;
+use App\Services\PostService;
 
 class HomeController extends Controller
 {
     public function index(): void
     {
         $catalog = new CatalogService();
-
-        // Mỗi danh mục kèm món bán chạy nhất của nó để lấy ảnh đại diện (danh mục chưa có món thì bỏ qua)
-        // Nhiều món dùng chung một ảnh, nên chọn món đầu tiên có ảnh chưa xuất hiện ở danh mục trước
-        $menu = [];
-        $usedImages = [];
-        foreach ($catalog->categories() as $category) {
-            if ($category->productCount === 0) {
-                continue;
-            }
-            $products = $catalog->listProducts($category, '', CatalogService::DEFAULT_SORT, 1)['products'];
-            $cover = $products[0] ?? null;
-            foreach ($products as $product) {
-                if ($product->imageUrl && !isset($usedImages[$product->imageUrl])) {
-                    $cover = $product;
-                    break;
-                }
-            }
-            if ($cover !== null && $cover->imageUrl) {
-                $usedImages[$cover->imageUrl] = true;
-            }
-            $menu[] = ['category' => $category, 'cover' => $cover];
-        }
+        $offers  = new OfferService();
 
         $this->view('home/index', [
             'title'       => 'Tiệm Ăn Vặt Ngon Nhất Thế Giới',
             'bestSellers' => $catalog->bestSellers(8),
-            'menu'        => $menu,
+            'withOptions' => $catalog->productIdsWithOptions(),
+            // Danh mục kèm ảnh món đại diện (món bán chạy nhất có ảnh chưa dùng cho danh mục khác)
+            'menu'        => $catalog->categoryCovers(),
             // Banner trình chiếu và tin mới nhất do chủ tiệm quản lý trong trang quản trị
-            'slides'      => (new \App\Services\BannerService())->active('slide'),
-            'news'        => (new \App\Services\PostService())->latest(3),
+            'slides'      => (new BannerService())->active('slide'),
+            'news'        => (new PostService())->latest(3),
+            'coupons'     => $offers->coupons(),
+            'promotions'  => $offers->promotions(),
+            'zones'       => (new PricingRepository())->activeZones(),
+            'shop'        => shop_info(),
         ]);
     }
 }

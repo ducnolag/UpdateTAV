@@ -41,12 +41,27 @@ class ProductController extends Controller
             'category'      => $catalog->categoryOf($product),
             'options'       => $catalog->optionsOf($product),
             'related'       => $catalog->relatedTo($product, 8),
+            'withOptions'   => $catalog->productIdsWithOptions(),
             'reviews'       => $catalog->reviewsOf($product),
             'reviewSummary' => $catalog->reviewSummary($product),
             'maxQuantity'   => CartService::MAX_QUANTITY_PER_LINE,
             'reviewForm'    => (new ReviewService())->eligibility($product, Auth::id()),
             'reviewOrder'   => $this->query('don') !== '' ? strtoupper($this->query('don')) : null,
         ]);
+    }
+
+    /** GET /api/mon/{id}: món và nhóm lựa chọn cho bảng "Thêm nhanh" (JSON, chỉ đọc). */
+    public function quick(string $id): void
+    {
+        $data = ctype_digit($id) ? (new CatalogService())->quickView((int) $id) : null;
+        header_remove('Pragma');
+        header_remove('Expires');
+        header('Cache-Control: private, max-age=60');
+        if ($data === null) {
+            $this->json(['ok' => false, 'message' => 'Món này không còn trên thực đơn.'], 404);
+            return;
+        }
+        $this->json(['ok' => true, 'product' => $data]);
     }
 
     private function listing(?Category $category): void
@@ -65,11 +80,18 @@ class ProductController extends Controller
             $title = $category === null ? 'Tất cả sản phẩm' : $category->name;
         }
 
+        // /san-pham không tìm kiếm, không phân trang: cả thực đơn chia theo danh mục (thanh danh mục cuộn theo trang)
+        $fullMenu = $category === null && $result['keyword'] === '' && $this->query('trang') === ''
+            ? $catalog->fullMenu($result['sort'])
+            : null;
+
         $this->view('products/index', $result + [
-            'title'      => $title . ' - Tiệm Ăn Vặt',
-            'category'   => $category,
-            'categories' => $catalog->categories(),
-            'sorts'      => CatalogService::SORTS,
+            'title'       => $title . ' - Tiệm Ăn Vặt',
+            'category'    => $category,
+            'categories'  => $catalog->categories(),
+            'sorts'       => CatalogService::SORTS,
+            'fullMenu'    => $fullMenu,
+            'withOptions' => $catalog->productIdsWithOptions(),
         ]);
     }
 

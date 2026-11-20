@@ -3,6 +3,8 @@ use App\Core\View;
 use App\Services\CatalogService;
 
 /**
+ * Thực đơn: /san-pham (cả thực đơn chia theo danh mục), /san-pham/danh-muc/{slug} và kết quả tìm kiếm (có phân trang).
+ *
  * @var App\Models\Product[]  $products
  * @var App\Models\Category[] $categories
  * @var App\Models\Category|null $category  Danh mục đang lọc (null: tất cả)
@@ -12,14 +14,25 @@ use App\Services\CatalogService;
  * @var int $totalPages
  * @var string $sort
  * @var string $keyword
+ * @var array|null $fullMenu  [['category' => Category, 'products' => Product[]], ...] khi xem cả thực đơn
+ * @var array<int, true> $withOptions
  */
 
 $baseUrl = $category === null ? '/san-pham' : $category->url();
+$allCount = 0;
+foreach ($categories as $c) {
+    $allCount += $c->productCount;
+}
 
 if ($keyword !== '') {
-    $heading = 'Kết quả tìm kiếm: "' . $keyword . '"' . ($category === null ? '' : ' trong ' . $category->name);
+    $heading = 'Kết quả cho “' . $keyword . '”' . ($category === null ? '' : ' trong ' . $category->name);
+    $intro   = $total > 0 ? 'Tìm thấy ' . $total . ' món.' : 'Không có món nào khớp. Thử từ khoá ngắn hơn, ví dụ “gà” hoặc “trà”.';
+} elseif ($category !== null) {
+    $heading = $category->name;
+    $intro   = 'Bấm + để thêm nhanh, món có độ cay hoặc cấp độ sẽ hỏi bạn chọn trước.';
 } else {
-    $heading = $category === null ? 'Tất cả sản phẩm' : $category->name;
+    $heading = 'Thực đơn';
+    $intro   = 'Bấm + để thêm nhanh vào giỏ.';
 }
 
 // Đường dẫn tới một trang của danh sách hiện tại, giữ nguyên từ khoá và kiểu sắp xếp
@@ -37,155 +50,146 @@ $pageUrl = function (int $number) use ($baseUrl, $keyword, $sort): string {
     return $baseUrl . ($query ? '?' . http_build_query($query) : '');
 };
 
-$allCount = 0;
-foreach ($categories as $c) {
-    $allCount += $c->productCount;
-}
-
-$crumbs = [['name' => 'Sản phẩm', 'url' => '/san-pham']];
+$crumbs = [['name' => 'Thực đơn', 'url' => '/san-pham']];
 if ($category !== null) {
     $crumbs[] = ['name' => $category->name, 'url' => $category->url()];
 }
+if ($keyword !== '') {
+    $crumbs[] = ['name' => 'Tìm kiếm'];
+}
+
+$meta = [
+    'title'       => $keyword !== '' ? 'Tìm “' . $keyword . '”' : ($category !== null ? $category->name . ' - Thực đơn' : 'Thực đơn'),
+    'description' => $category !== null
+        ? $category->name . ' của Tiệm Ăn Vặt Ngon Nhất Thế Giới, đặt trên web, giao tận nơi ở Hà Nội.'
+        : 'Thực đơn đầy đủ: mì cay 8 cấp độ, mì trộn, đồ ăn vặt, đồ ăn kèm và đồ uống. Giá niêm yết, đặt trên web, giao tận nơi.',
+    'css'         => ['/css/menu.css'],
+    'js'          => ['/js/products.js'],
+    'canonical'   => app_url($pageUrl($page)),
+];
+if ($keyword !== '') {
+    $meta['noindex'] = true;
+}
+page_meta($meta);
+
+$cardSizes = '(min-width: 1240px) 290px, (min-width: 1024px) 23vw, (min-width: 640px) 31vw, 47vw';
+$firstRow = 0;
 ?>
-<link rel="stylesheet" href="/src/css/layouts/breadcrumb.css">
-<link rel="stylesheet" href="/page/category/product/product.css">
-<link rel="stylesheet" href="/css/products.css">
-
-<?php View::partial('partials/breadcrumb', ['items' => $crumbs]) ?>
-
-<h1 class="page-title" id="pageTitle"><?= e($heading) ?></h1>
-
-<!-- Thanh danh mục cuộn ngang, chỉ hiện trên điện thoại -->
-<div class="mobile-category-bar">
-  <div class="nav-scroll-container">
-    <a class="nav-item<?= $category === null ? ' active' : '' ?>" href="/san-pham">Tất cả</a>
-    <?php foreach ($categories as $c): ?>
-      <a class="nav-item<?= $category !== null && $category->id === $c->id ? ' active' : '' ?>" href="<?= e($c->url()) ?>"><?= e($c->name) ?></a>
-    <?php endforeach ?>
+<div class="page-head menu-head">
+  <div class="wrap">
+    <?php View::partial('partials/breadcrumb', ['items' => $crumbs]) ?>
+    <div class="menu-head__row">
+      <div>
+        <h1 class="h1"><?= e($heading) ?></h1>
+        <p class="lead"><?= e($intro) ?></p>
+      </div>
+      <form class="menu-tools" method="get" action="<?= e($baseUrl) ?>" id="menuTools" role="search">
+        <div class="input-wrap menu-tools__search">
+          <label class="sr-only" for="menuSearch">Tìm món<?= $category !== null ? ' trong ' . e($category->name) : '' ?></label>
+          <input class="input" id="menuSearch" type="search" name="q" value="<?= e($keyword) ?>" maxlength="100"
+                 placeholder="<?= $category !== null ? 'Tìm trong ' . e($category->name) : 'Tìm món' ?>" enterkeyhint="search">
+          <button class="icon-btn input-wrap__btn" type="submit" aria-label="Tìm"><?= icon('search') ?></button>
+        </div>
+        <div class="menu-tools__sort">
+          <label class="sr-only" for="sortSelect">Sắp xếp</label>
+          <select class="select" id="sortSelect" name="sap-xep">
+            <?php foreach ($sorts as $key => $label): ?>
+              <option value="<?= e($key) ?>"<?= $key === $sort ? ' selected' : '' ?>><?= e($label) ?></option>
+            <?php endforeach ?>
+          </select>
+          <noscript><button type="submit" class="btn btn--ghost btn--sm">Áp dụng</button></noscript>
+        </div>
+      </form>
+    </div>
   </div>
 </div>
 
-<button type="button" class="mobile-menu-toggle" id="menuToggle" aria-label="Mở danh mục">☰</button>
-<div class="sidebar-overlay" id="sidebarOverlay"></div>
-
-<div class="container">
-  <aside class="sidebar" id="sidebar">
-    <h3>Danh Mục</h3>
-    <ul id="menu">
-      <li class="<?= $category === null ? 'active' : '' ?>">
-        <a href="/san-pham">Tất Cả Sản Phẩm</a>
-      </li>
-      <?php foreach ($categories as $c): ?>
-        <li class="<?= $category !== null && $category->id === $c->id ? 'active' : '' ?>">
-          <a href="<?= e($c->url()) ?>"><?= e($c->name) ?></a>
-        </li>
+<nav class="menu-tabs" aria-label="Danh mục món" id="menuTabs">
+  <div class="wrap menu-tabs__inner">
+    <?php if ($fullMenu !== null): ?>
+      <?php foreach ($fullMenu as $i => $group): ?>
+        <a class="chip" href="#dm-<?= e($group['category']->slug) ?>" data-spy="dm-<?= e($group['category']->slug) ?>"<?= $i === 0 ? ' aria-current="true"' : '' ?>>
+          <?= e($group['category']->name) ?>
+        </a>
       <?php endforeach ?>
-    </ul>
+    <?php else: ?>
+      <a class="chip" href="/san-pham"<?= $category === null && $keyword === '' ? ' aria-current="page"' : '' ?>>Tất cả</a>
+      <?php foreach ($categories as $c): ?>
+        <a class="chip" href="<?= e($c->url()) ?>"<?= $category !== null && $category->id === $c->id ? ' aria-current="page"' : '' ?>>
+          <?= e($c->name) ?>
+        </a>
+      <?php endforeach ?>
+    <?php endif ?>
+  </div>
+</nav>
 
-    <h3 style="margin-top: 30px;">Hướng dẫn</h3>
-    <ul>
-      <li><a href="/page/Guide/order-guide.html">Hướng dẫn mua hàng</a></li>
-      <li><a href="/page/Guide/cancel-guide.html">Hướng dẫn hủy đơn</a></li>
-    </ul>
-  </aside>
-
-  <main class="main-content">
-    <div class="products-header">
-      <h2 id="categoryTitle">
-        <?= e($heading) ?>
-        <span class="result-count">(<?= e($total) ?> sản phẩm)</span>
-      </h2>
-      <form method="get" action="<?= e($baseUrl) ?>" class="view-options" id="sortForm">
-        <?php if ($keyword !== ''): ?>
-          <input type="hidden" name="q" value="<?= e($keyword) ?>">
-        <?php endif ?>
-        <button type="button" class="view-btn active" id="gridView" title="Xem dạng lưới" aria-label="Xem dạng lưới">☷</button>
-        <button type="button" class="view-btn" id="listView" title="Xem dạng danh sách" aria-label="Xem dạng danh sách">☰</button>
-        <label class="sort-label" for="sortSelect">Sắp xếp:</label>
-        <select class="sort-select" id="sortSelect" name="sap-xep">
-          <?php foreach ($sorts as $key => $label): ?>
-            <option value="<?= e($key) ?>"<?= $key === $sort ? ' selected' : '' ?>><?= e($label) ?></option>
+<div class="wrap menu-body">
+  <?php if ($fullMenu !== null): ?>
+    <?php foreach ($fullMenu as $i => $group): ?>
+      <section class="menu-group" id="dm-<?= e($group['category']->slug) ?>" aria-labelledby="dm-<?= e($group['category']->slug) ?>-h">
+        <div class="menu-group__head">
+          <h2 class="h3" id="dm-<?= e($group['category']->slug) ?>-h"><?= e($group['category']->name) ?></h2>
+          <a class="link-arrow" href="<?= e($group['category']->url()) ?>">Trang <?= e($group['category']->name) ?> <?= icon('arrow-right', 'ico--sm') ?></a>
+        </div>
+        <div class="p-grid">
+          <?php foreach ($group['products'] as $j => $p): ?>
+            <?php View::partial('partials/product_card', [
+                'p' => $p, 'hasOptions' => isset($withOptions[$p->id]), 'sizes' => $cardSizes, 'priority' => $i === 0 && $j < 2,
+            ]) ?>
           <?php endforeach ?>
-        </select>
-        <noscript><button type="submit" class="view-btn">Xem</button></noscript>
-      </form>
+        </div>
+      </section>
+    <?php endforeach ?>
+  <?php elseif (!$products): ?>
+    <div class="empty">
+      <?= icon('search') ?>
+      <h2>Chưa tìm thấy món nào</h2>
+      <p><?= $keyword !== '' ? 'Không có món nào khớp “' . e($keyword) . '”. Bạn thử từ khoá ngắn hơn hoặc xem cả thực đơn.' : 'Danh mục này hiện chưa có món.' ?></p>
+      <a class="btn" href="/san-pham">Xem cả thực đơn</a>
+    </div>
+  <?php else: ?>
+    <div class="p-grid">
+      <?php foreach ($products as $j => $p): ?>
+        <?php View::partial('partials/product_card', [
+            'p' => $p, 'hasOptions' => isset($withOptions[$p->id]), 'sizes' => $cardSizes, 'priority' => $j < 2, 'headingTag' => 'h2',
+        ]) ?>
+      <?php endforeach ?>
     </div>
 
-    <section id="productsContainer">
-      <?php if (!$products): ?>
-        <div class="products-empty">
-          <p>Không có sản phẩm phù hợp<?= $keyword !== '' ? ' với từ khoá "' . e($keyword) . '"' : '' ?>.</p>
-          <a href="/san-pham" class="btn-pill-outline">Xem tất cả sản phẩm</a>
-        </div>
-      <?php else: ?>
-        <div class="products" id="productList">
-          <?php foreach ($products as $p): ?>
-            <div class="product-item bs-card<?= $p->isSoldOut() ? ' is-sold-out' : '' ?>">
-              <a class="bs-img-wrapper" href="<?= e($p->url()) ?>">
-                <img src="<?= e($p->imageUrl ?: '/assets/logo.svg') ?>" alt="<?= e($p->name) ?>" loading="lazy">
-                <?php if ($p->isSoldOut()): ?>
-                  <span class="sold-out-badge">Tạm hết hàng</span>
-                <?php endif ?>
-              </a>
-              <div class="bs-content">
-                <h3 class="bs-name"><a href="<?= e($p->url()) ?>"><?= e($p->name) ?></a></h3>
-                <div class="bs-price-row">
-                  <span class="price-current"><?= e(money($p->price)) ?></span>
-                  <?php if ($p->isOnSale()): ?>
-                    <span class="price-old"><?= e(money($p->priceOld)) ?></span>
-                  <?php endif ?>
-                </div>
-                <a href="<?= e($p->url()) ?>" class="btn-pill-outline">
-                  <?= $p->isSoldOut() ? 'Xem chi tiết' : 'MUA HÀNG' ?>
-                </a>
-              </div>
-            </div>
-          <?php endforeach ?>
-        </div>
-
-        <?php if ($totalPages > 1): ?>
-          <?php
-          // Hiện tối đa 2 trang hai bên trang hiện tại, kèm trang đầu và trang cuối
-          $from = max(1, $page - 2);
-          $to   = min($totalPages, $page + 2);
-          ?>
-          <nav class="pagination" aria-label="Phân trang">
-            <?php if ($page > 1): ?>
-              <a class="pagination-btn" href="<?= e($pageUrl($page - 1)) ?>" rel="prev">← Trang trước</a>
-            <?php else: ?>
-              <span class="pagination-btn is-disabled">← Trang trước</span>
-            <?php endif ?>
-
-            <div class="pagination-numbers">
-              <?php if ($from > 1): ?>
-                <a class="pagination-number" href="<?= e($pageUrl(1)) ?>">1</a>
-                <?php if ($from > 2): ?><span class="pagination-ellipsis">...</span><?php endif ?>
-              <?php endif ?>
-
-              <?php for ($i = $from; $i <= $to; $i++): ?>
-                <?php if ($i === $page): ?>
-                  <span class="pagination-number active" aria-current="page"><?= e($i) ?></span>
-                <?php else: ?>
-                  <a class="pagination-number" href="<?= e($pageUrl($i)) ?>"><?= e($i) ?></a>
-                <?php endif ?>
-              <?php endfor ?>
-
-              <?php if ($to < $totalPages): ?>
-                <?php if ($to < $totalPages - 1): ?><span class="pagination-ellipsis">...</span><?php endif ?>
-                <a class="pagination-number" href="<?= e($pageUrl($totalPages)) ?>"><?= e($totalPages) ?></a>
-              <?php endif ?>
-            </div>
-
-            <?php if ($page < $totalPages): ?>
-              <a class="pagination-btn" href="<?= e($pageUrl($page + 1)) ?>" rel="next">Trang sau →</a>
-            <?php else: ?>
-              <span class="pagination-btn is-disabled">Trang sau →</span>
-            <?php endif ?>
-          </nav>
+    <?php if ($totalPages > 1): ?>
+      <?php
+      // Hiện tối đa 2 trang hai bên trang hiện tại, kèm trang đầu và trang cuối
+      $from = max(1, $page - 2);
+      $to   = min($totalPages, $page + 2);
+      ?>
+      <nav class="pager" aria-label="Phân trang">
+        <?php if ($page > 1): ?>
+          <a href="<?= e($pageUrl($page - 1)) ?>" rel="prev" aria-label="Trang trước"><?= icon('chevron-left') ?></a>
         <?php endif ?>
-      <?php endif ?>
-    </section>
-  </main>
-</div>
+        <?php if ($from > 1): ?>
+          <a href="<?= e($pageUrl(1)) ?>">1</a>
+          <?php if ($from > 2): ?><span class="is-gap">…</span><?php endif ?>
+        <?php endif ?>
+        <?php for ($i = $from; $i <= $to; $i++): ?>
+          <?php if ($i === $page): ?>
+            <span aria-current="page"><?= e($i) ?></span>
+          <?php else: ?>
+            <a href="<?= e($pageUrl($i)) ?>"><?= e($i) ?></a>
+          <?php endif ?>
+        <?php endfor ?>
+        <?php if ($to < $totalPages): ?>
+          <?php if ($to < $totalPages - 1): ?><span class="is-gap">…</span><?php endif ?>
+          <a href="<?= e($pageUrl($totalPages)) ?>"><?= e($totalPages) ?></a>
+        <?php endif ?>
+        <?php if ($page < $totalPages): ?>
+          <a href="<?= e($pageUrl($page + 1)) ?>" rel="next" aria-label="Trang sau"><?= icon('chevron-right') ?></a>
+        <?php endif ?>
+      </nav>
+    <?php endif ?>
+  <?php endif ?>
 
-<script src="/js/products.js" defer></script>
+  <aside class="menu-help">
+    <?= icon('circle-help') ?>
+    <p>Lần đầu đặt trên web? Xem <a class="link" href="/huong-dan/mua-hang">hướng dẫn mua hàng</a> hoặc <a class="link" href="/huong-dan/huy-don">cách hủy đơn</a>.</p>
+  </aside>
+</div>

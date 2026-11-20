@@ -1,35 +1,10 @@
-// Trang đơn hàng: vẽ mã VietQR, sao chép thông tin chuyển khoản, đếm ngược hạn thanh toán
+// Trang đơn hàng: vẽ mã VietQR, đếm ngược hạn thanh toán
 // và hỏi server trạng thái đơn mỗi 3 giây để tự chuyển sang "Đã nhận thanh toán" mà không tải lại trang.
 (function () {
   const page = document.getElementById('orderPage');
   if (!page) return;
 
-  // ---------- Sao chép ----------
-  page.querySelectorAll('.copy-btn').forEach((button) => {
-    button.addEventListener('click', async () => {
-      const text = button.dataset.copy || '';
-      try {
-        await navigator.clipboard.writeText(text);
-      } catch (e) {
-        // Trình duyệt cũ hoặc trang không chạy trên https: dùng ô chữ tạm
-        const area = document.createElement('textarea');
-        area.value = text;
-        area.style.position = 'fixed';
-        area.style.opacity = '0';
-        document.body.appendChild(area);
-        area.select();
-        document.execCommand('copy');
-        area.remove();
-      }
-      const label = button.textContent;
-      button.textContent = 'Đã chép';
-      button.classList.add('copied');
-      setTimeout(() => {
-        button.textContent = label;
-        button.classList.remove('copied');
-      }, 1500);
-    });
-  });
+  // Nút "Chép" (data-copy) do /js/site.js xử lý chung cho mọi trang.
 
   const card = document.getElementById('payCard');
   if (!card || page.dataset.waiting !== '1') return;
@@ -86,7 +61,13 @@
   function applyStatus(data) {
     if (statusBadge) {
       statusBadge.textContent = data.status_label;
-      statusBadge.className = 'order-badge status-' + data.status;
+      statusBadge.className = 'status-pill status-' + data.status;
+      const steps = document.getElementById('orderSteps');
+      if (steps) {
+        const items = Array.from(steps.children);
+        const at = items.findIndex((li) => li.dataset.step === data.status);
+        if (at >= 0) items.forEach((li, i) => { li.classList.toggle('is-done', i < at); li.classList.toggle('is-current', i === at); });
+      }
     }
     if (paymentBadge) {
       paymentBadge.textContent = data.payment_status_label;

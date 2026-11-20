@@ -1,164 +1,64 @@
 <?php
 /**
- * Hướng dẫn mua hàng. Nội dung giữ nguyên trang tĩnh cũ (public/page/Guide/order-guide.html).
+ * Hướng dẫn mua hàng: mô tả đúng quy trình đặt món hiện tại của website (tài khoản email/Google, giỏ hàng,
+ * trang thanh toán một bước, COD / VietQR / QR MoMo, theo dõi và huỷ đơn khi còn chờ xác nhận).
  * @var string $heading
+ * @var array  $shop shop_info()
+ * @var App\Models\DeliveryZone[] $zones
  */
+use App\Core\View;
+
+View::partial('pages/_doc_open', [
+    'heading' => $heading,
+    'lead'    => 'Đặt món trên web trong vài bước: chọn món, kiểm tra giỏ, điền nơi nhận, chọn cách trả tiền rồi theo dõi đơn.',
+    'section' => 'guide',
+    'current' => '/huong-dan/mua-hang',
+]);
 ?>
-<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
-<link href="https://fonts.googleapis.com/icon?family=Material+Icons" rel="stylesheet">
-<link rel="stylesheet" href="<?= e(asset('/css/content/guide.css')) ?>">
-
- <main class="container">
-
-    <header class="page-header">
-      <h1 class="page-title"><?= e($heading) ?></h1>
-      <div class="page-divider"></div>
-    </header>
-
-    <div class="card">
-
-      <section>
-        <p class="text-muted">
-          Đây là quy trình từng bước giúp quý khách đặt hàng nhanh chóng và nhận trọn vẹn ưu đãi độc quyền (Combo và Tích điểm Hội viên) trên Website của Tiệm.
-        </p>
-      </section>
-
-      <section class="step">
-        <h3 class="step-title">
-          <span class="step-badge">01</span>
-          Bước 1: Chọn món và Chuyển đến Giỏ hàng
-        </h3>
-
-        <ul class="step-list">
-          <li>
-            <strong class="text-strong">Chọn món:</strong>
-            <span class="text-muted">
-              Duyệt qua các mục Thực đơn (Mì Trộn/Mì Cay, Đồ Ăn Vặt, Đồ Uống) và thêm món yêu thích vào Giỏ hàng.
-            </span>
-          </li>
-          <li>
-            <strong class="text-strong">Kiểm tra Giỏ hàng:</strong>
-            <span class="text-muted">
-              Nhấn vào biểu tượng <strong class="text-strong">Giỏ Hàng</strong>
-              (<span class="material-icons icon-inline" aria-hidden="true">shopping_cart</span>)
-              để kiểm tra lại các món đã chọn.
-            </span>
-          </li>
-          <li>
-            <strong class="text-strong">Tiến hành đặt hàng:</strong>
-            <span class="text-muted">
-              Nhấn <strong class="text-strong">"ĐẶT HÀNG"</strong> để chuyển sang trang Thanh toán.
-            </span>
-          </li>
-        </ul>
-      </section>
-
-      <section class="step">
-        <h3 class="step-title">
-          <span class="step-badge">02</span>
-          Bước 2: Hoàn tất Thông tin Nhận hàng
-        </h3>
-
-        <p class="text-muted mb-4">
-          Tại cột <strong class="text-strong">"Thông tin nhận hàng"</strong> bên trái màn hình, quý khách vui lòng điền đầy đủ và chính xác các thông tin sau:
-        </p>
-
-        <ol class="step-ol">
-          <li>
-            <strong class="text-strong">Đăng nhập/Đăng ký:</strong>
-            Nhấn <strong class="text-strong">"Đăng nhập"</strong> nếu bạn đã là Hội viên. Nếu là khách hàng mới, vui lòng điền <strong class="text-strong">Số điện thoại</strong> để tự động đăng ký Hội viên mới.
-          </li>
-          <li>
-            <strong class="text-strong">Thông tin cá nhân:</strong>
-            Điền <strong class="text-strong">Email, Họ và tên</strong>, và <strong class="text-strong">Số điện thoại</strong> (bắt buộc).
-          </li>
-          <li>
-            <strong class="text-strong">Địa chỉ chi tiết:</strong>
-            Điền địa chỉ chi tiết (Số nhà, tên đường).
-          </li>
-          <li>
-            <strong class="text-strong">Ghi chú (tùy chọn):</strong>
-            Điền các yêu cầu đặc biệt như "ít cay", v.v.
-          </li>
-        </ol>
-      </section>
-
-      <section class="step">
-        <h3 class="step-title">
-          <span class="step-badge">03</span>
-          Bước 3: Áp dụng Mã giảm giá &amp; Kiểm tra Đơn hàng
-        </h3>
-
-        <p class="text-muted mb-4">
-          Kiểm tra cột <strong class="text-strong">"Đơn hàng (X sản phẩm)"</strong> bên phải màn hình:
-        </p>
-
-        <ol class="step-ol">
-          <li>
-            <strong class="text-strong">Nhập Mã giảm giá:</strong>
-            Nhập <strong class="text-strong">Mã Voucher</strong> (đã đổi từ Điểm tích lũy) vào ô <strong class="text-strong">"Nhập mã giảm giá"</strong> và nhấn <strong class="text-strong">"Áp dụng"</strong>.
-            Xem lại phần <strong class="text-strong">Giảm giá trên đơn</strong> để xác nhận Voucher đã được áp dụng thành công.
-          </li>
-          <li>
-            <strong class="text-strong">Kiểm tra Tổng cộng:</strong>
-            Kiểm tra lại <strong class="text-strong">Tạm tính, Phí vận chuyển</strong> và <strong class="text-strong">Tổng cộng</strong> cuối cùng.
-          </li>
-        </ol>
-      </section>
-
-      <section class="step">
-        <h3 class="step-title">
-          <span class="step-badge">04</span>
-          Bước 4: Lựa chọn Phương thức Thanh toán
-        </h3>
-
-        <p class="text-muted mb-4">
-          Tại khu vực <strong class="text-strong">"Thanh toán"</strong> ở giữa màn hình, quý khách chọn 1 trong các hình thức thanh toán dưới đây:
-        </p>
-
-        <ul class="step-list">
-          <li>
-            <strong class="text-strong">Thanh toán khi nhận hàng (COD):</strong>
-            <span class="text-muted">Hình thức phổ biến và thuận tiện nhất.</span>
-          </li>
-          <li>
-            <strong class="text-strong">Chuyển khoản:</strong>
-            <span class="text-muted">
-              Bạn có thể chọn chuyển khoản qua ngân hàng <strong class="text-strong">Techcombank/VietQR</strong> hoặc <strong class="text-strong">MBBank/VietQR</strong> (Hình thức này cần chuyển khoản thủ công sau khi đặt hàng).
-            </span>
-          </li>
-          <li>
-            <strong class="text-strong">Thanh toán qua MoMo QR đa năng:</strong>
-            <span class="text-muted">Thanh toán trực tuyến an toàn và nhanh chóng.</span>
-          </li>
-        </ul>
-      </section>
-
-      <section class="step">
-        <h3 class="step-title">
-          <span class="step-badge">05</span>
-          Bước 5: Hoàn tất Đặt hàng và Tích Điểm
-        </h3>
-
-        <ul class="final-list">
-          <li class="final-item">
-            <span class="material-icons icon-success" aria-hidden="true">check_circle</span>
-            <p class="text-muted">
-              Sau khi điền đủ thông tin và chọn phương thức thanh toán, nhấn nút <strong class="text-link-blue">"ĐẶT HÀNG"</strong> màu xanh dương để gửi đơn hàng.
-            </p>
-          </li>
-
-          <li class="final-item">
-            <span class="material-icons icon-warning" aria-hidden="true">stars</span>
-            <p class="text-muted">
-              <strong class="text-strong">Tích điểm:</strong> Điểm thưởng Hội viên sẽ được tự động tích lũy vào tài khoản của bạn ngay sau khi đơn hàng được giao thành công.
-            </p>
-          </li>
-        </ul>
-      </section>
-
-    </div>
-
-    <?php App\Core\View::partial('pages/_support') ?>
-
-  </main>
+<ol class="doc-steps">
+  <li>
+    <h2>Chọn món</h2>
+    <p>Vào <a href="/san-pham">Thực đơn</a>, lướt theo danh mục (Mì Cay, Mì Trộn, Ăn Vặt, Ăn Kèm, Đồ Uống) hoặc gõ tên món vào ô tìm kiếm.</p>
+    <ul>
+      <li>Bấm <strong>+</strong> trên thẻ món để thêm nhanh. Món có lựa chọn bắt buộc như <strong>độ cay</strong> của mì cay (cấp 0 đến 7) hay <strong>cấp độ</strong> của mì trộn sẽ mở bảng để bạn chọn trước.</li>
+      <li>Muốn dặn riêng cho món (không hành, ít đá...), ghi vào ô <strong>Ghi chú cho món</strong>.</li>
+      <li>Mỗi món đặt tối đa 50 phần trong một đơn.</li>
+    </ul>
+  </li>
+  <li>
+    <h2>Kiểm tra giỏ hàng</h2>
+    <p>Bấm biểu tượng <strong>Giỏ hàng</strong> ở đầu trang (trên điện thoại là thanh giỏ ở cuối màn hình) để xem lại món, tăng giảm số lượng hoặc xoá món. Giỏ hàng lưu trên máy chủ nên đăng nhập ở máy khác vẫn thấy.</p>
+  </li>
+  <li>
+    <h2>Đăng nhập để thanh toán</h2>
+    <p>Bấm <strong>Thanh toán</strong>. Nếu chưa đăng nhập, bạn <a href="/dang-ky">tạo tài khoản bằng email</a> hoặc đăng nhập bằng Google. Không cần xác nhận email; món đã chọn trước khi đăng nhập vẫn nằm trong giỏ.</p>
+  </li>
+  <li>
+    <h2>Điền thông tin nhận hàng</h2>
+    <ul>
+      <li><strong>Giao tận nơi:</strong> chọn địa chỉ đã lưu trong <a href="/tai-khoan/dia-chi">Sổ địa chỉ</a> hoặc nhập địa chỉ mới, chọn quận và có thể lưu lại cho lần sau. Tiệm giao các quận <?= e(implode(', ', array_map(static function ($z) { return $z->name; }, $zones))) ?>.</li>
+      <li><strong>Đến lấy tại tiệm:</strong> nhập tên và số điện thoại, tiệm gọi khi món sẵn sàng.</li>
+      <li>Có thể ghi chú chung cho đơn, ví dụ "gọi trước khi giao".</li>
+    </ul>
+  </li>
+  <li>
+    <h2>Chọn cách thanh toán và áp mã</h2>
+    <ul>
+      <li><strong>Thanh toán khi nhận hàng (COD):</strong> trả tiền mặt lúc nhận món.</li>
+      <li><strong>Chuyển khoản VietQR</strong> (khi tiệm bật): trang đơn hiện mã VietQR có sẵn số tiền và nội dung, đơn tự xác nhận khi tiền về.</li>
+      <li><strong>Quét mã QR của tiệm (MoMo):</strong> trang đơn hiện mã QR của tiệm cùng số tiền và lời nhắn cần nhập. Chuyển xong bấm <strong>Tôi đã chuyển khoản</strong>, tiệm kiểm tra rồi xác nhận.</li>
+      <li>Nhập mã giảm giá vào ô <strong>Mã giảm giá</strong> rồi bấm <strong>Áp dụng</strong>. Khuyến mãi tự động và ưu đãi hạng thành viên được trừ sẵn trong bảng tính tiền.</li>
+    </ul>
+    <p>Kiểm tra <strong>Tạm tính</strong>, phí giao, các khoản giảm và <strong>Tổng cộng</strong>, rồi bấm <strong>Đặt hàng</strong>. Tiệm chỉ nhận đơn trong giờ mở cửa (<?= e($shop['open']) ?> – <?= e($shop['close']) ?>).</p>
+  </li>
+  <li>
+    <h2>Theo dõi đơn</h2>
+    <p>Đặt xong, bạn được đưa tới trang đơn hàng và nhận email xác nhận. Đơn đi qua các bước <strong>Chờ xác nhận → Đã xác nhận → Đang chuẩn bị → Đang giao → Hoàn tất</strong>. Xem lại mọi đơn ở <a href="/tai-khoan/don-hang">Đơn hàng của tôi</a>.</p>
+    <ul>
+      <li>Đơn chuyển khoản được giữ trong thời gian chờ thanh toán ghi trên trang đơn; quá hạn mà chưa trả tiền (hoặc chưa báo đã chuyển) thì đơn tự huỷ.</li>
+      <li>Đơn còn <strong>Chờ xác nhận</strong> thì bạn tự huỷ được ở trang đơn. Xem <a href="/huong-dan/huy-don">Hướng dẫn hủy đơn</a>.</li>
+      <li>Đơn hoàn tất được cộng điểm thành viên để <a href="/tai-khoan/diem">đổi mã giảm giá</a>, và bạn có thể đánh giá từng món.</li>
+    </ul>
+  </li>
+</ol>
+<?php View::partial('pages/_doc_close') ?>

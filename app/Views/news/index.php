@@ -1,6 +1,6 @@
 <?php
 /**
- * Danh sách tin tức (bài đã đăng), lọc theo chuyên mục, phân trang. Bố cục như trang tin tức cũ.
+ * Danh sách tin tức (bài đã đăng), lọc theo chuyên mục, phân trang.
  *
  * @var App\Models\Post[]     $posts
  * @var int                   $total
@@ -20,78 +20,51 @@ $pageUrl = function (int $n) use ($categorySlug): string {
 $crumbs = $category === null
     ? [['name' => 'Tin tức']]
     : [['name' => 'Tin tức', 'url' => '/tin-tuc'], ['name' => $category]];
+page_meta([
+    'title'       => $category === null ? 'Tin tức' : $category . ' - Tin tức',
+    'description' => 'Tin mới, sự kiện và thông báo của Tiệm Ăn Vặt Ngon Nhất Thế Giới.',
+    'css'         => ['/css/content.css'],
+    'canonical'   => app_url($pageUrl($page)),
+]);
 ?>
-<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css">
-<link rel="stylesheet" href="/src/css/layouts/breadcrumb.css">
-<link rel="stylesheet" href="<?= e(asset('/css/content/news.css')) ?>">
-<link rel="stylesheet" href="<?= e(asset('/css/content/news-sidebar.css')) ?>">
+<div class="page-head">
+  <div class="wrap">
+    <?php View::partial('partials/breadcrumb', ['items' => $crumbs]) ?>
+    <h1 class="h1"><?= e($category ?? 'Tin từ Tiệm') ?></h1>
+    <p class="lead">Sự kiện, thông báo và chuyện bếp núc của tiệm.</p>
+    <nav class="chip-row" aria-label="Chuyên mục tin">
+      <a class="chip" href="/tin-tuc"<?= $categorySlug === '' ? ' aria-current="page"' : '' ?>>Tất cả</a>
+      <?php foreach ($categories as $slug => $name): ?>
+        <a class="chip" href="/tin-tuc?<?= e(http_build_query(['danh-muc' => $slug])) ?>"<?= $categorySlug === $slug ? ' aria-current="page"' : '' ?>><?= e($name) ?></a>
+      <?php endforeach ?>
+    </nav>
+  </div>
+</div>
 
-  <?php View::partial('partials/breadcrumb', ['items' => $crumbs]) ?>
-
-  <h1 class="page-title" style="text-align: center; margin-top: 8px; color: #333;"><?= e($category === null ? 'TIN TỨC' : mb_strtoupper($category)) ?></h1>
-  <div class="page-subtitle" style="text-align: center; margin-top: 8px; margin-bottom: 20px; font-size: 16px; color: #666; font-weight: 400;">Cập nhật thông tin mới nhất và các khuyến mãi hấp dẫn từ cửa hàng</div>
-
-  <main class="container py-4">
-
-    <div class="row">
-
-      <!-- SIDEBAR  -->
-      <div class="col-lg-4 col-12">
-        <?php View::partial('news/_sidebar', ['categories' => $categories, 'categorySlug' => $categorySlug, 'latest' => $latest]) ?>
-      </div>
-
-      <!-- CỘT DANH SÁCH BÀI VIẾT  -->
-      <div class="col-lg-8 col-12 mb-4">
-        <div id="news-list">
-          <?php if (!$posts): ?>
-            <div class="alert alert-warning">Chưa có bài viết nào.</div>
-          <?php endif ?>
-
-          <?php foreach ($posts as $post): ?>
-            <div class="news-card mb-4">
-              <div class="news-thumbnail">
-                <?php if ($post->thumbnailUrl !== null): ?>
-                  <a href="<?= e($post->url()) ?>"><img src="<?= e($post->thumbnailUrl) ?>" alt="<?= e($post->title) ?>" loading="lazy"></a>
-                <?php endif ?>
-              </div>
-
-              <div class="news-content">
-                <div class="news-meta">
-                  <span class="meta-item">
-                    <i class="fas fa-tag"></i>
-                    <a class="post-category" href="/tin-tuc?<?= e(http_build_query(['danh-muc' => $post->categorySlug()])) ?>"><?= e($post->category) ?></a>
-                  </span>
-                  <span class="meta-item">
-                    <i class="fas fa-calendar-alt"></i> <?= e($post->dateLabel()) ?>
-                  </span>
-                </div>
-
-                <h3 class="news-title">
-                  <a href="<?= e($post->url()) ?>"><?= e($post->title) ?></a>
-                </h3>
-
-                <p class="news-excerpt"><?= e($post->excerpt) ?></p>
-
-                <a class="btn-read-more" href="<?= e($post->url()) ?>">
-                  Đọc tiếp <i class="fas fa-arrow-right"></i>
-                </a>
-              </div>
-            </div>
-          <?php endforeach ?>
-
-          <?php if ($totalPages > 1): ?>
-            <nav aria-label="Phân trang tin tức">
-              <ul class="pagination justify-content-center">
-                <?php for ($n = 1; $n <= $totalPages; $n++): ?>
-                  <li class="page-item<?= $n === $page ? ' active' : '' ?>">
-                    <a class="page-link" href="<?= e($pageUrl($n)) ?>"<?= $n === $page ? ' aria-current="page"' : '' ?>><?= e($n) ?></a>
-                  </li>
-                <?php endfor ?>
-              </ul>
-            </nav>
-          <?php endif ?>
-        </div>
-      </div>
+<div class="wrap page-body" id="news-list">
+  <?php if (!$posts): ?>
+    <div class="empty">
+      <?= icon('newspaper') ?>
+      <h2>Chưa có bài viết</h2>
+      <p>Chuyên mục này chưa có bài nào. Bạn xem các tin khác nhé.</p>
+      <a class="btn" href="/tin-tuc">Tất cả tin</a>
     </div>
-
-  </main>
+  <?php else: ?>
+    <div class="post-grid">
+      <?php foreach ($posts as $post): ?>
+        <?php View::partial('news/_card', ['post' => $post, 'headingTag' => 'h2']) ?>
+      <?php endforeach ?>
+    </div>
+    <?php if ($totalPages > 1): ?>
+      <nav class="pager" aria-label="Phân trang tin tức">
+        <?php for ($n = 1; $n <= $totalPages; $n++): ?>
+          <?php if ($n === $page): ?>
+            <span aria-current="page"><?= e($n) ?></span>
+          <?php else: ?>
+            <a href="<?= e($pageUrl($n)) ?>"><?= e($n) ?></a>
+          <?php endif ?>
+        <?php endfor ?>
+      </nav>
+    <?php endif ?>
+  <?php endif ?>
+</div>

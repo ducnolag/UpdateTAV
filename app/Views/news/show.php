@@ -14,128 +14,113 @@ use App\Services\PostService;
 
 $commentError   = flash('comment_error');
 $commentSuccess = flash('comment_success');
+$article = [
+    '@context'      => 'https://schema.org',
+    '@type'         => 'BlogPosting',
+    'headline'      => $post->title,
+    'datePublished' => date('c', strtotime($post->publishedAt)),
+    'author'        => ['@type' => 'Organization', 'name' => 'Tiệm Ăn Vặt Ngon Nhất Thế Giới'],
+    'mainEntityOfPage' => app_url($post->url()),
+];
+if ($post->thumbnailUrl !== null) {
+    $article['image'] = strncmp($post->thumbnailUrl, 'http', 4) === 0 ? $post->thumbnailUrl : app_url($post->thumbnailUrl);
+}
+page_meta([
+    'title'       => $post->title,
+    'description' => $post->excerpt !== '' ? mb_strimwidth($post->excerpt, 0, 160, '…') : $post->title,
+    'image'       => $post->thumbnailUrl,
+    'ogType'      => 'article',
+    'css'         => ['/css/content.css'],
+    'jsonld'      => [$article],
+]);
+$others = array_values(array_filter($latest, static function ($p) use ($post) { return $p->url() !== $post->url(); }));
 ?>
-<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css">
-<link rel="stylesheet" href="/src/css/layouts/breadcrumb.css">
-<link rel="stylesheet" href="<?= e(asset('/css/content/news.css')) ?>">
-<link rel="stylesheet" href="<?= e(asset('/css/content/news-sidebar.css')) ?>">
+<article class="post">
+  <header class="wrap--narrow post__head">
+    <?php View::partial('partials/breadcrumb', ['items' => [
+        ['name' => 'Tin tức', 'url' => '/tin-tuc'],
+        ['name' => $post->title],
+    ]]) ?>
+    <p class="post__meta">
+      <a class="badge badge--soft" id="post-category" href="/tin-tuc?<?= e(http_build_query(['danh-muc' => $post->categorySlug()])) ?>"><?= e($post->category) ?></a>
+      <time id="post-date"><?= e($post->dateLabel()) ?></time>
+      <span id="post-author"><?= e($post->authorLabel()) ?></span>
+    </p>
+    <h1 class="h1" id="post-title"><?= e($post->title) ?></h1>
+  </header>
 
-  <?php View::partial('partials/breadcrumb', ['items' => [
-      ['name' => 'Tin tức', 'url' => '/tin-tuc'],
-      ['name' => $post->title],
-  ]]) ?>
-
-  <main class="container py-4">
-    <div class="row">
-     <!-- SIDEBAR -->
-      <div class="col-lg-4 col-12">
-        <?php View::partial('news/_sidebar', ['categories' => $categories, 'categorySlug' => $post->categorySlug(), 'latest' => $latest]) ?>
-      </div>
-
-      <!-- NỘI DUNG BÀI VIẾT -->
-      <div class="col-lg-8 col-12 mb-4">
-        <article class="news-detail-wrapper">
-
-          <!-- HEADER -->
-          <div class="news-detail-header">
-            <h1 class="news-detail-title" id="post-title"><?= e($post->title) ?></h1>
-
-            <div class="news-detail-meta">
-              <span class="meta-item">
-                <i class="far fa-calendar-alt"></i>
-                <span id="post-date"><?= e($post->dateLabel()) ?></span>
-              </span>
-
-              <span class="meta-item">
-                <i class="far fa-user"></i>
-                <span id="post-author"><?= e($post->authorLabel()) ?></span>
-              </span>
-
-              <span class="meta-item">
-                <i class="far fa-folder-open"></i>
-                <a id="post-category" href="/tin-tuc?<?= e(http_build_query(['danh-muc' => $post->categorySlug()])) ?>"><?= e($post->category) ?></a>
-              </span>
-            </div>
-          </div>
-
-          <?php if ($post->thumbnailUrl !== null): ?>
-          <!-- ẢNH ĐẠI DIỆN -->
-          <div class="news-detail-image">
-            <img id="post-image" src="<?= e($post->thumbnailUrl) ?>" alt="<?= e($post->title) ?>">
-          </div>
-          <?php endif ?>
-
-          <!-- NỘI DUNG -->
-          <div class="news-detail-content" id="post-content"><?= $post->contentHtml() /* đã escape trong Post::renderText() */ ?></div>
-
-          <?php if ($related): ?>
-          <div class="highlight-box">
-            <h3>Bài viết cùng chuyên mục</h3>
-            <ul>
-              <?php foreach ($related as $item): ?>
-                <li><a href="<?= e($item->url()) ?>"><?= e($item->title) ?></a> <small class="text-muted">(<?= e($item->dateLabel()) ?>)</small></li>
-              <?php endforeach ?>
-            </ul>
-          </div>
-          <?php endif ?>
-
-          <!-- BÌNH LUẬN -->
-          <div class="comments-section" id="binh-luan">
-            <h3 class="section-title">
-              <i class="far fa-comments"></i> Bình luận (<?= e(count($comments)) ?>)
-            </h3>
-
-            <!-- Danh sách bình luận -->
-            <div id="comments-list" class="comments-list mb-4">
-              <?php if (!$comments): ?>
-                <div class="text-center text-muted py-4">Chưa có bình luận nào. Hãy là người đầu tiên chia sẻ cảm nghĩ!</div>
-              <?php endif ?>
-              <?php foreach ($comments as $comment): ?>
-                <div class="comment-item">
-                  <div class="comment-avatar"><?= e($comment->initial()) ?></div>
-                  <div class="comment-content">
-                    <div class="comment-header">
-                      <span class="comment-author"><?= e($comment->userName) ?></span>
-                      <span class="comment-date"><i class="far fa-clock me-1"></i><?= e(date('H:i d/m/Y', strtotime($comment->createdAt))) ?></span>
-                    </div>
-                    <div class="comment-text"><?= nl2br(e($comment->content)) ?></div>
-                  </div>
-                </div>
-              <?php endforeach ?>
-            </div>
-
-            <?php if ($commentError): ?>
-              <div class="alert alert-danger" role="alert"><?= e($commentError) ?></div>
-            <?php endif ?>
-            <?php if ($commentSuccess): ?>
-              <div class="alert alert-success" role="status"><?= e($commentSuccess) ?></div>
-            <?php endif ?>
-
-            <?php if ($loggedIn): ?>
-              <form id="news-comments" class="comment-form" method="post" action="<?= e($post->url()) ?>/binh-luan">
-                <?= csrf_field() ?>
-                <div class="mb-3">
-                  <label for="comment-content" class="visually-hidden">Nội dung bình luận</label>
-                  <textarea id="comment-content" name="content" class="form-control comment-text" rows="4"
-                            minlength="<?= e(PostService::COMMENT_MIN_LENGTH) ?>" maxlength="<?= e(PostService::COMMENT_MAX_LENGTH) ?>"
-                            placeholder="Nội dung bình luận *" required><?= e(old('content')) ?></textarea>
-                </div>
-
-                <button type="submit" class="btn-submit-comment">
-                  <i class="fas fa-paper-plane"></i> Gửi bình luận
-                </button>
-              </form>
-            <?php else: ?>
-              <p class="text-muted">
-                <a class="btn-submit-comment" style="display:inline-block;text-decoration:none" href="<?= e($post->url()) ?>/binh-luan">
-                  <i class="fas fa-sign-in-alt"></i> Đăng nhập để bình luận
-                </a>
-              </p>
-            <?php endif ?>
-          </div>
-
-        </article>
-      </div>
-
+  <?php if ($post->thumbnailUrl !== null): ?>
+    <div class="wrap post__cover">
+      <?= img($post->thumbnailUrl, $post->title, ['sizes' => '(min-width: 1024px) 960px, 100vw', 'priority' => true, 'attrs' => 'id="post-image"']) ?>
     </div>
-  </main>
+  <?php endif ?>
+
+  <div class="wrap--narrow">
+    <div class="prose post__body" id="post-content"><?= $post->contentHtml() /* đã escape trong Post::renderText() */ ?></div>
+
+    <?php if ($related): ?>
+      <aside class="post__related" aria-labelledby="relatedTitle">
+        <h2 class="h3" id="relatedTitle">Cùng chuyên mục</h2>
+        <ul>
+          <?php foreach ($related as $item): ?>
+            <li><a class="link" href="<?= e($item->url()) ?>"><?= e($item->title) ?></a> <span class="muted small"><?= e($item->dateLabel()) ?></span></li>
+          <?php endforeach ?>
+        </ul>
+      </aside>
+    <?php endif ?>
+
+    <section class="comments" id="binh-luan" aria-labelledby="commentsTitle">
+      <h2 class="h3" id="commentsTitle">Bình luận <span class="muted">(<?= e(count($comments)) ?>)</span></h2>
+
+      <?php if ($commentError): ?><div class="alert alert--err" role="alert"><?= icon('circle-alert') ?><span><?= e($commentError) ?></span></div><?php endif ?>
+      <?php if ($commentSuccess): ?><div class="alert alert--ok" role="status"><?= icon('circle-check') ?><span><?= e($commentSuccess) ?></span></div><?php endif ?>
+
+      <?php if ($loggedIn): ?>
+        <form id="news-comments" class="comment-form" method="post" action="<?= e($post->url()) ?>/binh-luan">
+          <?= csrf_field() ?>
+          <div class="field">
+            <label class="label" for="comment-content">Bình luận của bạn</label>
+            <textarea id="comment-content" name="content" class="textarea" rows="3"
+                      minlength="<?= e(PostService::COMMENT_MIN_LENGTH) ?>" maxlength="<?= e(PostService::COMMENT_MAX_LENGTH) ?>"
+                      aria-describedby="commentHint" required><?= e(old('content')) ?></textarea>
+            <p class="hint" id="commentHint">Từ <?= e(PostService::COMMENT_MIN_LENGTH) ?> đến <?= e(PostService::COMMENT_MAX_LENGTH) ?> ký tự.</p>
+          </div>
+          <button type="submit" class="btn"><?= icon('send') ?> Gửi bình luận</button>
+        </form>
+      <?php else: ?>
+        <p class="callout"><?= icon('message-circle') ?><span><a class="link" href="<?= e($post->url()) ?>/binh-luan">Đăng nhập để bình luận</a> về bài này.</span></p>
+      <?php endif ?>
+
+      <ul id="comments-list" class="comment-list">
+        <?php if (!$comments): ?>
+          <li class="muted">Chưa có bình luận nào.</li>
+        <?php endif ?>
+        <?php foreach ($comments as $comment): ?>
+          <li class="comment">
+            <span class="comment__avatar" aria-hidden="true"><?= e($comment->initial()) ?></span>
+            <div>
+              <p class="comment__head"><strong><?= e($comment->userName) ?></strong> <time class="muted small"><?= e(date('H:i d/m/Y', strtotime($comment->createdAt))) ?></time></p>
+              <p class="comment__text"><?= nl2br(e($comment->content)) ?></p>
+            </div>
+          </li>
+        <?php endforeach ?>
+      </ul>
+    </section>
+  </div>
+</article>
+
+<?php if ($others): ?>
+  <section class="section section--cream" aria-labelledby="moreNews">
+    <div class="wrap">
+      <div class="section__head">
+        <h2 class="h2" id="moreNews">Tin khác</h2>
+        <a class="link-arrow" href="/tin-tuc">Tất cả tin <?= icon('arrow-right', 'ico--sm') ?></a>
+      </div>
+      <div class="post-grid">
+        <?php foreach (array_slice($others, 0, 3) as $item): ?>
+          <?php View::partial('news/_card', ['post' => $item]) ?>
+        <?php endforeach ?>
+      </div>
+    </div>
+  </section>
+<?php endif ?>

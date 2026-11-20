@@ -1,229 +1,93 @@
 <?php
 /**
- * Trang Giới thiệu. Nội dung giữ nguyên trang tĩnh cũ (public/page/about/about.html), chỉ bỏ phần
- * "đánh giá khách hàng" có tên và ảnh đại diện giả ("Nguyễn Văn A", ảnh pravatar.cc).
- * Bố cục dùng lưới Bootstrap như trang cũ.
+ * Trang Giới thiệu. Ảnh đều là ảnh của tiệm trong public/uploads (trang cũ dùng ảnh liên kết từ website khác).
+ * @var array $covers CatalogService::categoryCovers()
+ * @var array $shop   shop_info()
  */
+use App\Core\View;
+
+// Lời giới thiệu ngắn cho từng danh mục, theo slug
+$blurbs = [
+    'micay'  => '8 cấp độ cay từ cấp 0 đến cấp 7, nước dùng hầm xương, hải sản tươi.',
+    'mitron' => 'Sốt trộn đủ vị mặn, ngọt, chua, cay; món khách quay lại gọi nhiều nhất.',
+    'anvat'  => 'Viên chiên, xiên que, gà giòn, khoai... nóng giòn, chấm tương.',
+    'ankem'  => 'Trứng, xúc xích, chả, topping thêm cho tô mì đầy đặn.',
+    'douong' => 'Trà trái cây, soda, nước ngọt; đồ uống giao đi luôn tách đá riêng.',
+];
+page_meta([
+    'title'       => 'Giới thiệu',
+    'description' => 'Tiệm Ăn Vặt Ngon Nhất Thế Giới: bốn người bạn mê ẩm thực đường phố, bán mì cay, mì trộn và đồ ăn vặt ở Đống Đa, Hà Nội.',
+    'css'         => ['/css/content.css', '/css/home.css'],
+    'image'       => '/uploads/home/feature/feature1-1200.webp',
+]);
 ?>
-<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css">
-<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;600;700&family=Satisfy&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="<?= e(asset('/css/content/about.css')) ?>">
-
-    <!-- ========== WELCOME SECTION ========== -->
-    <section class="welcome-intro-section py-3">
-        <div class="container">
-            <div class="row align-items-center">
-                <!-- Nội dung -->
-                <div class="col-lg-6">
-                    <div class="intro-content">
-                        <span class="intro-label">Welcome!</span>
-                        <h1 class="intro-title">Tiệm Ăn Vặt Ngon Nhất Thế Giới</h1>
-                        <p class="intro-text">Chào mừng bạn đến với Tiệm Ăn Vặt Ngon Nhất Thế Giới. Nơi mỗi món ăn đều là niềm vui trọn vẹn.</p>
-                        <p class="intro-description">Với chúng tôi, cái tên này là một lời nhắc nhở, một kim chỉ nam cho mọi hoạt động vận hành. Đó là khát khao và mục tiêu mà Tiệm nỗ lực phấn đấu mỗi ngày: Biến mỗi món ăn trao tay khách hàng đều trở thành niềm vui trọn vẹn nhất.</p>
-                        <a href="/lien-he" class="btn-custom">Liên Hệ Ngay</a>
-                    </div>
-                </div>
-
-                <!-- Grid hình ảnh -->
-                <div class="col-lg-6">
-                    <div class="intro-image-stack">
-                        <!-- ẢNH CHÍNH -->
-                        <div class="main-image float-y">
-                            <div class="main-image">
-                                <img src="https://toplist.vn/images/800px/mi-tron-indomie-158-1192998.jpg"
-                                alt="Mì trộn Indomie"
-                                class="img-fluid">
-                            </div>
-                        </div>
-
-                        <!-- ẢNH / SHAPE LỚP DƯỚI -->
-                        <div class="sub-image sub-image-1 float-x">
-                              <img src="https://hanoi.inhat.vn/wp-content/uploads/2022/06/cung-cap-si-do-xien-que-o-ha-noi.jpg"
-                              alt="">
-                        </div>
-
-                        <div class="sub-image sub-image-2 float-x">
-                              <img src="https://toigingiuvedep.vn/wp-content/uploads/2022/06/tai-anh-mi-cay.jpg"
-                              alt="">
-                        </div>
-
-                    </div>
-                  </div>
-              </div>
-        </div>
-    </section>
-
-
-<!-- ========== IMAGE SECTION ========== -->
-  <section class="image-cta-section">
-    <div class="image-overlay"></div>
-
-    <!-- IMAGE BACKGROUND -->
-    <img src="/uploads/home/feature/feature3.png" alt="" class="image-bg">
-
-    <div class="container">
-      <div class="row">
-        <div class="col-12 text-center image-content">
-          <h2 class="image-title">Chúng Tôi Là Ai?</h2>
-          <p class="image-subtitle">
-            Chúng tôi là bốn con người xuất phát từ niềm đam mê chung với ẩm thực đường phố và mong muốn mang lại những trải nghiệm tốt hơn cho mọi khách hàng. Mỗi người một thế mạnh, một câu chuyện riêng, nhưng cùng chia sẻ khát vọng xây dựng một thương hiệu đồ ăn vặt tử tế, chất lượng và đáng tin cậy. Hành trình này bắt đầu từ sự giản dị, được nuôi dưỡng bằng nỗ lực mỗi ngày, và chúng tôi tự hào khi được đồng hành cùng nhau, mang đến những món ngon nhất thế giới khiến bạn cảm thấy vui hơn – dù chỉ một chút.
-          </p>
-          <a href="/san-pham" class="btn-custom-light">Đặt Món Ngay</a>
-        </div>
+<section class="about-hero">
+  <div class="wrap about-hero__grid">
+    <div class="about-hero__text">
+      <?php View::partial('partials/breadcrumb', ['items' => [['name' => 'Giới thiệu']]]) ?>
+      <h1 class="h1">Tiệm Ăn Vặt Ngon Nhất Thế Giới</h1>
+      <p class="lead">Cái tên nghe hơi “to”, nhưng với tiệm đó là lời tự nhắc mỗi ngày: món nào trao tay khách cũng phải là một niềm vui trọn vẹn.</p>
+      <div class="about-hero__actions">
+        <a class="btn btn--lg" href="/san-pham">Xem thực đơn</a>
+        <a class="btn btn--ghost btn--lg" href="/lien-he">Liên hệ tiệm</a>
       </div>
     </div>
-  </section>
-
-   <!-- ========== CATEGORIES   ========== -->
-<section class="categories py-5">
-  <div class="container">
-    <div class="text-center mb-4">
-      <div class="section-kicker">DANH MỤC NỔI BẬT</div>
-      <h2 class="section-title">Thế Giới Ăn Vặt &amp; Đồ Uống</h2>
+    <div class="about-hero__photo">
+      <?= img('/uploads/pages/ptmh/mi_tron.jpg', 'Đĩa mì trộn thập cẩm với tôm, xúc xích, trứng cút và rau củ', ['sizes' => '(min-width: 1024px) 560px, 100vw', 'priority' => true]) ?>
     </div>
-
-    <div class="row g-4">
-      <!-- Card 1 -->
-      <div class="col-12 col-sm-6 col-lg-3">
-        <div class="service-card">
-          <div class="service-card_media">
-            <img src="https://images.unsplash.com/photo-1562967914-608f82629710?w=900" alt="Ăn vặt" loading="lazy" />
-          </div>
-
-          <div class="service-card_body">
-            <div class="service-card_icon">
-              <i class="fa-solid fa-drumstick-bite"></i>
-            </div>
-
-            <h3 class="service-card_title">Ăn vặt</h3>
-            <p class="service-card_desc">
-              Bánh tráng, xiên que, gà giòn… nguyên liệu sạch, đậm vị và cuốn hút.
-            </p>
-
-            <a href="/san-pham/danh-muc/anvat" class="service-card_link">
-              Xem thêm <i class="fa-solid fa-arrow-right"></i>
-            </a>
-          </div>
-        </div>
-      </div>
-
-      <!-- Card 2 -->
-      <div class="col-12 col-sm-6 col-lg-3">
-        <div class="service-card">
-          <div class="service-card_media">
-            <img src="https://images.unsplash.com/photo-1569718212165-3a8278d5f624?w=900" alt="Mì cay" loading="lazy" />
-          </div>
-
-          <div class="service-card_body">
-            <div class="service-card_icon">
-              <i class="fa-solid fa-fire"></i>
-            </div>
-
-            <h3 class="service-card_title">Thử thách mì cay</h3>
-            <p class="service-card_desc">
-              7 cấp độ cay rõ ràng, nước dùng hầm xương, hải sản tươi – cực “đã”.
-            </p>
-
-            <a href="/san-pham/danh-muc/micay" class="service-card_link">
-              Xem thêm <i class="fa-solid fa-arrow-right"></i>
-            </a>
-          </div>
-        </div>
-      </div>
-
-      <!-- Card 3 -->
-      <div class="col-12 col-sm-6 col-lg-3">
-        <div class="service-card">
-          <div class="service-card_media">
-            <img src="https://images.unsplash.com/photo-1612929633738-8fe44f7ec841?w=900" alt="Mì trộn" loading="lazy" />
-          </div>
-
-          <div class="service-card_body">
-            <div class="service-card_icon">
-              <i class="fa-solid fa-crown"></i>
-            </div>
-
-            <h3 class="service-card_title">Mì trộn độc quyền</h3>
-            <p class="service-card_desc">
-              Sốt bí truyền đủ vị mặn-ngọt-chua-cay, “best-seller” quay lại hoài.
-            </p>
-
-            <a href="/san-pham/danh-muc/mitron" class="service-card_link">
-              Xem thêm <i class="fa-solid fa-arrow-right"></i>
-            </a>
-          </div>
-        </div>
-      </div>
-
-      <!-- Card 4 -->
-      <div class="col-12 col-sm-6 col-lg-3">
-        <div class="service-card">
-          <div class="service-card_media">
-            <img src="https://images.unsplash.com/photo-1510626176961-4b57d4fbad03?w=900" alt="Đồ uống" loading="lazy" />
-          </div>
-
-          <div class="service-card_body">
-            <div class="service-card_icon">
-              <i class="fa-solid fa-mug-hot"></i>
-            </div>
-
-            <h3 class="service-card_title">Đồ uống</h3>
-            <p class="service-card_desc">
-              Trà trái cây, soda, cacao, sữa tươi… giải nhiệt, cân vị cùng đồ ăn vặt.
-            </p>
-
-            <a href="/san-pham/danh-muc/douong" class="service-card_link">
-              Xem thêm <i class="fa-solid fa-arrow-right"></i>
-            </a>
-          </div>
-        </div>
-      </div>
-    </div>
-
   </div>
 </section>
 
-    <!-- ========== Ba giá trị cam kết ========== -->
-    <section class="values-section py-5">
-        <div class="container">
-            <div class="text-center mb-5">
-                <span class="section-label-center">Always Quality</span>
-                <h2 class="section-title-center">Ba Giá Trị Cam Kết</h2>
-            </div>
+<?php View::partial('home/_co-folder') ?>
 
-            <div class="row g-4">
-                <!-- Value Card 1 -->
-                <div class="col-lg-4 col-md-6">
-                    <div class="value-card">
-                        <div class="value-icon">
-                            <i class="fas fa-seedling"></i>
-                        </div>
-                        <h4>Chất Lượng Nguyên Bản</h4>
-                        <p>Tuyệt đối không sử dụng nguyên liệu trôi nổi. Rau phải tươi, thịt phải sạch, nguồn gốc xuất xứ rõ ràng.</p>
-                    </div>
-                </div>
+<section class="section section--cream" aria-labelledby="placeTitle">
+  <div class="wrap about-place">
+    <div>
+      <h2 class="h2" id="placeTitle">Ghé tiệm ăn tại chỗ</h2>
+      <p class="lead">Quầy bếp mở, biển hiệu Mì Trộn và chữ neon “Ăn vặt” trên tường. Bạn ghé ăn tại chỗ, hoặc đặt trên web để tiệm giao tận nơi.</p>
+      <ul class="about-facts">
+        <li><?= icon('clock') ?> Mở <?= e($shop['open']) ?> – <?= e($shop['close']) ?> mỗi ngày, kể cả lễ, Tết</li>
+        <?php if ($shop['address'] !== ''): ?><li><?= icon('map-pin') ?> <?= e($shop['address']) ?></li><?php endif ?>
+      </ul>
+    </div>
+    <div class="about-place__photos">
+      <?= img('/uploads/home/feature/feature1.png', 'Ảnh ghép bên trong tiệm: quầy, biển hiệu, logo và khách', ['sizes' => '(min-width: 1024px) 620px, 100vw']) ?>
+    </div>
+  </div>
+</section>
 
-                <!-- Value Card 2 -->
-                <div class="col-lg-4 col-md-6">
-                    <div class="value-card">
-                        <div class="value-icon">
-                            <i class="fas fa-lightbulb"></i>
-                        </div>
-                        <h4>Đổi Mới Không Ngừng</h4>
-                        <p>Đội ngũ R&amp;D của Tiệm luôn làm việc hết công suất để cập nhật xu hướng, giúp Menu luôn mới mẻ và hấp dẫn.</p>
-                    </div>
-                </div>
+<?php if ($covers): ?>
+<section class="section" aria-labelledby="menuTitle">
+  <div class="wrap">
+    <div class="section__head">
+      <h2 class="h2" id="menuTitle">Tiệm bán gì</h2>
+      <a class="link-arrow" href="/san-pham">Cả thực đơn <?= icon('arrow-right', 'ico--sm') ?></a>
+    </div>
+    <ul class="about-menu">
+      <?php foreach ($covers as $cover): ?>
+        <li>
+          <a class="about-menu__item" href="<?= e($cover['category']->url()) ?>">
+            <?= img($cover['image'], '', ['sizes' => '120px', 'width' => 120, 'height' => 120]) ?>
+            <span>
+              <strong><?= e($cover['category']->name) ?></strong>
+              <span class="muted"><?= e($blurbs[$cover['category']->slug] ?? ($cover['category']->productCount . ' món')) ?></span>
+            </span>
+          </a>
+        </li>
+      <?php endforeach ?>
+    </ul>
+  </div>
+</section>
+<?php endif ?>
 
-                <!-- Value Card 3 -->
-                <div class="col-lg-4 col-md-6">
-                    <div class="value-card">
-                        <div class="value-icon">
-                            <i class="fas fa-heart"></i>
-                        </div>
-                        <h4>Phục Vụ Tận Tâm</h4>
-                        <p>Sự hài lòng của bạn là thước đo thành công của chúng tôi. Chúng tôi phục vụ bằng 100% sự tận tụy.</p>
-                    </div>
-                </div>
-            </div>
-        </div>
-    </section>
+<section class="section section--cream" aria-labelledby="valuesTitle">
+  <div class="wrap">
+    <h2 class="h2" id="valuesTitle">Ba điều tiệm giữ</h2>
+    <ol class="values">
+      <li><h3>Nguyên liệu rõ nguồn</h3><p>Không dùng nguyên liệu trôi nổi. Rau phải tươi, thịt phải sạch, có nguồn gốc xuất xứ.</p></li>
+      <li><h3>Thực đơn luôn mới</h3><p>Tiệm thử món mới theo khẩu vị của khách để thực đơn không bị nhàm.</p></li>
+      <li><h3>Phục vụ tận tâm</h3><p>Khách hài lòng là thước đo của tiệm. Có gì chưa ổn, tiệm sửa ngay.</p></li>
+    </ol>
+    <p class="about-more">Đọc thêm <a class="link" href="/chinh-sach/san-pham">chính sách về sản phẩm</a> và <a class="link" href="/chinh-sach/giao-hang">cách tiệm giao hàng</a>.</p>
+  </div>
+</section>

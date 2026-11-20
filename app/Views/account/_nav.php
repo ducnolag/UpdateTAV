@@ -7,17 +7,17 @@
  * @var string $active  'profile' | 'orders' | 'points' | 'addresses'
  */
 $accountLinks = [
-    'profile'   => ['/tai-khoan', 'fa-user', 'Hồ sơ'],
-    'orders'    => ['/tai-khoan/don-hang', 'fa-receipt', 'Đơn hàng'],
-    'points'    => ['/tai-khoan/diem', 'fa-star', 'Điểm & ưu đãi'],
-    'addresses' => ['/tai-khoan/dia-chi', 'fa-location-dot', 'Sổ địa chỉ'],
+    'profile'   => ['/tai-khoan', 'user-round', 'Hồ sơ'],
+    'orders'    => ['/tai-khoan/don-hang', 'receipt', 'Đơn hàng'],
+    'points'    => ['/tai-khoan/diem', 'gift', 'Điểm & ưu đãi'],
+    'addresses' => ['/tai-khoan/dia-chi', 'map-pin', 'Sổ địa chỉ'],
 ];
 ?>
 <nav class="account-nav" aria-label="Tài khoản của tôi">
   <?php foreach ($accountLinks as $key => [$href, $iconName, $label]): ?>
     <a href="<?= e($href) ?>" class="account-nav__link<?= ($active ?? '') === $key ? ' is-active' : '' ?>"
        data-account-nav="<?= e($key) ?>"<?= ($active ?? '') === $key ? ' aria-current="page"' : '' ?>>
-      <i class="fa-solid <?= e($iconName) ?>" aria-hidden="true"></i> <?= e($label) ?>
+      <?= icon($iconName) ?> <?= e($label) ?>
     </a>
   <?php endforeach ?>
 </nav>

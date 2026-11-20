@@ -199,3 +199,97 @@ function discount_percent(int $price, ?int $priceOld): int
     }
     return (int) round(($priceOld - $price) / $priceOld * 100);
 }
+
+/**
+ * Thẻ <img> có srcset các bản WebP thu nhỏ (bin/images.php, App\Services\ImageVariants), kèm width/height thật
+ * để trang không bị xô lệch khi ảnh tải xong.
+ *
+ * $opt: sizes (mặc định '100vw'), class, priority (true: ảnh LCP - tải ngay, fetchpriority=high),
+ *       lazy (mặc định true khi không priority), width/height (ghi đè), attrs (chuỗi thuộc tính thêm, đã escape).
+ */
+function img(?string $url, string $alt, array $opt = []): string
+{
+    $url = ($url === null || $url === '') ? '/assets/logo.svg' : $url;
+    $info = (new App\Services\ImageVariants())->describe($url);
+    $priority = !empty($opt['priority']);
+    $lazy = $opt['lazy'] ?? !$priority;
+
+    $src = $url;
+    $srcset = '';
+    if ($info !== null && $info['variants']) {
+        $parts = [];
+        foreach ($info['variants'] as $width => $variantUrl) {
+            $parts[] = $variantUrl . ' ' . $width . 'w';
+        }
+        // Chưa có bản WebP đúng cỡ gốc thì ảnh gốc là bản lớn nhất trong srcset
+        if (!isset($info['variants'][$info['width']])) {
+            $parts[] = $url . ' ' . $info['width'] . 'w';
+        }
+        $srcset = implode(', ', $parts);
+        // src dự phòng: bản 480 hoặc bản nhỏ nhất có sẵn
+        $src = $info['variants'][480] ?? reset($info['variants']);
+    }
+    $width  = $opt['width'] ?? ($info['width'] ?? null);
+    $height = $opt['height'] ?? ($info['height'] ?? null);
+
+    $html = '<img src="' . e($src) . '"';
+    if ($srcset !== '') {
+        $html .= ' srcset="' . e($srcset) . '" sizes="' . e($opt['sizes'] ?? '100vw') . '"';
+    }
+    $html .= ' alt="' . e($alt) . '"';
+    if ($width && $height) {
+        $html .= ' width="' . (int) $width . '" height="' . (int) $height . '"';
+    }
+    if (!empty($opt['class'])) {
+        $html .= ' class="' . e($opt['class']) . '"';
+    }
+    $html .= $lazy ? ' loading="lazy" decoding="async"' : ' decoding="async"';
+    if ($priority) {
+        $html .= ' fetchpriority="high"';
+    }
+    if (!empty($opt['attrs'])) {
+        $html .= ' ' . $opt['attrs'];
+    }
+    return $html . '>';
+}
+
+/** Chuỗi srcset của một ảnh (dùng cho thẻ <link rel="preload" imagesrcset> của ảnh LCP); '' nếu không có bản thu nhỏ. */
+function img_srcset(string $url): string
+{
+    $info = (new App\Services\ImageVariants())->describe($url);
+    if ($info === null || !$info['variants']) {
+        return '';
+    }
+    $parts = [];
+    foreach ($info['variants'] as $width => $variantUrl) {
+        $parts[] = $variantUrl . ' ' . $width . 'w';
+    }
+    if (!isset($info['variants'][$info['width']])) {
+        $parts[] = $url . ' ' . $info['width'] . 'w';
+    }
+    return implode(', ', $parts);
+}
+
+/** Giá tiền dạng "37.350₫" trong thẻ <data> để máy đọc được giá trị số. */
+function price_tag(int $amount, string $class = 'price'): string
+{
+    return '<data class="' . e($class) . '" value="' . $amount . '">' . e(money($amount)) . '</data>';
+}
+
+/**
+ * Chữ ngắn cho cuống vé của mã giảm giá: "Giảm 10% (tối đa 30.000₫)" -> ['Giảm', '10%'],
+ * "Miễn phí giao hàng đến 15.000₫" -> ['Free ship', '15K'].
+ * @return array{0: string, 1: string}
+ */
+function coupon_stub(string $label): array
+{
+    $small = stripos($label, 'giao') !== false || stripos($label, 'ship') !== false ? 'Phí giao' : 'Giảm';
+    if (preg_match('/(\d+)\s*%/u', $label, $m)) {
+        return [$small, $m[1] . '%'];
+    }
+    if (preg_match('/([\d.]+)\s*(₫|đ)/u', $label, $m)) {
+        $amount = (int) str_replace('.', '', $m[1]);
+        return [$small, $amount >= 1000 && $amount % 1000 === 0 ? ($amount / 1000) . 'K' : number_format($amount, 0, ',', '.') . '₫'];
+    }
+    return [$small, ''];
+}

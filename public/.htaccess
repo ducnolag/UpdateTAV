@@ -10,13 +10,17 @@ RewriteRule ^ index.php [L]
     Header set Referrer-Policy "strict-origin-when-cross-origin"
     Header set Permissions-Policy "camera=(), microphone=(), geolocation=(), payment=(), usb=(), interest-cohort=()"
 
-    # Chỉ cho tải tài nguyên từ chính website và đúng các nguồn ngoài mà trang đang dùng:
-    #  - cdnjs: Font Awesome (trang thanh toán/đơn hàng/quản trị còn dùng) và thư viện sinh mã QR của trang đơn hàng
-    #  - jsdelivr, fonts.googleapis/gstatic: Bootstrap và phông chữ của các trang tĩnh cũ trong /page
-    #  - img.vietqr.io, res.cloudinary.com, lh3.googleusercontent.com: ảnh mã QR, ảnh món tải lên, ảnh đại diện Google
-    # 'unsafe-inline' cho style/script vì các trang cũ và vài view còn viết style/onclick ngay trong thẻ;
-    # bỏ được khi những trang đó chuyển xong.
-    Header set Content-Security-Policy "default-src 'self'; script-src 'self' 'unsafe-inline' https://cdnjs.cloudflare.com https://cdn.jsdelivr.net; style-src 'self' 'unsafe-inline' https://cdnjs.cloudflare.com https://cdn.jsdelivr.net https://fonts.googleapis.com; font-src 'self' data: https://cdnjs.cloudflare.com https://fonts.gstatic.com; img-src 'self' data: blob: https:; connect-src 'self'; frame-src https://www.google.com https://www.facebook.com; object-src 'none'; base-uri 'self'; form-action 'self' https://accounts.google.com; frame-ancestors 'self'"
+    # Chỉ cho tải tài nguyên từ chính website và đúng các nguồn ngoài mà trang đang dùng.
+    # Trang khách (mọi trang trừ /admin): không còn script hay onclick viết trong thẻ nên script-src không có 'unsafe-inline';
+    #  - cdnjs: thư viện vẽ mã VietQR ở trang đơn hàng (chỉ tải khi tiệm bật chuyển khoản VietQR)
+    #  - phông chữ và icon tự lưu trên máy chủ; style-src giữ 'unsafe-inline' cho vài thuộc tính style (thanh % đánh giá)
+    #  - img-src https: ảnh mã QR (img.vietqr.io), ảnh món tải lên (res.cloudinary.com), ảnh đại diện Google, ảnh bài viết
+    #  - frame-src: bản đồ Google ở trang Liên hệ
+    Header set Content-Security-Policy "default-src 'self'; script-src 'self' https://cdnjs.cloudflare.com; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' data: blob: https:; connect-src 'self'; frame-src https://www.google.com; object-src 'none'; base-uri 'self'; form-action 'self' https://accounts.google.com; frame-ancestors 'self'"
+    # Trang quản trị còn dùng Font Awesome trên cdnjs, style và onclick viết trong thẻ
+    <If "%{REQUEST_URI} =~ m#^/admin#">
+        Header set Content-Security-Policy "default-src 'self'; script-src 'self' 'unsafe-inline' https://cdnjs.cloudflare.com; style-src 'self' 'unsafe-inline' https://cdnjs.cloudflare.com; font-src 'self' data: https://cdnjs.cloudflare.com; img-src 'self' data: blob: https:; connect-src 'self'; frame-src https://www.google.com; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'self'"
+    </If>
 
     # HSTS chỉ gửi khi đang chạy HTTPS (gửi trên HTTP là vô nghĩa và dễ gây khoá nhầm khi thử ở máy)
     Header set Strict-Transport-Security "max-age=31536000; includeSubDomains" env=HTTPS

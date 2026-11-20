@@ -171,6 +171,12 @@ class ImageStorage
             error_log("Không lưu được ảnh vào: $dir/$name");
             throw new ValidationException('Máy chủ không lưu được ảnh. Vui lòng thử lại sau.');
         }
+        // Bản WebP thu nhỏ cho srcset; lỗi ở bước này không làm hỏng việc lưu ảnh (trang dùng ảnh gốc)
+        try {
+            (new ImageVariants($this->uploadRoot()))->generate($dir . '/' . $name);
+        } catch (\Throwable $e) {
+            error_log('Không tạo được bản WebP thu nhỏ: ' . $e->getMessage());
+        }
         return ['url' => self::LOCAL_PREFIX . $folder . '/' . $name, 'public_id' => null];
     }
 
@@ -184,6 +190,7 @@ class ImageStorage
         if (is_file($path)) {
             @unlink($path);
         }
+        (new ImageVariants($this->uploadRoot()))->deleteFor($path);
     }
 
     private function uploadRoot(): string

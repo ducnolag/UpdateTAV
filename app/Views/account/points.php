@@ -23,133 +23,137 @@ $success = flash('success');
 $error   = flash('error');
 $n       = function (int $v): string { return number_format($v, 0, ',', '.'); };
 $date    = function (string $d): string { return date('d/m/Y', strtotime($d)); };
+page_meta(['title' => 'Điểm và ưu đãi', 'css' => ['/css/account.css'], 'noindex' => true]);
 ?>
-<link rel="stylesheet" href="/css/account.css">
-<section class="account-page">
-  <div class="account-wrap">
-    <h1>Điểm &amp; ưu đãi</h1>
-    <?php App\Core\View::partial('account/_nav', ['active' => 'points']) ?>
+<?php App\Core\View::partial('account/_head', ['heading' => 'Điểm và ưu đãi', 'active' => 'points', 'success' => $success, 'error' => $error]) ?>
 
-    <?php if ($success): ?><div class="account-alert ok" role="status"><?= e($success) ?></div><?php endif ?>
-    <?php if ($error): ?><div class="account-alert err" role="alert"><?= e($error) ?></div><?php endif ?>
+<div class="wrap page-body">
+  <div class="points-top">
+    <section class="points-hero" aria-labelledby="pointsTitle">
+      <h2 class="points-hero__label" id="pointsTitle">Điểm của bạn</h2>
+      <p class="points-balance" id="points-balance"><strong class="num"><?= e($n($points)) ?></strong> điểm</p>
+      <p class="points-hero__note">Mỗi đơn hoàn tất được cộng điểm theo số tiền đã trả. Dùng điểm đổi mã giảm giá bên dưới.</p>
+    </section>
 
-    <div class="account-grid">
-      <div class="account-card points-card">
-        <h2>Điểm của bạn</h2>
-        <p class="points-balance" id="points-balance"><strong><?= e($n($points)) ?></strong> điểm</p>
-        <p class="account-note">Mỗi đơn hoàn tất được cộng điểm theo số tiền đã trả. Dùng điểm để đổi mã giảm giá bên dưới.</p>
-      </div>
-
-      <div class="account-card tier-card">
-        <h2>Hạng thành viên</h2>
-        <p>Hạng hiện tại: <strong><?= e($tier !== null ? $tier->name : 'Chưa có hạng') ?></strong>
-          <?php if ($tier !== null && $tier->discountPercent > 0): ?>(giảm <?= e($tier->discountPercent) ?>% mỗi đơn)<?php endif ?></p>
-        <p>Tổng chi tiêu: <strong><?= e(money($totalSpent)) ?></strong></p>
-        <?php if ($nextTier !== null): ?>
-          <progress id="tier-progress" class="tier-progress" max="100" value="<?= e($progress) ?>"><?= e($progress) ?>%</progress>
-          <p class="account-note">Chi tiêu thêm <strong><?= e(money($toNext)) ?></strong> để lên hạng <strong><?= e($nextTier->name) ?></strong>
-            <?php if ($nextTier->discountPercent > 0): ?>(giảm <?= e($nextTier->discountPercent) ?>% mỗi đơn)<?php endif ?>.</p>
-        <?php else: ?>
-          <p class="account-note">Bạn đang ở hạng cao nhất của tiệm.</p>
-        <?php endif ?>
-      </div>
-    </div>
-
-    <div class="account-card account-section" id="redeem-list">
-      <h2>Đổi điểm lấy mã giảm giá</h2>
-      <?php if (!$redeemable): ?>
-        <p class="account-note">Hiện tiệm chưa có mã nào đổi bằng điểm. Bạn quay lại sau nhé!</p>
+    <section class="card tier-card" aria-labelledby="tierTitle">
+      <h2 class="card__title" id="tierTitle">Hạng thành viên</h2>
+      <p class="tier-card__name"><?= e($tier !== null ? $tier->name : 'Chưa có hạng') ?>
+        <?php if ($tier !== null && $tier->discountPercent > 0): ?><span class="badge">Giảm <?= e($tier->discountPercent) ?>% mỗi đơn</span><?php endif ?></p>
+      <p class="muted small">Tổng chi tiêu <strong class="num"><?= e(money($totalSpent)) ?></strong></p>
+      <?php if ($nextTier !== null): ?>
+        <label class="sr-only" for="tier-progress">Tiến độ lên hạng <?= e($nextTier->name) ?></label>
+        <progress id="tier-progress" class="tier-progress" max="100" value="<?= e($progress) ?>"><?= e($progress) ?>%</progress>
+        <p class="small">Chi tiêu thêm <strong class="num"><?= e(money($toNext)) ?></strong> để lên <strong><?= e($nextTier->name) ?></strong>
+          <?php if ($nextTier->discountPercent > 0): ?>(giảm <?= e($nextTier->discountPercent) ?>% mỗi đơn)<?php endif ?>.</p>
       <?php else: ?>
-        <ul class="coupon-list">
-          <?php foreach ($redeemable as $coupon): ?>
-            <?php $limitReached = ($ownedCounts[$coupon->id] ?? 0) >= $coupon->perUserLimit; ?>
-            <li class="coupon-item" data-coupon-id="<?= e($coupon->id) ?>">
-              <div class="coupon-item__info">
-                <strong><?= e($coupon->valueLabel()) ?></strong>
-                <?php if ($coupon->description !== ''): ?><span><?= e($coupon->description) ?></span><?php endif ?>
-                <small>
-                  <?= $coupon->minOrder > 0 ? 'Đơn từ ' . e(money($coupon->minOrder)) . ' · ' : '' ?>Hạn dùng đến <?= e($date($coupon->endsAt)) ?>
-                </small>
-              </div>
+        <p class="small">Bạn đang ở hạng cao nhất của tiệm.</p>
+      <?php endif ?>
+    </section>
+  </div>
+
+  <section class="account-section" id="redeem-list" aria-labelledby="redeemTitle">
+    <h2 class="h3" id="redeemTitle">Đổi điểm lấy mã giảm giá</h2>
+    <?php if (!$redeemable): ?>
+      <p class="muted">Hiện tiệm chưa có mã nào đổi bằng điểm. Bạn quay lại sau nhé.</p>
+    <?php else: ?>
+      <ul class="coupon-list">
+        <?php foreach ($redeemable as $coupon): ?>
+          <?php
+          $limitReached = ($ownedCounts[$coupon->id] ?? 0) >= $coupon->perUserLimit;
+          [$stubSmall, $stubBig] = coupon_stub($coupon->valueLabel());
+          ?>
+          <li class="ticket coupon-item" data-coupon-id="<?= e($coupon->id) ?>">
+            <div class="ticket__value"><small><?= e($stubSmall) ?></small><?= e($stubBig) ?></div>
+            <div class="ticket__body">
+              <p class="ticket__title"><?= e($coupon->valueLabel()) ?></p>
+              <?php if ($coupon->description !== ''): ?><p class="ticket__cond"><?= e($coupon->description) ?></p><?php endif ?>
+              <p class="ticket__cond"><?= $coupon->minOrder > 0 ? 'Đơn từ ' . e(money($coupon->minOrder)) . ' · ' : '' ?>Hạn dùng đến <?= e($date($coupon->endsAt)) ?></p>
               <form method="post" action="/tai-khoan/doi-diem/<?= e($coupon->id) ?>" class="coupon-item__action">
                 <?= csrf_field() ?>
-                <button type="submit"<?= $points < (int) $coupon->pointsCost || $limitReached ? ' disabled' : '' ?>>
+                <button type="submit" class="btn btn--sm"<?= $points < (int) $coupon->pointsCost || $limitReached ? ' disabled' : '' ?>>
                   Đổi <?= e($n((int) $coupon->pointsCost)) ?> điểm
                 </button>
                 <?php if ($limitReached): ?>
-                  <small>Đã đổi đủ số lần cho phép</small>
+                  <small class="hint">Đã đổi đủ số lần cho phép</small>
                 <?php elseif ($points < (int) $coupon->pointsCost): ?>
-                  <small>Còn thiếu <?= e($n((int) $coupon->pointsCost - $points)) ?> điểm</small>
+                  <small class="hint">Còn thiếu <?= e($n((int) $coupon->pointsCost - $points)) ?> điểm</small>
                 <?php endif ?>
               </form>
-            </li>
-          <?php endforeach ?>
-        </ul>
-      <?php endif ?>
-    </div>
+            </div>
+          </li>
+        <?php endforeach ?>
+      </ul>
+    <?php endif ?>
+  </section>
 
-    <div class="account-card account-section" id="coupon-wallet">
-      <h2>Ví mã của tôi</h2>
-      <?php if (!$wallet): ?>
-        <p class="account-note">Bạn chưa đổi mã nào.</p>
-      <?php else: ?>
-        <ul class="coupon-list">
-          <?php foreach ($wallet as $entry): ?>
-            <?php
-            $coupon  = $entry['coupon'];
-            $used    = $entry['used_order_id'] !== null;
-            $expired = !$used && $coupon->endsAt < $now;
-            ?>
-            <li class="coupon-item<?= $used || $expired ? ' is-used' : '' ?>" data-wallet-id="<?= e($entry['id']) ?>">
-              <div class="coupon-item__info">
-                <strong class="coupon-code"><?= e($coupon->code) ?></strong>
-                <span><?= e($coupon->valueLabel()) ?><?= $coupon->minOrder > 0 ? ' · đơn từ ' . e(money($coupon->minOrder)) : '' ?></span>
-                <small>
-                  <?php if ($used): ?>
-                    Đã dùng cho đơn <a href="/don-hang/<?= e(rawurlencode((string) $entry['used_order_code'])) ?>"><?= e($entry['used_order_code']) ?></a>
-                  <?php elseif ($expired): ?>
-                    Đã hết hạn ngày <?= e($date($coupon->endsAt)) ?>
-                  <?php else: ?>
-                    Dùng đến <?= e(date('H:i d/m/Y', strtotime($coupon->endsAt))) ?> · nhập mã ở trang thanh toán
-                  <?php endif ?>
-                </small>
+  <section class="account-section" id="coupon-wallet" aria-labelledby="walletTitle">
+    <h2 class="h3" id="walletTitle">Ví mã của tôi</h2>
+    <?php if (!$wallet): ?>
+      <p class="muted">Bạn chưa đổi mã nào.</p>
+    <?php else: ?>
+      <ul class="coupon-list">
+        <?php foreach ($wallet as $entry): ?>
+          <?php
+          $coupon  = $entry['coupon'];
+          $used    = $entry['used_order_id'] !== null;
+          $expired = !$used && $coupon->endsAt < $now;
+          [$stubSmall, $stubBig] = coupon_stub($coupon->valueLabel());
+          ?>
+          <li class="ticket coupon-item<?= $used || $expired ? ' is-used' : '' ?>" data-wallet-id="<?= e($entry['id']) ?>">
+            <div class="ticket__value"><small><?= e($stubSmall) ?></small><?= e($stubBig) ?></div>
+            <div class="ticket__body">
+              <p class="ticket__title"><?= e($coupon->valueLabel()) ?><?= $coupon->minOrder > 0 ? ' · đơn từ ' . e(money($coupon->minOrder)) : '' ?></p>
+              <div class="ticket__code">
+                <code class="coupon-code"><?= e($coupon->code) ?></code>
+                <?php if (!$used && !$expired): ?><button type="button" class="btn btn--soft btn--sm" data-copy="<?= e($coupon->code) ?>">Chép mã</button><?php endif ?>
               </div>
-            </li>
-          <?php endforeach ?>
-        </ul>
-      <?php endif ?>
-    </div>
+              <p class="ticket__cond">
+                <?php if ($used): ?>
+                  Đã dùng cho đơn <a class="link" href="/don-hang/<?= e(rawurlencode((string) $entry['used_order_code'])) ?>"><?= e($entry['used_order_code']) ?></a>
+                <?php elseif ($expired): ?>
+                  Đã hết hạn ngày <?= e($date($coupon->endsAt)) ?>
+                <?php else: ?>
+                  Dùng đến <?= e(date('H:i d/m/Y', strtotime($coupon->endsAt))) ?> · nhập mã ở trang thanh toán
+                <?php endif ?>
+              </p>
+            </div>
+          </li>
+        <?php endforeach ?>
+      </ul>
+    <?php endif ?>
+  </section>
 
-    <div class="account-card account-section" id="points-history">
-      <h2>Lịch sử điểm</h2>
-      <?php if (!$history): ?>
-        <p class="account-note">Chưa có giao dịch điểm nào.</p>
-      <?php else: ?>
-        <table class="points-table">
-          <thead><tr><th>Thời gian</th><th>Nội dung</th><th class="num">Điểm</th></tr></thead>
+  <section class="account-section card" id="points-history" aria-labelledby="historyTitle">
+    <h2 class="card__title" id="historyTitle">Lịch sử điểm</h2>
+    <?php if (!$history): ?>
+      <p class="muted">Chưa có giao dịch điểm nào.</p>
+    <?php else: ?>
+      <div class="table-wrap">
+        <table class="data-table">
+          <thead><tr><th scope="col">Thời gian</th><th scope="col">Nội dung</th><th scope="col" class="num-col">Điểm</th></tr></thead>
           <tbody>
             <?php foreach ($history as $row): ?>
               <?php $p = (int) $row['points']; ?>
               <tr>
                 <td><?= e(date('H:i d/m/Y', strtotime($row['created_at']))) ?></td>
                 <td><?= e($row['reason']) ?></td>
-                <td class="num <?= $p < 0 ? 'is-minus' : 'is-plus' ?>"><?= $p > 0 ? '+' : '' ?><?= e($n($p)) ?></td>
+                <td class="num-col <?= $p < 0 ? 'is-minus' : 'is-plus' ?>"><?= $p > 0 ? '+' : '' ?><?= e($n($p)) ?></td>
               </tr>
             <?php endforeach ?>
           </tbody>
         </table>
-        <?php if ($pages > 1): ?>
-          <nav class="account-pages" aria-label="Phân trang lịch sử điểm">
-            <?php for ($i = 1; $i <= $pages; $i++): ?>
-              <?php if ($i === $page): ?>
-                <span aria-current="page"><?= $i ?></span>
-              <?php else: ?>
-                <a href="/tai-khoan/diem?trang=<?= $i ?>#points-history"><?= $i ?></a>
-              <?php endif ?>
-            <?php endfor ?>
-          </nav>
-        <?php endif ?>
+      </div>
+      <?php if ($pages > 1): ?>
+        <nav class="pager" aria-label="Phân trang lịch sử điểm">
+          <?php for ($i = 1; $i <= $pages; $i++): ?>
+            <?php if ($i === $page): ?>
+              <span aria-current="page"><?= $i ?></span>
+            <?php else: ?>
+              <a href="/tai-khoan/diem?trang=<?= $i ?>#points-history"><?= $i ?></a>
+            <?php endif ?>
+          <?php endfor ?>
+        </nav>
       <?php endif ?>
-    </div>
-  </div>
-</section>
+    <?php endif ?>
+  </section>
+</div>

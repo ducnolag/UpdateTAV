@@ -88,6 +88,26 @@ class ProductRepository
         return $row ? Product::fromRow($row) : null;
     }
 
+    /** Món đang hiển thị theo id (kể cả món tạm hết), null nếu không có hoặc đã ẩn. */
+    public function findVisibleById(int $id): ?Product
+    {
+        $row = Database::run(
+            "SELECT p.*
+               FROM products p JOIN categories c ON c.id = p.category_id
+              WHERE p.id = ? AND p.status <> 'hidden' AND c.is_active = 1",
+            [$id]
+        )->fetch();
+
+        return $row ? Product::fromRow($row) : null;
+    }
+
+    /** @return array<int, true> id các món có nhóm lựa chọn (thêm vào giỏ phải chọn trước). */
+    public function idsWithOptions(): array
+    {
+        $ids = Database::run('SELECT DISTINCT product_id FROM product_options')->fetchAll(\PDO::FETCH_COLUMN);
+        return array_fill_keys(array_map('intval', $ids), true);
+    }
+
     /** @return Product[] Các món bán chạy nhất cùng danh mục, trừ món đang xem. */
     public function relatedTo(int $categoryId, int $excludeId, int $limit): array
     {
@@ -152,34 +172,5 @@ class ProductRepository
     private function likePattern(string $text): string
     {
         return '%' . addcslashes($text, '\\%_') . '%';
-    }
-
-    /**
-     * Toàn bộ món đang hiển thị kèm mã danh mục và các lựa chọn.
-     * Chỉ dùng cho JSON tương thích với các trang tĩnh cũ (CompatController).
-     */
-    public function allWithOptionsForLegacyJson(): array
-    {
-        $products = Database::run(
-            "SELECT p.*, c.slug AS category_slug
-               FROM products p JOIN categories c ON c.id = p.category_id
-              WHERE p.status <> 'hidden'
-              ORDER BY c.sort_order, p.id"
-        )->fetchAll();
-
-        $rows = Database::run(
-            "SELECT o.product_id, o.name AS option_name, ch.name AS choice_name
-               FROM product_options o JOIN product_option_choices ch ON ch.option_id = o.id
-              ORDER BY o.id, ch.id"
-        )->fetchAll();
-
-        $options = [];
-        foreach ($rows as $r) {
-            $options[$r['product_id']][$r['option_name']][] = $r['choice_name'];
-        }
-        foreach ($products as &$p) {
-            $p['options'] = $options[$p['id']] ?? [];
-        }
-        return $products;
     }
 }

@@ -6,6 +6,7 @@ use App\Core\View;
  * @var App\Models\Category|null $category
  * @var App\Models\ProductOption[] $options
  * @var App\Models\Product[] $related
+ * @var array<int, true> $withOptions
  * @var App\Models\Review[] $reviews
  * @var array{total: int, average: float, counts: array<int, int>} $reviewSummary
  * @var int $maxQuantity  Số lượng tối đa cho một dòng giỏ hàng
@@ -15,253 +16,234 @@ use App\Core\View;
 
 // Dãy 5 ngôi sao cho một điểm đánh giá; phần lẻ từ 0,5 trở lên hiện nửa sao
 $stars = function (float $rating): string {
-    $html = '';
+    $html = '<span class="stars" aria-hidden="true">';
     for ($i = 1; $i <= 5; $i++) {
         if ($rating >= $i) {
-            $html .= '<i class="fa-solid fa-star"></i>';
+            $html .= icon('star-fill', 'star is-on');
         } elseif ($rating >= $i - 0.5) {
-            $html .= '<i class="fa-solid fa-star-half-stroke"></i>';
+            $html .= icon('star-half', 'star is-half');
         } else {
-            $html .= '<i class="fa-regular fa-star"></i>';
+            $html .= icon('star', 'star');
         }
     }
-    return $html;
+    return $html . '</span>';
 };
 
-$image = $product->imageUrl ?: '/assets/logo.svg';
-
-$crumbs = [];
+$shop     = shop_info();
+$discount = discount_percent($product->price, $product->priceOld);
+$crumbs   = [['name' => 'Thực đơn', 'url' => '/san-pham']];
 if ($category !== null) {
     $crumbs[] = ['name' => $category->name, 'url' => $category->url()];
 }
 $crumbs[] = ['name' => $product->name];
+
+$heroSizes = '(min-width: 1024px) 560px, 100vw';
+$image     = $product->imageUrl ?: '/assets/logo.svg';
+$offer     = [
+    '@type'         => 'Offer',
+    'price'         => (string) $product->price,
+    'priceCurrency' => 'VND',
+    'availability'  => $product->isSoldOut() ? 'https://schema.org/OutOfStock' : 'https://schema.org/InStock',
+    'url'           => app_url($product->url()),
+];
+$productLd = [
+    '@context' => 'https://schema.org',
+    '@type'    => 'Product',
+    'name'     => $product->name,
+    'image'    => [app_url($image)],
+    'sku'      => (string) $product->id,
+    'brand'    => ['@type' => 'Brand', 'name' => 'Tiệm Ăn Vặt Ngon Nhất Thế Giới'],
+    'offers'   => $offer,
+];
+if ($product->description !== '') {
+    $productLd['description'] = $product->description;
+}
+// Chỉ khai báo điểm đánh giá khi có đánh giá thật của khách đã mua
+if ($reviewSummary['total'] > 0) {
+    $productLd['aggregateRating'] = [
+        '@type'       => 'AggregateRating',
+        'ratingValue' => (string) $reviewSummary['average'],
+        'reviewCount' => $reviewSummary['total'],
+    ];
+}
+page_meta([
+    'title'       => $product->name . ($category !== null ? ' - ' . $category->name : ''),
+    'description' => trim(($product->description !== '' ? $product->description . '. ' : '') . 'Giá ' . money($product->price) . ', đặt trên web, giao tận nơi ở Hà Nội.'),
+    'image'       => $product->imageUrl ?: null,
+    'ogType'      => 'product',
+    'css'         => ['/css/product.css'],
+    'js'          => ['/js/products.js'],
+    'jsonld'      => [$productLd],
+    'preload'     => $product->imageUrl ? [['href' => $product->imageUrl, 'srcset' => img_srcset($product->imageUrl), 'sizes' => $heroSizes]] : [],
+    'bodyClass'   => $product->isSoldOut() ? '' : 'has-buybar',
+]);
+$isSpice = static function (string $groupName): bool {
+    return (bool) preg_match('/cay|cấp/iu', $groupName);
+};
 ?>
-<link rel="stylesheet" href="/src/css/layouts/breadcrumb.css">
-<link rel="stylesheet" href="/page/category/detail/detail.css">
-<link rel="stylesheet" href="/css/products.css">
-
-<div class="container product-detail-page">
+<div class="wrap pd-crumbs">
   <?php View::partial('partials/breadcrumb', ['items' => $crumbs]) ?>
+</div>
 
-  <h1 class="page-main-title"><?= e($product->name) ?></h1>
-
-  <section class="product-detail-wrapper">
-    <div class="pd-left">
-      <div class="main-image-frame">
-        <img src="<?= e($image) ?>" alt="<?= e($product->name) ?>">
-      </div>
+<div class="wrap pd">
+  <div class="pd__media">
+    <div class="pd__photo">
+      <?= img($product->imageUrl, $product->name, ['sizes' => $heroSizes, 'priority' => true]) ?>
+      <?php if ($discount > 0 && !$product->isSoldOut()): ?><span class="badge pd__badge">-<?= e($discount) ?>%</span><?php endif ?>
     </div>
+    <p class="hint pd__note">Hình ảnh mang tính minh hoạ.</p>
+  </div>
 
-    <div class="pd-right">
-      <h2 class="pd-name"><?= e($product->name) ?></h2>
+  <div class="pd__info">
+    <?php if ($category !== null): ?>
+      <a class="badge badge--soft pd__cat" href="<?= e($category->url()) ?>"><?= e($category->name) ?></a>
+    <?php endif ?>
+    <h1 class="h1 pd__name"><?= e($product->name) ?></h1>
 
-      <div class="pd-price-group">
-        <span class="price-new" id="productPrice"><?= e(money($product->price)) ?></span>
-        <?php if ($product->isOnSale()): ?>
-          <span class="price-old"><?= e(money($product->priceOld)) ?></span>
-        <?php endif ?>
-        <?php if ($product->isSoldOut()): ?>
-          <span class="stock-badge out-of-stock">Tạm hết hàng</span>
-        <?php else: ?>
-          <span class="stock-badge">Còn hàng</span>
-        <?php endif ?>
-      </div>
-
-      <div class="product-rating-overview">
-        <div class="rating-group">
-          <?php if ($product->ratingCount > 0): ?>
-            <div class="rating-stars"><?= $stars($product->ratingAvg) ?></div>
-            <span class="rating-number"><?= e(number_format($product->ratingAvg, 1, ',', '.')) ?></span>
-            <span class="separator">|</span>
-            <a href="#review-section" class="scroll-link">Xem <?= e($product->ratingCount) ?> đánh giá</a>
-          <?php else: ?>
-            <a href="#review-section" class="scroll-link">Chưa có đánh giá</a>
-          <?php endif ?>
-          <span class="separator">|</span>
-          <span>Đã bán <?= e(number_format($product->soldCount, 0, ',', '.')) ?></span>
-        </div>
-      </div>
-
-      <div class="description-box">
-        <h3 class="desc-heading">Mô tả sản phẩm</h3>
-        <div class="desc-text">
-          <i>* Hình ảnh mang tính chất minh họa.</i>
-          <?php if ($product->description !== ''): ?>
-            <p><?= nl2br(e($product->description)) ?></p>
-          <?php endif ?>
-        </div>
-      </div>
-
-      <?php if ($product->isSoldOut()): ?>
-        <div class="action-buttons-group">
-          <button type="button" class="btn-buy-now" disabled><span>TẠM HẾT HÀNG</span></button>
-        </div>
+    <p class="pd__stats">
+      <?php if ($reviewSummary['total'] > 0): ?>
+        <a href="#review-section" class="pd__rating"><?= $stars($reviewSummary['average']) ?>
+          <strong><?= e(number_format($reviewSummary['average'], 1, ',', '.')) ?></strong>
+          <span>(<?= e($reviewSummary['total']) ?> đánh giá)</span></a>
       <?php else: ?>
-        <!-- Form thêm vào giỏ: gửi được cả khi tắt JS; products.js chỉ nâng cấp thành gửi ngầm -->
-        <form method="post" action="/gio-hang/them" id="addToCartForm" data-price="<?= e($product->price) ?>">
-          <?= csrf_field() ?>
-          <input type="hidden" name="product_id" value="<?= e($product->id) ?>">
+        <a href="#review-section" class="pd__rating">Chưa có đánh giá</a>
+      <?php endif ?>
+      <?php if ($product->soldCount > 0): ?>
+        <span>Đã bán <?= e(number_format($product->soldCount, 0, ',', '.')) ?></span>
+      <?php endif ?>
+    </p>
 
-          <?php if ($options): ?>
-            <div class="options-container">
-              <?php foreach ($options as $option): ?>
-                <?php
-                $single = $option->isSingleChoice();
-                // Radio cùng "name" là một nhóm, nên mỗi nhóm chọn-một cần khoá riêng: choice_ids[<id nhóm>]
-                $inputName  = $single ? 'choice_ids[' . $option->id . ']' : 'choice_ids[]';
-                $preselected = false;
-                ?>
-                <div class="option-group" data-name="<?= e($option->name) ?>"
-                     data-min="<?= e($option->minSelect) ?>" data-max="<?= e($option->maxSelect) ?>">
-                  <span class="option-title">
-                    <?= e($option->name) ?>:
-                    <?php if (!$single): ?>
-                      <small class="option-hint">
-                        <?php if ($option->minSelect === $option->maxSelect): ?>
-                          (chọn đúng <?= e($option->maxSelect) ?>)
-                        <?php elseif ($option->isRequired()): ?>
-                          (chọn từ <?= e($option->minSelect) ?> đến <?= e($option->maxSelect) ?>)
-                        <?php else: ?>
-                          (chọn tối đa <?= e($option->maxSelect) ?>)
-                        <?php endif ?>
-                      </small>
-                    <?php elseif (!$option->isRequired()): ?>
-                      <small class="option-hint">(không bắt buộc)</small>
-                    <?php endif ?>
-                  </span>
-                  <div class="tags-wrapper">
-                    <?php foreach ($option->choices as $choice): ?>
-                      <?php
-                      // Nhóm bắt buộc chọn một: chọn sẵn lựa chọn đầu tiên còn phục vụ
-                      $checked = $single && $option->isRequired() && !$preselected && $choice->isAvailable;
-                      $preselected = $preselected || $checked;
-                      ?>
-                      <label class="tag-item<?= $choice->isAvailable ? '' : ' is-unavailable' ?>">
-                        <input type="<?= $single ? 'radio' : 'checkbox' ?>"
-                               name="<?= e($inputName) ?>"
-                               value="<?= e($choice->id) ?>"
-                               data-delta="<?= e($choice->priceDelta) ?>"
-                               <?= $checked ? 'checked' : '' ?>
-                               <?= $single && $option->isRequired() ? 'required' : '' ?>
-                               <?= $choice->isAvailable ? '' : 'disabled data-unavailable' ?>>
-                        <span>
-                          <?= e($choice->name) ?>
-                          <?php if ($choice->priceDelta !== 0): ?>
-                            (<?= $choice->priceDelta > 0 ? '+' : '-' ?><?= e(money(abs($choice->priceDelta))) ?>)
-                          <?php endif ?>
-                          <?php if (!$choice->isAvailable): ?>- tạm hết<?php endif ?>
-                        </span>
-                      </label>
-                    <?php endforeach ?>
-                  </div>
-                </div>
-              <?php endforeach ?>
-            </div>
-          <?php endif ?>
-
-          <div class="qty-row">
-            <label class="qty-label" for="qtyInput">Số Lượng:</label>
-            <div class="qty-wrapper">
-              <button type="button" class="qty-btn" data-qty-step="-1" aria-label="Giảm số lượng">-</button>
-              <input type="number" class="qty-input" id="qtyInput" name="quantity" value="1" min="1" max="<?= e($maxQuantity) ?>" required>
-              <button type="button" class="qty-btn" data-qty-step="1" aria-label="Tăng số lượng">+</button>
-            </div>
-          </div>
-
-          <div class="note-row">
-            <label class="qty-label" for="noteInput">Ghi chú:</label>
-            <input type="text" class="note-input" id="noteInput" name="note" maxlength="200"
-                   placeholder="Ví dụ: không hành, ít đá...">
-          </div>
-
-          <div class="action-buttons-group">
-            <button type="submit" class="btn-add-cart">
-              <i class="fa-solid fa-cart-plus"></i>
-              <span>Thêm vào giỏ</span>
-            </button>
-            <!-- "Mua ngay" gửi form bình thường, server chuyển sang trang giỏ hàng -->
-            <button type="submit" class="btn-buy-now" data-buy-now>
-              <span>MUA NGAY</span>
-            </button>
-          </div>
-        </form>
+    <div class="pd__price">
+      <span class="pd__price-now" id="productPrice"><?= e(money($product->price)) ?></span>
+      <?php if ($product->isOnSale()): ?>
+        <s class="price-old"><?= e(money($product->priceOld)) ?></s>
+      <?php endif ?>
+      <?php if ($product->isSoldOut()): ?>
+        <span class="badge badge--dark">Tạm hết</span>
       <?php endif ?>
     </div>
-  </section>
 
-  <?php if ($related): ?>
-    <section class="best-seller-section">
-      <div class="bs-header-container">
-        <div class="bs-subtitle">SẢN PHẨM LIÊN QUAN</div>
-        <h2 class="page-title">CÓ THỂ BẠN SẼ THÍCH</h2>
-        <div class="bs-divider">
-          <i class="fa-solid fa-heart" style="font-size: 8px; color: #ddd;"></i>
-          <i class="fa-solid fa-heart" style="font-size: 8px; color: #ddd;"></i>
-          <i class="fa-solid fa-heart" style="font-size: 8px; color: #ddd;"></i>
+    <?php if ($product->description !== ''): ?>
+      <p class="pd__desc"><?= nl2br(e($product->description)) ?></p>
+    <?php endif ?>
+
+    <?php if ($product->isSoldOut()): ?>
+      <div class="alert alert--warn"><?= icon('info') ?><span>Món này đang tạm hết. Bạn xem các món khác trong <a href="<?= e($category !== null ? $category->url() : '/san-pham') ?>"><?= e($category !== null ? $category->name : 'thực đơn') ?></a> nhé.</span></div>
+    <?php else: ?>
+      <!-- Form thêm vào giỏ: gửi được cả khi tắt JS; products.js nâng cấp thành gửi ngầm -->
+      <form method="post" action="/gio-hang/them" id="addToCartForm" class="pd__form" data-price="<?= e($product->price) ?>">
+        <?= csrf_field() ?>
+        <input type="hidden" name="product_id" value="<?= e($product->id) ?>">
+
+        <?php foreach ($options as $option): ?>
+          <?php
+          $single = $option->isSingleChoice();
+          // Radio cùng "name" là một nhóm, nên mỗi nhóm chọn-một cần khoá riêng: choice_ids[<id nhóm>]
+          $inputName   = $single ? 'choice_ids[' . $option->id . ']' : 'choice_ids[]';
+          $preselected = false;
+          $spice       = $isSpice($option->name);
+          if (!$single) {
+              $hint = $option->minSelect === $option->maxSelect ? 'chọn đúng ' . $option->maxSelect
+                  : ($option->isRequired() ? 'chọn ' . $option->minSelect . '–' . $option->maxSelect : 'chọn tối đa ' . $option->maxSelect);
+          } else {
+              $hint = '';
+          }
+          ?>
+          <fieldset class="opt-group option-group" data-name="<?= e($option->name) ?>" data-min="<?= e($option->minSelect) ?>" data-max="<?= e($option->maxSelect) ?>">
+            <legend>
+              <?= e($option->name) ?>
+              <?php if ($hint !== ''): ?><small>(<?= e($hint) ?>)</small><?php endif ?>
+              <span class="badge <?= $option->isRequired() ? 'badge--soft' : 'badge--muted' ?>"><?= $option->isRequired() ? 'Bắt buộc' : 'Tuỳ chọn' ?></span>
+            </legend>
+            <div class="opt-choices">
+              <?php foreach ($option->choices as $choice): ?>
+                <?php
+                // Nhóm bắt buộc chọn một: chọn sẵn lựa chọn đầu tiên còn phục vụ
+                $checked = $single && $option->isRequired() && !$preselected && $choice->isAvailable;
+                $preselected = $preselected || $checked;
+                $level = $spice && preg_match('/(\d+)/', $choice->name, $m) ? min(7, (int) $m[1]) : null;
+                ?>
+                <label class="opt<?= $level !== null ? ' opt--spice spice-' . $level : '' ?>">
+                  <input type="<?= $single ? 'radio' : 'checkbox' ?>" name="<?= e($inputName) ?>" value="<?= e($choice->id) ?>"
+                         data-delta="<?= e($choice->priceDelta) ?>"<?= $checked ? ' checked' : '' ?>
+                         <?= $single && $option->isRequired() ? 'required' : '' ?>
+                         <?= $choice->isAvailable ? '' : 'disabled data-unavailable' ?>>
+                  <span>
+                    <?php if ($level !== null): ?><?= icon('flame', 'flame') ?><?php endif ?>
+                    <?= e($choice->name) ?>
+                    <?php if ($choice->priceDelta !== 0): ?><small><?= $choice->priceDelta > 0 ? '+' : '−' ?><?= e(money(abs($choice->priceDelta))) ?></small><?php endif ?>
+                    <?php if (!$choice->isAvailable): ?><small>tạm hết</small><?php endif ?>
+                  </span>
+                </label>
+              <?php endforeach ?>
+            </div>
+          </fieldset>
+        <?php endforeach ?>
+
+        <div class="field pd__note-field">
+          <label class="label" for="noteInput">Ghi chú cho món <span class="opt-label">(không bắt buộc)</span></label>
+          <input type="text" class="input" id="noteInput" name="note" maxlength="200" placeholder="Ví dụ: không hành, ít đá">
         </div>
-      </div>
 
-      <div class="bs-wrapper-container">
-        <div class="bs-button-prev"><i class="fa-solid fa-chevron-left"></i></div>
-        <div class="bs-button-next"><i class="fa-solid fa-chevron-right"></i></div>
+        <p class="field-error" id="addError" role="alert" hidden></p>
 
-        <!-- Lớp swiper_product_sale: slider được khởi tạo bởi /page/home/js/bestseller.js (đã nạp trong layout) -->
-        <div class="swiper swiper-best-seller swiper_product_sale">
-          <div class="swiper-wrapper">
-            <?php foreach ($related as $p): ?>
-              <div class="swiper-slide bs-card">
-                <a class="bs-img-wrapper" href="<?= e($p->url()) ?>">
-                  <img src="<?= e($p->imageUrl ?: '/assets/logo.svg') ?>" alt="<?= e($p->name) ?>" loading="lazy">
-                </a>
-                <div class="bs-content">
-                  <h3 class="bs-name"><?= e($p->name) ?></h3>
-                  <div class="bs-price-row">
-                    <span class="price-current"><?= e(money($p->price)) ?></span>
-                    <?php if ($p->isOnSale()): ?>
-                      <span class="price-old"><?= e(money($p->priceOld)) ?></span>
-                    <?php endif ?>
-                  </div>
-                  <a href="<?= e($p->url()) ?>" class="btn-pill-outline">Xem Chi Tiết</a>
-                </div>
-              </div>
-            <?php endforeach ?>
+        <div class="pd__buy">
+          <div class="stepper stepper--lg" data-stepper>
+            <button type="button" data-step="-1" aria-label="Bớt một phần"><?= icon('minus') ?></button>
+            <input type="number" id="qtyInput" name="quantity" value="1" min="1" max="<?= e($maxQuantity) ?>" inputmode="numeric" aria-label="Số lượng" required>
+            <button type="button" data-step="1" aria-label="Thêm một phần"><?= icon('plus') ?></button>
           </div>
+          <button type="submit" class="btn btn--lg btn-add-cart" data-add-label>
+            <?= icon('shopping-bag') ?> <span><span class="hide-xs">Thêm vào giỏ · </span><span class="show-xs">Thêm · </span><span class="js-total"><?= e(money($product->price)) ?></span></span>
+          </button>
         </div>
-      </div>
-    </section>
-  <?php endif ?>
+        <!-- "Mua ngay" gửi form bình thường, server chuyển sang trang giỏ hàng -->
+        <button type="submit" class="btn btn--ghost btn--block pd__buynow" data-buy-now>Mua ngay</button>
+      </form>
+    <?php endif ?>
 
-  <?php View::partial('products/_reviews', [
+    <ul class="pd__facts">
+      <li><?= icon('clock') ?> Nhận đơn <?= e($shop['open']) ?> – <?= e($shop['close']) ?> hằng ngày</li>
+      <li><?= icon('bike') ?> Giao trong 30–45 phút ở các quận tiệm phục vụ</li>
+      <li><?= icon('package') ?> Đồ nóng giữ nhiệt, đồ uống tách đá riêng</li>
+    </ul>
+  </div>
+</div>
+
+<?php if (!$product->isSoldOut()): ?>
+  <!-- Thanh mua dưới đáy trên điện thoại: tổng tiền cập nhật theo lựa chọn -->
+  <div class="buybar" id="buyBar">
+    <div class="buybar__info">
+      <small>Tạm tính</small>
+      <strong class="js-total"><?= e(money($product->price)) ?></strong>
+    </div>
+    <button type="submit" form="addToCartForm" class="btn btn-add-cart"><?= icon('shopping-bag') ?> Thêm vào giỏ</button>
+  </div>
+<?php endif ?>
+
+<?php if ($related): ?>
+  <section class="section section--cream" aria-labelledby="relatedTitle">
+    <div class="wrap">
+      <div class="section__head">
+        <h2 class="h2" id="relatedTitle">Thêm món cho đủ bữa</h2>
+        <?php if ($category !== null): ?>
+          <a class="link-arrow" href="<?= e($category->url()) ?>">Cả <?= e($category->name) ?> <?= icon('arrow-right', 'ico--sm') ?></a>
+        <?php endif ?>
+      </div>
+      <div class="p-grid scroller">
+        <?php foreach (array_slice($related, 0, 8) as $p): ?>
+          <?php View::partial('partials/product_card', ['p' => $p, 'hasOptions' => isset($withOptions[$p->id])]) ?>
+        <?php endforeach ?>
+      </div>
+    </div>
+  </section>
+<?php endif ?>
+
+<?php View::partial('products/_reviews', [
     'product'       => $product,
     'reviews'       => $reviews,
     'reviewSummary' => $reviewSummary,
     'reviewForm'    => $reviewForm,
     'reviewOrder'   => $reviewOrder ?? null,
     'stars'         => $stars,
-  ]) ?>
-
-  <!-- Khung phóng to ảnh, điều khiển bởi image-zoom.js -->
-  <div id="img-lightbox" class="lightbox-overlay" onclick="closeZoom()">
-    <img id="lightbox-src" class="lightbox-img" alt="Ảnh phóng to">
-  </div>
-
-  <?php if (!$product->isSoldOut()): ?>
-    <!-- Thanh mua nhanh hiện khi nút mua chính bị cuộn khuất (sticky.js) -->
-    <div id="sticky-bar" class="sticky-bar">
-      <div class="sticky-content">
-        <img id="sticky-img" src="<?= e($image) ?>" alt="<?= e($product->name) ?>" class="sticky-img">
-        <div class="sticky-info">
-          <div id="sticky-name" class="sticky-name"><?= e($product->name) ?></div>
-          <div id="sticky-price" class="sticky-price"><?= e(money($product->price)) ?></div>
-        </div>
-      </div>
-      <button type="submit" form="addToCartForm" class="sticky-btn" data-buy-now>MUA NGAY</button>
-    </div>
-  <?php endif ?>
-</div>
-
-<script src="/page/category/detail/js_detail/image-zoom.js" defer></script>
-<?php if (!$product->isSoldOut()): ?>
-  <script src="/page/category/detail/js_detail/sticky.js" defer></script>
-<?php endif ?>
-<script src="/js/products.js" defer></script>
+]) ?>

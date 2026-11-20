@@ -91,7 +91,7 @@ class Post
                     array_pop($lines);
                     $footer = '<footer class="blockquote-footer">' . e($last) . '</footer>';
                 }
-                $html .= '<blockquote class="blockquote-custom"><i class="fas fa-quote-left"></i><p>'
+                $html .= '<blockquote class="blockquote-custom"><p>'
                     . implode('<br>', array_map('e', $lines)) . '</p>' . $footer . '</blockquote>';
                 continue;
             }

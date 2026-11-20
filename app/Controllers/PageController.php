@@ -53,7 +53,12 @@ class PageController extends Controller
 
     public function about(): void
     {
-        $this->view('pages/about', ['title' => 'Giới thiệu - Tiệm Ăn Vặt Ngon Nhất Thế Giới']);
+        $this->view('pages/about', [
+            'title'  => 'Giới thiệu - Tiệm Ăn Vặt Ngon Nhất Thế Giới',
+            // Ảnh món thật của từng danh mục (thay ảnh lấy từ website khác của trang cũ)
+            'covers' => (new \App\Services\CatalogService())->categoryCovers(),
+            'shop'   => shop_info(),
+        ]);
     }
 
     public function buying(): void
@@ -88,6 +93,8 @@ class PageController extends Controller
             'title'   => $heading . ' - Tiệm Ăn Vặt Ngon Nhất Thế Giới',
             'heading' => $heading,
             'shop'    => shop_info(),
+            // Hướng dẫn mua hàng nêu các quận đang giao
+            'zones'   => $slug === 'mua-hang' ? (new PricingRepository())->activeZones() : [],
         ]);
     }
 
@@ -111,6 +118,12 @@ class PageController extends Controller
             return;
         }
         $this->permanentRedirect($target);
+    }
+
+    /** GET /index.htm (trang chủ của bản HTML tĩnh cũ): chuyển hẳn về / */
+    public function legacyHome(): void
+    {
+        $this->permanentRedirect('/');
     }
 
     /** GET /page/news/new-detail/news-detail.html?id=N */

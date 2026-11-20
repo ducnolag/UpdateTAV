@@ -3,7 +3,6 @@
 
 use App\Controllers\AccountController;
 use App\Controllers\AuthController;
-use App\Controllers\CompatController;
 use App\Controllers\HomeController;
 use App\Middleware\AuthMiddleware;
 
@@ -186,6 +185,7 @@ $router->post('/lien-he',                   [\App\Controllers\ContactController:
 $router->get('/api/tro-ly',                 [\App\Controllers\AssistantController::class, 'ask']);
 $router->get('/api/goi-y-mon',              [\App\Controllers\AssistantController::class, 'suggest']);
 $router->get('/api/thuc-don',               [\App\Controllers\AssistantController::class, 'menu']);
+$router->get('/api/mon/{id}',               [\App\Controllers\ProductController::class, 'quick']);
 
 // Quản trị nội dung: banner, tin tức, bình luận (chủ tiệm); hộp thư liên hệ (chủ tiệm + nhân viên)
 $router->get('/admin/banner',                       [\App\Controllers\Admin\BannerController::class, 'index'],   $adminOwner);
@@ -277,6 +277,5 @@ $router->post('/admin/kho/kiem-kho/them',              [\App\Controllers\Admin\I
 $router->get('/admin/kho/kiem-kho/{id}',               [\App\Controllers\Admin\InventoryController::class, 'showCount'],         $commerceAll);
 // ----- Hết thương mại mở rộng -----
 
-// ----- Tương thích TẠM THỜI với các trang tĩnh cũ, xoá khi chuyển đổi xong -----
-$router->get('/index.htm', [HomeController::class, 'index']);
-$router->get('/data/product.json', [CompatController::class, 'productJson']);
+// Địa chỉ trang chủ của bản HTML tĩnh cũ: chuyển hẳn (301) về trang chủ
+$router->get('/index.htm', [\App\Controllers\PageController::class, 'legacyHome']);

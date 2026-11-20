@@ -16,236 +16,249 @@ $error   = flash('error');
 $delivery   = $selection['fulfillment'] === 'delivery';
 $addressId  = $selection['address_id'];
 $zoneId     = $selection['zone_id'];
-$usable     = array_filter($addresses, static function ($a) { return $a->zoneActive; });
 $newAddress = $addressId === 0;                       // đang nhập địa chỉ mới (hoặc chưa có địa chỉ nào)
 $method     = old('payment_method', 'cod');
 if (!isset($methods[$method])) {
     $method = 'cod';
 }
-$canPlace   = $isOpen && !$unavailable;
-$itemCount  = 0;
+$canPlace  = $isOpen && !$unavailable;
+$itemCount = 0;
 foreach ($lines as $line) {
     $itemCount += $line->quantity;
 }
+$methodIcons = ['cod' => 'banknote', 'bank_qr' => 'qr-code', 'momo_qr' => 'smartphone'];
+$rows        = $quote->rows($delivery);
+$totalRow    = end($rows);
+page_meta(['title' => 'Thanh toán', 'css' => ['/css/checkout.css'], 'js' => ['/js/checkout.js'], 'noindex' => true]);
 ?>
-<link rel="stylesheet" href="/css/checkout.css">
-
-<div class="checkout-page">
-  <div class="checkout-container">
-    <div class="checkout-head">
-      <a href="/gio-hang" class="back-link"><i class="fa-solid fa-arrow-left"></i> Quay lại giỏ hàng</a>
-      <h1 class="checkout-title">Thanh toán</h1>
-    </div>
-
-    <?php if ($success): ?><div class="checkout-alert ok" role="status"><?= e($success) ?></div><?php endif ?>
-    <?php if ($error): ?><div class="checkout-alert err" role="alert"><?= e($error) ?></div><?php endif ?>
-    <?php if (!$isOpen): ?>
-      <div class="checkout-alert warn" role="alert"><i class="fa-solid fa-clock"></i> <?= e($closedText) ?></div>
-    <?php endif ?>
-    <?php if ($unavailable): ?>
-      <div class="checkout-alert warn" role="alert">
-        <i class="fa-solid fa-circle-exclamation"></i>
-        Có món trong giỏ hiện không đặt được:
-        <?php foreach ($unavailable as $i => $line): ?><?= $i ? ', ' : ' ' ?><strong><?= e($line->name) ?></strong><?php endforeach ?>.
-        Vui lòng <a href="/gio-hang">xoá khỏi giỏ hàng</a> trước khi đặt.
-      </div>
-    <?php endif ?>
-
-    <!-- Form chỉ gửi lựa chọn của khách; không có trường giá hay tổng tiền - server tự tính lại khi đặt -->
-    <form method="post" action="/thanh-toan" class="grid-wrapper" id="checkoutForm">
-      <?= csrf_field() ?>
-
-      <!-- Cột 1: nhận hàng -->
-      <div class="card-modern">
-        <div class="card-header"><i class="fas fa-map-marker-alt"></i> Thông tin nhận hàng</div>
-        <div class="card-body">
-          <div class="fulfillment-switch" role="radiogroup" aria-label="Cách nhận hàng">
-            <label class="switch-option">
-              <input type="radio" name="fulfillment" value="delivery"<?= $delivery ? ' checked' : '' ?>>
-              <span><i class="fa-solid fa-motorcycle"></i> Giao tận nơi</span>
-            </label>
-            <label class="switch-option">
-              <input type="radio" name="fulfillment" value="pickup"<?= $delivery ? '' : ' checked' ?>>
-              <span><i class="fa-solid fa-store"></i> Đến lấy tại tiệm</span>
-            </label>
-          </div>
-
-          <!-- Giao tận nơi: chọn địa chỉ đã lưu hoặc nhập địa chỉ mới -->
-          <div id="deliverySection"<?= $delivery ? '' : ' hidden' ?>>
-            <?php if ($addresses): ?>
-              <div class="address-list">
-                <?php foreach ($addresses as $address): ?>
-                  <label class="address-option<?= $address->zoneActive ? '' : ' is-disabled' ?>">
-                    <input type="radio" name="address_id" value="<?= e($address->id) ?>" data-zone="<?= e($address->zoneId) ?>"
-                           <?= $address->id === $addressId ? 'checked' : '' ?><?= $address->zoneActive ? '' : ' disabled' ?>>
-                    <span class="address-text">
-                      <strong><?= e($address->receiverName) ?></strong> · <?= e($address->phone) ?>
-                      <?php if ($address->isDefault): ?><em class="address-tag">Mặc định</em><?php endif ?>
-                      <br><?= e($address->addressLine) ?>, <?= e($address->zoneName) ?>
-                      <?php if (!$address->zoneActive): ?><br><small>Tiệm đã ngừng giao tới khu vực này</small><?php endif ?>
-                    </span>
-                  </label>
-                <?php endforeach ?>
-                <label class="address-option">
-                  <input type="radio" name="address_id" value="0"<?= $newAddress ? ' checked' : '' ?>>
-                  <span class="address-text"><strong><i class="fa-solid fa-plus"></i> Giao đến địa chỉ khác</strong></span>
-                </label>
-              </div>
-            <?php else: ?>
-              <input type="hidden" name="address_id" value="0">
-            <?php endif ?>
-          </div>
-
-          <!-- Người nhận: dùng cho địa chỉ mới và cho đơn đến lấy -->
-          <div id="receiverSection"<?= $delivery && !$newAddress ? ' hidden' : '' ?>>
-            <div class="form-row">
-              <div class="form-group">
-                <label for="receiverName">Người nhận</label>
-                <input type="text" id="receiverName" name="receiver_name" maxlength="100" autocomplete="name"
-                       value="<?= e(old('receiver_name', $user->fullName)) ?>">
-              </div>
-              <div class="form-group">
-                <label for="receiverPhone">Số điện thoại</label>
-                <input type="tel" id="receiverPhone" name="phone" maxlength="10" pattern="0[0-9]{9}" autocomplete="tel"
-                       title="10 chữ số, bắt đầu bằng 0" placeholder="09xxxxxxxx"
-                       value="<?= e(old('phone', (string) $user->phone)) ?>">
-              </div>
-            </div>
-          </div>
-
-          <div id="newAddressSection"<?= $delivery && $newAddress ? '' : ' hidden' ?>>
-            <div class="form-group">
-              <label for="zoneSelect">Khu vực giao hàng</label>
-              <select id="zoneSelect" name="zone_id">
-                <option value="">-- Chọn khu vực --</option>
-                <?php foreach ($zones as $zone): ?>
-                  <option value="<?= e($zone->id) ?>"<?= $newAddress && $zone->id === $zoneId ? ' selected' : '' ?>>
-                    <?= e($zone->name) ?><?= $zone->shippingFee > 0 ? ' - phí giao ' . e(money($zone->shippingFee)) : '' ?>
-                  </option>
-                <?php endforeach ?>
-              </select>
-              <div class="helper-text">Tiệm chỉ giao trong các khu vực trên. Ở khu vực khác, bạn vui lòng chọn "Đến lấy tại tiệm".</div>
-            </div>
-            <div class="form-group">
-              <label for="addressLine">Địa chỉ chi tiết</label>
-              <input type="text" id="addressLine" name="address_line" maxlength="255" autocomplete="street-address"
-                     placeholder="Số nhà, ngõ, tên đường, toà nhà..." value="<?= e(old('address_line')) ?>">
-            </div>
-            <label class="check-line">
-              <input type="checkbox" name="save_address" value="1"<?= old('save_address') !== '' ? ' checked' : '' ?>>
-              Lưu địa chỉ này cho lần sau
-            </label>
-          </div>
-
-          <div id="pickupSection" class="pickup-box"<?= $delivery ? ' hidden' : '' ?>>
-            <i class="fa-solid fa-store"></i>
-            <div>
-              Bạn đến lấy món tại tiệm<?= $store['address'] !== '' ? ': ' . e($store['address']) : '' ?>.
-              Tiệm sẽ gọi số điện thoại ở trên khi món sẵn sàng.
-              <?php if ($store['phone'] !== ''): ?><br>Hotline: <strong><?= e($store['phone']) ?></strong><?php endif ?>
-            </div>
-          </div>
-
-          <div class="form-group form-group-last">
-            <label for="orderNote">Ghi chú cho tiệm</label>
-            <textarea id="orderNote" name="note" rows="3" maxlength="500"
-                      placeholder="Ví dụ: gọi trước khi giao, để ở sảnh..."><?= e(old('note')) ?></textarea>
-          </div>
-        </div>
-      </div>
-
-      <!-- Cột 2: thanh toán -->
-      <div class="card-modern">
-        <div class="card-header"><i class="fas fa-wallet"></i> Phương thức thanh toán</div>
-        <div class="card-body">
-          <?php foreach ($methods as $code => $info): ?>
-            <label class="payment-option<?= $code === $method ? ' active' : '' ?>">
-              <input type="radio" name="payment_method" value="<?= e($code) ?>"<?= $code === $method ? ' checked' : '' ?>>
-              <span class="custom-radio"></span>
-              <span class="option-info">
-                <strong><?= e($info['title']) ?></strong>
-                <small><?= e($info['description']) ?></small>
-              </span>
-            </label>
-          <?php endforeach ?>
-          <?php if (isset($methods['bank_qr'])): ?>
-            <p class="payment-hint" data-payment-hint="bank_qr">
-              <i class="fa-solid fa-qrcode"></i>
-              Chuyển khoản ngân hàng: sau khi đặt, trang đơn hàng sẽ hiện mã VietQR có sẵn số tiền và nội dung.
-              Đơn được giữ trong thời gian chờ thanh toán và tự xác nhận khi tiệm nhận được tiền.
-            </p>
-          <?php endif ?>
-          <?php if (isset($methods['momo_qr'])): ?>
-            <p class="payment-hint" data-payment-hint="momo_qr">
-              <i class="fa-solid fa-mobile-screen"></i>
-              Quét mã QR của tiệm: sau khi đặt, trang đơn hàng hiện mã QR của tiệm kèm số tiền và lời nhắn cần nhập.
-              Chuyển xong bấm "Tôi đã chuyển khoản", tiệm kiểm tra rồi xác nhận đơn.
-            </p>
-          <?php endif ?>
-        </div>
-      </div>
-
-      <!-- Cột 3: đơn hàng -->
-      <div class="card-modern sticky-column">
-        <div class="card-header"><i class="fas fa-shopping-bag"></i> Đơn hàng (<?= e($itemCount) ?> món)</div>
-        <div class="card-body">
-          <div class="cart-list">
-            <?php foreach ($lines as $line): ?>
-              <div class="co-item">
-                <div class="item-thumb">
-                  <img src="<?= e($line->imageUrl ?: '/assets/logo.svg') ?>" alt="<?= e($line->name) ?>">
-                </div>
-                <div class="item-details">
-                  <div class="item-name"><?= e($line->name) ?></div>
-                  <?php foreach ($line->options as $option): ?>
-                    <div class="item-meta"><?= e($option['name']) ?>: <?= e($option['value']) ?></div>
-                  <?php endforeach ?>
-                  <?php if ($line->note !== null): ?><div class="item-meta">Ghi chú: <?= e($line->note) ?></div><?php endif ?>
-                  <div class="item-meta"><?= e(money($line->unitPrice)) ?> × <?= e($line->quantity) ?></div>
-                </div>
-                <div class="item-price"><?= e(money($line->lineTotal())) ?></div>
-              </div>
-            <?php endforeach ?>
-          </div>
-
-          <div class="promo-section">
-            <!-- Hai nút dưới đây gửi cùng form tới địa chỉ khác (formaction); có JS thì checkout.js gửi ngầm -->
-            <div class="promo-group" id="couponEntry"<?= $quote->couponCode !== null ? ' hidden' : '' ?>>
-              <input type="text" name="coupon_code" id="couponInput" maxlength="30" placeholder="Mã giảm giá"
-                     autocomplete="off" aria-label="Mã giảm giá">
-              <button type="submit" name="coupon_action" value="apply" formaction="/thanh-toan/ma-giam-gia" formnovalidate
-                      id="couponApply">Áp dụng</button>
-            </div>
-            <div class="applied-badge<?= $quote->couponError !== null ? ' has-error' : '' ?>" id="couponApplied"<?= $quote->couponCode === null ? ' hidden' : '' ?>>
-              <span>
-                <i class="fas fa-ticket-alt"></i>
-                <strong id="couponCode"><?= e($quote->couponCode) ?></strong>
-                <span id="couponLabel"><?= $quote->coupon ? e($quote->coupon->valueLabel()) : '' ?></span>
-              </span>
-              <button type="submit" name="coupon_action" value="remove" formaction="/thanh-toan/ma-giam-gia" formnovalidate
-                      id="couponRemove" class="badge-remove" aria-label="Gỡ mã giảm giá"><i class="fas fa-times"></i></button>
-            </div>
-            <div class="coupon-error" id="couponError" role="alert"<?= $quote->couponError === null ? ' hidden' : '' ?>><?= e($quote->couponError) ?></div>
-          </div>
-
-          <div id="summaryRows">
-            <?php foreach ($quote->rows($delivery) as $row): ?>
-              <div class="summary-line <?= e($row['kind']) ?>">
-                <span><?= e($row['label']) ?></span>
-                <span><?= $row['amount'] < 0 ? '-' : '' ?><?= e(money(abs($row['amount']))) ?></span>
-              </div>
-            <?php endforeach ?>
-          </div>
-          <p class="zone-hint" id="zoneHint"<?= !$delivery || $zoneId !== null ? ' hidden' : '' ?>>
-            Chọn khu vực giao hàng để tính phí giao.
-          </p>
-
-          <button type="submit" class="btn-place-order" id="placeOrderBtn"<?= $canPlace ? '' : ' disabled' ?>>Đặt hàng ngay</button>
-          <?php if (!$isOpen): ?><p class="place-note">Ngoài giờ nhận đơn nên chưa thể đặt hàng.</p><?php endif ?>
-        </div>
-      </div>
-    </form>
+<div class="page-head page-head--slim">
+  <div class="wrap">
+    <a class="link-arrow back-link" href="/gio-hang"><?= icon('arrow-left', 'ico--sm') ?> Quay lại giỏ hàng</a>
+    <h1 class="h1">Thanh toán</h1>
+    <ol class="steps" aria-label="Các bước đặt hàng">
+      <li class="is-done"><span>1</span> Giỏ hàng</li>
+      <li aria-current="step"><span>2</span> Thông tin và thanh toán</li>
+      <li><span>3</span> Theo dõi đơn</li>
+    </ol>
   </div>
 </div>
 
-<script src="/js/checkout.js" defer></script>
+<div class="wrap page-body checkout-page">
+  <div class="alerts">
+    <?php if ($success): ?><div class="alert alert--ok checkout-alert" role="status"><?= icon('circle-check') ?><span><?= e($success) ?></span></div><?php endif ?>
+    <?php if ($error): ?><div class="alert alert--err checkout-alert" role="alert"><?= icon('circle-alert') ?><span><?= e($error) ?></span></div><?php endif ?>
+    <?php if (!$isOpen): ?>
+      <div class="alert alert--warn checkout-alert" role="alert"><?= icon('clock') ?><span><strong>Tiệm đang ngoài giờ nhận đơn.</strong> <?= e($closedText) ?></span></div>
+    <?php endif ?>
+    <?php if ($unavailable): ?>
+      <div class="alert alert--warn checkout-alert" role="alert">
+        <?= icon('circle-alert') ?>
+        <span>Có món hiện không đặt được:
+          <?php foreach ($unavailable as $i => $line): ?><?= $i ? ', ' : ' ' ?><strong><?= e($line->name) ?></strong><?php endforeach ?>.
+          Bạn <a href="/gio-hang">xoá khỏi giỏ hàng</a> rồi đặt lại nhé.</span>
+      </div>
+    <?php endif ?>
+  </div>
+
+  <!-- Form chỉ gửi lựa chọn của khách; không có trường giá hay tổng tiền - máy chủ tự tính lại khi đặt -->
+  <form method="post" action="/thanh-toan" class="checkout-grid" id="checkoutForm" novalidate>
+    <?= csrf_field() ?>
+
+    <div class="checkout-main">
+      <!-- 1. Nhận hàng -->
+      <section class="card co-step" aria-labelledby="stepReceive">
+        <h2 class="card__title" id="stepReceive"><span class="co-step__num">1</span> Nhận hàng</h2>
+
+        <div class="segmented" role="radiogroup" aria-label="Cách nhận hàng">
+          <label class="segmented__opt">
+            <input type="radio" name="fulfillment" value="delivery"<?= $delivery ? ' checked' : '' ?>>
+            <span><?= icon('bike') ?> Giao tận nơi</span>
+          </label>
+          <label class="segmented__opt">
+            <input type="radio" name="fulfillment" value="pickup"<?= $delivery ? '' : ' checked' ?>>
+            <span><?= icon('store') ?> Đến lấy tại tiệm</span>
+          </label>
+        </div>
+
+        <!-- Giao tận nơi: chọn địa chỉ đã lưu hoặc nhập địa chỉ mới -->
+        <div id="deliverySection" class="co-block"<?= $delivery ? '' : ' hidden' ?>>
+          <?php if ($addresses): ?>
+            <fieldset class="choice-list">
+              <legend class="label">Giao đến</legend>
+              <?php foreach ($addresses as $address): ?>
+                <label class="choice<?= $address->zoneActive ? '' : ' is-disabled' ?>">
+                  <input type="radio" name="address_id" value="<?= e($address->id) ?>" data-zone="<?= e($address->zoneId) ?>"
+                         <?= $address->id === $addressId ? 'checked' : '' ?><?= $address->zoneActive ? '' : ' disabled' ?>>
+                  <span class="choice__body">
+                    <strong><?= e($address->receiverName) ?> · <?= e($address->phone) ?></strong>
+                    <?php if ($address->isDefault): ?><span class="badge badge--soft">Mặc định</span><?php endif ?>
+                    <span class="choice__text"><?= e($address->addressLine) ?>, <?= e($address->zoneName) ?></span>
+                    <?php if (!$address->zoneActive): ?><span class="choice__warn">Tiệm đã ngừng giao tới khu vực này</span><?php endif ?>
+                  </span>
+                </label>
+              <?php endforeach ?>
+              <label class="choice">
+                <input type="radio" name="address_id" value="0"<?= $newAddress ? ' checked' : '' ?>>
+                <span class="choice__body"><strong><?= icon('plus', 'ico--sm') ?> Giao đến địa chỉ khác</strong></span>
+              </label>
+            </fieldset>
+          <?php else: ?>
+            <input type="hidden" name="address_id" value="0">
+          <?php endif ?>
+        </div>
+
+        <!-- Người nhận: dùng cho địa chỉ mới và cho đơn đến lấy -->
+        <div id="receiverSection" class="co-block"<?= $delivery && !$newAddress ? ' hidden' : '' ?>>
+          <div class="field-row field-row--2">
+            <div class="field">
+              <label class="label" for="receiverName">Người nhận</label>
+              <input class="input" type="text" id="receiverName" name="receiver_name" maxlength="100" autocomplete="name"
+                     value="<?= e(old('receiver_name', $user->fullName)) ?>" aria-describedby="receiverNameError">
+              <p class="field-error" id="receiverNameError" hidden></p>
+            </div>
+            <div class="field">
+              <label class="label" for="receiverPhone">Số điện thoại</label>
+              <input class="input" type="tel" id="receiverPhone" name="phone" maxlength="10" pattern="0[0-9]{9}" autocomplete="tel" inputmode="tel"
+                     placeholder="09xxxxxxxx" value="<?= e(old('phone', (string) $user->phone)) ?>" aria-describedby="receiverPhoneHint receiverPhoneError">
+              <p class="hint" id="receiverPhoneHint">10 chữ số, bắt đầu bằng 0. Tiệm gọi số này khi giao.</p>
+              <p class="field-error" id="receiverPhoneError" hidden></p>
+            </div>
+          </div>
+        </div>
+
+        <div id="newAddressSection" class="co-block"<?= $delivery && $newAddress ? '' : ' hidden' ?>>
+          <div class="field">
+            <label class="label" for="zoneSelect">Quận giao hàng</label>
+            <select class="select" id="zoneSelect" name="zone_id" aria-describedby="zoneHelp zoneSelectError">
+              <option value="">Chọn quận</option>
+              <?php foreach ($zones as $zone): ?>
+                <option value="<?= e($zone->id) ?>"<?= $newAddress && $zone->id === $zoneId ? ' selected' : '' ?>>
+                  <?= e($zone->name) ?><?= $zone->shippingFee > 0 ? ' - phí giao ' . e(money($zone->shippingFee)) : ' - miễn phí giao' ?>
+                </option>
+              <?php endforeach ?>
+            </select>
+            <p class="hint" id="zoneHelp">Tiệm chỉ giao các quận trên. Ở quận khác, bạn chọn "Đến lấy tại tiệm".</p>
+            <p class="field-error" id="zoneSelectError" hidden></p>
+          </div>
+          <div class="field">
+            <label class="label" for="addressLine">Địa chỉ chi tiết</label>
+            <input class="input" type="text" id="addressLine" name="address_line" maxlength="255" autocomplete="street-address"
+                   placeholder="Số nhà, ngõ, tên đường, toà nhà" value="<?= e(old('address_line')) ?>" aria-describedby="addressLineError">
+            <p class="field-error" id="addressLineError" hidden></p>
+          </div>
+          <label class="check">
+            <input type="checkbox" name="save_address" value="1"<?= old('save_address') !== '' ? ' checked' : '' ?>>
+            <span>Lưu địa chỉ này vào sổ địa chỉ</span>
+          </label>
+        </div>
+
+        <div id="pickupSection" class="co-block pickup-box"<?= $delivery ? ' hidden' : '' ?>>
+          <?= icon('store') ?>
+          <p>
+            Bạn đến lấy món tại tiệm<?= $store['address'] !== '' ? ': <strong>' . e($store['address']) . '</strong>' : '' ?>.
+            Tiệm gọi số điện thoại ở trên khi món sẵn sàng.
+            <?php if ($store['phone'] !== ''): ?>Hotline <a class="link" href="tel:<?= e($store['phone']) ?>"><?= e($store['phone']) ?></a>.<?php endif ?>
+          </p>
+        </div>
+
+        <div class="field co-block">
+          <label class="label" for="orderNote">Ghi chú cho tiệm <span class="opt-label">(không bắt buộc)</span></label>
+          <textarea class="textarea" id="orderNote" name="note" rows="2" maxlength="500"
+                    placeholder="Ví dụ: gọi trước khi giao, để ở sảnh"><?= e(old('note')) ?></textarea>
+        </div>
+      </section>
+
+      <!-- 2. Thanh toán -->
+      <section class="card co-step" aria-labelledby="stepPay">
+        <h2 class="card__title" id="stepPay"><span class="co-step__num">2</span> Thanh toán</h2>
+        <fieldset class="choice-list pay-methods">
+          <legend class="sr-only">Phương thức thanh toán</legend>
+          <?php foreach ($methods as $code => $info): ?>
+            <label class="choice payment-option<?= $code === $method ? ' active' : '' ?>">
+              <input type="radio" name="payment_method" value="<?= e($code) ?>"<?= $code === $method ? ' checked' : '' ?>>
+              <span class="choice__icon"><?= icon($methodIcons[$code] ?? 'wallet') ?></span>
+              <span class="choice__body">
+                <strong><?= e($info['title']) ?></strong>
+                <span class="choice__text"><?= e($info['description']) ?></span>
+              </span>
+            </label>
+          <?php endforeach ?>
+        </fieldset>
+        <?php if (isset($methods['bank_qr'])): ?>
+          <p class="callout payment-hint" data-payment-hint="bank_qr"<?= $method === 'bank_qr' ? '' : ' hidden' ?>>
+            <?= icon('qr-code') ?>
+            <span>Sau khi đặt, trang đơn hàng hiện mã VietQR có sẵn số tiền và nội dung. Đơn được giữ trong thời gian chờ và tự xác nhận khi tiệm nhận được tiền.</span>
+          </p>
+        <?php endif ?>
+        <?php if (isset($methods['momo_qr'])): ?>
+          <p class="callout payment-hint" data-payment-hint="momo_qr"<?= $method === 'momo_qr' ? '' : ' hidden' ?>>
+            <?= icon('smartphone') ?>
+            <span>Sau khi đặt, trang đơn hàng hiện mã QR của tiệm kèm số tiền và lời nhắn cần nhập. Chuyển xong bạn bấm "Tôi đã chuyển khoản", tiệm kiểm tra rồi xác nhận đơn.</span>
+          </p>
+        <?php endif ?>
+      </section>
+    </div>
+
+    <!-- 3. Đơn hàng -->
+    <aside class="card co-summary" aria-labelledby="stepOrder">
+      <h2 class="card__title" id="stepOrder">Đơn hàng <span class="muted small">(<?= e($itemCount) ?> món)</span></h2>
+      <ul class="co-items">
+        <?php foreach ($lines as $line): ?>
+          <li class="co-item">
+            <?= img($line->imageUrl, '', ['sizes' => '56px', 'width' => 56, 'height' => 56]) ?>
+            <div>
+              <p class="co-item__name"><?= e($line->name) ?> <span class="muted">× <?= e($line->quantity) ?></span></p>
+              <?php foreach ($line->options as $option): ?>
+                <p class="co-item__meta"><?= e($option['name']) ?>: <?= e($option['value']) ?></p>
+              <?php endforeach ?>
+              <?php if ($line->note !== null): ?><p class="co-item__meta">Ghi chú: <?= e($line->note) ?></p><?php endif ?>
+            </div>
+            <p class="co-item__price num"><?= e(money($line->lineTotal())) ?></p>
+          </li>
+        <?php endforeach ?>
+      </ul>
+
+      <div class="promo-box">
+        <!-- Hai nút dưới đây gửi cùng form tới địa chỉ khác (formaction); có JS thì checkout.js gửi ngầm -->
+        <div class="promo-box__entry" id="couponEntry"<?= $quote->couponCode !== null ? ' hidden' : '' ?>>
+          <label class="sr-only" for="couponInput">Mã giảm giá</label>
+          <input class="input" type="text" name="coupon_code" id="couponInput" maxlength="30" placeholder="Mã giảm giá"
+                 autocomplete="off" autocapitalize="characters" aria-describedby="couponError">
+          <button type="submit" class="btn btn--ghost" name="coupon_action" value="apply" formaction="/thanh-toan/ma-giam-gia" formnovalidate
+                  id="couponApply">Áp dụng</button>
+        </div>
+        <div class="promo-box__applied<?= $quote->couponError !== null ? ' has-error' : '' ?>" id="couponApplied"<?= $quote->couponCode === null ? ' hidden' : '' ?>>
+          <?= icon('ticket') ?>
+          <span><strong id="couponCode"><?= e($quote->couponCode) ?></strong> <span id="couponLabel"><?= $quote->coupon ? e($quote->coupon->valueLabel()) : '' ?></span></span>
+          <button type="submit" name="coupon_action" value="remove" formaction="/thanh-toan/ma-giam-gia" formnovalidate
+                  id="couponRemove" class="icon-btn" aria-label="Gỡ mã giảm giá"><?= icon('x') ?></button>
+        </div>
+        <p class="field-error" id="couponError" role="alert"<?= $quote->couponError === null ? ' hidden' : '' ?>><?= e($quote->couponError) ?></p>
+        <a class="link small" href="/khuyen-mai" target="_blank" rel="noopener">Xem mã đang có (mở tab mới)</a>
+      </div>
+
+      <div id="summaryRows" class="co-rows" aria-live="polite">
+        <?php foreach ($rows as $row): ?>
+          <div class="summary-line <?= e($row['kind']) ?>">
+            <span><?= e($row['label']) ?></span>
+            <span><?= $row['amount'] < 0 ? '-' : '' ?><?= e(money(abs($row['amount']))) ?></span>
+          </div>
+        <?php endforeach ?>
+      </div>
+      <p class="hint zone-hint" id="zoneHint"<?= !$delivery || $zoneId !== null ? ' hidden' : '' ?>>Chọn quận giao hàng để tính phí giao.</p>
+
+      <button type="submit" class="btn btn--lg btn--block btn-place-order js-place" id="placeOrderBtn"<?= $canPlace ? '' : ' disabled' ?>>Đặt hàng</button>
+      <?php if (!$isOpen): ?><p class="hint place-note">Ngoài giờ nhận đơn nên chưa đặt được.</p><?php endif ?>
+      <p class="hint co-terms">Đơn còn chờ tiệm nhận thì bạn tự huỷ được ở trang đơn hàng. Xem <a class="link" href="/chinh-sach/thanh-toan">chính sách thanh toán</a>.</p>
+    </aside>
+
+    <!-- Thanh đặt hàng dưới đáy (điện thoại) -->
+    <div class="place-bar">
+      <div class="place-bar__info">
+        <small>Tổng cộng</small>
+        <strong id="placeBarTotal"><?= e(money($totalRow['amount'])) ?></strong>
+      </div>
+      <button type="submit" class="btn btn--lg js-place"<?= $canPlace ? '' : ' disabled' ?>>Đặt hàng</button>
+    </div>
+  </form>
+</div>

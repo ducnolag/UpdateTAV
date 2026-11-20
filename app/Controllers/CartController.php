@@ -22,6 +22,32 @@ class CartController extends Controller
 
     public function index(): void
     {
+        // Ngăn giỏ hàng trượt (mini-cart) hỏi nội dung giỏ: trả JSON, không dựng trang
+        if ($this->wantsJson()) {
+            $lines = [];
+            foreach ($this->cart->lines() as $line) {
+                $lines[] = [
+                    'name'      => $line->name,
+                    'url'       => '/san-pham/' . rawurlencode($line->slug),
+                    'image'     => $this->thumb($line->imageUrl),
+                    'options'   => $line->optionsText(),
+                    'note'      => $line->note,
+                    'available' => $line->available,
+                    'reason'    => $line->unavailableReason,
+                ] + $this->linePayload($line);
+            }
+            header('Cache-Control: no-store');
+            $this->json([
+                'ok'             => true,
+                'lines'          => $lines,
+                'count'          => $this->cart->count(),
+                'subtotal'       => money($this->cart->subtotal()),
+                'subtotal_value' => $this->cart->subtotal(),
+                'can_checkout'   => $this->cart->hasPurchasableLine(),
+                'max_quantity'   => CartService::MAX_QUANTITY_PER_LINE,
+            ]);
+            return;
+        }
         $this->view('cart/index', [
             'title'       => 'Giỏ hàng',
             'lines'       => $this->cart->lines(),
@@ -89,6 +115,16 @@ class CartController extends Controller
         }
         flash($ok ? 'success' : 'error', $message);
         redirect('/gio-hang');
+    }
+
+    /** Ảnh nhỏ nhất có sẵn (bản WebP 320px) cho ô ảnh 64px của giỏ hàng trượt. */
+    private function thumb(?string $url): string
+    {
+        if ($url === null || $url === '') {
+            return '/assets/logo.svg';
+        }
+        $info = (new \App\Services\ImageVariants())->describe($url);
+        return $info !== null && $info['variants'] ? (string) reset($info['variants']) : $url;
     }
 
     private function linePayload(CartLine $line): array

@@ -7,38 +7,16 @@ if (!$news) {
     return;
 }
 ?>
-<div class="section-news">
-  <div class="news-container">
-    <!-- Tiêu đề -->
-    <div class="news-header news-header-container">
-      <div class="news-subtitle">TIN TỨC</div>
-      <h2 class="page-title">BÀI VIẾT & KHUYẾN MÃI</h2>
-      <div class="news-divider">
-        <i class="fa-solid fa-heart" style="font-size: 8px; color: #ddd;"></i>
-        <i class="fa-solid fa-heart" style="font-size: 8px; color: #ddd;"></i>
-        <i class="fa-solid fa-heart" style="font-size: 8px; color: #ddd;"></i>
-      </div>
+<section class="section section--cream" aria-labelledby="newsTitle">
+  <div class="wrap">
+    <div class="section__head">
+      <h2 class="h2" id="newsTitle">Tin từ Tiệm</h2>
+      <a class="link-arrow" href="/tin-tuc">Tất cả tin <?= icon('arrow-right', 'ico--sm') ?></a>
     </div>
-
-    <!-- Danh sách tin tức -->
-    <div class="news-grid-custom">
+    <div class="post-grid">
       <?php foreach ($news as $post): ?>
-        <a href="<?= e($post->url()) ?>" class="news-card-custom">
-          <div class="card-thumb">
-            <?php if ($post->thumbnailUrl !== null): ?>
-              <img src="<?= e($post->thumbnailUrl) ?>" alt="<?= e($post->title) ?>" loading="lazy">
-            <?php endif ?>
-          </div>
-          <div class="card-body">
-            <h3 class="card-title"><?= e(mb_strtoupper($post->title)) ?></h3>
-            <p class="card-desc"><?= e($post->excerpt) ?></p>
-          </div>
-          <div class="card-footer">
-            <div class="meta-info"><?= e($post->authorLabel()) ?> - <?= e($post->category) ?></div>
-            <div class="meta-date"><?= e($post->dateLabel()) ?></div>
-          </div>
-        </a>
+        <?php App\Core\View::partial('news/_card', ['post' => $post]) ?>
       <?php endforeach ?>
     </div>
   </div>
-</div>
+</section>

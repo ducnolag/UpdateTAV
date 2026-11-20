@@ -1,0 +1,86 @@
+/* Trang chi tiết món */
+.pd-crumbs { padding-top: 16px; }
+.pd { display: grid; gap: 24px; padding: 12px 0 40px; }
+@media (min-width: 768px) { .pd { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: clamp(24px, 4vw, 56px); padding: 20px 0 64px; align-items: start; } }
+@media (min-width: 768px) { .pd__media { position: sticky; top: calc(var(--header-h) + 20px); } }
+.pd__photo { position: relative; aspect-ratio: 1; border-radius: var(--r-lg); overflow: hidden; background: var(--cream-2); }
+.pd__photo img { width: 100%; height: 100%; object-fit: cover; }
+.pd__badge { position: absolute; left: 16px; top: 16px; height: 32px; padding: 0 12px; font-size: var(--t-sm); }
+.pd__note { margin-top: 8px; }
+.pd__info { display: grid; gap: 14px; align-content: start; }
+.pd__cat { justify-self: start; }
+.pd__name { font-size: clamp(28px, 2.2vw + 18px, 44px); }
+.pd__stats { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 16px; color: var(--muted); font-size: var(--t-sm); }
+.pd__rating { display: inline-flex; align-items: center; gap: 6px; min-height: 32px; color: var(--ink-2); }
+.pd__rating:hover { color: var(--accent-ink); text-decoration: underline; }
+.pd__rating strong { color: var(--ink); }
+.stars { display: inline-flex; gap: 1px; }
+.star { width: 16px; height: 16px; color: #d6c8bd; }
+.star.is-on, .star.is-half { color: #e8a317; fill: currentColor; }
+.star.is-half { fill: none; }
+.pd__price { display: flex; align-items: baseline; flex-wrap: wrap; gap: 10px; padding: 4px 0; }
+.pd__price-now { font-family: var(--f-display); font-weight: 800; font-size: 36px; line-height: 1; color: var(--accent-ink); font-variant-numeric: tabular-nums; }
+.pd__desc { font-size: var(--t-lg); line-height: 1.6; color: var(--ink-2); max-width: 56ch; }
+.pd__form { display: grid; gap: 4px; padding-top: 4px; }
+.pd__form .opt-group { margin-top: 12px; }
+.pd__note-field { margin-top: 16px; }
+.opt-label { font-weight: 400; color: var(--muted); }
+.pd__buy { display: flex; gap: 12px; align-items: center; margin-top: 20px; }
+.pd__buy .btn-add-cart { flex: 1; }
+.pd__buynow { margin-top: 8px; }
+.pd__facts { list-style: none; display: grid; gap: 8px; margin-top: 12px; padding: 16px; border-radius: var(--r-md); background: var(--cream); font-size: var(--t-sm); color: var(--ink-2); }
+.pd__facts li { display: flex; gap: 10px; align-items: center; }
+.pd__facts .ico { color: var(--accent-ink); }
+.pd__form .field-error { margin-top: 10px; }
+
+/* Thanh mua dưới đáy trên điện thoại */
+.buybar {
+  position: fixed; left: 0; right: 0; bottom: 0; z-index: 70;
+  display: flex; align-items: center; gap: 12px; padding: 10px var(--gut) calc(10px + env(safe-area-inset-bottom));
+  background: var(--paper); border-top: 1px solid var(--line); box-shadow: 0 -8px 24px rgba(43, 26, 18, .08);
+  transform: translateY(110%); transition: transform var(--d-2) var(--ease);
+}
+.buybar.is-visible { transform: none; }
+.buybar__info { display: grid; line-height: 1.2; margin-right: auto; }
+.buybar__info small { font-size: var(--t-xs); color: var(--muted); }
+.buybar__info strong { font-family: var(--f-display); font-weight: 800; font-size: var(--t-xl); color: var(--ink); font-variant-numeric: tabular-nums; }
+.buybar .btn { min-height: 48px; }
+@media (min-width: 1024px) { .buybar { display: none; } }
+/* Có thanh mua thì thanh giỏ hàng nhường chỗ */
+body.has-buybar .cartbar { display: none; }
+body.has-buybar { --cartbar-h: 72px; }
+@media (min-width: 1024px) { body.has-buybar { --cartbar-h: 0px; } }
+
+/* Đánh giá */
+.reviews__grid { display: grid; gap: 24px; }
+@media (min-width: 1024px) { .reviews__grid { grid-template-columns: 360px 1fr; gap: 48px; align-items: start; } }
+.reviews__summary { display: grid; gap: 8px; align-content: start; padding: 20px; border: 1px solid var(--line); border-radius: var(--r-md); }
+.reviews__score { font-family: var(--f-display); font-weight: 800; font-size: 48px; line-height: 1; color: var(--ink); }
+.reviews__score small { font-size: var(--t-lg); color: var(--muted); }
+.reviews__summary .star { width: 20px; height: 20px; }
+.reviews__bars { list-style: none; display: grid; gap: 6px; margin-top: 8px; font-size: var(--t-sm); }
+.reviews__bars li { display: grid; grid-template-columns: 48px 1fr 32px; gap: 10px; align-items: center; }
+.reviews__bars .num { text-align: right; color: var(--muted); }
+.bar { height: 8px; border-radius: var(--r-pill); background: var(--cream-2); overflow: hidden; }
+.bar > span { display: block; height: 100%; background: #e8a317; border-radius: inherit; }
+.reviews__empty { display: flex; align-items: center; gap: 10px; color: var(--muted); }
+.reviews__empty .ico { color: #d6c8bd; }
+.review-write { margin-top: 12px; padding-top: 16px; border-top: 1px solid var(--line); }
+.review-form { display: grid; gap: 14px; }
+.review-form__title { font-size: var(--t-lg); font-weight: 600; }
+.rating-input { border: 0; padding: 0; margin: 0; display: flex; flex-wrap: wrap; gap: 6px; }
+.rating-input legend { margin-bottom: 8px; }
+.rating-input .opt span { min-height: 40px; padding: 0 12px; }
+.review-note { color: var(--ink-2); }
+.reviews__list { list-style: none; display: grid; gap: 12px; }
+.review-card { padding: 18px 20px; border: 1px solid var(--line); border-radius: var(--r-md); background: var(--paper); }
+.review-card__head { display: flex; gap: 12px; align-items: center; }
+.review-card__avatar { display: grid; place-items: center; width: 40px; height: 40px; border-radius: 50%; background: var(--brand-soft); color: var(--accent-ink); font-weight: 600; object-fit: cover; flex: none; }
+.review-card__name { font-weight: 600; color: var(--ink); display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+.review-card__meta { display: flex; align-items: center; gap: 6px; font-size: var(--t-xs); color: var(--muted); }
+.review-card__text { margin-top: 10px; color: var(--ink-2); }
+@media (max-width: 440px) {
+  .pd__buy { gap: 8px; }
+  .pd__buy .stepper--lg button { width: 44px; height: 44px; }
+  .pd__buy .btn-add-cart { font-size: var(--t-base); padding: 0 14px; white-space: nowrap; }
+}

@@ -331,6 +331,7 @@ class AssistantService
     private function productCard(Product $product): array
     {
         return [
+            'id'    => $product->id,       // để khung chat và "Hôm nay ăn gì?" thêm nhanh vào giỏ
             'name'  => $product->name,
             'url'   => $product->url(),
             'price' => $product->price,

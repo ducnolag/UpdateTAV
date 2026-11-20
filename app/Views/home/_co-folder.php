@@ -1,40 +1,28 @@
-  <!-- TEAM BANNER SECTION -->
-  <section class="team-banner">
-    <div class="team-container">
-      <!-- Team Members -->
-      <div class="team-grid">
-        <div class="team-member">
-          <div class="member-photo">
-            <img src="/uploads/home/co-folder/tatdat.jpg" alt="Trần Tất Đạt">
-          </div>
-          <h3>Trần Tất Đạt</h3>
-        </div>
-
-        <div class="team-member highlight">
-          <div class="member-photo">
-            <img src="/uploads/home/co-folder/thuhoai.jpg" alt="Thu Hoài">
-          </div>
-          <h3>Thu Hoài</h3>
-        </div>
-
-        <div class="team-member">
-          <div class="member-photo">
-            <img src="/uploads/home/co-folder/manhduc.jpg" alt="Nguyễn Mạnh Đức">
-          </div>
-          <h3>Nguyễn Mạnh Đức</h3>
-        </div>
-
-        <div class="team-member">
-          <div class="member-photo">
-            <img src="/uploads/home/co-folder/viethang.jpg" alt="Việt Hằng">
-          </div>
-          <h3>Việt Hằng</h3>
-        </div>
-      </div>
-
-      <!-- Quote -->
-      <div class="team-description">
-        <p>"Chúng tôi là bốn con người xuất phát từ niềm đam mê chung với ẩm thực đường phố và mong muốn mang lại những trải nghiệm tốt hơn cho mọi khách hàng. Mỗi người một thế mạnh, một câu chuyện riêng, nhưng cùng chia sẻ khát vọng xây dựng một thương hiệu đồ ăn vặt tử tế, chất lượng và đáng tin cậy. Hành trình này bắt đầu từ sự giản dị, được nuôi dưỡng bằng nỗ lực mỗi ngày, và chúng tôi tự hào khi được đồng hành cùng nhau, mang đến những món ngon nhất thế giới khiến bạn cảm thấy vui hơn – dù chỉ một chút."</p>
-      </div>
+<?php
+/** Bốn người lập tiệm: ảnh và lời của chính họ (trang Giới thiệu dùng lại). */
+$founders = [
+    ['tatdat.jpg', 'Trần Tất Đạt'],
+    ['thuhoai.jpg', 'Thu Hoài'],
+    ['manhduc.jpg', 'Nguyễn Mạnh Đức'],
+    ['viethang.jpg', 'Việt Hằng'],
+];
+?>
+<section class="section" aria-labelledby="teamTitle">
+  <div class="wrap team">
+    <div class="team__people">
+      <h2 class="h2" id="teamTitle">Bốn người đứng sau Tiệm</h2>
+      <ul class="team__list">
+        <?php foreach ($founders as [$file, $name]): ?>
+          <li>
+            <?= img('/uploads/home/co-folder/' . $file, $name, ['sizes' => '96px', 'width' => 96, 'height' => 96]) ?>
+            <span><?= e($name) ?></span>
+          </li>
+        <?php endforeach ?>
+      </ul>
     </div>
-  </section>
+    <blockquote class="team__quote">
+      <p>Chúng tôi là bốn con người xuất phát từ niềm đam mê chung với ẩm thực đường phố. Mỗi người một thế mạnh, một câu chuyện riêng, nhưng cùng muốn xây một thương hiệu đồ ăn vặt tử tế, chất lượng và đáng tin cậy, mang đến những món khiến bạn thấy vui hơn, dù chỉ một chút.</p>
+      <a class="link-arrow" href="/gioi-thieu">Đọc câu chuyện của Tiệm <?= icon('arrow-right', 'ico--sm') ?></a>
+    </blockquote>
+  </div>
+</section>

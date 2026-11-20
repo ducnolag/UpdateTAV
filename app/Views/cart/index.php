@@ -5,175 +5,121 @@
 /** @var int                   $maxQuantity  số lượng tối đa của một dòng */
 $success = flash('success');
 $error   = flash('error');
-$shopUrl = '/san-pham';
+$count   = 0;
+foreach ($lines as $line) {
+    $count += $line->quantity;
+}
+page_meta(['title' => 'Giỏ hàng', 'css' => ['/css/cart.css'], 'js' => ['/js/cart.js'], 'noindex' => true]);
 ?>
-<link rel="stylesheet" href="/page/cart/cart.css">
-
-<div class="wrapper cart-wrapper">
-  <div class="cart-header-section">
-    <div class="breadcrumb-nav">
-      <a href="<?= e($shopUrl) ?>" class="back-link">
-        <i class="fa-solid fa-arrow-left"></i>
-        Tiếp tục mua sắm
-      </a>
-    </div>
-
-    <div class="page-header">
-      <div class="page-header-content">
-        <div class="page-title" style="border-bottom: none;">Giỏ hàng</div>
-        <span class="item-badge">
-          <i class="fa-solid fa-shopping-bag"></i>
-          <span id="itemCount"><?= e(count($lines)) ?></span> sản phẩm
-        </span>
-      </div>
-    </div>
-
-    <?php if ($success): ?><div class="cart-alert ok" role="status"><?= e($success) ?></div><?php endif ?>
-    <?php if ($error): ?><div class="cart-alert err" role="alert"><?= e($error) ?></div><?php endif ?>
+<div class="page-head page-head--slim">
+  <div class="wrap">
+    <a class="link-arrow back-link" href="/san-pham"><?= icon('arrow-left', 'ico--sm') ?> Tiếp tục chọn món</a>
+    <h1 class="h1">Giỏ hàng <span class="h1-count" id="itemCountWrap">(<span id="itemCount"><?= e($count) ?></span> món)</span></h1>
   </div>
+</div>
 
-  <div class="cart-container">
-    <div class="cart-list-section" id="cartItems">
+<div class="wrap page-body">
+  <?php if ($success || $error): ?>
+    <div class="alerts">
+      <?php if ($success): ?><div class="alert alert--ok cart-alert" role="status"><?= icon('circle-check') ?><span><?= e($success) ?></span></div><?php endif ?>
+      <?php if ($error): ?><div class="alert alert--err cart-alert" role="alert"><?= icon('circle-alert') ?><span><?= e($error) ?></span></div><?php endif ?>
+    </div>
+  <?php endif ?>
+
+  <div class="cart-layout">
+    <section class="cart-lines" id="cartItems" aria-label="Món trong giỏ">
       <?php if (!$lines): ?>
-        <div class="empty-cart">
-          <div class="empty-cart-icon">🛒</div>
-          <h3>Giỏ hàng trống</h3>
-          <p>Hãy thêm sản phẩm vào giỏ hàng để tiếp tục mua sắm</p>
-          <a class="shop-now-btn" href="<?= e($shopUrl) ?>">Mua sắm ngay</a>
+        <div class="empty">
+          <?= icon('shopping-bag') ?>
+          <h2>Giỏ hàng đang trống</h2>
+          <p>Chọn vài món ngon rồi quay lại đây để thanh toán nhé.</p>
+          <a class="btn" href="/san-pham">Xem thực đơn</a>
         </div>
       <?php endif ?>
 
       <?php foreach ($lines as $line): ?>
         <?php $productUrl = '/san-pham/' . rawurlencode($line->slug); ?>
-        <div class="cart-item<?= $line->available ? '' : ' is-unavailable' ?>" data-line="<?= e($line->key) ?>">
-          <a class="item-image" href="<?= e($productUrl) ?>">
-            <img src="<?= e($line->imageUrl ?: '/assets/logo.svg') ?>" alt="<?= e($line->name) ?>">
+        <article class="cart-item<?= $line->available ? '' : ' is-unavailable' ?>" data-line="<?= e($line->key) ?>">
+          <a class="cart-item__img" href="<?= e($productUrl) ?>" tabindex="-1" aria-hidden="true">
+            <?= img($line->imageUrl, '', ['sizes' => '96px', 'width' => 96, 'height' => 96]) ?>
           </a>
-          <div class="item-details">
-            <div class="item-header">
-              <div>
-                <a class="item-name" href="<?= e($productUrl) ?>"><?= e($line->name) ?></a>
+          <div class="cart-item__info">
+            <h2 class="cart-item__name"><a class="item-name" href="<?= e($productUrl) ?>"><?= e($line->name) ?></a></h2>
+            <?php foreach ($line->options as $option): ?>
+              <p class="cart-item__meta"><?= e($option['name']) ?>: <strong><?= e($option['value']) ?></strong></p>
+            <?php endforeach ?>
+            <?php if ($line->note !== null): ?><p class="cart-item__meta">Ghi chú: <?= e($line->note) ?></p><?php endif ?>
+            <p class="cart-item__meta">Đơn giá <span class="item-price num"><?= e(money($line->unitPrice)) ?></span></p>
+            <?php if (!$line->available): ?>
+              <p class="cart-item__warn"><?= icon('circle-alert', 'ico--sm') ?> <?= e($line->unavailableReason) ?></p>
+            <?php endif ?>
 
-                <?php if ($line->options): ?>
-                  <div class="item-options-display">
-                    <?php foreach ($line->options as $option): ?>
-                      <div>
-                        <i class="fa-solid fa-caret-right"></i>
-                        <?= e($option['name']) ?>: <strong><?= e($option['value']) ?></strong>
-                      </div>
-                    <?php endforeach ?>
-                  </div>
-                <?php endif ?>
-
-                <?php if ($line->note !== null): ?>
-                  <div class="item-note">Ghi chú: <?= e($line->note) ?></div>
-                <?php endif ?>
-
-                <div class="item-price"><?= e(money($line->unitPrice)) ?></div>
-
-                <?php if (!$line->available): ?>
-                  <div class="item-unavailable">
-                    <i class="fa-solid fa-circle-exclamation"></i>
-                    <?= e($line->unavailableReason) ?>
-                  </div>
-                <?php endif ?>
-              </div>
-
+            <div class="cart-item__actions">
+              <?php if ($line->available): ?>
+                <!-- Không có JS thì hai nút vẫn gửi form bình thường; có JS thì cart.js gửi ngầm -->
+                <form method="post" action="/gio-hang/cap-nhat" class="stepper quantity-control" data-max="<?= e($maxQuantity) ?>">
+                  <?= csrf_field() ?>
+                  <input type="hidden" name="line" value="<?= e($line->key) ?>">
+                  <button type="submit" name="quantity" value="<?= e($line->quantity - 1) ?>" data-step="-1"
+                          aria-label="Bớt một phần <?= e($line->name) ?>"<?= $line->quantity <= 1 ? ' disabled' : '' ?>><?= icon('minus') ?></button>
+                  <output class="qty-display" aria-label="Số lượng"><?= e($line->quantity) ?></output>
+                  <button type="submit" name="quantity" value="<?= e($line->quantity + 1) ?>" data-step="1"
+                          aria-label="Thêm một phần <?= e($line->name) ?>"<?= $line->quantity >= $maxQuantity ? ' disabled' : '' ?>><?= icon('plus') ?></button>
+                </form>
+              <?php else: ?>
+                <span class="muted small">Số lượng <?= e($line->quantity) ?> · không tính vào tạm tính</span>
+              <?php endif ?>
               <form method="post" action="/gio-hang/xoa" class="remove-form">
                 <?= csrf_field() ?>
                 <input type="hidden" name="line" value="<?= e($line->key) ?>">
-                <button type="submit" class="delete-btn" title="Xoá món này" aria-label="Xoá <?= e($line->name) ?> khỏi giỏ hàng">
-                  <i class="fa fa-trash-alt"></i>
-                </button>
+                <button type="submit" class="btn btn--ghost btn--sm" aria-label="Xoá <?= e($line->name) ?> khỏi giỏ hàng"><?= icon('trash-2', 'ico--sm') ?> Xoá</button>
               </form>
             </div>
-
-            <div class="item-footer">
-              <?php if ($line->available): ?>
-                <!-- Không có JS thì hai nút vẫn gửi form bình thường; có JS thì public/js/cart.js gửi ngầm -->
-                <form method="post" action="/gio-hang/cap-nhat" class="quantity-control" data-max="<?= e($maxQuantity) ?>">
-                  <?= csrf_field() ?>
-                  <input type="hidden" name="line" value="<?= e($line->key) ?>">
-                  <button type="submit" class="qty-btn" name="quantity" value="<?= e($line->quantity - 1) ?>" data-step="-1"
-                          aria-label="Giảm số lượng"<?= $line->quantity <= 1 ? ' disabled' : '' ?>>−</button>
-                  <div class="qty-display"><?= e($line->quantity) ?></div>
-                  <button type="submit" class="qty-btn" name="quantity" value="<?= e($line->quantity + 1) ?>" data-step="1"
-                          aria-label="Tăng số lượng"<?= $line->quantity >= $maxQuantity ? ' disabled' : '' ?>>+</button>
-                </form>
-                <div class="item-total">
-                  Thành tiền: <span><?= e(money($line->lineTotal())) ?></span>
-                </div>
-              <?php else: ?>
-                <div class="item-total item-total-muted">
-                  Số lượng: <?= e($line->quantity) ?> · không tính vào tạm tính
-                </div>
-              <?php endif ?>
-            </div>
           </div>
-        </div>
+          <p class="cart-item__total item-total"><?php if ($line->available): ?><span class="num"><?= e(money($line->lineTotal())) ?></span><?php endif ?></p>
+        </article>
       <?php endforeach ?>
 
       <?php if ($lines): ?>
-        <form method="post" action="/gio-hang/xoa-het" class="cart-actions" id="clearCartForm">
+        <form method="post" action="/gio-hang/xoa-het" class="cart-clear" id="clearCartForm">
           <?= csrf_field() ?>
-          <button type="submit" class="clear-cart-btn">
-            <i class="fa fa-trash-alt"></i> Xoá tất cả
-          </button>
+          <button type="submit" class="btn btn--danger btn--sm"><?= icon('trash-2', 'ico--sm') ?> Xoá cả giỏ</button>
         </form>
       <?php endif ?>
-    </div>
+    </section>
 
-    <div class="cart-summary-section">
-      <div class="summary-card">
-        <h2 class="summary-title">Tóm tắt đơn hàng</h2>
-
-        <div class="summary-details">
-          <div class="row">
-            <span>Tạm tính</span>
-            <span id="subtotal" class="value"><?= e(money($subtotal)) ?></span>
-          </div>
-        </div>
-
-        <p class="summary-note">Phí vận chuyển và các ưu đãi giảm giá sẽ được tính ở bước thanh toán.</p>
-
-        <div class="divider"></div>
-
-        <a class="checkout-btn<?= $canCheckout ? '' : ' is-disabled' ?>" id="checkoutBtn" href="/thanh-toan"
-           <?= $canCheckout ? '' : 'aria-disabled="true" tabindex="-1"' ?>>
-          Thanh toán
-        </a>
-      </div>
-    </div>
+    <aside class="cart-summary card" aria-labelledby="summaryTitle"<?= $lines ? '' : ' hidden' ?> id="cartSummary">
+      <h2 class="card__title" id="summaryTitle">Tóm tắt</h2>
+      <div class="sum-row"><span>Tạm tính</span><strong class="price num" id="subtotal"><?= e(money($subtotal)) ?></strong></div>
+      <p class="hint cart-summary__note">Phí giao theo quận và mã giảm giá được tính ở bước thanh toán.</p>
+      <a class="btn btn--lg btn--block<?= $canCheckout ? '' : ' is-disabled' ?>" id="checkoutBtn" href="/thanh-toan"
+         <?= $canCheckout ? '' : 'aria-disabled="true"' ?>>Thanh toán <?= icon('arrow-right') ?></a>
+      <ul class="cart-summary__facts">
+        <li><?= icon('ticket') ?> Có mã giảm giá? Nhập ở trang thanh toán</li>
+        <li><?= icon('wallet') ?> Chọn giao tận nơi hay tự đến lấy ở bước sau</li>
+      </ul>
+    </aside>
   </div>
 </div>
 
 <!-- Giỏ trống: cart.js chèn khối này sau khi món cuối cùng bị xoá -->
 <template id="emptyCartTemplate">
-  <div class="empty-cart">
-    <div class="empty-cart-icon">🛒</div>
-    <h3>Giỏ hàng trống</h3>
-    <p>Hãy thêm sản phẩm vào giỏ hàng để tiếp tục mua sắm</p>
-    <a class="shop-now-btn" href="<?= e($shopUrl) ?>">Mua sắm ngay</a>
+  <div class="empty">
+    <?= icon('shopping-bag') ?>
+    <h2>Giỏ hàng đang trống</h2>
+    <p>Chọn vài món ngon rồi quay lại đây để thanh toán nhé.</p>
+    <a class="btn" href="/san-pham">Xem thực đơn</a>
   </div>
 </template>
 
-<div id="toast-container" class="toast-container"></div>
-
 <!-- Hộp xác nhận trước khi xoá -->
-<div class="modal-cart" id="confirmModal">
-  <div class="modal-content-cart" role="dialog" aria-modal="true" aria-labelledby="confirmTitle">
-    <div class="modal-header-cart">
-      <h2 id="confirmTitle">Xác nhận</h2>
-      <button type="button" class="close-btn-cart" data-confirm-close aria-label="Đóng">&times;</button>
-    </div>
-    <div class="modal-body-cart">
-      <p id="confirmMessage"></p>
-    </div>
-    <div class="modal-actions-cart">
-      <button type="button" class="modal-btn-cart" data-confirm-close>Hủy</button>
-      <button type="button" class="modal-btn-cart modal-btn-primary-cart" id="confirmButton">Xác nhận</button>
+<div class="dialog" id="confirmModal" role="alertdialog" aria-modal="true" aria-labelledby="confirmTitle" aria-describedby="confirmMessage" hidden>
+  <div class="dialog__box">
+    <h2 class="dialog__title" id="confirmTitle">Xác nhận</h2>
+    <p id="confirmMessage" class="muted"></p>
+    <div class="dialog__actions">
+      <button type="button" class="btn btn--ghost" data-confirm-close>Giữ lại</button>
+      <button type="button" class="btn" id="confirmButton">Xoá</button>
     </div>
   </div>
 </div>
-
-<script src="/js/cart.js" defer></script>

@@ -1,70 +1,59 @@
-/* Trang tài khoản */
-.account-page { background: var(--background-color, #f8f9fa); padding: 32px 16px 56px; }
-.account-wrap { max-width: 1000px; margin: 0 auto; }
-.account-wrap h1 { font-size: 26px; color: var(--text-color-dark, #2d3748); margin-bottom: 20px; }
-.account-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 20px; }
-.account-card { background: #fff; border-radius: 10px; padding: 24px; box-shadow: 0 2px 8px rgba(0,0,0,.06); }
-.account-card h2 { font-size: 18px; margin-bottom: 16px; color: var(--primary-color, #ff5722); }
-.account-card label { display: block; font-size: 14px; color: var(--text-color-light, #4a5568); margin-bottom: 14px; }
-.account-card input {
-  display: block; width: 100%; box-sizing: border-box; margin-top: 6px; padding: 10px 12px;
-  border: 1px solid #ddd; border-radius: 6px; font-size: 15px;
-}
-.account-card input:focus { outline: none; border-color: var(--primary-color, #ff5722); }
-.account-card input:disabled { background: #f3f4f6; color: #6b7280; }
-.account-card button {
-  background: var(--primary-color, #ff5722); color: #fff; border: none; border-radius: 6px;
-  padding: 10px 18px; font-size: 15px; font-weight: 600; cursor: pointer;
-}
-.account-card button:hover { background: var(--primary-color-dark, #e64a19); }
-.account-card p { font-size: 15px; margin-bottom: 10px; color: var(--text-color-dark, #2d3748); }
-.account-note { font-size: 13px !important; color: var(--text-color-light, #4a5568) !important; }
-.account-alert { padding: 12px 16px; border-radius: 6px; margin-bottom: 16px; font-size: 14px; }
-.account-alert.ok { background: #e6f6ec; color: #1e7a3c; }
-.account-alert.err { background: #fdecea; color: #b3261e; }
-.account-link { color: var(--primary-color, #ff5722); font-weight: 600; text-decoration: none; }
-.account-link:hover { text-decoration: underline; }
+/* Khu vực tài khoản: hồ sơ, đơn hàng, điểm và ưu đãi, sổ địa chỉ */
+.account-head { padding-bottom: 0; }
+.account-nav { display: flex; gap: 4px; margin-top: 16px; overflow-x: auto; scrollbar-width: none; margin-inline: calc(-1 * var(--gut)); padding-inline: var(--gut); }
+.account-nav::-webkit-scrollbar { display: none; }
+.account-nav__link { display: inline-flex; align-items: center; gap: 8px; min-height: 48px; padding: 0 16px; border-radius: var(--r-sm) var(--r-sm) 0 0; font-weight: 600; color: var(--ink-2); white-space: nowrap; border-bottom: 3px solid transparent; transition: color var(--d-1) var(--ease), background-color var(--d-1) var(--ease); }
+.account-nav__link:hover { color: var(--ink); background: rgba(255, 255, 255, .6); }
+.account-nav__link .ico { width: 18px; height: 18px; }
+.account-nav__link[aria-current="page"] { color: var(--accent-ink); border-bottom-color: var(--cta); background: var(--paper); }
+.account-alerts { display: grid; gap: 10px; padding-top: 20px; }
 
-/* ----- Thương mại mở rộng: điều hướng tài khoản, điểm & ưu đãi, sổ địa chỉ ----- */
-.account-nav { display: flex; flex-wrap: wrap; gap: 8px; margin: 0 0 20px; }
-.account-nav__link {
-  display: inline-flex; align-items: center; gap: 6px; padding: 8px 14px; border-radius: 999px;
-  background: #fff; color: var(--text-color-dark, #2d3748); text-decoration: none; font-size: 14px;
-  box-shadow: 0 1px 4px rgba(0,0,0,.06);
-}
-.account-nav__link:hover { color: var(--primary-color, #ff5722); }
-.account-nav__link.is-active { background: var(--primary-color, #ff5722); color: #fff; }
-.account-section { margin-top: 20px; }
-.points-balance { font-size: 18px !important; }
-.points-balance strong { font-size: 32px; color: var(--primary-color, #ff5722); }
-.tier-progress { width: 100%; height: 10px; accent-color: var(--primary-color, #ff5722); margin: 4px 0 8px; }
-.coupon-list { list-style: none; margin: 0; padding: 0; }
-.coupon-item { display: flex; justify-content: space-between; align-items: center; gap: 12px; padding: 12px 0; border-bottom: 1px dashed #e5e7eb; }
-.coupon-item:last-child { border-bottom: 0; }
-.coupon-item.is-used { opacity: .55; }
-.coupon-item__info { display: flex; flex-direction: column; gap: 2px; font-size: 14px; min-width: 0; }
-.coupon-item__info small { color: var(--text-color-light, #4a5568); }
-.coupon-item__action { text-align: right; display: flex; flex-direction: column; align-items: flex-end; gap: 4px; }
-.coupon-item__action small { font-size: 12px; color: var(--text-color-light, #4a5568); }
-.coupon-item__action button:disabled { background: #cbd5e1; cursor: not-allowed; }
-.coupon-code { font-family: Consolas, 'Courier New', monospace; letter-spacing: 1px; }
-.points-table { width: 100%; border-collapse: collapse; font-size: 14px; }
-.points-table th, .points-table td { padding: 8px 6px; border-bottom: 1px solid #f1f5f9; text-align: left; }
-.points-table .num { text-align: right; white-space: nowrap; }
-.points-table .is-plus { color: #047857; font-weight: 600; }
-.points-table .is-minus { color: #b91c1c; font-weight: 600; }
-.account-pages { display: flex; gap: 6px; margin-top: 12px; }
-.account-pages a, .account-pages span { padding: 4px 10px; border-radius: 6px; background: #f3f4f6; text-decoration: none; color: inherit; }
-.account-pages span { background: var(--primary-color, #ff5722); color: #fff; }
-.address-book { list-style: none; margin: 0; padding: 0; }
-.address-entry { padding: 12px 0; border-bottom: 1px dashed #e5e7eb; font-size: 14px; }
-.address-entry:last-child { border-bottom: 0; }
-.address-entry__actions { display: flex; gap: 12px; align-items: center; margin-top: 6px; }
-.address-entry__actions form { margin: 0; }
-.address-default-tag { font-style: normal; font-size: 12px; background: #fff3e0; color: #e65100; padding: 1px 8px; border-radius: 999px; margin-left: 6px; }
-.address-warn { color: #b91c1c; }
-.account-card .link-button { background: none; color: var(--primary-color, #ff5722); padding: 0; font-size: 14px; font-weight: 600; }
-.account-card .link-button:hover { background: none; text-decoration: underline; }
-.account-card .link-button.danger { color: #b91c1c; }
-.account-card select { display: block; width: 100%; margin-top: 6px; padding: 10px 12px; border: 1px solid #ddd; border-radius: 6px; font-size: 15px; background: #fff; }
-.account-card .check-label input { display: inline; width: auto; margin: 0 6px 0 0; }
+.account-grid { display: grid; gap: 20px; align-items: start; }
+@media (min-width: 900px) { .account-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media (min-width: 1200px) { .account-grid { grid-template-columns: 1.2fr 1.2fr 1fr; } }
+.form-actions { display: flex; gap: 10px; flex-wrap: wrap; }
+.member-stats { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin: 0 0 16px; }
+.member-stats div { padding: 14px; border-radius: var(--r-sm); background: var(--cream); }
+.member-stats dt { font-size: var(--t-xs); color: var(--muted); }
+.member-stats dd { margin: 4px 0 0; font-family: var(--f-display); font-weight: 800; font-size: var(--t-xl); color: var(--ink); }
+.member-links { display: grid; gap: 8px; }
+
+/* Điểm */
+.points-top { display: grid; gap: 20px; }
+@media (min-width: 900px) { .points-top { grid-template-columns: 1fr 1fr; } }
+.points-hero { display: grid; gap: 6px; align-content: center; padding: 24px; border-radius: var(--r-lg); background: var(--ink); color: var(--on-dark-muted); }
+.points-hero__label { font-family: var(--f-body); font-size: var(--t-sm); font-weight: 600; color: var(--on-dark-muted); }
+.points-balance { color: #fff; font-size: var(--t-lg); }
+.points-balance strong { font-family: var(--f-display); font-weight: 800; font-size: 56px; line-height: 1; color: var(--yellow); margin-right: 6px; }
+.points-hero__note { font-size: var(--t-sm); max-width: 46ch; }
+.tier-card { display: grid; gap: 10px; }
+.tier-card__name { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; font-family: var(--f-display); font-weight: 800; font-size: var(--t-2xl); color: var(--ink); }
+.tier-progress { width: 100%; height: 12px; appearance: none; border: 0; border-radius: var(--r-pill); background: var(--cream-2); overflow: hidden; }
+.tier-progress::-webkit-progress-bar { background: var(--cream-2); border-radius: var(--r-pill); }
+.tier-progress::-webkit-progress-value { background: var(--cta); border-radius: var(--r-pill); }
+.tier-progress::-moz-progress-bar { background: var(--cta); border-radius: var(--r-pill); }
+.account-section { margin-top: 32px; }
+.account-section > .h3 { margin-bottom: 14px; }
+.coupon-list { list-style: none; display: grid; gap: 12px; }
+@media (min-width: 768px) { .coupon-list { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+.coupon-item__action { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; margin-top: 8px; }
+.coupon-item.is-used { opacity: .6; }
+.coupon-item.is-used .ticket__value { background: #e8e0d9; }
+.table-wrap { overflow-x: auto; }
+.data-table { font-size: var(--t-sm); }
+.data-table th, .data-table td { padding: 12px 10px; text-align: left; border-bottom: 1px solid var(--line); }
+.data-table th { font-weight: 600; color: var(--ink); background: var(--cream); }
+.data-table .num-col { text-align: right; font-variant-numeric: tabular-nums; font-weight: 600; white-space: nowrap; }
+.is-plus { color: var(--success); }
+.is-minus { color: var(--danger); }
+
+/* Sổ địa chỉ */
+.address-layout { display: grid; gap: 20px; align-items: start; }
+@media (min-width: 1024px) { .address-layout { grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr); } }
+.address-book { list-style: none; display: grid; gap: 12px; }
+.address-entry { display: grid; gap: 12px; padding: 16px; border: 1.5px solid var(--line); border-radius: var(--r-md); }
+.address-entry.is-default { border-color: var(--cta); background: #fff8f3; }
+.address-entry__text p { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+.address-entry__actions { display: flex; flex-wrap: wrap; gap: 8px; }
+.empty--compact { padding: 24px 8px; }
+.orders-count { margin-bottom: 12px; }

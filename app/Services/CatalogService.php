@@ -120,6 +120,118 @@ class CatalogService
         return $this->products->findVisibleBySlug($slug);
     }
 
+    /**
+     * Toàn bộ thực đơn chia theo danh mục (trang /san-pham khi không tìm kiếm), mỗi danh mục sắp theo $sort.
+     * @return array<int, array{category: Category, products: Product[]}>
+     */
+    public function fullMenu(string $sort): array
+    {
+        $sort = isset(self::SORTS[$sort]) ? $sort : self::DEFAULT_SORT;
+        $menu = [];
+        foreach ($this->categories() as $category) {
+            if ($category->productCount === 0) {
+                continue;
+            }
+            $products = $this->products->search($category->id, [], $sort, 500, 0);
+            if ($products) {
+                $menu[] = ['category' => $category, 'products' => $products];
+            }
+        }
+        return $menu;
+    }
+
+    /**
+     * Ảnh đại diện của từng danh mục: món bán chạy nhất có ảnh chưa dùng cho danh mục trước (nhiều món dùng chung ảnh).
+     * Danh mục chưa có ảnh riêng (categories.image_url) thì lấy ảnh món. Một truy vấn cho cả thực đơn.
+     * @return array<int, array{category: Category, image: ?string}>
+     */
+    public function categoryCovers(): array
+    {
+        static $covers = null;
+        if ($covers !== null) {
+            return $covers;
+        }
+        $byCategory = [];
+        foreach ($this->products->bestSellers(500) as $product) {
+            if ($product->imageUrl) {
+                $byCategory[$product->categoryId][] = $product->imageUrl;
+            }
+        }
+        $covers = [];
+        $used   = [];
+        foreach ($this->categories() as $category) {
+            if ($category->productCount === 0) {
+                continue;
+            }
+            $image = $category->imageUrl;
+            if ($image === null) {
+                foreach ($byCategory[$category->id] ?? [] as $candidate) {
+                    $image ??= $candidate;
+                    if (!isset($used[$candidate])) {
+                        $image = $candidate;
+                        break;
+                    }
+                }
+            }
+            if ($image !== null) {
+                $used[$image] = true;
+            }
+            $covers[] = ['category' => $category, 'image' => $image];
+        }
+        return $covers;
+    }
+
+    /** @return array<int, true> id các món có nhóm lựa chọn: thẻ món mở bảng chọn thay vì thêm thẳng vào giỏ. */
+    public function productIdsWithOptions(): array
+    {
+        static $ids = null;
+        return $ids ??= $this->products->idsWithOptions();
+    }
+
+    /**
+     * Dữ liệu của bảng "Thêm nhanh": món và các nhóm lựa chọn (GET /api/mon/{id}). Chỉ đọc, không có dữ liệu riêng tư.
+     * @return array|null null khi món không tồn tại hoặc đang ẩn
+     */
+    public function quickView(int $id): ?array
+    {
+        $product = $this->products->findVisibleById($id);
+        if ($product === null) {
+            return null;
+        }
+        $groups = [];
+        foreach ($this->optionsOf($product) as $option) {
+            $choices = [];
+            foreach ($option->choices as $choice) {
+                $choices[] = [
+                    'id'        => $choice->id,
+                    'name'      => $choice->name,
+                    'delta'     => $choice->priceDelta,
+                    'available' => $choice->isAvailable,
+                ];
+            }
+            $groups[] = [
+                'id'      => $option->id,
+                'name'    => $option->name,
+                'min'     => $option->minSelect,
+                'max'     => $option->maxSelect,
+                'choices' => $choices,
+            ];
+        }
+        return [
+            'id'          => $product->id,
+            'name'        => $product->name,
+            'url'         => $product->url(),
+            'image'       => $product->imageUrl,
+            'srcset'      => $product->imageUrl ? img_srcset($product->imageUrl) : '',
+            'description' => $product->description,
+            'price'       => $product->price,
+            'priceOld'    => $product->isOnSale() ? $product->priceOld : null,
+            'soldOut'     => $product->isSoldOut(),
+            'maxQuantity' => CartService::MAX_QUANTITY_PER_LINE,
+            'options'     => $groups,
+        ];
+    }
+
     /** @return ProductOption[] */
     public function optionsOf(Product $product): array
     {

@@ -39,8 +39,17 @@ dùng lệnh ở bước 5, hoặc trỏ DocumentRoot của Apache vào thư m�
 Đã chạy bằng PHP và CSDL: trang chủ, tài khoản (đăng ký, đăng nhập mật khẩu / Google / mã OTP, quên mật khẩu),
 danh sách và chi tiết sản phẩm, giỏ hàng, thanh toán (COD / chuyển khoản VietQR), đơn hàng của khách, 
 giới thiệu, khuyến mãi (đọc ưu đãi từ CSDL), tin tức + bình luận, liên hệ, chính sách, hướng dẫn, trợ lý trả lời tự động (`/api/tro-ly`).
-Địa chỉ `/page/...html` cũ chuyển hẳn (301) sang địa chỉ mới. Trong `public/page/` chỉ còn CSS/JS mà trang giỏ hàng, sản phẩm đang nạp;
-khung chat và thanh điều hướng nổi cũ vẫn đọc `/data/product.json` do `CompatController` sinh từ CSDL (sẽ xoá khi chuyển xong, thay bằng `/api/thuc-don`).
+Địa chỉ `/page/...html` và `/index.htm` của bản HTML tĩnh cũ chuyển hẳn (301) sang địa chỉ mới; mã HTML/CSS/JS cũ đã được gỡ.
+
+## Giao diện phía khách
+
+- Một bộ giao diện chung: `public/css/base.css` (token màu, chữ, nút, ô nhập, thẻ món, header, footer, giỏ trượt, bảng chọn món,
+  khung chat, thông báo) và CSS riêng từng trang (`home.css`, `menu.css`, `product.css`, `cart.css`, `checkout.css`, `order.css`,
+  `account.css`, `auth.css`, `content.css`). Phông Be Vietnam Pro + Baloo 2 và bộ icon SVG (`public/assets/icons.svg`) tự lưu trên máy chủ.
+- JS: `public/js/site.js` (phần chung: menu, giỏ trượt, thêm nhanh qua `GET /api/mon/{id}`, chat, "Hôm nay ăn gì?", popup,
+  thông báo đơn gần đây) và JS riêng từng trang. Không có bước build.
+- Ảnh: `php bin/images.php` sinh bản WebP 320/480/800... cạnh ảnh gốc trong `public/uploads/` (chạy lại sau khi chép ảnh mới);
+  ảnh tải lên qua trang quản trị tự có bản WebP. View in ảnh bằng hàm `img()` (srcset + width/height).
 
 ## Thanh toán chuyển khoản (VietQR)
 
