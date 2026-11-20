@@ -15,7 +15,7 @@
 </div>
 <?php if (!empty($success) || !empty($error)): ?>
   <div class="wrap account-alerts">
-    <?php if (!empty($success)): ?><div class="alert alert--ok account-alert ok" role="status"><?= icon('circle-check') ?><span><?= e($success) ?></span></div><?php endif ?>
-    <?php if (!empty($error)): ?><div class="alert alert--err account-alert err" role="alert"><?= icon('circle-alert') ?><span><?= e($error) ?></span></div><?php endif ?>
+    <?php if (!empty($success)): ?><div class="alert alert--ok account-alert ok" role="status"><span><?= e($success) ?></span></div><?php endif ?>
+    <?php if (!empty($error)): ?><div class="alert alert--err account-alert err" role="alert"><span><?= e($error) ?></span></div><?php endif ?>
   </div>
 <?php endif ?>

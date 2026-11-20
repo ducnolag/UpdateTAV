@@ -13,7 +13,7 @@ page_meta(['title' => 'Giỏ hàng', 'css' => ['/css/cart.css'], 'js' => ['/js/c
 ?>
 <div class="page-head page-head--slim">
   <div class="wrap">
-    <a class="link-arrow back-link" href="/san-pham"><?= icon('arrow-left', 'ico--sm') ?> Tiếp tục chọn món</a>
+    <a class="link-arrow back-link" href="/san-pham">Tiếp tục chọn món</a>
     <h1 class="h1">Giỏ hàng <span class="h1-count" id="itemCountWrap">(<span id="itemCount"><?= e($count) ?></span> món)</span></h1>
   </div>
 </div>
@@ -21,8 +21,8 @@ page_meta(['title' => 'Giỏ hàng', 'css' => ['/css/cart.css'], 'js' => ['/js/c
 <div class="wrap page-body">
   <?php if ($success || $error): ?>
     <div class="alerts">
-      <?php if ($success): ?><div class="alert alert--ok cart-alert" role="status"><?= icon('circle-check') ?><span><?= e($success) ?></span></div><?php endif ?>
-      <?php if ($error): ?><div class="alert alert--err cart-alert" role="alert"><?= icon('circle-alert') ?><span><?= e($error) ?></span></div><?php endif ?>
+      <?php if ($success): ?><div class="alert alert--ok cart-alert" role="status"><span><?= e($success) ?></span></div><?php endif ?>
+      <?php if ($error): ?><div class="alert alert--err cart-alert" role="alert"><span><?= e($error) ?></span></div><?php endif ?>
     </div>
   <?php endif ?>
 
@@ -51,7 +51,7 @@ page_meta(['title' => 'Giỏ hàng', 'css' => ['/css/cart.css'], 'js' => ['/js/c
             <?php if ($line->note !== null): ?><p class="cart-item__meta">Ghi chú: <?= e($line->note) ?></p><?php endif ?>
             <p class="cart-item__meta">Đơn giá <span class="item-price num"><?= e(money($line->unitPrice)) ?></span></p>
             <?php if (!$line->available): ?>
-              <p class="cart-item__warn"><?= icon('circle-alert', 'ico--sm') ?> <?= e($line->unavailableReason) ?></p>
+              <p class="cart-item__warn"><?= e($line->unavailableReason) ?></p>
             <?php endif ?>
 
             <div class="cart-item__actions">
@@ -72,7 +72,7 @@ page_meta(['title' => 'Giỏ hàng', 'css' => ['/css/cart.css'], 'js' => ['/js/c
               <form method="post" action="/gio-hang/xoa" class="remove-form">
                 <?= csrf_field() ?>
                 <input type="hidden" name="line" value="<?= e($line->key) ?>">
-                <button type="submit" class="btn btn--ghost btn--sm" aria-label="Xoá <?= e($line->name) ?> khỏi giỏ hàng"><?= icon('trash-2', 'ico--sm') ?> Xoá</button>
+                <button type="submit" class="btn btn--ghost btn--sm" aria-label="Xoá <?= e($line->name) ?> khỏi giỏ hàng">Xoá</button>
               </form>
             </div>
           </div>
@@ -83,7 +83,7 @@ page_meta(['title' => 'Giỏ hàng', 'css' => ['/css/cart.css'], 'js' => ['/js/c
       <?php if ($lines): ?>
         <form method="post" action="/gio-hang/xoa-het" class="cart-clear" id="clearCartForm">
           <?= csrf_field() ?>
-          <button type="submit" class="btn btn--danger btn--sm"><?= icon('trash-2', 'ico--sm') ?> Xoá cả giỏ</button>
+          <button type="submit" class="btn btn--danger btn--sm">Xoá cả giỏ</button>
         </form>
       <?php endif ?>
     </section>
@@ -93,10 +93,10 @@ page_meta(['title' => 'Giỏ hàng', 'css' => ['/css/cart.css'], 'js' => ['/js/c
       <div class="sum-row"><span>Tạm tính</span><strong class="price num" id="subtotal"><?= e(money($subtotal)) ?></strong></div>
       <p class="hint cart-summary__note">Phí giao theo quận và mã giảm giá được tính ở bước thanh toán.</p>
       <a class="btn btn--lg btn--block<?= $canCheckout ? '' : ' is-disabled' ?>" id="checkoutBtn" href="/thanh-toan"
-         <?= $canCheckout ? '' : 'aria-disabled="true"' ?>>Thanh toán <?= icon('arrow-right') ?></a>
+         <?= $canCheckout ? '' : 'aria-disabled="true"' ?>>Thanh toán</a>
       <ul class="cart-summary__facts">
-        <li><?= icon('ticket') ?> Có mã giảm giá? Nhập ở trang thanh toán</li>
-        <li><?= icon('wallet') ?> Chọn giao tận nơi hay tự đến lấy ở bước sau</li>
+        <li>Có mã giảm giá? Nhập ở trang thanh toán</li>
+        <li>Chọn giao tận nơi hay tự đến lấy ở bước sau</li>
       </ul>
     </aside>
   </div>

@@ -39,7 +39,7 @@ page_meta(['title' => 'Tài khoản của tôi', 'css' => ['/css/account.css'], 
           <input class="input" id="pwCurrent" type="password" name="current_password" required autocomplete="current-password">
         </div>
       <?php else: ?>
-        <p class="callout"><?= icon('info') ?><span>Bạn đang đăng nhập bằng Google. Tạo thêm mật khẩu để đăng nhập bằng email.</span></p>
+        <p class="callout"><span>Bạn đang đăng nhập bằng Google. Tạo thêm mật khẩu để đăng nhập bằng email.</span></p>
       <?php endif ?>
       <div class="field">
         <label class="label" for="pwNew">Mật khẩu mới</label>
@@ -61,8 +61,8 @@ page_meta(['title' => 'Tài khoản của tôi', 'css' => ['/css/account.css'], 
       <div><dt>Tổng chi tiêu</dt><dd class="num"><?= e(money($user->totalSpent)) ?></dd></div>
     </dl>
     <div class="member-links">
-      <a class="btn btn--ghost btn--block" href="/tai-khoan/don-hang"><?= icon('receipt') ?> Đơn hàng của tôi</a>
-      <a class="btn btn--ghost btn--block" href="/tai-khoan/diem"><?= icon('gift') ?> Đổi điểm lấy mã</a>
+      <a class="btn btn--ghost btn--block" href="/tai-khoan/don-hang">Đơn hàng của tôi</a>
+      <a class="btn btn--ghost btn--block" href="/tai-khoan/diem">Đổi điểm lấy mã</a>
     </div>
   </section>
 </div>

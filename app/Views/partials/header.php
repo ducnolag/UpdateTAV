@@ -37,23 +37,16 @@ $menuCurrent = $isCurrent('/san-pham');
 ?>
 <div class="topbar">
   <div class="wrap topbar__inner">
-    <span class="topbar__item">
-      <span class="status-dot<?= $shop['isOpen'] ? '' : ' is-closed' ?>" aria-hidden="true"></span>
-      <?php if ($shop['isOpen']): ?>
-        <span><strong>Đang nhận đơn</strong> · mở <?= e($hours) ?></span>
-      <?php else: ?>
-        <span><strong>Đang đóng cửa</strong> · nhận đơn từ <?= e($shop['open']) ?></span>
-      <?php endif ?>
-    </span>
+    <span><strong><?= $shop['isOpen'] ? 'Đang nhận đơn' : 'Đang đóng cửa' ?></strong>, mở <?= e($hours) ?> hằng ngày</span>
     <?php if ($zones): ?>
-      <span class="topbar__item"><?= icon('bike') ?> Giao <?= e(implode(', ', $zones)) ?></span>
+      <span>Giao <?= e(implode(', ', $zones)) ?></span>
     <?php endif ?>
     <div class="topbar__end">
       <?php if ($shop['phone'] !== ''): ?>
-        <a class="topbar__item" href="tel:<?= e($shop['phone']) ?>"><?= icon('phone') ?> <?= e($shop['phone']) ?></a>
+        <a href="tel:<?= e($shop['phone']) ?>">Hotline <strong><?= e($shop['phone']) ?></strong></a>
       <?php endif ?>
       <?php if ($isStaff): ?>
-        <a class="topbar__item" href="/admin">Quản trị</a>
+        <a href="/admin">Quản trị</a>
       <?php endif ?>
     </div>
   </div>
@@ -72,20 +65,20 @@ $menuCurrent = $isCurrent('/san-pham');
     <nav class="nav" aria-label="Menu chính">
       <div class="nav__item" data-mega>
         <a class="nav__link<?= $menuCurrent ? ' is-current' : '' ?>" href="/san-pham"<?= $path === '/san-pham' ? ' aria-current="page"' : '' ?>>
-          Thực đơn <?= icon('chevron-down') ?>
+          Thực đơn
         </a>
         <div class="mega" id="megaMenu">
           <div class="mega__grid">
             <?php foreach ($covers as $cover): ?>
               <a class="mega__cat" href="<?= e($cover['category']->url()) ?>">
-                <?= img($cover['image'], '', ['sizes' => '88px', 'width' => 88, 'height' => 88]) ?>
+                <?= img($cover['image'], '', ['sizes' => '130px', 'width' => 130, 'height' => 130]) ?>
                 <span><?= e($cover['category']->name) ?></span>
               </a>
             <?php endforeach ?>
           </div>
           <div class="mega__foot">
             <span class="muted">Mở <?= e($hours) ?> hằng ngày</span>
-            <a class="link-arrow" href="/san-pham">Xem cả thực đơn <?= icon('arrow-right', 'ico--sm') ?></a>
+            <a class="link-arrow" href="/san-pham">Xem cả thực đơn</a>
           </div>
         </div>
       </div>
@@ -113,13 +106,13 @@ $menuCurrent = $isCurrent('/san-pham');
           </button>
           <div class="account-menu__panel" id="accountPanel" hidden>
             <p class="account-menu__name">Xin chào<strong><?= e($user->fullName) ?></strong></p>
-            <a href="/tai-khoan"><?= icon('user') ?> Hồ sơ</a>
-            <a href="/tai-khoan/don-hang"><?= icon('receipt') ?> Đơn hàng của tôi</a>
-            <a href="/tai-khoan/diem"><?= icon('gift') ?> Điểm &amp; ưu đãi</a>
-            <a href="/tai-khoan/dia-chi"><?= icon('map-pin') ?> Sổ địa chỉ</a>
-            <?php if ($isStaff): ?><a href="/admin"><?= icon('store') ?> Quản trị</a><?php endif ?>
+            <a href="/tai-khoan">Hồ sơ</a>
+            <a href="/tai-khoan/don-hang">Đơn hàng của tôi</a>
+            <a href="/tai-khoan/diem">Điểm &amp; ưu đãi</a>
+            <a href="/tai-khoan/dia-chi">Sổ địa chỉ</a>
+            <?php if ($isStaff): ?><a href="/admin">Quản trị</a><?php endif ?>
             <hr>
-            <button type="submit" form="logoutForm"><?= icon('log-out') ?> Đăng xuất</button>
+            <button type="submit" form="logoutForm">Đăng xuất</button>
           </div>
         </div>
       <?php else: ?>
@@ -151,35 +144,35 @@ $menuCurrent = $isCurrent('/san-pham');
     <button type="button" class="icon-btn" data-close aria-label="Đóng menu"><?= icon('x', 'ico--lg') ?></button>
   </div>
   <div class="panel__body">
-    <p class="label mnav__label">Thực đơn</p>
+    <p class="mnav__label">Thực đơn</p>
     <div class="mnav__cats">
       <?php foreach ($covers as $cover): ?>
         <a class="mnav__cat" href="<?= e($cover['category']->url()) ?>">
-          <?= img($cover['image'], '', ['sizes' => '64px', 'width' => 64, 'height' => 64]) ?>
+          <?= img($cover['image'], '', ['sizes' => '110px', 'width' => 110, 'height' => 110]) ?>
           <?= e($cover['category']->name) ?>
         </a>
       <?php endforeach ?>
-      <a class="mnav__cat" href="/san-pham"><span class="mnav__all"><?= icon('utensils-crossed', 'ico--lg') ?></span>Tất cả món</a>
+      <a class="mnav__cat" href="/san-pham"><span class="mnav__all">Cả thực đơn</span></a>
     </div>
     <ul class="mnav__links">
-      <li><a href="/khuyen-mai"<?= $isCurrent('/khuyen-mai') ? ' aria-current="page"' : '' ?>><?= icon('ticket') ?> Khuyến mãi</a></li>
-      <li><button type="button" data-picker><?= icon('dices') ?> Hôm nay ăn gì?</button></li>
+      <li><a href="/khuyen-mai"<?= $isCurrent('/khuyen-mai') ? ' aria-current="page"' : '' ?>>Khuyến mãi</a></li>
+      <li><button type="button" data-picker>Hôm nay ăn gì?</button></li>
       <?php if ($user !== null): ?>
-        <li><a href="/tai-khoan/don-hang"><?= icon('receipt') ?> Đơn hàng của tôi</a></li>
-        <li><a href="/tai-khoan"><?= icon('user-round') ?> Tài khoản</a></li>
+        <li><a href="/tai-khoan/don-hang">Đơn hàng của tôi</a></li>
+        <li><a href="/tai-khoan">Tài khoản</a></li>
       <?php else: ?>
-        <li><a href="/dang-nhap"><?= icon('log-in') ?> Đăng nhập / Đăng ký</a></li>
+        <li><a href="/dang-nhap">Đăng nhập / Đăng ký</a></li>
       <?php endif ?>
-      <li><a href="/tin-tuc"<?= $isCurrent('/tin-tuc') ? ' aria-current="page"' : '' ?>><?= icon('newspaper') ?> Tin tức</a></li>
-      <li><a href="/gioi-thieu"<?= $isCurrent('/gioi-thieu') ? ' aria-current="page"' : '' ?>><?= icon('store') ?> Giới thiệu</a></li>
-      <li><a href="/phuong-thuc-mua-hang"><?= icon('shopping-cart') ?> Phương thức mua hàng</a></li>
-      <li><a href="/lien-he"<?= $isCurrent('/lien-he') ? ' aria-current="page"' : '' ?>><?= icon('mail') ?> Liên hệ</a></li>
+      <li><a href="/tin-tuc"<?= $isCurrent('/tin-tuc') ? ' aria-current="page"' : '' ?>>Tin tức</a></li>
+      <li><a href="/gioi-thieu"<?= $isCurrent('/gioi-thieu') ? ' aria-current="page"' : '' ?>>Giới thiệu</a></li>
+      <li><a href="/phuong-thuc-mua-hang">Phương thức mua hàng</a></li>
+      <li><a href="/lien-he"<?= $isCurrent('/lien-he') ? ' aria-current="page"' : '' ?>>Liên hệ</a></li>
       <?php if ($user !== null): ?>
-        <li><button type="submit" form="logoutForm"><?= icon('log-out') ?> Đăng xuất</button></li>
+        <li><button type="submit" form="logoutForm">Đăng xuất</button></li>
       <?php endif ?>
     </ul>
     <div class="mnav__meta">
-      <span><span class="status-dot status-dot--inline<?= $shop['isOpen'] ? '' : ' is-closed' ?>" aria-hidden="true"></span><?= $shop['isOpen'] ? 'Đang nhận đơn' : 'Đang đóng cửa' ?> · mở <?= e($hours) ?></span>
+      <span><?= $shop['isOpen'] ? 'Đang nhận đơn' : 'Đang đóng cửa' ?>, mở <?= e($hours) ?> hằng ngày</span>
       <?php if ($zones): ?><span>Giao <?= e(implode(', ', $zones)) ?></span><?php endif ?>
       <?php if ($shop['phone'] !== ''): ?><span>Hotline <a href="tel:<?= e($shop['phone']) ?>"><?= e($shop['phone']) ?></a></span><?php endif ?>
     </div>

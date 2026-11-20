@@ -54,7 +54,6 @@
     const box = $('#toasts');
     if (!box) return;
     const item = el('div', { class: 'toast' + (type === 'err' ? ' toast--err' : ''), role: type === 'err' ? 'alert' : 'status' },
-      icon(type === 'err' ? 'circle-alert' : 'circle-check'),
       el('span', { class: 'toast__text', text: message }));
     if (action) item.append(el('a', { class: 'toast__action', href: action.href, text: action.label, onclick: action.onclick }));
     const close = () => { item.classList.add('is-leaving'); setTimeout(() => item.remove(), 160); };
@@ -300,7 +299,6 @@
         // Nhóm bắt buộc chọn một: chọn sẵn lựa chọn đầu tiên còn phục vụ (giống trang chi tiết)
         if (single && group.min > 0 && !preselected && choice.available) { input.checked = true; preselected = true; }
         const label = el('span', {});
-        if (level !== null) label.append(icon('flame', 'flame'));
         label.append(document.createTextNode(choice.name));
         if (choice.delta) label.append(el('small', { text: (choice.delta > 0 ? '+' : '−') + money(Math.abs(choice.delta)) }));
         if (!choice.available) label.append(el('small', { text: 'tạm hết' }));
@@ -406,7 +404,7 @@
     maxQty = data.max_quantity || 50;
     if (!data.lines.length) {
       miniFoot.hidden = true;
-      miniBody.replaceChildren(el('div', { class: 'mini-cart__empty' }, icon('shopping-bag'),
+      miniBody.replaceChildren(el('div', { class: 'mini-cart__empty' },
         el('p', { text: 'Giỏ hàng đang trống.' }),
         el('a', { class: 'btn', href: '/san-pham', text: 'Xem thực đơn' })));
       return;
@@ -427,7 +425,7 @@
       }
       const side = el('div', {},
         el('p', { class: 'mini-line__total', text: line.available ? line.line_total : '' }),
-        el('button', { type: 'button', class: 'icon-btn mini-line__remove', 'aria-label': 'Xoá ' + line.name + ' khỏi giỏ', onclick: () => removeLine(line.key, line.name) }, icon('trash-2', 'ico--sm')));
+        el('button', { type: 'button', class: 'mini-line__remove', 'aria-label': 'Xoá ' + line.name + ' khỏi giỏ', onclick: () => removeLine(line.key, line.name), text: 'Xoá' }));
       list.append(el('li', { class: 'mini-line' + (line.available ? '' : ' is-unavailable') },
         el('img', { src: line.image, alt: '', width: 64, height: 64, loading: 'lazy' }), info, side));
     });
@@ -535,7 +533,7 @@
     }
     const data = await request;
     spinButton.disabled = false;
-    spinButton.replaceChildren(icon('dices'), document.createTextNode(' Chọn lại'));
+    spinButton.textContent = 'Chọn lại';
     if (!data.product) {
       stage.replaceChildren(el('div', { class: 'picker__dice' }, icon('dices')), el('p', { class: 'picker__name', text: data.message || 'Chưa chọn được món, bạn thử lại nhé.' }));
       return;
@@ -669,7 +667,6 @@
       const item = feed[index++ % feed.length];
       const when = item.minutes_ago < 1 ? 'vừa xong' : (item.minutes_ago < 60 ? item.minutes_ago + ' phút trước' : Math.floor(item.minutes_ago / 60) + ' giờ trước');
       const card = el('div', { class: 'social-proof', role: 'status' },
-        el('span', { class: 'social-proof__icon' }, icon('shopping-bag')),
         el('span', {}, document.createTextNode(item.first_name_initial + ' vừa đặt '), el('strong', { text: item.product_name }), document.createTextNode(' · ' + when)));
       const close = el('button', { type: 'button', class: 'icon-btn', 'aria-label': 'Tắt thông báo đơn hàng gần đây' }, icon('x', 'ico--sm'));
       card.append(close);

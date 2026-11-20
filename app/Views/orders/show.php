@@ -31,7 +31,7 @@ if ($waiting && $transfer && $transfer['mode'] === 'vietqr') {
      data-status-url="<?= e($order->url()) ?>/trang-thai" data-waiting="<?= $waiting ? '1' : '0' ?>">
   <div class="page-head page-head--slim">
     <div class="wrap">
-      <a class="link-arrow back-link" href="/tai-khoan/don-hang"><?= icon('arrow-left', 'ico--sm') ?> Đơn hàng của tôi</a>
+      <a class="link-arrow back-link" href="/tai-khoan/don-hang">Đơn hàng của tôi</a>
       <div class="order-head">
         <div>
           <h1 class="h1">Đơn <span class="order-code"><?= e($order->code) ?></span></h1>
@@ -54,18 +54,18 @@ if ($waiting && $transfer && $transfer['mode'] === 'vietqr') {
 
   <div class="wrap page-body">
     <div class="alerts">
-      <?php if ($success): ?><div class="alert alert--ok order-alert ok" role="status"><?= icon('circle-check') ?><span><?= e($success) ?></span></div><?php endif ?>
-      <?php if ($error): ?><div class="alert alert--err order-alert err" role="alert"><?= icon('circle-alert') ?><span><?= e($error) ?></span></div><?php endif ?>
+      <?php if ($success): ?><div class="alert alert--ok order-alert ok" role="status"><span><?= e($success) ?></span></div><?php endif ?>
+      <?php if ($error): ?><div class="alert alert--err order-alert err" role="alert"><span><?= e($error) ?></span></div><?php endif ?>
       <?php if ($order->status === 'cancelled'): ?>
         <div class="alert alert--err order-alert" role="status">
-          <?= icon('ban') ?>
+         
           <span><strong>Đơn đã huỷ.</strong>
           <?php if ($order->cancelReason): ?>Lý do: <?= e($order->cancelReason) ?>.<?php endif ?>
           <?php if ($order->isPaid()): ?>Tiệm sẽ liên hệ để hoàn lại số tiền bạn đã thanh toán.<?php endif ?></span>
         </div>
       <?php endif ?>
       <?php if (!$waiting && $bankQr && $order->isPaid() && $order->status !== 'cancelled'): ?>
-        <div class="alert alert--ok order-alert" role="status"><?= icon('circle-check') ?><span>Tiệm đã nhận được tiền chuyển khoản của bạn.</span></div>
+        <div class="alert alert--ok order-alert" role="status"><span>Tiệm đã nhận được tiền chuyển khoản của bạn.</span></div>
       <?php endif ?>
     </div>
 
@@ -75,11 +75,11 @@ if ($waiting && $transfer && $transfer['mode'] === 'vietqr') {
                data-notified="<?= $payment->hasCustomerNotified() ? '1' : '0' ?>" aria-labelledby="payTitle">
         <div class="pay-waiting" id="payWaiting">
           <div class="pay-card__head">
-            <h2 class="h3" id="payTitle"><?= icon('qr-code') ?> Quét mã để thanh toán</h2>
+            <h2 class="h3" id="payTitle">Quét mã để thanh toán</h2>
             <?php if ($payment->hasCustomerNotified()): ?>
               <span class="pay-timer is-checking"><span class="spinner" aria-hidden="true"></span> Tiệm đang kiểm tra</span>
             <?php else: ?>
-              <span class="pay-timer"><?= icon('timer', 'ico--sm') ?> Còn <strong id="payCountdown" aria-live="off" class="num">--:--</strong></span>
+              <span class="pay-timer">Còn <strong id="payCountdown" aria-live="off" class="num">--:--</strong></span>
             <?php endif ?>
           </div>
 
@@ -144,11 +144,11 @@ if ($waiting && $transfer && $transfer['mode'] === 'vietqr') {
                       <button type="button" class="btn btn--soft btn--sm copy-btn" data-copy="<?= e($transfer['content']) ?>">Chép</button></dd>
                   </div>
                 </dl>
-                <p class="callout pay-warning"><?= icon('info') ?><span>Chuyển <strong>đúng số tiền</strong> và <strong>đúng nội dung</strong> để đơn được xác nhận tự động.</span></p>
+                <p class="callout pay-warning"><span>Chuyển <strong>đúng số tiền</strong> và <strong>đúng nội dung</strong> để đơn được xác nhận tự động.</span></p>
               </div>
             </div>
           <?php else: ?>
-            <p class="alert alert--warn pay-warning"><?= icon('circle-alert') ?><span>Chưa hiện được thông tin chuyển khoản. Bạn gọi tiệm để được hướng dẫn thanh toán nhé.</span></p>
+            <p class="alert alert--warn pay-warning"><span>Chưa hiện được thông tin chuyển khoản. Bạn gọi tiệm để được hướng dẫn thanh toán nhé.</span></p>
           <?php endif ?>
 
           <p class="pay-expire-note hint">
@@ -169,7 +169,7 @@ if ($waiting && $transfer && $transfer['mode'] === 'vietqr') {
         </div>
 
         <div class="pay-expired" id="payExpired" hidden role="alert">
-          <span class="pay-done__icon is-err"><?= icon('timer', 'ico--lg') ?></span>
+          <span class="pay-done__icon is-err"></span>
           <h2 class="h3">Hết thời gian thanh toán</h2>
           <p>Đơn đã tự huỷ. Nếu bạn đã chuyển khoản, hãy gọi tiệm để được hỗ trợ.</p>
         </div>
@@ -257,23 +257,23 @@ if ($waiting && $transfer && $transfer['mode'] === 'vietqr') {
         <section class="card" aria-labelledby="receiveTitle">
           <h2 class="card__title" id="receiveTitle"><?= $order->isDelivery() ? 'Giao hàng' : 'Nhận tại tiệm' ?></h2>
           <ul class="info-list">
-            <li><?= icon('user') ?><span><?= e($order->receiverName) ?> · <?= e($order->phone) ?></span></li>
+            <li><span><?= e($order->receiverName) ?> · <?= e($order->phone) ?></span></li>
             <?php if ($order->isDelivery()): ?>
-              <li><?= icon('map-pin') ?><span><?= e($order->fullAddress()) ?></span></li>
+              <li><span><?= e($order->fullAddress()) ?></span></li>
             <?php else: ?>
-              <li><?= icon('store') ?><span>Khách đến lấy tại tiệm</span></li>
+              <li><span>Khách đến lấy tại tiệm</span></li>
             <?php endif ?>
-            <?php if ($order->note): ?><li><?= icon('sticky-note') ?><span><?= e($order->note) ?></span></li><?php endif ?>
+            <?php if ($order->note): ?><li><span><?= e($order->note) ?></span></li><?php endif ?>
           </ul>
         </section>
 
         <section class="card" aria-labelledby="payInfoTitle">
           <h2 class="card__title" id="payInfoTitle">Thanh toán</h2>
           <ul class="info-list">
-            <li><?= icon('wallet') ?><span><?= e($order->paymentMethodLabel()) ?></span></li>
-            <li><?= icon('receipt') ?><span class="pay-badge pay-<?= e($order->paymentStatus) ?>" id="paymentStatusBadge"><?= e($order->paymentStatusLabel()) ?></span></li>
+            <li><span><?= e($order->paymentMethodLabel()) ?></span></li>
+            <li><span class="pay-badge pay-<?= e($order->paymentStatus) ?>" id="paymentStatusBadge"><?= e($order->paymentStatusLabel()) ?></span></li>
             <?php if ($order->pointsEarned > 0): ?>
-              <li><?= icon('gift') ?><span>Đơn này được cộng <?= e($order->pointsEarned) ?> điểm</span></li>
+              <li><span>Đơn này được cộng <?= e($order->pointsEarned) ?> điểm</span></li>
             <?php endif ?>
           </ul>
         </section>
@@ -281,12 +281,12 @@ if ($waiting && $transfer && $transfer['mode'] === 'vietqr') {
         <section class="card order-actions">
           <form method="post" action="<?= e($order->url()) ?>/dat-lai">
             <?= csrf_field() ?>
-            <button type="submit" class="btn btn--block"><?= icon('refresh-cw') ?> Đặt lại đơn này</button>
+            <button type="submit" class="btn btn--block">Đặt lại đơn này</button>
           </form>
 
           <?php if ($canCancel): ?>
             <details class="cancel-box">
-              <summary class="btn btn--danger btn--block"><?= icon('ban') ?> Huỷ đơn</summary>
+              <summary class="btn btn--danger btn--block">Huỷ đơn</summary>
               <form method="post" action="<?= e($order->url()) ?>/huy" class="cancel-form">
                 <?= csrf_field() ?>
                 <div class="field">

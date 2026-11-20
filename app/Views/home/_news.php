@@ -7,11 +7,11 @@ if (!$news) {
     return;
 }
 ?>
-<section class="section section--cream" aria-labelledby="newsTitle">
+<section class="section section--alt" aria-labelledby="newsTitle">
   <div class="wrap">
     <div class="section__head">
       <h2 class="h2" id="newsTitle">Tin từ Tiệm</h2>
-      <a class="link-arrow" href="/tin-tuc">Tất cả tin <?= icon('arrow-right', 'ico--sm') ?></a>
+      <a class="link-arrow" href="/tin-tuc">Tất cả tin</a>
     </div>
     <div class="post-grid">
       <?php foreach ($news as $post): ?>

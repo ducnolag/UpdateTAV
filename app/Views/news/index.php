@@ -31,7 +31,6 @@ page_meta([
   <div class="wrap">
     <?php View::partial('partials/breadcrumb', ['items' => $crumbs]) ?>
     <h1 class="h1"><?= e($category ?? 'Tin từ Tiệm') ?></h1>
-    <p class="lead">Sự kiện, thông báo và chuyện bếp núc của tiệm.</p>
     <nav class="chip-row" aria-label="Chuyên mục tin">
       <a class="chip" href="/tin-tuc"<?= $categorySlug === '' ? ' aria-current="page"' : '' ?>>Tất cả</a>
       <?php foreach ($categories as $slug => $name): ?>
@@ -44,7 +43,7 @@ page_meta([
 <div class="wrap page-body" id="news-list">
   <?php if (!$posts): ?>
     <div class="empty">
-      <?= icon('newspaper') ?>
+     
       <h2>Chưa có bài viết</h2>
       <p>Chuyên mục này chưa có bài nào. Bạn xem các tin khác nhé.</p>
       <a class="btn" href="/tin-tuc">Tất cả tin</a>

@@ -91,13 +91,9 @@ $isSpice = static function (string $groupName): bool {
       <?= img($product->imageUrl, $product->name, ['sizes' => $heroSizes, 'priority' => true]) ?>
       <?php if ($discount > 0 && !$product->isSoldOut()): ?><span class="badge pd__badge">-<?= e($discount) ?>%</span><?php endif ?>
     </div>
-    <p class="hint pd__note">Hình ảnh mang tính minh hoạ.</p>
   </div>
 
   <div class="pd__info">
-    <?php if ($category !== null): ?>
-      <a class="badge badge--soft pd__cat" href="<?= e($category->url()) ?>"><?= e($category->name) ?></a>
-    <?php endif ?>
     <h1 class="h1 pd__name"><?= e($product->name) ?></h1>
 
     <p class="pd__stats">
@@ -128,7 +124,7 @@ $isSpice = static function (string $groupName): bool {
     <?php endif ?>
 
     <?php if ($product->isSoldOut()): ?>
-      <div class="alert alert--warn"><?= icon('info') ?><span>Món này đang tạm hết. Bạn xem các món khác trong <a href="<?= e($category !== null ? $category->url() : '/san-pham') ?>"><?= e($category !== null ? $category->name : 'thực đơn') ?></a> nhé.</span></div>
+      <div class="alert alert--warn"><span>Món này đang tạm hết. Bạn xem các món khác trong <a href="<?= e($category !== null ? $category->url() : '/san-pham') ?>"><?= e($category !== null ? $category->name : 'thực đơn') ?></a> nhé.</span></div>
     <?php else: ?>
       <!-- Form thêm vào giỏ: gửi được cả khi tắt JS; products.js nâng cấp thành gửi ngầm -->
       <form method="post" action="/gio-hang/them" id="addToCartForm" class="pd__form" data-price="<?= e($product->price) ?>">
@@ -169,7 +165,7 @@ $isSpice = static function (string $groupName): bool {
                          <?= $single && $option->isRequired() ? 'required' : '' ?>
                          <?= $choice->isAvailable ? '' : 'disabled data-unavailable' ?>>
                   <span>
-                    <?php if ($level !== null): ?><?= icon('flame', 'flame') ?><?php endif ?>
+                    <?php if ($level !== null): ?><?php endif ?>
                     <?= e($choice->name) ?>
                     <?php if ($choice->priceDelta !== 0): ?><small><?= $choice->priceDelta > 0 ? '+' : '−' ?><?= e(money(abs($choice->priceDelta))) ?></small><?php endif ?>
                     <?php if (!$choice->isAvailable): ?><small>tạm hết</small><?php endif ?>
@@ -203,9 +199,10 @@ $isSpice = static function (string $groupName): bool {
     <?php endif ?>
 
     <ul class="pd__facts">
-      <li><?= icon('clock') ?> Nhận đơn <?= e($shop['open']) ?> – <?= e($shop['close']) ?> hằng ngày</li>
-      <li><?= icon('bike') ?> Giao trong 30–45 phút ở các quận tiệm phục vụ</li>
-      <li><?= icon('package') ?> Đồ nóng giữ nhiệt, đồ uống tách đá riêng</li>
+      <li>Nhận đơn <?= e($shop['open']) ?> – <?= e($shop['close']) ?> hằng ngày</li>
+      <li>Giao trong 30–45 phút ở các quận tiệm phục vụ</li>
+      <li>Đồ nóng giữ nhiệt, đồ uống tách đá riêng</li>
+      <li>Hình ảnh món mang tính minh hoạ</li>
     </ul>
   </div>
 </div>
@@ -222,12 +219,12 @@ $isSpice = static function (string $groupName): bool {
 <?php endif ?>
 
 <?php if ($related): ?>
-  <section class="section section--cream" aria-labelledby="relatedTitle">
+  <section class="section section--alt" aria-labelledby="relatedTitle">
     <div class="wrap">
       <div class="section__head">
         <h2 class="h2" id="relatedTitle">Thêm món cho đủ bữa</h2>
         <?php if ($category !== null): ?>
-          <a class="link-arrow" href="<?= e($category->url()) ?>">Cả <?= e($category->name) ?> <?= icon('arrow-right', 'ico--sm') ?></a>
+          <a class="link-arrow" href="<?= e($category->url()) ?>">Cả <?= e($category->name) ?></a>
         <?php endif ?>
       </div>
       <div class="p-grid scroller">

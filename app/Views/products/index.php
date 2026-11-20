@@ -81,7 +81,7 @@ $firstRow = 0;
     <div class="menu-head__row">
       <div>
         <h1 class="h1"><?= e($heading) ?></h1>
-        <p class="lead"><?= e($intro) ?></p>
+        <?php if ($keyword !== '' && $total === 0): ?><p class="lead"><?= e($intro) ?></p><?php endif ?>
       </div>
       <form class="menu-tools" method="get" action="<?= e($baseUrl) ?>" id="menuTools" role="search">
         <div class="input-wrap menu-tools__search">
@@ -129,7 +129,7 @@ $firstRow = 0;
       <section class="menu-group" id="dm-<?= e($group['category']->slug) ?>" aria-labelledby="dm-<?= e($group['category']->slug) ?>-h">
         <div class="menu-group__head">
           <h2 class="h3" id="dm-<?= e($group['category']->slug) ?>-h"><?= e($group['category']->name) ?></h2>
-          <a class="link-arrow" href="<?= e($group['category']->url()) ?>">Trang <?= e($group['category']->name) ?> <?= icon('arrow-right', 'ico--sm') ?></a>
+          <a class="link-arrow" href="<?= e($group['category']->url()) ?>">Trang <?= e($group['category']->name) ?></a>
         </div>
         <div class="p-grid">
           <?php foreach ($group['products'] as $j => $p): ?>
@@ -189,7 +189,7 @@ $firstRow = 0;
   <?php endif ?>
 
   <aside class="menu-help">
-    <?= icon('circle-help') ?>
+   
     <p>Lần đầu đặt trên web? Xem <a class="link" href="/huong-dan/mua-hang">hướng dẫn mua hàng</a> hoặc <a class="link" href="/huong-dan/huy-don">cách hủy đơn</a>.</p>
   </aside>
 </div>

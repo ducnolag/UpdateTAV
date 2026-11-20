@@ -26,14 +26,13 @@ $itemCount = 0;
 foreach ($lines as $line) {
     $itemCount += $line->quantity;
 }
-$methodIcons = ['cod' => 'banknote', 'bank_qr' => 'qr-code', 'momo_qr' => 'smartphone'];
 $rows        = $quote->rows($delivery);
 $totalRow    = end($rows);
 page_meta(['title' => 'Thanh toán', 'css' => ['/css/checkout.css'], 'js' => ['/js/checkout.js'], 'noindex' => true]);
 ?>
 <div class="page-head page-head--slim">
   <div class="wrap">
-    <a class="link-arrow back-link" href="/gio-hang"><?= icon('arrow-left', 'ico--sm') ?> Quay lại giỏ hàng</a>
+    <a class="link-arrow back-link" href="/gio-hang">Quay lại giỏ hàng</a>
     <h1 class="h1">Thanh toán</h1>
     <ol class="steps" aria-label="Các bước đặt hàng">
       <li class="is-done"><span>1</span> Giỏ hàng</li>
@@ -45,14 +44,14 @@ page_meta(['title' => 'Thanh toán', 'css' => ['/css/checkout.css'], 'js' => ['/
 
 <div class="wrap page-body checkout-page">
   <div class="alerts">
-    <?php if ($success): ?><div class="alert alert--ok checkout-alert" role="status"><?= icon('circle-check') ?><span><?= e($success) ?></span></div><?php endif ?>
-    <?php if ($error): ?><div class="alert alert--err checkout-alert" role="alert"><?= icon('circle-alert') ?><span><?= e($error) ?></span></div><?php endif ?>
+    <?php if ($success): ?><div class="alert alert--ok checkout-alert" role="status"><span><?= e($success) ?></span></div><?php endif ?>
+    <?php if ($error): ?><div class="alert alert--err checkout-alert" role="alert"><span><?= e($error) ?></span></div><?php endif ?>
     <?php if (!$isOpen): ?>
-      <div class="alert alert--warn checkout-alert" role="alert"><?= icon('clock') ?><span><strong>Tiệm đang ngoài giờ nhận đơn.</strong> <?= e($closedText) ?></span></div>
+      <div class="alert alert--warn checkout-alert" role="alert"><span><strong>Tiệm đang ngoài giờ nhận đơn.</strong> <?= e($closedText) ?></span></div>
     <?php endif ?>
     <?php if ($unavailable): ?>
       <div class="alert alert--warn checkout-alert" role="alert">
-        <?= icon('circle-alert') ?>
+       
         <span>Có món hiện không đặt được:
           <?php foreach ($unavailable as $i => $line): ?><?= $i ? ', ' : ' ' ?><strong><?= e($line->name) ?></strong><?php endforeach ?>.
           Bạn <a href="/gio-hang">xoá khỏi giỏ hàng</a> rồi đặt lại nhé.</span>
@@ -66,17 +65,17 @@ page_meta(['title' => 'Thanh toán', 'css' => ['/css/checkout.css'], 'js' => ['/
 
     <div class="checkout-main">
       <!-- 1. Nhận hàng -->
-      <section class="card co-step" aria-labelledby="stepReceive">
-        <h2 class="card__title" id="stepReceive"><span class="co-step__num">1</span> Nhận hàng</h2>
+      <section class="co-step" aria-labelledby="stepReceive">
+        <h2 class="co-step__title" id="stepReceive"><span class="co-step__num">1</span> Nhận hàng</h2>
 
         <div class="segmented" role="radiogroup" aria-label="Cách nhận hàng">
           <label class="segmented__opt">
             <input type="radio" name="fulfillment" value="delivery"<?= $delivery ? ' checked' : '' ?>>
-            <span><?= icon('bike') ?> Giao tận nơi</span>
+            <span>Giao tận nơi</span>
           </label>
           <label class="segmented__opt">
             <input type="radio" name="fulfillment" value="pickup"<?= $delivery ? '' : ' checked' ?>>
-            <span><?= icon('store') ?> Đến lấy tại tiệm</span>
+            <span>Đến lấy tại tiệm</span>
           </label>
         </div>
 
@@ -153,7 +152,7 @@ page_meta(['title' => 'Thanh toán', 'css' => ['/css/checkout.css'], 'js' => ['/
         </div>
 
         <div id="pickupSection" class="co-block pickup-box"<?= $delivery ? ' hidden' : '' ?>>
-          <?= icon('store') ?>
+         
           <p>
             Bạn đến lấy món tại tiệm<?= $store['address'] !== '' ? ': <strong>' . e($store['address']) . '</strong>' : '' ?>.
             Tiệm gọi số điện thoại ở trên khi món sẵn sàng.
@@ -169,14 +168,13 @@ page_meta(['title' => 'Thanh toán', 'css' => ['/css/checkout.css'], 'js' => ['/
       </section>
 
       <!-- 2. Thanh toán -->
-      <section class="card co-step" aria-labelledby="stepPay">
-        <h2 class="card__title" id="stepPay"><span class="co-step__num">2</span> Thanh toán</h2>
+      <section class="co-step" aria-labelledby="stepPay">
+        <h2 class="co-step__title" id="stepPay"><span class="co-step__num">2</span> Thanh toán</h2>
         <fieldset class="choice-list pay-methods">
           <legend class="sr-only">Phương thức thanh toán</legend>
           <?php foreach ($methods as $code => $info): ?>
             <label class="choice payment-option<?= $code === $method ? ' active' : '' ?>">
               <input type="radio" name="payment_method" value="<?= e($code) ?>"<?= $code === $method ? ' checked' : '' ?>>
-              <span class="choice__icon"><?= icon($methodIcons[$code] ?? 'wallet') ?></span>
               <span class="choice__body">
                 <strong><?= e($info['title']) ?></strong>
                 <span class="choice__text"><?= e($info['description']) ?></span>
@@ -186,13 +184,13 @@ page_meta(['title' => 'Thanh toán', 'css' => ['/css/checkout.css'], 'js' => ['/
         </fieldset>
         <?php if (isset($methods['bank_qr'])): ?>
           <p class="callout payment-hint" data-payment-hint="bank_qr"<?= $method === 'bank_qr' ? '' : ' hidden' ?>>
-            <?= icon('qr-code') ?>
+           
             <span>Sau khi đặt, trang đơn hàng hiện mã VietQR có sẵn số tiền và nội dung. Đơn được giữ trong thời gian chờ và tự xác nhận khi tiệm nhận được tiền.</span>
           </p>
         <?php endif ?>
         <?php if (isset($methods['momo_qr'])): ?>
           <p class="callout payment-hint" data-payment-hint="momo_qr"<?= $method === 'momo_qr' ? '' : ' hidden' ?>>
-            <?= icon('smartphone') ?>
+           
             <span>Sau khi đặt, trang đơn hàng hiện mã QR của tiệm kèm số tiền và lời nhắn cần nhập. Chuyển xong bạn bấm "Tôi đã chuyển khoản", tiệm kiểm tra rồi xác nhận đơn.</span>
           </p>
         <?php endif ?>
@@ -228,7 +226,7 @@ page_meta(['title' => 'Thanh toán', 'css' => ['/css/checkout.css'], 'js' => ['/
                   id="couponApply">Áp dụng</button>
         </div>
         <div class="promo-box__applied<?= $quote->couponError !== null ? ' has-error' : '' ?>" id="couponApplied"<?= $quote->couponCode === null ? ' hidden' : '' ?>>
-          <?= icon('ticket') ?>
+         
           <span><strong id="couponCode"><?= e($quote->couponCode) ?></strong> <span id="couponLabel"><?= $quote->coupon ? e($quote->coupon->valueLabel()) : '' ?></span></span>
           <button type="submit" name="coupon_action" value="remove" formaction="/thanh-toan/ma-giam-gia" formnovalidate
                   id="couponRemove" class="icon-btn" aria-label="Gỡ mã giảm giá"><?= icon('x') ?></button>

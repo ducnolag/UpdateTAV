@@ -19,7 +19,7 @@ View::partial('pages/_doc_open', [
 ?>
 <div class="channel-grid">
   <div class="channel">
-    <?= icon('store', 'ico--lg') ?>
+   
     <h2>Mua tại tiệm</h2>
     <p>Ăn tại chỗ khi muốn món nóng nhất, topping và vị chọn theo ý.</p>
   </div>
@@ -30,7 +30,7 @@ View::partial('pages/_doc_open', [
     <a class="btn btn--sm" href="/san-pham">Đặt món</a>
   </div>
   <div class="channel">
-    <?= icon('bike', 'ico--lg') ?>
+   
     <h2>Ứng dụng giao đồ ăn</h2>
     <p>Đặt qua GrabFood hoặc ShopeeFood ở hai gian hàng bên dưới.</p>
   </div>

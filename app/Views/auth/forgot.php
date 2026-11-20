@@ -1,7 +1,7 @@
 <?php use App\Core\View; page_meta(['title' => 'Quên mật khẩu']); ?>
 <div class="auth-card">
   <h1 class="h2 auth-title">Quên mật khẩu</h1>
-  <p class="muted auth-sub">Nhập email đã đăng ký, tiệm gửi mã 6 số để bạn đặt lại mật khẩu.</p>
+  <p class="auth-sub">Nhập email đã đăng ký, tiệm gửi mã 6 số để bạn đặt lại mật khẩu.</p>
   <form class="stack-form" method="post" action="/quen-mat-khau">
     <?= csrf_field() ?>
     <div class="field">

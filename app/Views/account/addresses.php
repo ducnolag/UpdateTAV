@@ -24,7 +24,7 @@ page_meta(['title' => 'Sổ địa chỉ', 'css' => ['/css/account.css'], 'noind
     <h2 class="card__title" id="bookTitle">Địa chỉ đã lưu <span class="muted small">(<?= e(count($addresses)) ?>/<?= e($max) ?>)</span></h2>
     <?php if (!$addresses): ?>
       <div class="empty empty--compact">
-        <?= icon('map-pin') ?>
+       
         <p>Bạn chưa lưu địa chỉ nào. Thêm một địa chỉ để lần sau đặt nhanh hơn.</p>
       </div>
     <?php else: ?>

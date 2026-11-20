@@ -21,15 +21,14 @@ page_meta([
   <div class="wrap">
     <?php View::partial('partials/breadcrumb', ['items' => [['name' => 'Liên hệ']]]) ?>
     <h1 class="h1">Liên hệ với tiệm</h1>
-    <p class="lead">Cần gấp thì gọi hotline. Góp ý, hợp tác hay hỏi về đơn, bạn để lại tin nhắn, tiệm trả lời qua email hoặc điện thoại.</p>
   </div>
 </div>
 
 <div class="wrap page-body contact-layout">
   <section class="card contact-form" id="lien-he-form" aria-labelledby="formTitle">
     <h2 class="card__title" id="formTitle">Gửi tin nhắn</h2>
-    <?php if ($error): ?><div class="alert alert--err" role="alert"><?= icon('circle-alert') ?><span><?= e($error) ?></span></div><?php endif ?>
-    <?php if ($success): ?><div class="alert alert--ok" id="successMsg" role="status"><?= icon('circle-check') ?><span><?= e($success) ?></span></div><?php endif ?>
+    <?php if ($error): ?><div class="alert alert--err" role="alert"><span><?= e($error) ?></span></div><?php endif ?>
+    <?php if ($success): ?><div class="alert alert--ok" id="successMsg" role="status"><span><?= e($success) ?></span></div><?php endif ?>
 
     <form id="contactForm" method="post" action="/lien-he" class="stack-form">
       <?= csrf_field() ?>
@@ -68,16 +67,16 @@ page_meta([
       <h2 class="card__title" id="infoTitle">Thông tin tiệm</h2>
       <ul class="info-list">
         <?php if ($shop['phone'] !== ''): ?>
-          <li><?= icon('phone') ?><span><a class="link" href="tel:<?= e($shop['phone']) ?>"><?= e($shop['phone']) ?></a>
+          <li><span><a class="link" href="tel:<?= e($shop['phone']) ?>"><?= e($shop['phone']) ?></a>
             <?php if ($info['phone2'] !== ''): ?> · tổng đài <a class="link" href="tel:<?= e($info['phone2']) ?>"><?= e($phone2Label) ?></a><?php endif ?></span></li>
         <?php endif ?>
         <?php if ($shop['email'] !== ''): ?>
-          <li><?= icon('mail') ?><span><a class="link" href="mailto:<?= e($shop['email']) ?>"><?= e($shop['email']) ?></a></span></li>
+          <li><span><a class="link" href="mailto:<?= e($shop['email']) ?>"><?= e($shop['email']) ?></a></span></li>
         <?php endif ?>
         <?php if ($shop['address'] !== ''): ?>
-          <li><?= icon('map-pin') ?><span><?= e($shop['address']) ?></span></li>
+          <li><span><?= e($shop['address']) ?></span></li>
         <?php endif ?>
-        <li><?= icon('clock') ?><span>Thứ Hai – Chủ nhật: <?= e($shop['open']) ?> – <?= e($shop['close']) ?><?= $shop['overnight'] ? ' (sáng hôm sau)' : '' ?></span></li>
+        <li><span>Thứ Hai – Chủ nhật: <?= e($shop['open']) ?> – <?= e($shop['close']) ?><?= $shop['overnight'] ? ' (sáng hôm sau)' : '' ?></span></li>
       </ul>
       <?php if ($info['facebook'] !== '' || $info['instagram'] !== '' || $info['tiktok'] !== ''): ?>
         <div class="contact-socials">

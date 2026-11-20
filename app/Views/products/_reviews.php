@@ -20,14 +20,11 @@ $state         = $reviewForm['state'];
 <section class="section reviews" id="review-section" aria-labelledby="reviewTitle">
   <div class="wrap">
     <div class="section__head">
-      <div>
-        <h2 class="h2" id="reviewTitle">Đánh giá của khách đã mua</h2>
-        <p>Chỉ khách có đơn hoàn tất chứa món này mới viết được đánh giá.</p>
-      </div>
+      <h2 class="h2" id="reviewTitle">Đánh giá của khách đã mua</h2>
     </div>
 
-    <?php if ($reviewSuccess): ?><div class="alert alert--ok review-alert review-alert--ok" role="status"><?= icon('circle-check') ?><span><?= e($reviewSuccess) ?></span></div><?php endif ?>
-    <?php if ($reviewError): ?><div class="alert alert--err review-alert review-alert--err" role="alert"><?= icon('circle-alert') ?><span><?= e($reviewError) ?></span></div><?php endif ?>
+    <?php if ($reviewSuccess): ?><div class="alert alert--ok review-alert review-alert--ok" role="status"><span><?= e($reviewSuccess) ?></span></div><?php endif ?>
+    <?php if ($reviewError): ?><div class="alert alert--err review-alert review-alert--err" role="alert"><span><?= e($reviewError) ?></span></div><?php endif ?>
 
     <div class="reviews__grid">
       <div class="reviews__summary">
@@ -107,7 +104,7 @@ $state         = $reviewForm['state'];
                   <span class="review-card__avatar" aria-hidden="true"><?= e(mb_strtoupper(mb_substr($review->userName, 0, 1))) ?></span>
                 <?php endif ?>
                 <div>
-                  <p class="review-card__name"><?= e($review->userName) ?> <span class="badge badge--ok"><?= icon('circle-check', 'ico--sm') ?> Đã mua</span></p>
+                  <p class="review-card__name"><?= e($review->userName) ?> <span class="badge badge--ok">Đã mua</span></p>
                   <p class="review-card__meta"><?= $stars((float) $review->rating) ?><span class="sr-only"><?= e($review->rating) ?> trên 5 sao</span> · <time><?= e(date('d/m/Y', strtotime($review->createdAt))) ?></time></p>
                 </div>
               </div>

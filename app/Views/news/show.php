@@ -72,8 +72,8 @@ $others = array_values(array_filter($latest, static function ($p) use ($post) { 
     <section class="comments" id="binh-luan" aria-labelledby="commentsTitle">
       <h2 class="h3" id="commentsTitle">Bình luận <span class="muted">(<?= e(count($comments)) ?>)</span></h2>
 
-      <?php if ($commentError): ?><div class="alert alert--err" role="alert"><?= icon('circle-alert') ?><span><?= e($commentError) ?></span></div><?php endif ?>
-      <?php if ($commentSuccess): ?><div class="alert alert--ok" role="status"><?= icon('circle-check') ?><span><?= e($commentSuccess) ?></span></div><?php endif ?>
+      <?php if ($commentError): ?><div class="alert alert--err" role="alert"><span><?= e($commentError) ?></span></div><?php endif ?>
+      <?php if ($commentSuccess): ?><div class="alert alert--ok" role="status"><span><?= e($commentSuccess) ?></span></div><?php endif ?>
 
       <?php if ($loggedIn): ?>
         <form id="news-comments" class="comment-form" method="post" action="<?= e($post->url()) ?>/binh-luan">
@@ -85,10 +85,10 @@ $others = array_values(array_filter($latest, static function ($p) use ($post) { 
                       aria-describedby="commentHint" required><?= e(old('content')) ?></textarea>
             <p class="hint" id="commentHint">Từ <?= e(PostService::COMMENT_MIN_LENGTH) ?> đến <?= e(PostService::COMMENT_MAX_LENGTH) ?> ký tự.</p>
           </div>
-          <button type="submit" class="btn"><?= icon('send') ?> Gửi bình luận</button>
+          <button type="submit" class="btn">Gửi bình luận</button>
         </form>
       <?php else: ?>
-        <p class="callout"><?= icon('message-circle') ?><span><a class="link" href="<?= e($post->url()) ?>/binh-luan">Đăng nhập để bình luận</a> về bài này.</span></p>
+        <p class="callout"><span><a class="link" href="<?= e($post->url()) ?>/binh-luan">Đăng nhập để bình luận</a> về bài này.</span></p>
       <?php endif ?>
 
       <ul id="comments-list" class="comment-list">
@@ -114,7 +114,7 @@ $others = array_values(array_filter($latest, static function ($p) use ($post) { 
     <div class="wrap">
       <div class="section__head">
         <h2 class="h2" id="moreNews">Tin khác</h2>
-        <a class="link-arrow" href="/tin-tuc">Tất cả tin <?= icon('arrow-right', 'ico--sm') ?></a>
+        <a class="link-arrow" href="/tin-tuc">Tất cả tin</a>
       </div>
       <div class="post-grid">
         <?php foreach (array_slice($others, 0, 3) as $item): ?>

@@ -16,8 +16,7 @@ $eye = static function (string $target): string {
   <!-- ĐĂNG NHẬP -->
   <section id="panelLogin" role="tabpanel" aria-labelledby="tabLogin"<?= $isRegister ? ' hidden' : '' ?>>
     <h1 class="h2 auth-title">Chào bạn quay lại</h1>
-    <p class="muted auth-sub">Đăng nhập để đặt món và theo dõi đơn.</p>
-    <a class="btn btn--ghost btn--block google-btn" href="/dang-nhap/google"><?= icon('log-in') ?> Đăng nhập với Google</a>
+    <a class="btn btn--ghost btn--block google-btn" href="/dang-nhap/google">Đăng nhập với Google</a>
     <p class="auth-divider"><span>hoặc dùng email</span></p>
     <form class="stack-form" method="post" action="/dang-nhap">
       <?= csrf_field() ?>
@@ -41,8 +40,7 @@ $eye = static function (string $target): string {
   <!-- ĐĂNG KÝ -->
   <section id="panelRegister" role="tabpanel" aria-labelledby="tabRegister"<?= $isRegister ? '' : ' hidden' ?>>
     <h1 class="h2 auth-title">Tạo tài khoản</h1>
-    <p class="muted auth-sub">Một phút là xong, không cần xác nhận email.</p>
-    <a class="btn btn--ghost btn--block google-btn" href="/dang-nhap/google"><?= icon('log-in') ?> Đăng ký với Google</a>
+    <a class="btn btn--ghost btn--block google-btn" href="/dang-nhap/google">Đăng ký với Google</a>
     <p class="auth-divider"><span>hoặc điền thông tin</span></p>
     <form class="stack-form" method="post" action="/dang-ky">
       <?= csrf_field() ?>

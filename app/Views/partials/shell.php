@@ -57,7 +57,7 @@ $categories = (new App\Services\CatalogService())->categories();
     <small><span class="cart-count-text"><?= e($cartCount) ?></span> món trong giỏ</small>
     <strong class="cart-subtotal"><?= e(money($cartSubtotal)) ?></strong>
   </span>
-  <span class="btn">Xem giỏ <?= icon('arrow-right', 'ico--sm') ?></span>
+  <span class="btn">Xem giỏ</span>
 </a>
 <?php endif ?>
 
@@ -79,10 +79,9 @@ $categories = (new App\Services\CatalogService())->categories();
 <!-- Khung chat: câu trả lời từ GET /api/tro-ly?q= -->
 <section class="chat" id="chat" role="dialog" aria-modal="false" aria-labelledby="chatTitle" hidden>
   <div class="chat__head">
-    <span class="chat__avatar"><?= icon('headset') ?></span>
     <div>
       <strong id="chatTitle">Trợ lý của Tiệm</strong>
-      <small><span class="status-dot<?= $shop['isOpen'] ? '' : ' is-closed' ?>" aria-hidden="true"></span>Hỏi về món, giờ mở, giao hàng</small>
+      <small>Hỏi về món, giờ mở, giao hàng</small>
     </div>
     <button type="button" class="icon-btn" data-chat-close aria-label="Đóng khung chat"><?= icon('x', 'ico--lg') ?></button>
   </div>
@@ -109,7 +108,6 @@ $categories = (new App\Services\CatalogService())->categories();
   <div class="dialog__box">
     <button type="button" class="icon-btn dialog__close" data-close aria-label="Đóng"><?= icon('x', 'ico--lg') ?></button>
     <h2 class="dialog__title" id="pickerTitle">Hôm nay ăn gì?</h2>
-    <p class="muted small">Chưa nghĩ ra thì để tiệm chọn giúp một món đang bán.</p>
     <div class="picker__cats" role="group" aria-label="Chọn trong danh mục">
       <button type="button" class="chip is-active" data-picker-cat="" aria-pressed="true">Tất cả</button>
       <?php foreach ($categories as $pickerCategory): ?>
@@ -121,8 +119,8 @@ $categories = (new App\Services\CatalogService())->categories();
       <p class="picker__name">Bấm "Chọn món" để bắt đầu</p>
     </div>
     <div class="dialog__actions">
-      <button type="button" class="btn btn--ghost" id="pickerSpin"><?= icon('dices') ?> Chọn món</button>
-      <button type="button" class="btn" id="pickerAdd" hidden><?= icon('plus') ?> Thêm vào giỏ</button>
+      <button type="button" class="btn btn--ghost" id="pickerSpin">Chọn món</button>
+      <button type="button" class="btn" id="pickerAdd" hidden>Thêm vào giỏ</button>
     </div>
   </div>
 </div>

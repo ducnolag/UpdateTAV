@@ -25,7 +25,7 @@ $authCovers = (new App\Services\CatalogService())->categoryCovers();
   <main class="auth-main" id="main" tabindex="-1">
     <div class="auth-top">
       <a class="auth-logo" href="/"><img src="/assets/logo.svg" alt="Tiệm Ăn Vặt Ngon Nhất Thế Giới" width="130" height="45"></a>
-      <a class="link-arrow auth-back" href="/"><?= icon('arrow-left', 'ico--sm') ?> Về trang chủ</a>
+      <a class="link-arrow auth-back" href="/">Về trang chủ</a>
     </div>
 <?= $content ?>
   </main>

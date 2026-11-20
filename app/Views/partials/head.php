@@ -57,7 +57,7 @@ if (strncmp($ogImage, 'http', 4) !== 0) {
 <link rel="stylesheet" href="<?= e(asset($css)) ?>">
 <?php endforeach ?>
 <link rel="preload" href="/assets/fonts/be-vietnam-pro-400.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="preload" href="/assets/fonts/baloo2-800.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="/assets/fonts/oswald-700.woff2" as="font" type="font/woff2" crossorigin>
 <?php foreach ($meta['preload'] as $preload): ?>
 <link rel="preload" as="image" href="<?= e($preload['href']) ?>"<?php if (!empty($preload['srcset'])): ?> imagesrcset="<?= e($preload['srcset']) ?>" imagesizes="<?= e($preload['sizes'] ?? '100vw') ?>"<?php endif ?> fetchpriority="high">
 <?php endforeach ?>

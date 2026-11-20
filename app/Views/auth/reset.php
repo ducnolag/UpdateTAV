@@ -1,7 +1,7 @@
 <?php use App\Core\View; page_meta(['title' => 'Đặt lại mật khẩu']); ?>
 <div class="auth-card">
   <h1 class="h2 auth-title">Đặt lại mật khẩu</h1>
-  <p class="muted auth-sub">Nhập mã 6 số đã gửi tới <strong><?= e($email) ?></strong> và mật khẩu mới. Mã có hiệu lực trong 10 phút.</p>
+  <p class="auth-sub">Nhập mã 6 số đã gửi tới <strong><?= e($email) ?></strong> và mật khẩu mới. Mã có hiệu lực trong 10 phút.</p>
   <form class="stack-form" method="post" action="/quen-mat-khau/xac-nhan">
     <?= csrf_field() ?>
     <div class="field">

@@ -46,8 +46,8 @@ page_meta([
       <h2 class="h2" id="placeTitle">Ghé tiệm ăn tại chỗ</h2>
       <p class="lead">Quầy bếp mở, biển hiệu Mì Trộn và chữ neon “Ăn vặt” trên tường. Bạn ghé ăn tại chỗ, hoặc đặt trên web để tiệm giao tận nơi.</p>
       <ul class="about-facts">
-        <li><?= icon('clock') ?> Mở <?= e($shop['open']) ?> – <?= e($shop['close']) ?> mỗi ngày, kể cả lễ, Tết</li>
-        <?php if ($shop['address'] !== ''): ?><li><?= icon('map-pin') ?> <?= e($shop['address']) ?></li><?php endif ?>
+        <li>Mở <?= e($shop['open']) ?> – <?= e($shop['close']) ?> mỗi ngày, kể cả lễ, Tết</li>
+        <?php if ($shop['address'] !== ''): ?><li><?= e($shop['address']) ?></li><?php endif ?>
       </ul>
     </div>
     <div class="about-place__photos">
@@ -61,7 +61,7 @@ page_meta([
   <div class="wrap">
     <div class="section__head">
       <h2 class="h2" id="menuTitle">Tiệm bán gì</h2>
-      <a class="link-arrow" href="/san-pham">Cả thực đơn <?= icon('arrow-right', 'ico--sm') ?></a>
+      <a class="link-arrow" href="/san-pham">Cả thực đơn</a>
     </div>
     <ul class="about-menu">
       <?php foreach ($covers as $cover): ?>

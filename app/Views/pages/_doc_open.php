@@ -31,7 +31,6 @@ page_meta(['title' => $heading, 'description' => $lead, 'css' => ['/css/content.
         ['name' => $heading],
     ]]) ?>
     <h1 class="h1"><?= e($heading) ?></h1>
-    <p class="lead"><?= e($lead) ?></p>
   </div>
 </div>
 <div class="wrap page-body doc-layout">

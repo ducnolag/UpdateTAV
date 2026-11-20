@@ -9,23 +9,23 @@
 
 .menu-tabs {
   position: sticky; top: var(--header-h); z-index: 40;
-  background: rgba(255, 246, 236, .97); border-bottom: 1px solid var(--line);
+  background: var(--paper); border-bottom: 1px solid var(--line);
 }
-.menu-tabs__inner { display: flex; gap: 8px; overflow-x: auto; padding-block: 10px; scrollbar-width: none; scroll-padding-inline: var(--gut); }
+.menu-tabs__inner { display: flex; gap: 28px; overflow-x: auto; padding-block: 4px 0; scrollbar-width: none; scroll-padding-inline: var(--gut); }
 .menu-tabs__inner::-webkit-scrollbar { display: none; }
-.menu-tabs .chip { flex: none; background: var(--paper); }
-.menu-tabs .chip[aria-current] { background: var(--ink); border-color: var(--ink); color: #fff; }
-.chip__count { font-weight: 400; font-size: var(--t-xs); opacity: .75; font-variant-numeric: tabular-nums; }
+.menu-tabs .chip { flex: none; min-height: 52px; font-size: 19px; }
+
+
 
 .menu-body { padding-block: 24px 56px; }
 .menu-group { scroll-margin-top: calc(var(--header-h) + 76px); }
-.menu-group + .menu-group { margin-top: 40px; }
-.menu-group__head { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 14px; }
+.menu-group + .menu-group { margin-top: 64px; }
+.menu-group__head { display: flex; align-items: flex-end; justify-content: space-between; gap: 12px; margin-bottom: 20px; }
+.menu-group__head .h3 { font-size: var(--t-3xl); color: var(--red); }
 .menu-group__head .link-arrow { font-size: var(--t-sm); white-space: nowrap; }
 @media (max-width: 639px) { .menu-group__head .link-arrow { display: none; } }
 
-.menu-help { display: flex; gap: 12px; align-items: flex-start; margin-top: 48px; padding: 16px 18px; border-radius: var(--r-md); background: var(--cream); color: var(--ink-2); }
-.menu-help .ico { color: var(--accent-ink); margin-top: 3px; }
+.menu-help { margin-top: 56px; padding-top: 16px; border-top: 2px solid var(--ink); color: var(--ink-2); }
 /* Nhóm món ngoài màn hình không cần dựng ngay: trình duyệt bỏ qua bố cục của chúng cho tới khi cuộn tới */
 .menu-group { content-visibility: auto; contain-intrinsic-size: auto 1400px; }
 .menu-group:first-child { content-visibility: visible; }

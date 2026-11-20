@@ -70,17 +70,17 @@ $footCategories = (new App\Services\CatalogService())->categories();
         <h2>Liên hệ</h2>
         <ul>
           <?php if ($footShop['address'] !== ''): ?>
-            <li><?= icon('map-pin') ?><span><?= e($footShop['address']) ?></span></li>
+            <li><span><?= e($footShop['address']) ?></span></li>
           <?php endif ?>
-          <li><?= icon('clock') ?><span>Mở <?= e($footShop['open']) ?> – <?= e($footShop['close']) ?><?= $footShop['overnight'] ? ' sáng hôm sau' : '' ?>, tất cả các ngày kể cả lễ, Tết</span></li>
+          <li><span>Mở <?= e($footShop['open']) ?> – <?= e($footShop['close']) ?><?= $footShop['overnight'] ? ' sáng hôm sau' : '' ?>, tất cả các ngày kể cả lễ, Tết</span></li>
           <?php if ($footShop['phone'] !== ''): ?>
-            <li><?= icon('phone') ?><a href="tel:<?= e($footShop['phone']) ?>"><?= e($footShop['phone']) ?></a></li>
+            <li><a href="tel:<?= e($footShop['phone']) ?>"><?= e($footShop['phone']) ?></a></li>
           <?php endif ?>
           <?php if ($footPhone2 !== ''): ?>
-            <li><?= icon('headset') ?><a href="tel:<?= e($footPhone2) ?>"><?= e($footPhone2Label) ?></a></li>
+            <li><a href="tel:<?= e($footPhone2) ?>"><?= e($footPhone2Label) ?></a></li>
           <?php endif ?>
           <?php if ($footShop['email'] !== ''): ?>
-            <li><?= icon('mail') ?><a href="mailto:<?= e($footShop['email']) ?>"><?= e($footShop['email']) ?></a></li>
+            <li><a href="mailto:<?= e($footShop['email']) ?>"><?= e($footShop['email']) ?></a></li>
           <?php endif ?>
         </ul>
       </div>
