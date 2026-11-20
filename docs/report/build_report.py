@@ -103,7 +103,7 @@ def make_figures():
                                               (i('them-nhanh.png'), 0, 844)])
     figures.grid(i('bc-tai-khoan.png'), [[(i('dang-nhap.png'), 0, 900), (i('dang-ky.png'), 0, 900)],
                                          [(i('quen-mat-khau.png'), 0, 900), (i('dat-lai-mat-khau.png'), 0, 900)]])
-    figures.crop(i('bc-danh-gia.png'), i('chi-tiet-san-pham.png'), 2140, 330)
+    figures.crop(i('bc-danh-gia.png'), i('chi-tiet-san-pham.png'), 2200, 330)
     figures.crop(i('bc-chi-tiet-tin.png'), i('chi-tiet-tin.png'), 0, 1700)
     figures.crop(i('bc-khuyen-mai.png'), i('khuyen-mai.png'), 0, 1700)
 
@@ -1244,8 +1244,10 @@ def chapter3_build(schema):
         ['Kho – nhập hàng', 'Nhà cung cấp, nguyên liệu, định mức, phiếu nhập, kiểm kho, sổ kho, tự trừ kho khi bán', 'Đặt hàng, Thống kê', 'Đã xong'],
         ['Nội dung', 'Tin tức, bình luận, banner, pop-up, liên hệ, giới thiệu, chính sách, hướng dẫn, trang khuyến mãi', 'Quản trị', 'Đã xong'],
         ['Trợ lý và API', 'Trợ lý trả lời tự động, gợi ý món, thực đơn rút gọn, đơn gần đây', 'Sản phẩm, Khuyến mãi, Cấu hình', 'Đã xong'],
-        ['Giao diện phía khách', 'Hệ thiết kế thống nhất, ngăn kéo giỏ hàng, bảng chọn món, ảnh WebP nhiều cỡ, khả năng tiếp cận, SEO',
-         'Mọi trang phía khách', 'Đã xong'],
+        ['Giao diện phía khách', 'Hệ thiết kế thống nhất, ngăn kéo giỏ hàng, bảng chọn món, ảnh WebP nhiều cỡ, khả năng tiếp cận, '
+         'SEO, robots.txt và sitemap.xml', 'Mọi trang phía khách', 'Đã xong'],
+        ['Trình sửa giao diện', '65 ảnh và chữ của giao diện sửa được trong quản trị, có trả về mặc định', 'Giao diện phía khách, Cấu hình',
+         'Đã xong'],
     ], widths=[3, 5.8, 4.8, 2.4], font_size=11)
 
     r.h3('3.2.3. Công nghệ sử dụng')
@@ -1274,7 +1276,8 @@ def chapter3_build(schema):
         'giao diện, kiểm thử trên nhiều trình duyệt và điện thoại, triển khai và bàn giao.')
     r.table('Các vòng phát triển (Sprint) và kết quả', ['Sprint', 'Thời gian', 'Mục tiêu', 'Kết quả'], [
         ['1', '19/11 – 22/11', 'CSDL 41 bảng, khung MVC, toàn bộ mô-đun bán hàng, quản trị, kho, nội dung, trợ lý', 'Hoàn thành'],
-        ['2', '23/11 – 29/11', 'Làm lại giao diện phía khách theo góp ý của chủ tiệm, chụp ảnh màn hình, đo tốc độ tải trang', 'Hoàn thành'],
+        ['2', '23/11 – 29/11', 'Làm lại giao diện phía khách theo góp ý của chủ tiệm (ba bản và một lượt tinh chỉnh), trình sửa '
+         'giao diện, robots.txt và sitemap.xml, chụp ảnh màn hình, đo tốc độ', 'Hoàn thành'],
         ['3', '30/11 – 06/12', 'Kiểm thử toàn hệ thống trên nhiều trình duyệt và điện thoại, rà soát bảo mật', 'Kế hoạch'],
         ['4', '07/12 – 13/12', 'Triển khai lên hosting có HTTPS, chuyển ảnh lên Cloudinary, chạy thử cấu hình Apache', 'Kế hoạch'],
         ['5', '14/12 – 20/12', 'Hướng dẫn chủ cửa hàng sử dụng, hoàn thiện báo cáo', 'Kế hoạch'],
@@ -1466,6 +1469,29 @@ def chapter3_build(schema):
         'để một đơn không bị tính hai lần.')
     r.code(snippet('app/Repositories/AdminStatsRepository.php', 'dailyByChannel'), 'Mã nguồn gộp doanh thu theo ngày và kênh, không tính trùng số liệu sàn')
 
+    r.h4('Trình sửa giao diện')
+    r.p('Chủ tiệm hỏi nhóm em: ảnh trên website được lưu ở đâu, và muốn đổi logo hay một dòng chữ ở trang chủ thì có phải '
+        'nhờ người sửa mã không. Câu trả lời là ảnh được lưu thành tệp, trong thư mục `public/uploads` hoặc trên '
+        'Cloudinary, còn CSDL chỉ lưu đường dẫn tới tệp. Trước đây món, danh mục, banner, pop-up, bài viết và ảnh mã QR '
+        'đã sửa được trong trang quản trị, nhưng logo, ảnh và chữ cố định của giao diện thì vẫn nằm trong mã. Vì vậy nhóm '
+        'em làm thêm trang Quản trị > Giao diện (`/admin/giao-dien`, chỉ chủ tiệm), tương tự phần cài đặt giao diện của '
+        'Sapo. Từ đây mọi thứ khách nhìn thấy trên website đều sửa được trong trang quản trị.')
+    r.p('Trang này có 65 trường chia thành 8 tab: Thương hiệu (logo, logo nhỏ, biểu tượng tab trình duyệt, ảnh khi chia sẻ '
+        'link, ảnh thay thế khi món chưa có ảnh), Trang chủ, Người lập tiệm, Giới thiệu, Khuyến mãi và mua hàng, Chân '
+        'trang, Nút nổi và trợ lý, Trang đăng nhập. Mỗi trường lưu thành một dòng trong bảng `settings` với khoá dạng '
+        '`theme.<tên trường>`, nên CSDL không phải thêm bảng hay cột. Trường nào chưa sửa thì không có dòng nào và website '
+        'dùng giá trị mặc định; các giá trị mặc định chép đúng nội dung đang hiện, nên giao diện không đổi cho tới khi chủ '
+        'tiệm sửa. Lớp ThemeRegistry là nơi duy nhất khai báo khoá, nhãn, giá trị mặc định và luật kiểm tra của các '
+        'trường; ThemeService và ThemeRepository lo phần đọc ghi, còn giao diện gọi các hàm `theme()`, `theme_img()` và '
+        '`theme_img_attrs()`.')
+    r.p('Ảnh tải lên đi qua ImageStorage với luật riêng cho từng loại. Ảnh chụp nhận JPG, PNG hoặc WebP, tối đa 3 MB và '
+        'phải đủ độ rộng tối thiểu. Logo chỉ nhận PNG hoặc WebP; nhóm em không nhận SVG vì chưa có cách làm sạch an toàn '
+        'cho mã có thể nhúng trong tệp SVG. Biểu tượng tab phải là PNG hoặc ICO vuông từ 32 đến 512 điểm ảnh. Ảnh mới được '
+        'tạo bản WebP thu nhỏ, ảnh cũ bị xoá, mỗi trường có nút trả về mặc định, và mọi thay đổi được ghi nhật ký thao tác. '
+        'Khi làm phần này nhóm em phát hiện một lỗi cũ: ảnh danh mục tải lên trong trang quản trị không bao giờ hiện ra '
+        'ngoài website, vì câu truy vấn danh mục không lấy cột `image_url`. Lỗi đã được sửa.')
+    r.figure(img('admin-giao-dien.png'), 'Trình sửa giao diện, tab Thương hiệu', width_cm=14)
+
     # ---------------- kho
     r.h3('3.2.11. Mô-đun kho và giá vốn')
     r.p('Mô-đun kho thay cho cuốn sổ ghi tay của tiệm. Chủ tiệm khai nhà cung cấp, nguyên liệu (đơn vị, ngưỡng cảnh báo) '
@@ -1550,16 +1576,17 @@ def chapter3_build(schema):
     r.p('Giao diện phía khách là phần nhóm em phải làm đi làm lại nhiều nhất. Bản dựng lại đầu tiên theo hướng tối giản bị '
         'chủ tiệm từ chối vì "nhìn không ra quán ăn". Bản thứ hai bị chê là "phèn, rõ dấu vết AI": chấm trạng thái ở khắp '
         'nơi, dòng nào cũng có một biểu tượng đứng trước, tiêu đề nào cũng kèm một dòng phụ đề, góc bo quá tròn. Bản cuối '
-        'cùng quay lại với chất quán vỉa hè của website gốc: thanh trên cùng màu cam, tiêu đề mục viết hoa màu đỏ như "SẢN '
-        'PHẨM BÁN CHẠY NHẤT" hay "HÔM NAY ĂN GÌ?", banner và ảnh món do chính tiệm làm. Khác với bản gốc, những thứ đó giờ '
-        'được dựng trên một hệ thiết kế thống nhất.')
+        'thứ ba quay lại với chất quán vỉa hè của website gốc: thanh trên cùng màu cam, tiêu đề mục viết hoa màu đỏ như "SẢN '
+        'PHẨM BÁN CHẠY NHẤT" hay "HÔM NAY ĂN GÌ?", banner và ảnh món do chính tiệm làm, tất cả dựng trên một hệ thiết kế '
+        'thống nhất. Chủ tiệm khen bản này nhưng thấy còn "vuông vức" và màu quá nặng, nên nhóm em tinh chỉnh thêm một '
+        'lượt nữa; phần tinh chỉnh được trình bày ở mục e.')
     r.p(f'Ba bộ hướng dẫn được dùng để soát lại giao diện {cite("unslop", "taste", "impeccable")}. Với unslop, nhóm em đi '
         'qua danh sách các dấu hiệu "giao diện do AI làm" trên từng trang ở hai độ rộng 390 và 1366 điểm ảnh rồi gỡ từng '
         'dấu hiệu một. Bộ impeccable có thang chấm dựa trên các nguyên tắc khả dụng của Nielsen; nhóm em chấm theo cách rút '
-        'gọn, một người tự chấm trong một lượt. Điểm của bản thứ hai và bản cuối được ghi trong bảng dưới. Một số chỗ nhóm em '
+        'gọn, một người tự chấm trong một lượt. Điểm của bản thứ hai và bản thứ ba được ghi trong bảng dưới. Một số chỗ nhóm em '
         'cố ý làm khác các hướng dẫn này theo yêu cầu của chủ tiệm: giữ thanh trình chiếu banner, pop-up, nút chat, thông '
         'báo nhỏ ở góc màn hình và kiểu tiêu đề chữ đậm.')
-    r.table('Điểm tự đánh giá theo thang của bộ impeccable', ['Trang', 'Bản thứ hai (bị từ chối)', 'Bản cuối cùng'], [
+    r.table('Điểm tự đánh giá theo thang của bộ impeccable', ['Trang', 'Bản thứ hai (bị từ chối)', 'Bản thứ ba'], [
         ['Trang chủ', '21/32', '26/32'],
         ['Thực đơn', '27/40', '31/40'],
         ['Chi tiết món', '28/40', '31/40'],
@@ -1567,23 +1594,25 @@ def chapter3_build(schema):
     ], widths=[5, 5.5, 5.5])
 
     r.h4('a) Hệ thiết kế')
-    r.p('Màu chính của các tiêu đề, nút và giá là đỏ tương cà #C8102E; trên nền trắng tỷ lệ tương phản là 5,9:1. Cam '
-        'thương hiệu #FF5722 chỉ dùng cho những dải nền lớn, và chữ trên đó là màu mực tối (5,7:1). Màu mực #1C1410 dùng '
-        'cho chữ và cho các dải nền tối tràn viền, chữ trắng trên nền này đạt 18:1. Nền phụ là xám ấm #F6F1EC, còn vàng mù '
-        'tạt #FFC94A chỉ dùng cho cuống phiếu giảm giá và nhãn giảm giá. Mọi cặp chữ – nền đều đạt mức AA.')
+    r.p('Sau lượt tinh chỉnh cuối, giao diện chỉ còn một màu chủ đạo là đỏ tương cà #C8102E, dùng cho nút hành động, giá '
+        'và tiêu đề; trên nền trắng tỷ lệ tương phản là 5,9:1. Phần lớn diện tích là trắng và kem #FFF6EC, ảnh món đặt trên '
+        'nền kem đậm hơn #FDEBD6. Thanh thông tin trên cùng vẫn giữ màu cam của website gốc, chân trang dùng màu sô-cô-la '
+        'ấm #2A1712, và dải đỏ "HÔM NAY ĂN GÌ?" là khối màu tràn viền duy nhất trên trang chủ. Viền ô nhập dùng màu '
+        '#A8907C để đạt tỷ lệ 3:1 với nền theo tiêu chí 1.4.11 của WCAG. Mọi cặp chữ – nền đều đạt mức AA.')
     r.p('Tiêu đề, nút và giá dùng phông Oswald 700 viết hoa; nội dung dùng Be Vietnam Pro 400 và 600. Cả ba tệp phông '
-        'được lưu ngay trên máy chủ, chỉ gồm bộ ký tự tiếng Việt cần dùng, tổng cộng khoảng 70 KB. Toàn trang chỉ có một độ '
-        'bo góc 4 điểm ảnh (6 điểm ảnh cho bảng trượt từ dưới lên và khung chat), và bóng đổ chỉ xuất hiện ở những lớp thật '
-        'sự nổi lên trên trang. Nhóm em gỡ 125 chỗ dùng biểu tượng chỉ để trang trí; biểu tượng chỉ còn ở nơi nó mang nghĩa, '
-        'và tất cả nằm trong một tệp SVG dùng chung, thay cho hai phiên bản Font Awesome và Bootstrap của bản cũ. Điểm nhận '
-        'diện riêng của giao diện là bộ chọn độ cay 8 cấp, tô màu từ kem nhạt tới đỏ đậm theo từng cấp.')
+        'được lưu ngay trên máy chủ, chỉ gồm bộ ký tự tiếng Việt cần dùng, tổng cộng khoảng 70 KB. Độ bo góc đi theo một '
+        'thang cố định 8, 12, 16, 24 điểm ảnh và dạng viên thuốc, mỗi mức có một vai trò: viên thuốc cho nút hành động và '
+        'nút lọc, hình tròn cho nút chỉ có biểu tượng (như nút "+"), 16 cho các mặt nền. Thẻ món nền trắng, ảnh bo 12 điểm '
+        'ảnh, bóng đổ chỉ hiện khi rê chuột. Nhóm em gỡ 125 chỗ dùng biểu tượng chỉ để trang trí; biểu tượng chỉ còn ở nơi '
+        'nó mang nghĩa, và tất cả nằm trong một tệp SVG dùng chung, thay cho hai phiên bản Font Awesome và Bootstrap của bản '
+        'cũ. Điểm nhận diện riêng của giao diện là bộ chọn độ cay 8 cấp, tô màu từ kem nhạt tới đỏ đậm theo từng cấp.')
 
     r.h4('b) Bố cục các trang chính')
-    r.p('Trang chủ đi từ trên xuống như sau: thanh trình chiếu banner tràn chiều ngang trên nền cam (kéo vuốt bằng CSS '
-        'scroll-snap, phần JavaScript chỉ 1,3 KB, có nút tạm dừng), dải đặt hàng màu cam với tiêu đề chính, giờ nhận đơn, '
-        'khu vực giao và nút xem thực đơn, các ô ảnh danh mục, lưới món bán chạy có nút "+" để thêm nhanh, dải đỏ "HÔM NAY '
-        'ĂN GÌ?", các phiếu giảm giá và danh sách chương trình khuyến mãi, dải tối có ảnh tiệm và thông tin giao hàng, phần '
-        'giới thiệu bốn người sáng lập, cuối cùng là tin tức.')
+    r.p('Trang chủ đi từ trên xuống như sau: thanh trình chiếu banner (kéo vuốt bằng CSS scroll-snap, phần JavaScript chỉ '
+        '1,3 KB, có nút tạm dừng), dải đặt hàng với tiêu đề chính màu đỏ, giờ nhận đơn, khu vực giao và nút xem thực đơn, '
+        'các ô ảnh danh mục, lưới món bán chạy có nút "+" tròn để thêm nhanh, dải đỏ "HÔM NAY ĂN GÌ?", các phiếu giảm giá '
+        'và danh sách chương trình khuyến mãi, phần ảnh tiệm và thông tin giao hàng, phần giới thiệu bốn người sáng lập, '
+        'cuối cùng là tin tức.')
     r.figure(img('bc-trang-chu-truoc-sau.png'), 'Trang chủ: bản gốc (trái) và bản cuối cùng (phải), phần đầu trang', width_cm=15.5)
     r.figure(img('bc-trang-chu-mobile.png'), 'Trang chủ trên điện thoại (390 điểm ảnh), ba đoạn liên tiếp từ đầu trang', width_cm=13)
     r.p('Trang thực đơn có hàng tab danh mục chữ hoa, tab đang xem được gạch chân đỏ. Hàng tab dính trên đầu khi cuộn và '
@@ -1609,8 +1638,9 @@ def chapter3_build(schema):
     r.h4('c) Tốc độ tải trang')
     r.p('Tốc độ được đo trên điện thoại giả lập 390×844 điểm ảnh, mạng "Fast 4G" (độ trễ 150 ms, 9 Mbps), CPU chậm đi 4 lần, '
         'tắt bộ đệm, mỗi trang đo 3 lần. Cột "Bản gốc" là website tĩnh ban đầu. Số yêu cầu và dung lượng ảnh sau khi tối ưu '
-        'được đo ở bản dựng lại đầu tiên; bản cuối cùng giữ nguyên cách tổ chức tệp nên các con số này không đổi đáng kể.')
-    r.table('Tốc độ tải trang trước và sau khi làm lại giao diện', ['Trang', 'LCP bản gốc', 'LCP bản cuối', 'Số yêu cầu', 'Ảnh tải về'], [
+        'được đo ở bản dựng lại đầu tiên; các bản sau giữ nguyên cách tổ chức tệp nên các con số này không đổi đáng kể. Số đo '
+        'của lượt tinh chỉnh cuối ở mục e.')
+    r.table('Tốc độ tải trang trước và sau khi làm lại giao diện', ['Trang', 'LCP bản gốc', 'LCP bản thứ ba', 'Số yêu cầu', 'Ảnh tải về'], [
         ['Trang chủ', '8,1 – 8,4 s', '1,34 – 2,26 s', '92 → 24', '10,6 MB → 272 KB'],
         ['Thực đơn', '6,0 – 6,2 s', '1,76 – 2,28 s', '84 → 25', '3,6 MB → 251 KB'],
         ['Chi tiết món', '1,7 s', '1,63 – 2,23 s', '84 → 21', '1,68 MB → 186 KB'],
@@ -1636,11 +1666,47 @@ def chapter3_build(schema):
     r.p('Mỗi trang có tiêu đề, mô tả, địa chỉ chuẩn (canonical) và thẻ Open Graph riêng để chia sẻ lên mạng xã hội đẹp hơn. '
         'Dữ liệu có cấu trúc JSON-LD được gắn theo loại trang: Restaurant cho tiệm, Product cho món, BlogPosting cho bài '
         'viết và BreadcrumbList cho đường dẫn. Các trang giỏ hàng, thanh toán, tài khoản được đánh dấu noindex để công cụ '
-        'tìm kiếm không đưa vào kết quả.')
+        'tìm kiếm không đưa vào kết quả. Hai tệp `/robots.txt` và `/sitemap.xml` được sinh từ CSDL mỗi khi có yêu cầu: '
+        'sơ đồ trang hiện liệt kê khoảng 120 địa chỉ (trang tĩnh, danh mục, món, bài viết), còn robots.txt chặn các '
+        'đường dẫn riêng tư như /admin, /gio-hang, /thanh-toan, /tai-khoan, /don-hang, /api/ và trang kết quả tìm kiếm.')
     r.p('Trang phía khách không còn đoạn mã JavaScript nào viết trực tiếp trong HTML, nên tệp cấu hình Apache đặt được chính '
         'sách nguồn nội dung (CSP) chặt cho các trang này: chỉ chạy script từ chính website và cdnjs (thư viện vẽ mã VietQR). '
         'Trang quản trị còn dùng Font Awesome và một số thuộc tính onclick nên vẫn phải cho phép script nội tuyến. Cấu hình '
         'này chưa được chạy thử trên máy chủ Apache thật.')
+
+    r.h4('e) Lượt tinh chỉnh cuối')
+    r.p('Với bản thứ ba, chủ tiệm nhận xét là đã đúng hướng nhưng các khối còn vuông vức và màu đỏ, cam phủ quá nhiều. '
+        'Trước khi sửa, nhóm em xem cách trình bày của website Jollibee Việt Nam, The Pizza Company, Lotteria và Trà sữa Đô '
+        'Đô, chỉ để học cách phối màu và bố cục chứ không lấy nội dung; website KFC Việt Nam chặn trình duyệt không giao diện '
+        'nên không xem được. Điểm chung của các trang này là chỉ một màu thương hiệu mạnh, phần còn lại rất nhiều trắng và '
+        'kem, thẻ món lấy ảnh làm chính và bo tròn, nút dạng viên thuốc. Nhóm em áp dụng đúng những điểm đó (mục a) và giữ '
+        'nguyên bố cục các trang.')
+    r.p('Sau khi sửa, nhóm em chạy lại kiểm tra trên 12 trang ở 11 kích thước màn hình: 360, 390, 414, 768, 820, 1024, '
+        '1280, 1366, 1440, 1920 điểm ảnh và điện thoại xoay ngang 844×390. Không trang nào bị tràn ngang hay có hai thanh '
+        'dính đè lên nhau; thanh điều hướng ở 1024 điểm ảnh không còn xuống dòng; các thanh dính đáy chừa khoảng cho thanh '
+        'điều khiển của iPhone; cột phụ bên cạnh chỉ hiện từ 1440 điểm ảnh trở lên.')
+    r.table('Điểm tự đánh giá theo từng tiêu chí, trước và sau lượt tinh chỉnh cuối', ['Tiêu chí', 'Bản thứ ba', 'Bản cuối cùng'], [
+        ['Phân cấp thông tin', '7/10', '8/10'],
+        ['Màu sắc', '6/10', '8/10'],
+        ['Nhất quán hình khối', '5/10', '8/10'],
+        ['Khoảng cách', '7/10', '8/10'],
+        ['Chữ', '7/10', '8/10'],
+        ['Thích ứng màn hình', '7/10', '9/10'],
+        ['Khả năng tiếp cận', '8/10', '9/10'],
+        ['Hiệu năng', '9/10', '9/10'],
+        ['Nhận diện thương hiệu', '8/10', '8/10'],
+    ], widths=[6, 5, 5], font_size=11)
+    r.p('Tốc độ của hai bản được đo cạnh nhau trong cùng một ngày, mỗi trang 6 lần, cùng điều kiện điện thoại giả lập như '
+        'mục c. Hôm đó máy đo chạy chậm hơn, nên con số tuyệt đối cao hơn bảng ở mục c; chỉ nên so hai cột trong cùng bảng '
+        'này với nhau.')
+    r.table('Trung vị LCP của bản thứ ba và bản cuối cùng, đo cùng ngày', ['Trang', 'Bản thứ ba', 'Bản cuối cùng'], [
+        ['Trang chủ', '1,65 s', '1,57 s'],
+        ['Thực đơn', '3,11 s', '2,84 s'],
+        ['Chi tiết món', '2,40 s', '2,57 s'],
+    ], widths=[6, 5, 5], font_size=11)
+    r.p('Trang chi tiết món chậm hơn 0,17 giây, nằm trong mức dao động giữa các lần đo. CLS vẫn bằng 0 ở mọi trang, thời '
+        'gian phản hồi thao tác 72–152 ms. Kịch bản kiểm thử giao diện chạy đạt 25/25 ca, kiểm tra khả năng tiếp cận ở 390 '
+        'và 1366 điểm ảnh không còn lỗi.')
 
 
 
@@ -1787,6 +1853,13 @@ def chapter3_test_and_review():
         ['QT14', 'Hai máy bán tại quầy cùng lưu đơn có chung một món', 'Cả hai đơn được lưu, đơn sau chờ đơn trước; không còn lỗi khoá chết', 'Đạt'],
         ['QT15', 'So số liệu trang thống kê với truy vấn SQL độc lập', 'Số đơn, doanh thu theo ngày và kênh trùng khớp; ngày có tổng kết sàn '
          'không bị cộng thêm đơn sàn chi tiết', 'Đạt'],
+        ['QT16', 'Khách chưa đăng nhập, khách thường, nhân viên, chủ tiệm mở /admin/giao-dien', '302, 403, 403; chỉ chủ tiệm vào được', 'Đạt'],
+        ['QT17', 'Lưu trình sửa giao diện không có mã CSRF', 'Mã 419', 'Đạt'],
+        ['QT18', 'Chữ quá dài; bỏ trống trường bắt buộc; link Messenger thuộc tên miền lạ', 'Từ chối kèm thông báo đúng trường', 'Đạt'],
+        ['QT19', 'Tải lên tệp PHP đổi đuôi ảnh, ảnh GIF có chèn mã PHP, ảnh quá 3 MB, ảnh nhỏ hơn độ rộng tối thiểu, logo SVG',
+         'Tất cả bị từ chối', 'Đạt'],
+        ['QT20', 'So HTML của 12 trang khi bảng settings không có dòng theme nào với website trước khi có trình sửa', 'Giống hệt nhau', 'Đạt'],
+        ['QT21', 'Sửa một ảnh và một dòng chữ rồi bấm trả về mặc định', 'Website hiện nội dung mới, sau đó trở lại như cũ; ảnh đã tải bị xoá', 'Đạt'],
     ])
     tests('Kết quả kiểm thử mô-đun kho', [
         ['KHO01', 'Nhập 5 gói giá 6.500 đ cho nguyên liệu đang có 10 gói giá vốn 5.000 đ', 'Tồn 15 gói; giá vốn mới (10×5.000 + 5×6.500)/15 = 5.500 đ', 'Đạt'],
@@ -1831,6 +1904,10 @@ def chapter3_test_and_review():
         ['GD12', 'Đo tương phản các cặp màu chữ – nền', 'Tất cả đạt mức AA; nút đỏ chữ trắng 5,9:1, chữ trắng trên nền mực 18:1', 'Đạt'],
         ['GD13', 'Kiểm tra tự động 23 trang ở 390 và 1366 điểm ảnh', 'Không thiếu nhãn, chữ thay thế, không nhảy cấp tiêu đề, không tràn ngang', 'Đạt'],
         ['GD14', 'Bấm nút dừng của thanh trình chiếu; bật chế độ giảm chuyển động', 'Banner dừng chuyển; các hiệu ứng chuyển động được tắt', 'Đạt'],
+        ['GD15', '12 trang ở 11 kích thước màn hình từ 360 đến 1920 điểm ảnh và 844×390 xoay ngang',
+         'Không tràn ngang, không thanh dính đè nhau, thanh điều hướng không xuống dòng ở 1024', 'Đạt'],
+        ['GD16', 'Đo tương phản viền ô nhập với nền', 'Đạt 3:1 (tiêu chí 1.4.11 của WCAG)', 'Đạt'],
+        ['GD17', 'Mở /robots.txt và /sitemap.xml', 'robots.txt chặn các đường dẫn riêng tư; sơ đồ trang có khoảng 120 địa chỉ lấy từ CSDL', 'Đạt'],
     ])
     r.p('Các ca kiểm thử giao diện ở trên mới được chạy trên Chrome (chế độ không giao diện, giả lập cả màn hình điện '
         'thoại). Nhóm em chưa thử trên Firefox, Safari và trên điện thoại thật; việc này nằm trong Sprint 3. Riêng phần tính '
@@ -1960,7 +2037,8 @@ def conclusion_and_references():
         'trang khuyến mãi và trợ lý trả lời tự động đều đọc từ CSDL, nên chủ tiệm tự cập nhật được mà không cần sửa mã.')
     r.p('Giao diện phía khách được làm lại ba lần mới được chủ tiệm chấp nhận. Bản cuối giữ được chất riêng của tiệm '
         'nhưng nhẹ hơn nhiều: trang chủ từ 92 yêu cầu và 10,6 MB ảnh còn 24 yêu cầu và khoảng 272 KB ảnh, thời gian hiện '
-        'nội dung chính trên điện thoại giả lập từ hơn 8 giây xuống khoảng 1,3 đến 2,3 giây.')
+        'nội dung chính trên điện thoại giả lập từ hơn 8 giây xuống khoảng 1,3 đến 2,3 giây. Cuối cùng, với trình sửa giao '
+        'diện, chủ tiệm tự đổi được mọi ảnh và chữ trên website mà không cần tới người lập trình.')
     r.p('Phần chúng em học được nhiều nhất là xử lý khi nhiều người thao tác cùng lúc. Hai lỗi khoá chết, một ở bước giữ '
         'lượt mã giảm giá và một ở màn hình bán tại quầy, chỉ lộ ra khi cố tình gửi hai yêu cầu song song. Sửa xong hai lỗi '
         'đó, nhóm em hiểu rõ hơn vì sao thứ tự khoá dòng trong giao dịch lại quan trọng. Ngoài ra các thành viên cũng nắm '
