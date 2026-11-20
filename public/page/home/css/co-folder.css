@@ -4,7 +4,7 @@
       height: auto;
       padding: 60px 20px;
       background: linear-gradient(135deg, rgba(30, 30, 30, 0.3) 0%, rgba(15, 15, 15, 0.95) 100%), 
-                  url('/assets/feature/feature2.png') center/cover no-repeat;
+                  url('/uploads/home/feature/feature2.png') center/cover no-repeat;
       background-attachment: fixed;
       position: relative;
     }

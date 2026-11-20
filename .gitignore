@@ -10,3 +10,7 @@
 /docs/tools/
 /docs/*.pdf
 /docs/report/schema.json
+/storage/*.zip
+# Ảnh sinh ra khi dựng báo cáo (tạo lại bằng script, không cần lưu trong Git)
+/docs/report/img/
+/docs/diagrams/*.png

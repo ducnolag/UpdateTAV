@@ -1,6 +1,6 @@
 (function() {
     // 1. Cấu hình
-    const imgUrl = "/../assets/popup.png"; 
+    const imgUrl = "/../uploads/banners/popup.png"; 
     const targetLink = "/../page/promotion/promotion.html"; 
     const displayDuration = 5000; 
 

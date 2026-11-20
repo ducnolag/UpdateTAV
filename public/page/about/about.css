@@ -447,7 +447,7 @@ Phần Image CTA Section
 .testimonial-section {
     position: relative;
     padding: 50px 0;
-    background-image: url('/assets/feature/feature3.png');
+    background-image: url('/uploads/home/feature/feature3.png');
     background-size: cover;
     background-position: center;
     background-attachment: fixed;

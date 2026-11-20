@@ -7,27 +7,27 @@
 
       <!-- Slide 1 -->
       <div class="swiper-slide">
-        <a href="/san-pham"><div class="slide-bg" style="background-image:url('/assets/slide/slider_1.webp')"></div></a>
+        <a href="/san-pham"><div class="slide-bg" style="background-image:url('/uploads/banners/slide/slider_1.webp')"></div></a>
       </div>
 
       <!-- Slide 2 -->
       <div class="swiper-slide">
-        <a href="/san-pham/danh-muc/mitron"><div class="slide-bg" style="background-image:url('/assets/slide/slider_5.webp')"></div></a>
+        <a href="/san-pham/danh-muc/mitron"><div class="slide-bg" style="background-image:url('/uploads/banners/slide/slider_5.webp')"></div></a>
       </div>
 
       <!-- Slide 3 -->
       <div class="swiper-slide">
-        <a href="/san-pham"><div class="slide-bg" style="background-image:url('/assets/slide/slider_3.webp')"></div></a>
+        <a href="/san-pham"><div class="slide-bg" style="background-image:url('/uploads/banners/slide/slider_3.webp')"></div></a>
       </div>
 
       <!-- Slide 4 -->
       <div class="swiper-slide">
-        <a href="/san-pham"><div class="slide-bg" style="background-image:url('/assets/slide/slider_1.webp')"></div></a>
+        <a href="/san-pham"><div class="slide-bg" style="background-image:url('/uploads/banners/slide/slider_1.webp')"></div></a>
       </div>
 
       <!-- Slide 5 -->
       <div class="swiper-slide">
-        <a href="/san-pham/danh-muc/mitron"><div class="slide-bg" style="background-image:url('/assets/slide/slider_5.webp')"></div></a>
+        <a href="/san-pham/danh-muc/mitron"><div class="slide-bg" style="background-image:url('/uploads/banners/slide/slider_5.webp')"></div></a>
       </div>
 
     </div>

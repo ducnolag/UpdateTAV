@@ -5,28 +5,28 @@
       <div class="team-grid">
         <div class="team-member">
           <div class="member-photo">
-            <img src="/assets/co-folder/tatdat.jpg" alt="Trần Tất Đạt">
+            <img src="/uploads/home/co-folder/tatdat.jpg" alt="Trần Tất Đạt">
           </div>
           <h3>Trần Tất Đạt</h3>
         </div>
 
         <div class="team-member highlight">
           <div class="member-photo">
-            <img src="/assets/co-folder/thuhoai.jpg" alt="Thu Hoài">
+            <img src="/uploads/home/co-folder/thuhoai.jpg" alt="Thu Hoài">
           </div>
           <h3>Thu Hoài</h3>
         </div>
 
         <div class="team-member">
           <div class="member-photo">
-            <img src="/assets/co-folder/manhduc.jpg" alt="Nguyễn Mạnh Đức">
+            <img src="/uploads/home/co-folder/manhduc.jpg" alt="Nguyễn Mạnh Đức">
           </div>
           <h3>Nguyễn Mạnh Đức</h3>
         </div>
 
         <div class="team-member">
           <div class="member-photo">
-            <img src="/assets/co-folder/viethang.jpg" alt="Việt Hằng">
+            <img src="/uploads/home/co-folder/viethang.jpg" alt="Việt Hằng">
           </div>
           <h3>Việt Hằng</h3>
         </div>

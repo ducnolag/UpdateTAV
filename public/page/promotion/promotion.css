@@ -16,7 +16,7 @@
         /* Khi màn hình nhỏ hơn 768px (Điện thoại/Máy tính bảng) */
         @media screen and (max-width: 1000px) {
             .promo-banner-img {
-                content: url("/assets/promotion/banner/Design1.png"); /* Link ảnh cho điện thoại */
+                content: url("/uploads/promotions/banner/Design1.png"); /* Link ảnh cho điện thoại */
             }
 }
         .promo-banner-area {

@@ -16,7 +16,7 @@
       
       <a href="/page/news/new-detail/news-detail.html?id=1" class="news-card-custom">
         <div class="card-thumb">
-          <img src="/assets/news/news1.png" alt="Mừng tiệm lên 3 tuổi" loading="lazy">
+          <img src="/uploads/news/news1.png" alt="Mừng tiệm lên 3 tuổi" loading="lazy">
         </div>
         <div class="card-body">
           <h3 class="card-title">🎂 MỪNG TIỆM LÊN 3 TUỔI</h3>
@@ -44,7 +44,7 @@
 
       <a href="/page/news/new-detail/news-detail.html?id=3" class="news-card-custom">
         <div class="card-thumb">
-          <img src="/assets/news/news3.png" alt="10.000 gói mì" loading="lazy">
+          <img src="/uploads/news/news3.png" alt="10.000 gói mì" loading="lazy">
         </div>
         <div class="card-body">
           <h3 class="card-title">🔥 VƯỢT MỐC 10.000 GÓI MÌ INDOMIE</h3>

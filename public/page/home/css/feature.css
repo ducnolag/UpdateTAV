@@ -190,7 +190,7 @@ Home Featured Menu Styles
   position: relative;
   width: 100%;
   height: 600px;
-  background: url('/assets/feature/feature1.png') center/cover no-repeat;
+  background: url('/uploads/home/feature/feature1.png') center/cover no-repeat;
   display: flex;
   justify-content: center;
   align-items: center;
