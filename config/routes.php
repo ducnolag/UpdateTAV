@@ -16,6 +16,9 @@ $router->get('/dang-ky',    [AuthController::class, 'showRegister']);
 $router->post('/dang-ky',   [AuthController::class, 'register']);
 $router->post('/dang-xuat', [AuthController::class, 'logout']);
 
+// Ảnh captcha (PHP GD) cho form đăng nhập/đăng ký/quên mật khẩu
+$router->get('/captcha/{form}', [\App\Controllers\CaptchaController::class, 'image']);
+
 $router->get('/dang-nhap/google',          [AuthController::class, 'google']);
 $router->get('/dang-nhap/google/callback', [AuthController::class, 'googleCallback']);
 
@@ -41,6 +44,7 @@ $router->post('/gio-hang/them',     [\App\Controllers\CartController::class, 'ad
 $router->post('/gio-hang/cap-nhat', [\App\Controllers\CartController::class, 'update']);
 $router->post('/gio-hang/xoa',      [\App\Controllers\CartController::class, 'remove']);
 $router->post('/gio-hang/xoa-het',  [\App\Controllers\CartController::class, 'clear']);
+$router->post('/gio-hang/chon',     [\App\Controllers\CartController::class, 'pick']);   // chọn món để đặt (cả giỏ / một phần)
 // ----- Hết giỏ hàng -----
 
 // ----- Đặt hàng - thanh toán -----
@@ -54,6 +58,12 @@ $router->get('/don-hang/{code}/trang-thai',  [\App\Controllers\OrderController::
 $router->post('/don-hang/{code}/da-chuyen-khoan', [\App\Controllers\OrderController::class, 'notifyTransferred'], [\App\Middleware\AuthMiddleware::class]);
 $router->post('/don-hang/{code}/huy',        [\App\Controllers\OrderController::class, 'cancel'],  [\App\Middleware\AuthMiddleware::class]);
 $router->post('/don-hang/{code}/dat-lai',    [\App\Controllers\OrderController::class, 'reorder'], [\App\Middleware\AuthMiddleware::class]);
+
+// Cổng VNPAY: ket-qua (trình duyệt quay về) và ipn (máy chủ VNPAY gọi) phải khai báo trước /{code}.
+// Cả hai là GET, không cần đăng nhập: kết quả chỉ được tin khi chữ ký HMAC-SHA512 hợp lệ.
+$router->get('/thanh-toan/vnpay/ket-qua', [\App\Controllers\VnpayController::class, 'return']);
+$router->get('/thanh-toan/vnpay/ipn',     [\App\Controllers\VnpayController::class, 'ipn']);
+$router->get('/thanh-toan/vnpay/{code}',  [\App\Controllers\VnpayController::class, 'pay'], [\App\Middleware\AuthMiddleware::class]);
 
 // Webhook do máy chủ SePay gọi: không có CSRF token (tham số cuối = false), xác thực bằng khoá SEPAY_WEBHOOK_KEY
 $router->post('/webhook/ngan-hang/sepay', [\App\Controllers\WebhookController::class, 'sepay'], [], false);
@@ -78,6 +88,8 @@ $router->post('/admin/danh-muc/{id}/xoa', [\App\Controllers\Admin\CategoryContro
 // Sản phẩm: nhân viên chỉ được xem danh sách và bật/tắt "tạm hết"
 $router->get('/admin/san-pham',                     [\App\Controllers\Admin\ProductController::class, 'index'],   $adminAll);
 $router->post('/admin/san-pham/{id}/trang-thai',    [\App\Controllers\Admin\ProductController::class, 'status'],  $adminAll);
+$router->get('/admin/san-pham/xuat-csv',            [\App\Controllers\Admin\CsvController::class, 'products'],     $adminOwner);
+$router->post('/admin/san-pham/nhap-csv',           [\App\Controllers\Admin\CsvController::class, 'importPrices'], $adminOwner);
 $router->get('/admin/san-pham/them',                [\App\Controllers\Admin\ProductController::class, 'create'],  $adminOwner);
 $router->post('/admin/san-pham/them',               [\App\Controllers\Admin\ProductController::class, 'store'],   $adminOwner);
 $router->get('/admin/san-pham/cap-nhat-gia',        [\App\Controllers\Admin\PriceController::class,   'index'],   $adminOwner);
@@ -138,6 +150,7 @@ $router->post('/admin/cau-hinh/kenh-ban/{id}/sua',    [\App\Controllers\Admin\Se
 
 // Đơn hàng: chủ tiệm và nhân viên. /thong-bao (JSON báo đơn mới) phải đứng trước /{id}
 $router->get('/admin/don-hang',                           [\App\Controllers\Admin\OrderController::class, 'index'],          $adminAll);
+$router->get('/admin/don-hang/xuat-csv',                  [\App\Controllers\Admin\CsvController::class, 'orders'],           $adminAll);
 $router->get('/admin/don-hang/thong-bao',                 [\App\Controllers\Admin\OrderController::class, 'pulse'],          $adminAll);
 $router->get('/admin/don-hang/{id}',                      [\App\Controllers\Admin\OrderController::class, 'show'],           $adminAll);
 $router->get('/admin/don-hang/{id}/in',                   [\App\Controllers\Admin\OrderController::class, 'receipt'],        $adminAll);
@@ -145,6 +158,11 @@ $router->post('/admin/don-hang/{id}/trang-thai',          [\App\Controllers\Admi
 $router->post('/admin/don-hang/{id}/huy',                 [\App\Controllers\Admin\OrderController::class, 'cancel'],         $adminAll);
 $router->post('/admin/don-hang/{id}/xac-nhan-thanh-toan', [\App\Controllers\Admin\OrderController::class, 'confirmPayment'], $adminAll);
 $router->post('/admin/don-hang/{id}/hoan-tien',           [\App\Controllers\Admin\OrderController::class, 'refund'],         $adminAll);
+$router->post('/admin/don-hang/{id}/phan-cong',           [\App\Controllers\Admin\OrderController::class, 'assign'],         $adminAll);
+
+// Đối soát tiền COD người giao nộp về quầy
+$router->get('/admin/tien-cod',                           [\App\Controllers\Admin\CodController::class, 'index'],   $adminAll);
+$router->post('/admin/tien-cod/{id}/da-nhan',             [\App\Controllers\Admin\CodController::class, 'confirm'], $adminAll);
 
 // Giao dịch ngân hàng chưa khớp đơn
 $router->get('/admin/giao-dich',                          [\App\Controllers\Admin\BankTransactionController::class, 'index'],  $adminAll);
@@ -160,9 +178,33 @@ $router->post('/admin/tong-ket-san',                      [\App\Controllers\Admi
 $router->post('/admin/tong-ket-san/{id}/xoa',             [\App\Controllers\Admin\ChannelSummaryController::class, 'destroy'], $adminOwner);
 $router->get('/admin/thong-ke',                           [\App\Controllers\Admin\StatsController::class, 'index'],            $adminOwner);
 
+// Sao lưu dữ liệu: chỉ chủ tiệm
+$router->get('/admin/sao-luu',          [\App\Controllers\Admin\BackupController::class, 'index'],    $adminOwner);
+$router->post('/admin/sao-luu',         [\App\Controllers\Admin\BackupController::class, 'store'],    $adminOwner);
+$router->get('/admin/sao-luu/{name}',   [\App\Controllers\Admin\BackupController::class, 'download'], $adminOwner);
+
 // Nhật ký thao tác
 $router->get('/admin/nhat-ky', [\App\Controllers\Admin\LogController::class, 'index'], $adminOwner);
 // ----- Hết quản trị -----
+
+// ----- Nhân viên giao hàng (vai trò shipper): chỉ thấy đơn được phân công cho mình -----
+$shipperOnly = [new \App\Middleware\AdminMiddleware('shipper')];
+$router->get('/giao-hang',                  [\App\Controllers\DeliveryController::class, 'index'],    $shipperOnly);
+$router->post('/giao-hang/{id}/bat-dau',    [\App\Controllers\DeliveryController::class, 'start'],    $shipperOnly);
+$router->post('/giao-hang/{id}/da-giao',    [\App\Controllers\DeliveryController::class, 'complete'], $shipperOnly);
+$router->post('/giao-hang/{id}/that-bai',   [\App\Controllers\DeliveryController::class, 'fail'],     $shipperOnly);
+
+// ----- Web API v1 (JSON). Không dùng session/cookie nên không cần CSRF (tham số cuối = false);
+//       route cần đăng nhập xác thực bằng header "Authorization: Bearer <token>" (ApiAuthMiddleware). Xem docs/api.md -----
+$api = [\App\Middleware\ApiAuthMiddleware::class];
+$router->post('/api/v1/dang-nhap',        [\App\Controllers\Api\AuthApiController::class, 'login'],   [], false);
+$router->post('/api/v1/dang-xuat',        [\App\Controllers\Api\AuthApiController::class, 'logout'],  $api, false);
+$router->get('/api/v1/toi',               [\App\Controllers\Api\AuthApiController::class, 'me'],      $api);
+$router->get('/api/v1/san-pham',          [\App\Controllers\Api\ProductApiController::class, 'index']);
+$router->get('/api/v1/san-pham/{slug}',   [\App\Controllers\Api\ProductApiController::class, 'show']);
+$router->get('/api/v1/don-hang',          [\App\Controllers\Api\OrderApiController::class, 'index'],  $api);
+$router->get('/api/v1/don-hang/{code}',   [\App\Controllers\Api\OrderApiController::class, 'show'],   $api);
+// ----- Hết Web API -----
 
 // ----- Tương thích TẠM THỜI với các trang tĩnh cũ, xoá khi chuyển đổi xong -----
 $router->get('/index.htm', [HomeController::class, 'index']);

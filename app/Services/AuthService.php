@@ -62,6 +62,17 @@ class AuthService
 
     public function loginWithPassword(string $email, string $password): void
     {
+        $this->completeLogin($this->verifyCredentials($email, $password));
+    }
+
+    /**
+     * Kiểm tra email + mật khẩu (có giới hạn số lần sai theo email và theo IP) mà KHÔNG tạo phiên đăng nhập.
+     * Dùng chung cho form đăng nhập (tạo session) và Web API (cấp Bearer token).
+     *
+     * @throws ValidationException
+     */
+    public function verifyCredentials(string $email, string $password): User
+    {
         $email = $this->normalizeEmail($email);
         $ip    = client_ip();
 
@@ -89,7 +100,7 @@ class AuthService
         if (password_needs_rehash($user->passwordHash, PASSWORD_DEFAULT)) {
             $this->users->updatePassword($user->id, password_hash($password, PASSWORD_DEFAULT));
         }
-        $this->completeLogin($user);
+        return $user;
     }
 
     // ------------------------------------------------------------------

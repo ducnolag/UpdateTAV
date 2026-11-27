@@ -108,7 +108,7 @@ class AdminUserRepository extends AdminRepository
     private const STAFF_SELECT = "SELECT u.id, u.full_name, u.email, u.phone, u.role, u.status, u.created_at,
                                          s.position, s.hourly_wage, s.hired_at
                                     FROM users u LEFT JOIN staff_profiles s ON s.user_id = u.id
-                                   WHERE u.role IN ('staff', 'owner')";
+                                   WHERE u.role IN ('staff', 'shipper', 'owner')";
 
     /** @return StaffMember[] Chủ tiệm đứng trước, rồi tới nhân viên theo tên. */
     public function allStaff(): array

@@ -17,7 +17,7 @@ use App\Core\View;
  */
 $statusBadges  = [
     'pending' => 'badge--amber', 'confirmed' => 'badge--blue', 'preparing' => 'badge--blue',
-    'shipping' => 'badge--orange', 'completed' => 'badge--green', 'cancelled' => 'badge--red',
+    'shipping' => 'badge--orange', 'failed' => 'badge--red', 'completed' => 'badge--green', 'cancelled' => 'badge--red',
 ];
 $paymentBadges = ['unpaid' => '', 'paid' => 'badge--green', 'refunded' => 'badge--blue'];
 
@@ -50,6 +50,9 @@ $time     = function (string $datetime): string { return date('H:i d/m/Y', strto
         <p>Đơn khách báo đã chuyển khoản luôn nằm trên cùng để kiểm tra tiền trước.</p>
     </div>
     <div class="page-head__actions">
+        <?php $csvQuery = http_build_query(array_filter($_GET, 'is_string')); ?>
+        <a class="btn" href="/admin/don-hang/xuat-csv<?= $csvQuery !== '' ? '?' . e($csvQuery) : '' ?>"
+           title="Tải các đơn theo bộ lọc đang chọn"><i class="fa-solid fa-file-csv"></i> Xuất CSV</a>
         <a class="btn btn--primary" href="/admin/ban-hang"><i class="fa-solid fa-cash-register"></i> Bán tại quầy</a>
     </div>
 </div>

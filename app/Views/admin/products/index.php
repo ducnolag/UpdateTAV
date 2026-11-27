@@ -31,6 +31,17 @@ if ($params) {
     </div>
     <?php if ($canManage): ?>
         <div class="page-head__actions">
+            <a class="btn" href="/admin/san-pham/xuat-csv"><i class="fa-solid fa-file-csv"></i> Xuất CSV</a>
+            <details class="csv-import">
+                <summary class="btn"><i class="fa-solid fa-file-import"></i> Nhập giá từ CSV</summary>
+                <form method="post" action="/admin/san-pham/nhap-csv" enctype="multipart/form-data" class="csv-import__form">
+                    <?= csrf_field() ?>
+                    <p class="field__hint">Bấm "Xuất CSV" để lấy file mẫu, sửa cột <strong>gia</strong> / <strong>gia_cu</strong> trong Excel,
+                        lưu dạng CSV rồi tải lên. Có dòng sai thì không giá nào bị đổi.</p>
+                    <input type="file" name="file" accept=".csv,text/csv" required>
+                    <button type="submit" class="btn btn--primary btn--sm">Tải lên và cập nhật</button>
+                </form>
+            </details>
             <a class="btn" href="/admin/san-pham/cap-nhat-gia"><i class="fa-solid fa-tags"></i> Cập nhật giá</a>
             <a class="btn btn--primary" href="/admin/san-pham/them"><i class="fa-solid fa-plus"></i> Thêm sản phẩm</a>
         </div>

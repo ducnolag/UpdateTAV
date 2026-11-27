@@ -70,6 +70,22 @@ class CartController extends Controller
         $this->respond(true, 'Đã xoá toàn bộ giỏ hàng.');
     }
 
+    /**
+     * POST /gio-hang/chon: khách tích chọn các món muốn đặt rồi bấm "Thanh toán".
+     * Chọn hết = đặt cả giỏ (TH1); chọn một phần = đặt một phần giỏ (TH2), món chưa chọn vẫn ở lại trong giỏ.
+     */
+    public function pick(): void
+    {
+        $keys = $_POST['lines'] ?? [];
+        try {
+            $this->cart->pickForCheckout(is_array($keys) ? array_values($keys) : []);
+        } catch (ValidationException $e) {
+            flash('error', $e->getMessage());
+            redirect('/gio-hang');
+        }
+        redirect('/thanh-toan');
+    }
+
     // ---------- Dùng chung ----------
 
     /** Trả JSON (kèm số liệu mới của giỏ để trang tự cập nhật) hoặc đặt thông báo rồi về trang giỏ hàng. */

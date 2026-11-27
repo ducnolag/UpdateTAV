@@ -28,6 +28,15 @@ $stars = function (float $rating): string {
 
 $image = $product->imageUrl ?: '/assets/logo.svg';
 
+// Thông tin chia sẻ lên mạng xã hội (layout in thành thẻ Open Graph)
+$shareDescription = trim(preg_replace('/\s+/u', ' ', strip_tags($product->description)));
+page_meta([
+    'description' => $shareDescription !== '' ? mb_substr($shareDescription, 0, 160) : $product->name . ' - ' . money($product->price),
+    'og_image'    => $image,
+    'og_type'     => 'product',
+]);
+$shareUrl = app_url('/san-pham/' . rawurlencode($product->slug));
+
 $crumbs = [];
 if ($category !== null) {
     $crumbs[] = ['name' => $category->name, 'url' => $category->url()];
@@ -63,6 +72,21 @@ $crumbs[] = ['name' => $product->name];
         <?php else: ?>
           <span class="stock-badge">Còn hàng</span>
         <?php endif ?>
+      </div>
+
+      <!-- Chia sẻ lên mạng xã hội: dùng link chia sẻ chính thức, không cần nạp Facebook SDK -->
+      <div class="pd-share">
+        <span>Chia sẻ:</span>
+        <a class="share-btn share-facebook" target="_blank" rel="noopener"
+           href="https://www.facebook.com/sharer/sharer.php?u=<?= e(rawurlencode($shareUrl)) ?>"
+           aria-label="Chia sẻ lên Facebook"><i class="fa-brands fa-facebook-f"></i> Facebook</a>
+        <a class="share-btn share-messenger" target="_blank" rel="noopener"
+           href="https://www.facebook.com/dialog/send?link=<?= e(rawurlencode($shareUrl)) ?>&amp;app_id=<?= e(env('FACEBOOK_APP_ID', '')) ?>&amp;redirect_uri=<?= e(rawurlencode($shareUrl)) ?>"
+           aria-label="Gửi qua Messenger"<?= env('FACEBOOK_APP_ID') ? '' : ' hidden' ?>><i class="fa-brands fa-facebook-messenger"></i> Messenger</a>
+        <button type="button" class="share-btn share-copy" data-copy="<?= e($shareUrl) ?>"
+                onclick="navigator.clipboard&&navigator.clipboard.writeText(this.dataset.copy).then(()=>{this.textContent='Đã chép link';})">
+          <i class="fa-solid fa-link"></i> Chép link
+        </button>
       </div>
 
       <div class="product-rating-overview">

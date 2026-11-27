@@ -45,7 +45,13 @@ $shopUrl = '/san-pham';
 
       <?php foreach ($lines as $line): ?>
         <?php $productUrl = '/san-pham/' . rawurlencode($line->slug); ?>
-        <div class="cart-item<?= $line->available ? '' : ' is-unavailable' ?>" data-line="<?= e($line->key) ?>">
+        <div class="cart-item<?= $line->available ? '' : ' is-unavailable' ?>" data-line="<?= e($line->key) ?>"
+             data-total="<?= e($line->available ? $line->lineTotal() : 0) ?>">
+          <!-- Ô chọn món để đặt (thuộc form #pickForm ở cột tóm tắt): bỏ chọn = món ở lại trong giỏ -->
+          <label class="item-select" title="<?= $line->available ? 'Chọn món này để thanh toán' : 'Món này hiện không đặt được' ?>">
+            <input type="checkbox" class="line-select" form="pickForm" name="lines[]" value="<?= e($line->key) ?>"
+                   <?= $line->available ? 'checked' : 'disabled' ?> aria-label="Chọn <?= e($line->name) ?>">
+          </label>
           <a class="item-image" href="<?= e($productUrl) ?>">
             <img src="<?= e($line->imageUrl ?: '/assets/logo.svg') ?>" alt="<?= e($line->name) ?>">
           </a>
@@ -116,6 +122,9 @@ $shopUrl = '/san-pham';
       <?php if ($lines): ?>
         <form method="post" action="/gio-hang/xoa-het" class="cart-actions" id="clearCartForm">
           <?= csrf_field() ?>
+          <label class="select-all">
+            <input type="checkbox" id="selectAll" <?= $canCheckout ? 'checked' : 'disabled' ?>> Chọn tất cả
+          </label>
           <button type="submit" class="clear-cart-btn">
             <i class="fa fa-trash-alt"></i> Xoá tất cả
           </button>
@@ -129,6 +138,10 @@ $shopUrl = '/san-pham';
 
         <div class="summary-details">
           <div class="row">
+            <span>Đã chọn</span>
+            <span class="value"><span id="pickedCount"><?= e(count(array_filter($lines, static fn ($l) => $l->available))) ?></span> món</span>
+          </div>
+          <div class="row">
             <span>Tạm tính</span>
             <span id="subtotal" class="value"><?= e(money($subtotal)) ?></span>
           </div>
@@ -138,10 +151,14 @@ $shopUrl = '/san-pham';
 
         <div class="divider"></div>
 
-        <a class="checkout-btn<?= $canCheckout ? '' : ' is-disabled' ?>" id="checkoutBtn" href="/thanh-toan"
-           <?= $canCheckout ? '' : 'aria-disabled="true" tabindex="-1"' ?>>
-          Thanh toán
-        </a>
+        <!-- Gửi danh sách món đã chọn; server kiểm tra lại rồi chuyển sang trang thanh toán -->
+        <form method="post" action="/gio-hang/chon" id="pickForm">
+          <?= csrf_field() ?>
+          <button type="submit" class="checkout-btn<?= $canCheckout ? '' : ' is-disabled' ?>" id="checkoutBtn"
+                  <?= $canCheckout ? '' : 'disabled' ?>>
+            Thanh toán
+          </button>
+        </form>
       </div>
     </div>
   </div>

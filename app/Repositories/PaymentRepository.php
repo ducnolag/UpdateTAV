@@ -16,6 +16,16 @@ class PaymentRepository
         return (int) Database::pdo()->lastInsertId();
     }
 
+    /** Yêu cầu thanh toán theo mã giao dịch phía website (vnp_TxnRef của VNPAY = transfer_content). */
+    public function findByTxnRef(string $method, string $txnRef): ?Payment
+    {
+        if ($txnRef === '') {
+            return null;
+        }
+        $row = Database::run('SELECT * FROM payments WHERE method = ? AND transfer_content = ?', [$method, $txnRef])->fetch();
+        return $row ? Payment::fromRow($row) : null;
+    }
+
     public function transferContentExists(string $transferContent): bool
     {
         return (bool) Database::run('SELECT 1 FROM payments WHERE transfer_content = ?', [$transferContent])->fetchColumn();

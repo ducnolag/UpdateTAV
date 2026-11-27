@@ -1,0 +1,34 @@
+# ===================================================================
+# .htaccess ở GỐC DỰ ÁN - phòng khi hosting không cho trỏ DocumentRoot vào public/
+# (vd hosting cPanel: tải cả dự án vào public_html). Cách khuyến nghị vẫn là trỏ thẳng vào public/.
+# ===================================================================
+
+# Không liệt kê nội dung thư mục khi không có index
+Options -Indexes
+
+# Trang lỗi tuỳ chỉnh (file nằm ở public/errors, được luật rewrite bên dưới đưa vào public/)
+ErrorDocument 403 /errors/403.html
+ErrorDocument 404 /errors/404.html
+ErrorDocument 500 /errors/500.html
+
+<IfModule mod_rewrite.c>
+    RewriteEngine On
+
+    # Chặn truy cập trực tiếp các thư mục chứa mã nguồn, cấu hình, dữ liệu, tài liệu nội bộ
+    RewriteRule ^(\.git|app|bin|config|database|docs|storage|vendor|BA)(/|$) - [F,L]
+
+    # Mọi request còn lại chuyển vào public/ (nơi duy nhất được phép lộ ra web)
+    RewriteCond %{REQUEST_URI} !^/public/
+    RewriteRule ^(.*)$ public/$1 [L]
+</IfModule>
+
+# Chặn các file nhạy cảm dù nằm ở đâu: .env (mật khẩu CSDL, khoá API), file ẩn, SQL, log, cấu hình Composer
+<FilesMatch "(^\.|\.(env|sql|log|ini|lock|md|bak)$|^composer\.(json|lock)$)">
+    <IfModule mod_authz_core.c>
+        Require all denied
+    </IfModule>
+    <IfModule !mod_authz_core.c>
+        Order allow,deny
+        Deny from all
+    </IfModule>
+</FilesMatch>

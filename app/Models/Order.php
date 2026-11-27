@@ -9,6 +9,7 @@ class Order
         'confirmed' => 'Đã xác nhận',
         'preparing' => 'Đang chuẩn bị',
         'shipping'  => 'Đang giao',
+        'failed'    => 'Giao thất bại',
         'completed' => 'Hoàn tất',
         'cancelled' => 'Đã huỷ',
     ];
@@ -33,6 +34,10 @@ class Order
     public ?int $userId;
     /** Nhân viên tạo đơn (bán tại quầy) hoặc xử lý đơn. */
     public ?int $staffId = null;
+    /** Nhân viên giao hàng được phân công. */
+    public ?int $shipperId = null;
+    /** Lý do giao thất bại (người giao nhập). */
+    public ?string $failedReason = null;
     public string $fulfillment;
     public ?string $receiverName;
     public ?string $phone;
@@ -60,6 +65,7 @@ class Order
     public ?string $channelCode = null;
     public ?string $channelName = null;
     public ?string $staffName = null;
+    public ?string $shipperName = null;
     public ?string $customerName = null;
     public ?string $customerEmail = null;
 
@@ -72,6 +78,9 @@ class Order
         $o->externalCode      = $row['external_code'] ?? null;
         $o->userId            = isset($row['user_id']) ? (int) $row['user_id'] : null;
         $o->staffId           = isset($row['staff_id']) ? (int) $row['staff_id'] : null;
+        $o->shipperId         = isset($row['shipper_id']) ? (int) $row['shipper_id'] : null;
+        $o->failedReason      = $row['failed_reason'] ?? null;
+        $o->shipperName       = $row['shipper_name'] ?? null;
         $o->fulfillment       = $row['fulfillment'];
         $o->receiverName      = $row['receiver_name'];
         $o->phone             = $row['phone'];

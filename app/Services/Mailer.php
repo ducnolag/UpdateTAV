@@ -1,26 +1,147 @@
 <?php
 namespace App\Services;
 
+use PHPMailer\PHPMailer\Exception as MailException;
+use PHPMailer\PHPMailer\PHPMailer;
+
 /**
- * Gửi email qua SMTP (Gmail) bằng kết nối mã hoá STARTTLS.
- * Tự viết gọn để không phụ thuộc thư viện ngoài; cấu hình lấy từ file .env.
+ * Gửi email qua SMTP (Gmail) bằng kết nối mã hoá STARTTLS. Cấu hình lấy từ file .env
+ * (không ghi cứng tài khoản trong mã nguồn): MAIL_HOST, MAIL_PORT, MAIL_USERNAME, MAIL_PASSWORD, MAIL_FROM_NAME.
+ *
+ * - Cách chính: thư viện PHPMailer (cài qua Composer) - HTML kèm bản chữ thuần, CC, BCC, file đính kèm.
+ * - Dự phòng: khi máy chưa chạy "composer install", dùng bộ gửi SMTP tự viết bên dưới (cùng các tính năng đó).
+ *
+ * Tuỳ chọn của send():
+ *   'cc'          => ['email', ...]   đồng gửi (mọi người nhận đều thấy)
+ *   'bcc'         => ['email', ...]   gửi ẩn (người nhận chính không thấy) - vd chủ tiệm nhận bản sao hoá đơn
+ *   'attachments' => [['content' => chuỗi byte, 'name' => 'hoa-don.html', 'type' => 'text/html'], ...]
  */
 class Mailer
 {
     /** @var resource */
     private $socket;
 
-    public function send(string $to, string $subject, string $htmlBody): void
+    public function send(string $to, string $subject, string $htmlBody, array $options = []): void
     {
-        $host = env('MAIL_HOST', 'smtp.gmail.com');
-        $port = (int) env('MAIL_PORT', '587');
+        $options += ['cc' => [], 'bcc' => [], 'attachments' => []];
+
+        // MAIL_DRIVER=log: không gửi đi mà GHI thư hoàn chỉnh (chuẩn MIME .eml, mở được bằng Outlook/Thunderbird)
+        // vào storage/logs/mail/ - dùng khi phát triển, demo không có mạng hoặc chưa có tài khoản Gmail.
+        if (env('MAIL_DRIVER') === 'log' && class_exists(PHPMailer::class)) {
+            $this->writeToFile($to, $subject, $htmlBody, $options);
+            return;
+        }
+
         $user = (string) env('MAIL_USERNAME', '');
         $pass = str_replace(' ', '', (string) env('MAIL_PASSWORD', ''));   // mật khẩu ứng dụng thường được chép kèm dấu cách
-        $from = env('MAIL_FROM_NAME', 'Tiệm Ăn Vặt');
-
         if ($user === '' || $pass === '') {
             throw new \RuntimeException('Chưa cấu hình MAIL_USERNAME / MAIL_PASSWORD trong .env');
         }
+        if (class_exists(PHPMailer::class)) {
+            $this->sendWithPhpMailer($to, $subject, $htmlBody, $options, $user, $pass);
+        } else {
+            $this->sendWithSocket($to, $subject, $htmlBody, $options, $user, $pass);
+        }
+    }
+
+    /** Người nhận bản sao ẩn (BCC) của thư về đơn hàng: MAIL_SHOP_BCC trong .env, nếu trống thì email cửa hàng. */
+    public static function shopCopyAddress(): ?string
+    {
+        $email = (string) (env('MAIL_SHOP_BCC') ?: (shop_info()['email'] ?? ''));
+        return filter_var($email, FILTER_VALIDATE_EMAIL) ? $email : null;
+    }
+
+    private function sendWithPhpMailer(string $to, string $subject, string $htmlBody, array $options, string $user, string $pass): void
+    {
+        $mail = new PHPMailer(true);
+        try {
+            $mail->isSMTP();
+            $mail->Host       = (string) env('MAIL_HOST', 'smtp.gmail.com');
+            $mail->Port       = (int) env('MAIL_PORT', '587');
+            $mail->SMTPAuth   = true;
+            $mail->Username   = $user;
+            $mail->Password   = $pass;
+            $mail->SMTPSecure = $mail->Port === 465 ? PHPMailer::ENCRYPTION_SMTPS : PHPMailer::ENCRYPTION_STARTTLS;
+            $mail->Timeout    = 15;
+            $mail->CharSet    = PHPMailer::CHARSET_UTF8;
+
+            $mail->setFrom($user, (string) env('MAIL_FROM_NAME', 'Tiệm Ăn Vặt'));
+            $mail->addAddress($to);
+            foreach ($options['cc'] as $cc) {
+                $mail->addCC($cc);
+            }
+            foreach ($options['bcc'] as $bcc) {
+                $mail->addBCC($bcc);
+            }
+            foreach ($options['attachments'] as $file) {
+                $mail->addStringAttachment($file['content'], $file['name'], PHPMailer::ENCODING_BASE64, $file['type'] ?? 'application/octet-stream');
+            }
+
+            $mail->isHTML(true);
+            $mail->Subject = $subject;
+            $mail->Body    = $htmlBody;
+            // Bản chữ thuần đi kèm: thư chỉ có HTML dễ bị bộ lọc xếp vào thư rác
+            $mail->AltBody = $this->plainText($htmlBody);
+            $mail->send();
+        } catch (MailException $e) {
+            throw new \RuntimeException('Gửi thư thất bại: ' . $mail->ErrorInfo, 0, $e);
+        }
+    }
+
+    /** Dựng thư bằng PHPMailer như khi gửi thật rồi ghi ra file .eml (fopen/fwrite) thay vì gửi qua SMTP. */
+    private function writeToFile(string $to, string $subject, string $htmlBody, array $options): void
+    {
+        $mail = new PHPMailer(true);
+        $mail->CharSet = PHPMailer::CHARSET_UTF8;
+        $mail->setFrom((string) (env('MAIL_USERNAME') ?: 'no-reply@tiem-an-vat.local'), (string) env('MAIL_FROM_NAME', 'Tiệm Ăn Vặt'));
+        $mail->addAddress($to);
+        foreach ($options['cc'] as $cc) {
+            $mail->addCC($cc);
+        }
+        foreach ($options['bcc'] as $bcc) {
+            $mail->addBCC($bcc);
+        }
+        foreach ($options['attachments'] as $file) {
+            $mail->addStringAttachment($file['content'], $file['name'], PHPMailer::ENCODING_BASE64, $file['type'] ?? 'application/octet-stream');
+        }
+        $mail->isHTML(true);
+        $mail->Subject = $subject;
+        $mail->Body    = $htmlBody;
+        $mail->AltBody = $this->plainText($htmlBody);
+        $mail->preSend();
+
+        $dir = BASE_PATH . '/storage/logs/mail';
+        if (!is_dir($dir) && !mkdir($dir, 0775, true) && !is_dir($dir)) {
+            throw new \RuntimeException('Không tạo được thư mục ' . $dir);
+        }
+        // BCC không nằm trong phần đầu thư thật (người nhận không thấy); ghi riêng một dòng để người kiểm tra biết
+        $header = $options['bcc'] ? 'X-Logged-Bcc: ' . implode(', ', $options['bcc']) . "\r\n" : '';
+        $file = $dir . '/' . date('Ymd-His') . '-' . substr(bin2hex(random_bytes(3)), 0, 6) . '-' . slugify($subject) . '.eml';
+        $handle = fopen($file, 'wb');
+        if ($handle === false) {
+            throw new \RuntimeException('Không ghi được file thư ' . $file);
+        }
+        try {
+            fwrite($handle, $header . $mail->getSentMIMEMessage());
+        } finally {
+            fclose($handle);
+        }
+    }
+
+    private function plainText(string $html): string
+    {
+        return trim(preg_replace('/\n\s*\n+/', "\n\n", html_entity_decode(strip_tags(
+            preg_replace('#<(br|/p|/h[1-6]|/div|/tr)\b[^>]*>#i', "\n", $html)
+        ), ENT_QUOTES, 'UTF-8')));
+    }
+
+    // ---------- Bộ gửi dự phòng: tự trao đổi với máy chủ SMTP qua socket ----------
+
+    private function sendWithSocket(string $to, string $subject, string $htmlBody, array $options, string $user, string $pass): void
+    {
+        $host = env('MAIL_HOST', 'smtp.gmail.com');
+        $port = (int) env('MAIL_PORT', '587');
+        $from = env('MAIL_FROM_NAME', 'Tiệm Ăn Vặt');
 
         $this->socket = @stream_socket_client("tcp://$host:$port", $errno, $errstr, 15);
         if (!$this->socket) {
@@ -40,10 +161,13 @@ class Mailer
             $this->command(base64_encode($user), 334);
             $this->command(base64_encode($pass), 235);
             $this->command("MAIL FROM:<$user>", 250);
-            $this->command("RCPT TO:<$to>", 250);
+            // Người nhận chính, CC và BCC đều khai báo bằng RCPT TO; BCC không ghi vào phần đầu thư nên không ai thấy
+            foreach (array_merge([$to], $options['cc'], $options['bcc']) as $rcpt) {
+                $this->command("RCPT TO:<$rcpt>", 250);
+            }
             $this->command('DATA', 354);
 
-            $boundary = 'tav-' . bin2hex(random_bytes(12));
+            $alt = 'tav-alt-' . bin2hex(random_bytes(8));
             $headers = [
                 'Date: ' . date('r'),
                 'From: ' . $this->encodeHeader($from) . " <$user>",
@@ -51,17 +175,32 @@ class Mailer
                 'Subject: ' . $this->encodeHeader($subject),
                 'Message-ID: <' . bin2hex(random_bytes(12)) . '@' . substr(strrchr($user, '@'), 1) . '>',
                 'MIME-Version: 1.0',
-                'Content-Type: multipart/alternative; boundary="' . $boundary . '"',
             ];
+            if ($options['cc']) {
+                $headers[] = 'Cc: <' . implode('>, <', $options['cc']) . '>';
+            }
             // Gửi kèm bản chữ thuần bên cạnh bản HTML: thư chỉ có HTML dễ bị bộ lọc xếp vào thư rác
-            $text = trim(preg_replace('/\n\s*\n+/', "\n\n", html_entity_decode(strip_tags(
-                preg_replace('#<(br|/p|/h[1-6]|/div|/tr)\b[^>]*>#i', "\n", $htmlBody)
-            ), ENT_QUOTES, 'UTF-8')));
-            $body = "--$boundary\r\nContent-Type: text/plain; charset=UTF-8\r\nContent-Transfer-Encoding: base64\r\n\r\n"
-                . chunk_split(base64_encode($text))
-                . "--$boundary\r\nContent-Type: text/html; charset=UTF-8\r\nContent-Transfer-Encoding: base64\r\n\r\n"
+            $alternative = "--$alt\r\nContent-Type: text/plain; charset=UTF-8\r\nContent-Transfer-Encoding: base64\r\n\r\n"
+                . chunk_split(base64_encode($this->plainText($htmlBody)))
+                . "--$alt\r\nContent-Type: text/html; charset=UTF-8\r\nContent-Transfer-Encoding: base64\r\n\r\n"
                 . chunk_split(base64_encode($htmlBody))
-                . "--$boundary--";
+                . "--$alt--";
+
+            if ($options['attachments']) {
+                $mixed = 'tav-mix-' . bin2hex(random_bytes(8));
+                $headers[] = 'Content-Type: multipart/mixed; boundary="' . $mixed . '"';
+                $body = "--$mixed\r\nContent-Type: multipart/alternative; boundary=\"$alt\"\r\n\r\n" . $alternative . "\r\n";
+                foreach ($options['attachments'] as $file) {
+                    $name = $this->encodeHeader($file['name']);
+                    $body .= "--$mixed\r\nContent-Type: " . ($file['type'] ?? 'application/octet-stream') . "; name=\"$name\"\r\n"
+                        . "Content-Transfer-Encoding: base64\r\nContent-Disposition: attachment; filename=\"$name\"\r\n\r\n"
+                        . chunk_split(base64_encode($file['content']));
+                }
+                $body .= "--$mixed--";
+            } else {
+                $headers[] = 'Content-Type: multipart/alternative; boundary="' . $alt . '"';
+                $body = $alternative;
+            }
             $message = implode("\r\n", $headers) . "\r\n\r\n" . $body;
             $this->command($message . "\r\n.", 250);
             $this->command('QUIT', 221);
@@ -165,6 +304,57 @@ class Mailer
             . '<p style="margin:20px 0;"><a href="' . e($link) . '" style="background:#ff5722;color:#fff;'
             . 'padding:12px 24px;border-radius:6px;text-decoration:none;font-weight:700;">Xem đơn hàng</a></p>'
         ));
+    }
+
+    /**
+     * Thư xác thực THANH TOÁN THÀNH CÔNG: gửi khi tiền về (webhook SePay), khi VNPAY báo thành công,
+     * hoặc khi nhân viên xác nhận đã nhận tiền.
+     *  - Đính kèm hoá đơn (file HTML in được) - kỹ thuật gửi file đính kèm.
+     *  - BCC cho chủ tiệm để lưu bản sao mà khách không thấy địa chỉ chủ tiệm.
+     *
+     * @param \App\Models\OrderItem[] $items
+     */
+    public function sendPaymentReceipt(string $to, \App\Models\Order $order, array $items, ?\App\Models\Payment $payment): void
+    {
+        $paidAt = $payment !== null && $payment->paidAt ? date('H:i d/m/Y', strtotime($payment->paidAt)) : date('H:i d/m/Y');
+        $amount = $payment !== null ? $payment->amount : $order->total;
+        $link   = app_url($order->url());
+
+        $html = $this->layout(
+            'Thanh toán thành công - đơn ' . $order->code,
+            '<p>Tiệm đã nhận được khoản thanh toán của bạn:</p>'
+            . '<table style="width:100%;border-collapse:collapse;font-size:14px;">'
+            . '<tr><td style="padding:6px 0;color:#888;">Mã đơn</td><td style="padding:6px 0;text-align:right;font-weight:700;">' . e($order->code) . '</td></tr>'
+            . '<tr><td style="padding:6px 0;color:#888;">Số tiền</td><td style="padding:6px 0;text-align:right;font-weight:700;color:#16a34a;">' . e(money($amount)) . '</td></tr>'
+            . '<tr><td style="padding:6px 0;color:#888;">Phương thức</td><td style="padding:6px 0;text-align:right;">' . e($order->paymentMethodLabel()) . '</td></tr>'
+            . '<tr><td style="padding:6px 0;color:#888;">Thời gian</td><td style="padding:6px 0;text-align:right;">' . e($paidAt) . '</td></tr>'
+            . '</table>'
+            . '<p>Hoá đơn chi tiết được <strong>đính kèm</strong> trong thư này (mở bằng trình duyệt để xem hoặc in).</p>'
+            . '<p style="margin:20px 0;"><a href="' . e($link) . '" style="background:#ff5722;color:#fff;'
+            . 'padding:12px 24px;border-radius:6px;text-decoration:none;font-weight:700;">Theo dõi đơn hàng</a></p>'
+        );
+
+        $invoice = $this->renderView('emails/invoice', [
+            'order' => $order, 'items' => $items, 'payment' => $payment, 'shop' => shop_info(),
+        ]);
+        $bcc = self::shopCopyAddress();
+
+        $this->send($to, 'Thanh toán thành công - đơn ' . $order->code, $html, [
+            'bcc'         => $bcc !== null && strcasecmp($bcc, $to) !== 0 ? [$bcc] : [],
+            'attachments' => [['content' => $invoice, 'name' => 'hoa-don-' . $order->code . '.html', 'type' => 'text/html']],
+        ]);
+    }
+
+    /** Dựng một view thành chuỗi (không bọc layout) - dùng cho file đính kèm. */
+    private function renderView(string $view, array $data): string
+    {
+        ob_start();
+        try {
+            \App\Core\View::render($view, $data, null);
+        } finally {
+            $html = (string) ob_get_clean();
+        }
+        return $html;
     }
 
     private function layout(string $title, string $content): string

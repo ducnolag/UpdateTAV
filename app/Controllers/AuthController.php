@@ -3,9 +3,11 @@ namespace App\Controllers;
 
 use App\Core\Auth;
 use App\Core\Controller;
+use App\Core\Cookie;
 use App\Core\Session;
 use App\Core\ValidationException;
 use App\Services\AuthService;
+use App\Services\Captcha;
 use App\Services\GoogleOAuthService;
 
 class AuthController extends Controller
@@ -44,9 +46,22 @@ class AuthController extends Controller
     {
         $email = (string) ($_POST['email'] ?? '');
         try {
+            // Sau vài lần sai mật khẩu trong cùng phiên mới bắt captcha (chống dò mật khẩu tự động)
+            if (Captcha::loginRequired()) {
+                $this->assertCaptcha('login');
+            }
             $this->auth->loginWithPassword($email, (string) ($_POST['password'] ?? ''));
         } catch (ValidationException $e) {
+            Captcha::recordLoginFailure();
             $this->fail('/dang-nhap', $e->getMessage(), ['email' => $email], 'login');
+        }
+        Captcha::resetLoginFailures();
+
+        // Cookie ghi nhớ email (30 ngày) chỉ khi khách tích chọn; bỏ tích thì xoá cookie cũ
+        if (!empty($_POST['remember_email'])) {
+            Cookie::set('tav_email', mb_strtolower(trim($email)), 30);
+        } else {
+            Cookie::forget('tav_email');
         }
         $this->redirectAfterLogin();
     }
@@ -59,6 +74,7 @@ class AuthController extends Controller
             'phone'     => (string) ($_POST['phone'] ?? ''),
         ];
         try {
+            $this->assertCaptcha('register');
             $this->auth->register($input['full_name'], $input['reg_email'], $input['phone'], (string) ($_POST['password'] ?? ''));
         } catch (ValidationException $e) {
             $this->fail('/dang-ky', $e->getMessage(), $input, 'register');
@@ -107,6 +123,7 @@ class AuthController extends Controller
     {
         $email = (string) ($_POST['email'] ?? Session::get('reset_email', ''));
         try {
+            $this->assertCaptcha('forgot');
             $this->auth->requestPasswordReset($email);
         } catch (ValidationException $e) {
             $this->fail('/quen-mat-khau', $e->getMessage(), ['email' => $email]);
@@ -147,6 +164,14 @@ class AuthController extends Controller
 
     // ---------- Dùng chung ----------
 
+    /** Captcha sai hoặc hết hạn thì dừng, không chạy tiếp xử lý của form. */
+    private function assertCaptcha(string $form): void
+    {
+        if (!(new Captcha())->verify($form, $_POST['captcha'] ?? null)) {
+            throw new ValidationException('Mã xác nhận không đúng hoặc đã hết hạn. Vui lòng nhập lại mã trong ảnh mới.');
+        }
+    }
+
     /** Quay lại form kèm thông báo lỗi và dữ liệu đã nhập (không bao giờ điền lại mật khẩu). */
     private function fail(string $to, string $message, array $old = [], ?string $panel = null): void
     {
@@ -165,6 +190,10 @@ class AuthController extends Controller
         Session::forget('intended_url');
         if ($url === '' || $url[0] !== '/' || strncmp($url, '//', 2) === 0) {
             $url = '/';
+        }
+        // Nhân viên giao hàng đăng nhập để làm việc: đưa thẳng tới danh sách đơn cần giao
+        if ($url === '/' && \App\Core\Auth::role() === 'shipper') {
+            $url = '/giao-hang';
         }
         redirect($url);
     }

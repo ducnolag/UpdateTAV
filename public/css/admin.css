@@ -550,3 +550,13 @@ body.adm {
   .summary-grid td { min-width: 150px; }
   .stat__value--money { font-size: 17px; }
 }
+
+/* Nhập giá từ CSV */
+.csv-import { position: relative; }
+.csv-import > summary { list-style: none; }
+.csv-import > summary::-webkit-details-marker { display: none; }
+.csv-import__form {
+    position: absolute; right: 0; top: calc(100% + 6px); z-index: 20; width: 320px;
+    display: grid; gap: 10px; padding: 14px; background: #fff; border: 1px solid #e5e7eb;
+    border-radius: 10px; box-shadow: 0 10px 30px rgba(0,0,0,.12);
+}

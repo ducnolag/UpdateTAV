@@ -10,3 +10,6 @@
 /docs/tools/
 /docs/*.pdf
 /docs/report/schema.json
+/storage/backups/*
+!/storage/backups/.gitkeep
+*.env

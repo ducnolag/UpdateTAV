@@ -1,8 +1,34 @@
-# Apache: mọi URL không phải file thật đều đi qua index.php
+# Apache: mọi URL không phải file thật đều đi qua index.php (front controller của mô hình MVC)
 Options -Indexes
 RewriteEngine On
+
+# Chuyển header Authorization (Bearer token của Web API) vào PHP - một số cấu hình Apache/PHP-CGI tự bỏ header này
+RewriteCond %{HTTP:Authorization} .
+RewriteRule .* - [E=HTTP_AUTHORIZATION:%{HTTP:Authorization}]
+
+# Chuyển hướng HTTP -> HTTPS (301) khi chạy trên hosting thật; bỏ qua khi chạy ở máy (localhost)
+RewriteCond %{HTTPS} off
+RewriteCond %{HTTP:X-Forwarded-Proto} !https
+RewriteCond %{HTTP_HOST} !^(localhost|127\.0\.0\.1)(:\d+)?$ [NC]
+RewriteRule ^ https://%{HTTP_HOST}%{REQUEST_URI} [R=301,L]
+
+# Bỏ "index.php" khỏi đường dẫn cho gọn: /index.php/san-pham -> /san-pham
+RewriteCond %{THE_REQUEST} \s/index\.php[/?\s] [NC]
+RewriteRule ^index\.php/?(.*)$ /$1 [R=301,L]
+
 RewriteCond %{REQUEST_FILENAME} !-f
 RewriteRule ^ index.php [L]
+
+# Chặn file ẩn (.env, .git, .htaccess...) và file sao lưu/nhật ký nếu lỡ nằm trong public/
+<FilesMatch "(^\.|\.(env|sql|log|ini|bak|md)$)">
+    Require all denied
+</FilesMatch>
+
+# Trang lỗi tuỳ chỉnh cho các lỗi do Apache tự trả (cấm truy cập, lỗi máy chủ); 404 của trang
+# do index.php xử lý (app/Views/errors/404.php)
+ErrorDocument 403 /errors/403.html
+ErrorDocument 404 /errors/404.html
+ErrorDocument 500 /errors/500.html
 
 <IfModule mod_headers.c>
     Header set X-Content-Type-Options "nosniff"
@@ -16,7 +42,7 @@ RewriteRule ^ index.php [L]
     #  - img.vietqr.io, res.cloudinary.com, lh3.googleusercontent.com: ảnh mã QR, ảnh món tải lên, ảnh đại diện Google
     # 'unsafe-inline' cho style/script vì các trang cũ và vài view còn viết style/onclick ngay trong thẻ;
     # bỏ được khi những trang đó chuyển xong.
-    Header set Content-Security-Policy "default-src 'self'; script-src 'self' 'unsafe-inline' https://cdnjs.cloudflare.com https://cdn.jsdelivr.net; style-src 'self' 'unsafe-inline' https://cdnjs.cloudflare.com https://cdn.jsdelivr.net https://fonts.googleapis.com; font-src 'self' data: https://cdnjs.cloudflare.com https://fonts.gstatic.com; img-src 'self' data: blob: https:; connect-src 'self'; frame-src https://www.google.com https://www.facebook.com; object-src 'none'; base-uri 'self'; form-action 'self' https://accounts.google.com; frame-ancestors 'self'"
+    Header set Content-Security-Policy "default-src 'self'; script-src 'self' 'unsafe-inline' https://cdnjs.cloudflare.com https://cdn.jsdelivr.net; style-src 'self' 'unsafe-inline' https://cdnjs.cloudflare.com https://cdn.jsdelivr.net https://fonts.googleapis.com; font-src 'self' data: https://cdnjs.cloudflare.com https://fonts.gstatic.com; img-src 'self' data: blob: https:; connect-src 'self'; frame-src https://www.google.com https://www.facebook.com; object-src 'none'; base-uri 'self'; form-action 'self' https://accounts.google.com https://sandbox.vnpayment.vn https://pay.vnpay.vn; frame-ancestors 'self'"
 
     # HSTS chỉ gửi khi đang chạy HTTPS (gửi trên HTTP là vô nghĩa và dễ gây khoá nhầm khi thử ở máy)
     Header set Strict-Transport-Security "max-age=31536000; includeSubDomains" env=HTTPS

@@ -71,6 +71,14 @@
               <i class="fa-brands fa-tiktok"></i>
             </a>
           </div>
+
+          <?php $fbPage = 'https://www.facebook.com/profile.php?id=61584098903755'; ?>
+          <!-- Facebook Page Plugin (nhúng bằng iframe chính thức, không cần SDK); tải chậm để không làm nặng trang -->
+          <div class="footer_fb-page">
+            <iframe title="Trang Facebook của tiệm" loading="lazy" width="300" height="130" style="border:none;overflow:hidden"
+                    scrolling="no" frameborder="0" allow="encrypted-media"
+                    src="https://www.facebook.com/plugins/page.php?href=<?= e(rawurlencode($fbPage)) ?>&amp;tabs&amp;width=300&amp;height=130&amp;small_header=false&amp;adapt_container_width=true&amp;hide_cover=false&amp;show_facepile=true"></iframe>
+          </div>
         </div>
         <div class="hd2">
             <button class="footer_acc footer_acc--mt" type="button" aria-expanded="false" aria-controls="ft-more">

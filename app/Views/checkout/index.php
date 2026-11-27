@@ -1,5 +1,6 @@
 <?php
 /** @var App\Models\CartLine[]      $lines        các dòng còn đặt được, đã tính giá từ CSDL */
+/** @var bool                       $partial      khách chỉ đặt một phần giỏ (TH2) */
 /** @var App\Models\CartLine[]      $unavailable  các dòng không còn đặt được (phải xoá khỏi giỏ trước khi đặt) */
 /** @var App\Models\PriceBreakdown  $quote        bảng tính tiền theo lựa chọn hiện tại */
 /** @var array                      $selection    fulfillment, address_id, zone_id đang chọn */
@@ -45,9 +46,9 @@ foreach ($lines as $line) {
     <?php if ($unavailable): ?>
       <div class="checkout-alert warn" role="alert">
         <i class="fa-solid fa-circle-exclamation"></i>
-        Có món trong giỏ hiện không đặt được:
+        Có món đã chọn hiện không đặt được:
         <?php foreach ($unavailable as $i => $line): ?><?= $i ? ', ' : ' ' ?><strong><?= e($line->name) ?></strong><?php endforeach ?>.
-        Vui lòng <a href="/gio-hang">xoá khỏi giỏ hàng</a> trước khi đặt.
+        Vui lòng <a href="/gio-hang">bỏ chọn hoặc xoá khỏi giỏ hàng</a> trước khi đặt.
       </div>
     <?php endif ?>
 
@@ -182,6 +183,13 @@ foreach ($lines as $line) {
       <div class="card-modern sticky-column">
         <div class="card-header"><i class="fas fa-shopping-bag"></i> Đơn hàng (<?= e($itemCount) ?> món)</div>
         <div class="card-body">
+          <?php if (!empty($partial)): ?>
+            <p class="co-partial-note">
+              <i class="fa-solid fa-circle-info"></i>
+              Bạn đang đặt <strong>một phần</strong> giỏ hàng. Các món chưa chọn vẫn được giữ lại trong giỏ.
+              <a href="/gio-hang">Chọn lại</a>
+            </p>
+          <?php endif ?>
           <div class="cart-list">
             <?php foreach ($lines as $line): ?>
               <div class="co-item">

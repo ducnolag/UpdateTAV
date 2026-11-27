@@ -225,3 +225,10 @@
   background: var(--primary-color, #ff5722); color: #fff; font-size: 16px; font-weight: 700;
 }
 .pay-notify-btn:hover { background: var(--primary-color-dark, #e64a19); }
+
+/* Thanh toán qua cổng VNPAY */
+.pay-vnpay-text { margin: 8px 0 16px; line-height: 1.6; }
+.pay-vnpay-btn { display: inline-flex; align-items: center; gap: 8px; padding: 12px 26px; border-radius: 8px; background: #005baa; color: #fff; font-weight: 700; text-decoration: none; }
+.pay-vnpay-btn:hover { background: #004a8c; }
+
+.order-page .status-failed    { background: #fee2e2; color: #991b1b; }

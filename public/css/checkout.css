@@ -196,3 +196,7 @@
   .checkout-page .sticky-column { grid-column: span 1; }
   .checkout-page .form-row { grid-template-columns: 1fr; }
 }
+
+/* Đặt một phần giỏ hàng */
+.co-partial-note { margin: 0 0 12px; padding: 10px 12px; border-radius: 8px; background: #fff7ed; color: #9a3412; font-size: 13px; line-height: 1.5; }
+.co-partial-note a { color: #ea580c; font-weight: 600; margin-left: 4px; }

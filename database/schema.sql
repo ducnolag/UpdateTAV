@@ -25,7 +25,7 @@ CREATE TABLE users (
   phone             VARCHAR(15),
   password_hash     VARCHAR(255) NULL,                   -- NULL: tài khoản chỉ đăng nhập bằng Google
   avatar_url        VARCHAR(500) NULL,
-  role              ENUM('customer','staff','owner') NOT NULL DEFAULT 'customer',
+  role              ENUM('customer','staff','shipper','owner') NOT NULL DEFAULT 'customer',  -- shipper: nhân viên giao hàng
   status            ENUM('active','locked') NOT NULL DEFAULT 'active',
   tier_id           INT UNSIGNED NULL,
   points            INT UNSIGNED NOT NULL DEFAULT 0,     -- điểm đang có
@@ -202,19 +202,33 @@ CREATE TABLE promotions (
   FOREIGN KEY (trigger_category_id) REFERENCES categories(id)
 ) ENGINE=InnoDB;
 
--- Giỏ hàng của thành viên. KHÔNG lưu giá: giá luôn tính lại từ bảng products khi hiển thị/đặt hàng.
--- Giỏ của khách chưa đăng nhập nằm trong session và được gộp vào đây khi đăng nhập.
+-- Giỏ hàng (Giỏ - Chi tiết giỏ). Thành viên: một giỏ theo user_id. Khách vãng lai: một giỏ nhận diện bằng
+-- mã ngẫu nhiên trong cookie tav_cart; CSDL chỉ lưu bản băm SHA-256 của mã. Khi khách đăng nhập, giỏ vãng lai
+-- được gộp vào giỏ thành viên rồi xoá (kèm xoá cookie).
+CREATE TABLE carts (
+  id         INT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
+  user_id    INT UNSIGNED NULL,                          -- NULL: giỏ của khách vãng lai
+  token_hash CHAR(64) NULL,                              -- SHA-256 của mã trong cookie (chỉ giỏ vãng lai)
+  created_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  updated_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+  UNIQUE KEY uq_cart_user (user_id),
+  UNIQUE KEY uq_cart_token (token_hash),
+  KEY idx_cart_updated (updated_at),
+  CONSTRAINT fk_carts_user FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE CASCADE
+) ENGINE=InnoDB;
+
+-- Chi tiết giỏ. KHÔNG lưu giá: giá luôn tính lại từ bảng products khi hiển thị/đặt hàng.
 CREATE TABLE cart_items (
   id         INT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
-  user_id    INT UNSIGNED NOT NULL,
+  cart_id    INT UNSIGNED NOT NULL,
   product_id INT UNSIGNED NOT NULL,
   choice_ids VARCHAR(255) NOT NULL DEFAULT '',           -- id các lựa chọn, sắp tăng dần: "3,17"
   quantity   SMALLINT UNSIGNED NOT NULL,
   note       VARCHAR(255),
   updated_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
-  FOREIGN KEY (user_id)    REFERENCES users(id) ON DELETE CASCADE,
+  CONSTRAINT fk_cart_items_cart FOREIGN KEY (cart_id) REFERENCES carts(id) ON DELETE CASCADE,
   FOREIGN KEY (product_id) REFERENCES products(id) ON DELETE CASCADE,
-  UNIQUE KEY uq_cart_line (user_id, product_id, choice_ids)
+  UNIQUE KEY uq_cart_line (cart_id, product_id, choice_ids)
 ) ENGINE=InnoDB;
 
 CREATE TABLE orders (
@@ -224,6 +238,7 @@ CREATE TABLE orders (
   external_code      VARCHAR(50) NULL,                   -- mã đơn trên sàn
   user_id            INT UNSIGNED NULL,                  -- NULL: đơn tại quầy/đơn sàn
   staff_id           INT UNSIGNED NULL,                  -- nhân viên tạo hoặc xử lý
+  shipper_id         INT UNSIGNED NULL,                  -- nhân viên giao hàng được phân công
   fulfillment        ENUM('delivery','pickup') NOT NULL DEFAULT 'delivery',
   receiver_name      VARCHAR(100),
   phone              VARCHAR(15),
@@ -241,8 +256,9 @@ CREATE TABLE orders (
   points_earned      INT UNSIGNED NOT NULL DEFAULT 0,
   payment_method     ENUM('cod','bank_qr','vnpay','cash','channel') NOT NULL DEFAULT 'cod',
   payment_status     ENUM('unpaid','paid','refunded') NOT NULL DEFAULT 'unpaid',
-  status             ENUM('pending','confirmed','preparing','shipping','completed','cancelled') NOT NULL DEFAULT 'pending',
+  status             ENUM('pending','confirmed','preparing','shipping','failed','completed','cancelled') NOT NULL DEFAULT 'pending',
   cancel_reason      VARCHAR(255) NULL,
+  failed_reason      VARCHAR(255) NULL,                  -- lý do giao thất bại (người giao nhập)
   created_at         DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
   updated_at         DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
   FOREIGN KEY (channel_id) REFERENCES sales_channels(id),
@@ -253,7 +269,9 @@ CREATE TABLE orders (
   UNIQUE KEY uq_channel_external (channel_id, external_code),
   INDEX (status, created_at),
   INDEX (user_id, created_at),
-  INDEX (channel_id, created_at)
+  INDEX (channel_id, created_at),
+  CONSTRAINT fk_orders_shipper FOREIGN KEY (shipper_id) REFERENCES users(id) ON DELETE SET NULL,
+  KEY idx_orders_shipper_status (shipper_id, status)
 ) ENGINE=InnoDB;
 
 -- Lưu tên và giá tại thời điểm mua để đơn cũ không đổi khi sửa sản phẩm
@@ -270,6 +288,23 @@ CREATE TABLE order_items (
   line_total   INT UNSIGNED NOT NULL,
   FOREIGN KEY (order_id)   REFERENCES orders(id) ON DELETE CASCADE,
   FOREIGN KEY (product_id) REFERENCES products(id) ON DELETE SET NULL
+) ENGINE=InnoDB;
+
+-- Tiền COD: người giao ghi nhận đã thu khi giao xong; quầy xác nhận đã nhận tiền bàn giao.
+-- Mỗi đơn tối đa MỘT dòng (UNIQUE order_id) nên bấm lặp không ghi hai lần.
+CREATE TABLE cod_handovers (
+  id             INT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
+  order_id       INT UNSIGNED NOT NULL,
+  shipper_id     INT UNSIGNED NULL,
+  amount         INT UNSIGNED NOT NULL,
+  collected_at   DATETIME NOT NULL,
+  handed_over_at DATETIME NULL,                          -- NULL: người giao còn giữ tiền, chưa nộp về quầy
+  received_by    INT UNSIGNED NULL,                      -- nhân viên quầy xác nhận đã nhận tiền
+  UNIQUE KEY uq_cod_order (order_id),
+  KEY idx_cod_pending (handed_over_at, shipper_id),
+  CONSTRAINT fk_cod_order    FOREIGN KEY (order_id)    REFERENCES orders(id) ON DELETE CASCADE,
+  CONSTRAINT fk_cod_shipper  FOREIGN KEY (shipper_id)  REFERENCES users(id) ON DELETE SET NULL,
+  CONSTRAINT fk_cod_receiver FOREIGN KEY (received_by) REFERENCES users(id) ON DELETE SET NULL
 ) ENGINE=InnoDB;
 
 CREATE TABLE order_status_history (
@@ -570,3 +605,32 @@ INSERT INTO sales_channels (code, name, type) VALUES
 INSERT INTO delivery_zones (name) VALUES ('Đống Đa'), ('Hoàn Kiếm'), ('Hai Bà Trưng');
 
 INSERT INTO membership_tiers (name, min_spent) VALUES ('Thành viên', 0);
+
+-- Token truy cập Web API (Bearer token). Chỉ lưu SHA-256 của token, có hạn dùng và thu hồi được.
+CREATE TABLE api_tokens (
+  id           INT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
+  user_id      INT UNSIGNED NOT NULL,
+  name         VARCHAR(100) NOT NULL,
+  token_hash   CHAR(64) NOT NULL,
+  last_used_at DATETIME NULL,
+  expires_at   DATETIME NOT NULL,
+  revoked_at   DATETIME NULL,
+  created_at   DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  UNIQUE KEY uq_api_token (token_hash),
+  KEY idx_api_token_user (user_id),
+  CONSTRAINT fk_api_tokens_user FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE CASCADE
+) ENGINE=InnoDB;
+
+-- =====================================================================
+-- PHIÊN BẢN CẤU TRÚC: CSDL tạo từ file này đã có sẵn mọi thay đổi trong database/migrations,
+-- nên đánh dấu là đã chạy để "php database/migrate.php" không chạy lại.
+-- =====================================================================
+CREATE TABLE schema_migrations (
+  name       VARCHAR(100) PRIMARY KEY,
+  applied_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP
+) ENGINE=InnoDB;
+
+INSERT INTO schema_migrations (name) VALUES
+  ('001_carts_cookie_token.sql'),
+  ('002_shipper_cod_handover.sql'),
+  ('003_api_tokens.sql');

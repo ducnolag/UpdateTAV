@@ -69,7 +69,13 @@ class CheckoutController extends Controller
         defer(static function () use ($checkout, $order): void {
             $checkout->sendConfirmation($order);
         });
-        redirect($order->url());
+        // Đa hình: COD / chuyển khoản QR -> trang đơn hàng; VNPAY -> sang cổng thanh toán
+        try {
+            $next = (new \App\Services\PaymentService())->methods()->get($order->paymentMethod)->nextUrl($order);
+        } catch (ValidationException $e) {
+            $next = $order->url();      // phương thức vừa bị tắt: vẫn đưa khách về trang đơn
+        }
+        redirect($next);
     }
 
     /** Áp hoặc gỡ mã giảm giá cho bản xem trước. */

@@ -1151,3 +1151,41 @@ a.checkout-btn {
 .cart-wrapper .page-title {
     text-transform: none;
 }
+
+/* ===== CHỌN MÓN ĐỂ THANH TOÁN (đặt cả giỏ / một phần giỏ) ===== */
+.item-select {
+    display: flex;
+    align-items: center;
+    flex: 0 0 auto;
+    cursor: pointer;
+}
+.item-select input,
+.select-all input {
+    width: 20px;
+    height: 20px;
+    accent-color: #ff6b35;
+    cursor: pointer;
+}
+.item-select input:disabled { cursor: not-allowed; opacity: .4; }
+.cart-item.is-unpicked { opacity: .6; }
+.cart-item.is-unpicked .item-total span { text-decoration: line-through; }
+
+.cart-actions {
+    justify-content: space-between;
+    align-items: center;
+    gap: 12px;
+}
+.select-all {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    font-weight: 600;
+    color: var(--text-primary, #1f2937);
+    cursor: pointer;
+    padding-left: 20px;
+}
+#pickForm { margin: 0; }
+
+@media (max-width: 480px) {
+    .select-all { padding-left: 8px; }
+}

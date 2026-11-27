@@ -22,6 +22,7 @@ $menu = [
         ['orders',       'Đơn hàng',            'fa-receipt',            '/admin/don-hang',  ['owner', 'staff']],
         ['pos',          'Bán tại quầy',        'fa-cash-register',      '/admin/ban-hang',  ['owner', 'staff']],
         ['transactions', 'Giao dịch chưa khớp', 'fa-money-bill-transfer', '/admin/giao-dich', ['owner', 'staff']],
+        ['cod',          'Tiền COD',            'fa-hand-holding-dollar', '/admin/tien-cod', ['owner', 'staff']],
     ],
     'Báo cáo' => [
         ['summaries', 'Tổng kết sàn', 'fa-calendar-check', '/admin/tong-ket-san', ['owner']],
@@ -42,6 +43,7 @@ $menu = [
     ],
     'Hệ thống' => [
         ['staff',    'Nhân viên', 'fa-id-badge',          '/admin/nhan-vien', ['owner']],
+        ['backups',  'Sao lưu',   'fa-database',          '/admin/sao-luu',   ['owner']],
         ['settings', 'Cấu hình',  'fa-gear',              '/admin/cau-hinh',  ['owner']],
         ['logs',     'Nhật ký',   'fa-clock-rotate-left', '/admin/nhat-ky',   ['owner']],
     ],
@@ -127,7 +129,7 @@ $flashes    = [
         <?php foreach ($flashes as [$class, $icon, $message]): ?>
             <?php if ($message): ?>
                 <div class="alert <?= e($class) ?>" role="alert">
-                    <i class="fa-solid <?= e($icon) ?>"></i><span><?= e($message) ?></span>
+                    <i class="fa-solid <?= e($icon) ?>"></i><span><?= nl2br(e($message)) ?></span>
                 </div>
             <?php endif ?>
         <?php endforeach ?>

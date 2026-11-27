@@ -44,7 +44,7 @@ class OrderController extends Controller
             'timeline'  => $this->orders->timelineOf($order),
             'payment'   => $payment,
             // Thông tin chuyển khoản chỉ hiện khi đơn còn chờ tiền
-            'transfer'  => $waiting ? $this->payments->transferInfo($payment) : null,
+            'transfer'  => $waiting && $payment->method === 'bank_qr' ? $this->payments->transferInfo($payment) : null,
             'waiting'   => $waiting,
             'canCancel' => $this->orders->canCustomerCancel($order),
         ]);

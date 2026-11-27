@@ -31,6 +31,13 @@ $bankQr  = $order->paymentMethod === 'bank_qr';
     <?php if ($success): ?><div class="order-alert ok" role="status"><?= e($success) ?></div><?php endif ?>
     <?php if ($error): ?><div class="order-alert err" role="alert"><?= e($error) ?></div><?php endif ?>
 
+    <?php if ($order->status === 'failed'): ?>
+      <div class="order-alert err" role="status">
+        <strong>Giao hàng không thành công.</strong>
+        <?php if ($order->failedReason): ?>Lý do: <?= e($order->failedReason) ?>.<?php endif ?>
+        Tiệm sẽ liên hệ với bạn để xử lý đơn này.
+      </div>
+    <?php endif ?>
     <?php if ($order->status === 'cancelled'): ?>
       <div class="order-alert err" role="status">
         <strong>Đơn đã bị huỷ.</strong>
@@ -44,8 +51,21 @@ $bankQr  = $order->paymentMethod === 'bank_qr';
       <section class="pay-card" id="payCard" data-seconds-left="<?= e($payment->secondsLeft()) ?>"
                data-notified="<?= $payment->hasCustomerNotified() ? '1' : '0' ?>">
         <div class="pay-waiting" id="payWaiting">
+          <?php if ($payment->method === 'vnpay'): ?>
+            <h2><i class="fa-solid fa-credit-card"></i> Thanh toán qua cổng VNPAY</h2>
+            <p class="pay-vnpay-text">
+              Số tiền cần thanh toán: <strong class="pay-amount"><?= e(money($payment->amount)) ?></strong>.
+              Bấm nút dưới đây để sang trang thanh toán an toàn của VNPAY (thẻ ATM, Visa/Master/JCB hoặc QR ngân hàng).
+            </p>
+            <a class="pay-vnpay-btn" href="/thanh-toan/vnpay/<?= e(rawurlencode($order->code)) ?>">
+              <i class="fa-solid fa-lock"></i> Thanh toán qua VNPAY
+            </a>
+          <?php else: ?>
           <h2><i class="fa-solid fa-qrcode"></i> Quét mã để thanh toán</h2>
-          <?php if ($transfer && $transfer['mode'] === 'image'): ?>
+          <?php endif ?>
+          <?php if ($payment->method === 'vnpay'): ?>
+            <?php /* không có mã QR hay thông tin chuyển khoản cho VNPAY */ ?>
+          <?php elseif ($transfer && $transfer['mode'] === 'image'): ?>
             <!-- Ảnh mã QR có sẵn của tiệm: khách tự nhập số tiền, nhân viên xác nhận khi tiền về -->
             <div class="pay-grid">
               <div class="pay-qr">
@@ -168,8 +188,9 @@ $bankQr  = $order->paymentMethod === 'bank_qr';
           <p>Đơn hàng đã được huỷ tự động. Nếu bạn đã chuyển khoản, vui lòng liên hệ tiệm để được hỗ trợ.</p>
         </div>
       </section>
-    <?php elseif ($bankQr && $order->isPaid() && $order->status !== 'cancelled'): ?>
-      <div class="order-alert ok" role="status"><i class="fa-solid fa-circle-check"></i> Tiệm đã nhận được thanh toán chuyển khoản của bạn.</div>
+    <?php elseif (($bankQr || $order->paymentMethod === 'vnpay') && $order->isPaid() && $order->status !== 'cancelled'): ?>
+      <div class="order-alert ok" role="status"><i class="fa-solid fa-circle-check"></i>
+        Tiệm đã nhận được thanh toán <?= $bankQr ? 'chuyển khoản' : 'qua VNPAY' ?> của bạn. Biên nhận và hoá đơn đã được gửi vào email.</div>
     <?php endif ?>
 
     <div class="order-grid">

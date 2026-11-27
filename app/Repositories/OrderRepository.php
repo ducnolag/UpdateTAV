@@ -237,6 +237,29 @@ class OrderRepository
     }
 
     /** Ghi nhân viên xử lý đơn nếu đơn chưa có ai nhận (đơn bán tại quầy đã có sẵn người tạo). */
+    /** Phân công (hoặc đổi) người giao hàng cho đơn. */
+    public function setShipper(int $orderId, ?int $shipperId): void
+    {
+        Database::run('UPDATE orders SET shipper_id = ? WHERE id = ?', [$shipperId, $orderId]);
+    }
+
+    public function setFailedReason(int $orderId, string $reason): void
+    {
+        Database::run('UPDATE orders SET failed_reason = ? WHERE id = ?', [$reason, $orderId]);
+    }
+
+    /**
+     * Người giao ghi nhận đã thu tiền COD của đơn. INSERT IGNORE + khoá duy nhất order_id:
+     * gọi lặp (bấm hai lần, mạng chập chờn) cũng chỉ có một bản ghi, tiền không bị nhân đôi.
+     */
+    public function recordCodCollected(int $orderId, ?int $shipperId, int $amount, string $now): void
+    {
+        Database::run(
+            'INSERT IGNORE INTO cod_handovers (order_id, shipper_id, amount, collected_at) VALUES (?, ?, ?, ?)',
+            [$orderId, $shipperId, $amount, $now]
+        );
+    }
+
     public function setStaffIfEmpty(int $orderId, int $staffId): void
     {
         Database::run('UPDATE orders SET staff_id = ? WHERE id = ? AND staff_id IS NULL', [$staffId, $orderId]);

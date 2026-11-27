@@ -4,7 +4,7 @@ namespace App\Models;
 /** Tài khoản nhân viên/chủ tiệm kèm hồ sơ nhân viên (users + staff_profiles). */
 class StaffMember
 {
-    public const ROLES = ['staff' => 'Nhân viên', 'owner' => 'Chủ tiệm'];
+    public const ROLES = ['staff' => 'Nhân viên quầy', 'shipper' => 'Nhân viên giao hàng', 'owner' => 'Chủ tiệm'];
 
     public int $id;
     public string $fullName;

@@ -12,11 +12,12 @@
  */
 $statusBadges  = [
     'pending' => 'badge--amber', 'confirmed' => 'badge--blue', 'preparing' => 'badge--blue',
-    'shipping' => 'badge--orange', 'completed' => 'badge--green', 'cancelled' => 'badge--red',
+    'shipping' => 'badge--orange', 'failed' => 'badge--red', 'completed' => 'badge--green', 'cancelled' => 'badge--red',
 ];
 $paymentBadges = ['unpaid' => '', 'paid' => 'badge--green', 'refunded' => 'badge--blue'];
 $paymentStates = ['pending' => 'Đang chờ tiền', 'paid' => 'Đã nhận tiền', 'expired' => 'Hết hạn', 'refunded' => 'Đã hoàn tiền'];
-$roleLabels    = ['owner' => 'Chủ tiệm', 'staff' => 'Nhân viên', 'customer' => 'Khách'];
+$roleLabels    = ['owner' => 'Chủ tiệm', 'staff' => 'Nhân viên', 'shipper' => 'Người giao', 'customer' => 'Khách'];
+$cancelLabel   = ['pending' => 'Từ chối đơn', 'failed' => 'Kết thúc đơn giao thất bại'][$order->status] ?? 'Huỷ đơn';
 $time          = function (?string $datetime): string { return $datetime ? date('H:i d/m/Y', strtotime($datetime)) : '—'; };
 $notified      = $payment !== null && $payment->awaitsStaffCheck() && $order->status !== 'cancelled';
 $base          = '/admin/don-hang/' . $order->id;
@@ -46,6 +47,13 @@ $base          = '/admin/don-hang/' . $order->id;
             Hãy kiểm tra tài khoản nhận tiền: số tiền <strong><?= e(money($payment->amount)) ?></strong>,
             lời nhắn <strong><?= e($payment->transferContent) ?></strong>, rồi bấm "Xác nhận đã nhận tiền".
         </span>
+    </div>
+<?php endif ?>
+<?php if ($order->status === 'failed'): ?>
+    <div class="alert alert--error" role="status">
+        <i class="fa-solid fa-truck-ramp-box"></i>
+        <span>Giao thất bại<?= $order->failedReason ? ': ' . e($order->failedReason) : '' ?>.
+              Kiểm tra lại với khách / người giao rồi bấm "<?= e($cancelLabel) ?>".</span>
     </div>
 <?php endif ?>
 <?php if ($order->status === 'cancelled'): ?>
@@ -158,6 +166,26 @@ $base          = '/admin/don-hang/' . $order->id;
                     </p>
                 <?php endif ?>
 
+                <?php if ($canAssign): ?>
+                    <form method="post" action="<?= e($base) ?>/phan-cong" class="stack-form">
+                        <?= csrf_field() ?>
+                        <label class="field__label" for="shipperId">
+                            <?= $order->shipperId ? 'Đổi người giao' : 'Phân công người giao' ?> <span class="req">*</span>
+                        </label>
+                        <?php if (!$shippers): ?>
+                            <span class="field__hint">Chưa có nhân viên giao hàng nào. Chủ tiệm tạo tài khoản vai trò "Nhân viên giao hàng" ở mục Nhân viên.</span>
+                        <?php else: ?>
+                            <select class="select" id="shipperId" name="shipper_id" required>
+                                <option value="">Chọn người giao…</option>
+                                <?php foreach ($shippers as $shipperId => $shipperName): ?>
+                                    <option value="<?= e($shipperId) ?>"<?= $order->shipperId === (int) $shipperId ? ' selected' : '' ?>><?= e($shipperName) ?></option>
+                                <?php endforeach ?>
+                            </select>
+                            <button type="submit" class="btn btn--block"><i class="fa-solid fa-motorcycle"></i> <?= $order->shipperId ? 'Đổi người giao' : 'Phân công' ?></button>
+                        <?php endif ?>
+                    </form>
+                <?php endif ?>
+
                 <?php foreach ($nextStatuses as $status => $label): ?>
                     <form method="post" action="<?= e($base) ?>/trang-thai">
                         <?= csrf_field() ?>
@@ -179,17 +207,17 @@ $base          = '/admin/don-hang/' . $order->id;
 
                 <?php if ($canCancel): ?>
                     <details class="cancel-box">
-                        <summary class="btn btn--danger btn--block"><i class="fa-solid fa-ban"></i> Huỷ đơn</summary>
+                        <summary class="btn btn--danger btn--block"><i class="fa-solid fa-ban"></i> <?= e($cancelLabel) ?></summary>
                         <form method="post" action="<?= e($base) ?>/huy" class="stack-form">
                             <?= csrf_field() ?>
-                            <label class="field__label" for="cancelReason">Lý do huỷ <span class="req">*</span></label>
+                            <label class="field__label" for="cancelReason">Lý do <?= $order->status === 'pending' ? 'từ chối' : 'huỷ' ?> <span class="req">*</span></label>
                             <textarea class="textarea" id="cancelReason" name="reason" rows="2" minlength="3" maxlength="200" required
                                       placeholder="Ví dụ: hết món, không liên lạc được khách..."></textarea>
                             <span class="field__hint">Khách đọc được lý do này trên trang đơn hàng.</span>
                             <?php if ($order->isPaid()): ?>
                                 <span class="field__hint">Đơn đã thanh toán: sau khi huỷ cần hoàn tiền cho khách rồi bấm "Đã hoàn tiền".</span>
                             <?php endif ?>
-                            <button type="submit" class="btn btn--danger btn--block">Xác nhận huỷ đơn</button>
+                            <button type="submit" class="btn btn--danger btn--block">Xác nhận <?= e(mb_strtolower($cancelLabel)) ?></button>
                         </form>
                     </details>
                 <?php endif ?>
@@ -270,6 +298,10 @@ $base          = '/admin/don-hang/' . $order->id;
                     <?php endif ?>
                     <dt>Nhân viên</dt>
                     <dd><?= e($order->staffName ?? '—') ?></dd>
+                    <?php if ($order->isDelivery()): ?>
+                        <dt>Người giao</dt>
+                        <dd><?= e($order->shipperName ?? 'Chưa phân công') ?></dd>
+                    <?php endif ?>
                     <?php if ($order->pointsEarned > 0): ?>
                         <dt>Điểm đã cộng</dt>
                         <dd><?= e($order->pointsEarned) ?></dd>

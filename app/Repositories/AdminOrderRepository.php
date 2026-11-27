@@ -135,13 +135,15 @@ class AdminOrderRepository extends AdminRepository
     {
         $row = Database::run(
             'SELECT o.*, z.name AS zone_name, c.code AS coupon_code, ch.code AS channel_code, ch.name AS channel_name,
-                    st.full_name AS staff_name, cu.full_name AS customer_name, cu.email AS customer_email
+                    st.full_name AS staff_name, cu.full_name AS customer_name, cu.email AS customer_email,
+                    sh.full_name AS shipper_name
                FROM orders o
                JOIN sales_channels ch ON ch.id = o.channel_id
                LEFT JOIN delivery_zones z ON z.id = o.zone_id
                LEFT JOIN coupons c ON c.id = o.coupon_id
                LEFT JOIN users st ON st.id = o.staff_id
                LEFT JOIN users cu ON cu.id = o.user_id
+               LEFT JOIN users sh ON sh.id = o.shipper_id
               WHERE o.id = ?',
             [$id]
         )->fetch();

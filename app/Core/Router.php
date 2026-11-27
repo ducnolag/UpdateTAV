@@ -54,6 +54,12 @@ class Router
         }
 
         http_response_code(404);
+        if (strncmp($path, '/api/', 5) === 0) {
+            // Web API luôn trả JSON, kể cả khi sai đường dẫn
+            header('Content-Type: application/json; charset=utf-8');
+            echo json_encode(['data' => null, 'error' => ['code' => 'not_found', 'message' => 'Không có endpoint ' . $method . ' ' . $path]], JSON_UNESCAPED_UNICODE);
+            return;
+        }
         View::render('errors/404', ['title' => 'Không tìm thấy trang']);
     }
 }

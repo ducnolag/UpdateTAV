@@ -18,6 +18,9 @@
       <!-- Phần hiển thị KHI ĐÃ ĐĂNG NHẬP -->
       <div class="logged-in-section<?= \App\Core\Auth::check() ? ' show' : '' ?>" id="loggedInSection">
 
+        <?php if (\App\Core\Auth::role() === 'shipper'): ?>
+          <a href="/giao-hang"><i class="fas fa-motorcycle"></i> Đơn giao</a>
+        <?php endif ?>
         <?php if (in_array(\App\Core\Auth::role(), ['staff', 'owner'], true)): ?>
           <a href="/admin"><i class="fas fa-gauge"></i> Quản trị</a>
         <?php endif ?>

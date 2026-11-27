@@ -57,26 +57,8 @@ class AdminOrderService
         // Đơn chuyển khoản quá hạn được huỷ trước khi liệt kê, để hàng chờ không còn đơn "ma"
         $this->orderService->expireOverduePayments();
 
-        $channels = [];
-        foreach ($this->repo->channels() as $channel) {
-            $channels[$channel->id] = $channel;
-        }
-
-        $text   = static function ($value): string { return is_string($value) ? trim($value) : ''; };
-        $status = $text($query['trang-thai'] ?? '');
-        $method = $text($query['thanh-toan'] ?? '');
-        $paid   = $text($query['tt-thanh-toan'] ?? '');
-        $chan   = $text($query['kenh'] ?? '');
-        $filter = [
-            'status'         => isset(Order::STATUS_LABELS[$status]) ? $status : null,
-            'channel_id'     => ctype_digit($chan) && isset($channels[(int) $chan]) ? (int) $chan : null,
-            'payment_method' => isset(Order::PAYMENT_METHOD_LABELS[$method]) ? $method : null,
-            'payment_status' => isset(Order::PAYMENT_STATUS_LABELS[$paid]) ? $paid : null,
-            'from'           => $this->dateOrNull($text($query['tu'] ?? '')),
-            'to'             => $this->dateOrNull($text($query['den'] ?? '')),
-            'keyword'        => mb_substr($text($query['q'] ?? ''), 0, 100),
-            'awaiting'       => $text($query['cho-kiem-tra'] ?? '') === '1',
-        ];
+        $channels = $this->channelMap();
+        $filter   = $this->filterFromQuery($query, $channels);
 
         $total      = $this->repo->count($filter);
         $totalPages = max(1, (int) ceil($total / self::PER_PAGE));
@@ -101,6 +83,46 @@ class AdminOrderService
         ];
     }
 
+    /**
+     * Mọi đơn khớp bộ lọc hiện tại (tối đa $limit đơn) - dùng khi xuất file CSV.
+     *
+     * @return array[] mỗi phần tử: ['order' => Order, ...] như search()
+     */
+    public function rowsForExport(array $query, int $limit = 5000): array
+    {
+        return $this->repo->search($this->filterFromQuery($query, $this->channelMap()), $limit, 0);
+    }
+
+    private function channelMap(): array
+    {
+        $channels = [];
+        foreach ($this->repo->channels() as $channel) {
+            $channels[$channel->id] = $channel;
+        }
+        return $channels;
+    }
+
+    /** Bộ lọc danh sách đơn từ tham số URL; giá trị sai dạng thì bỏ qua. */
+    private function filterFromQuery(array $query, array $channels): array
+    {
+        $text   = static function ($value): string { return is_string($value) ? trim($value) : ''; };
+        $status = $text($query['trang-thai'] ?? '');
+        $method = $text($query['thanh-toan'] ?? '');
+        $paid   = $text($query['tt-thanh-toan'] ?? '');
+        $chan   = $text($query['kenh'] ?? '');
+        $filter = [
+            'status'         => isset(Order::STATUS_LABELS[$status]) ? $status : null,
+            'channel_id'     => ctype_digit($chan) && isset($channels[(int) $chan]) ? (int) $chan : null,
+            'payment_method' => isset(Order::PAYMENT_METHOD_LABELS[$method]) ? $method : null,
+            'payment_status' => isset(Order::PAYMENT_STATUS_LABELS[$paid]) ? $paid : null,
+            'from'           => $this->dateOrNull($text($query['tu'] ?? '')),
+            'to'             => $this->dateOrNull($text($query['den'] ?? '')),
+            'keyword'        => mb_substr($text($query['q'] ?? ''), 0, 100),
+            'awaiting'       => $text($query['cho-kiem-tra'] ?? '') === '1',
+        ];
+        return $filter;
+    }
+
     // ------------------------------------------------------------------
     // Chi tiết
     // ------------------------------------------------------------------
@@ -113,15 +135,19 @@ class AdminOrderService
         }
         $this->orderService->expireOverduePayments(null, $id);
 
-        $order   = $this->repo->find($id);
-        $payment = $this->repo->latestPayment($id);
+        $order    = $this->repo->find($id);
+        $payment  = $this->repo->latestPayment($id);
+        $delivery = new DeliveryService(null, $this->orders, $this->orderService);
         // Đơn chuyển khoản còn chờ tiền: thao tác chính là xác nhận đã nhận tiền, chưa được xử lý các bước khác
         $awaitingMoney = $payment !== null && $payment->isPending() && $order->status !== 'cancelled';
 
         $next = [];
         if (!$awaitingMoney) {
             foreach ($this->orderService->allowedNextStatuses($order) as $status) {
-                if ($status !== 'cancelled') {
+                // Huỷ có form riêng (cần lý do); "Giao thất bại" chỉ người giao được báo
+                // Đơn giao tận nơi chưa có người giao: phải phân công trước rồi mới hiện nút "Giao hàng"
+                $needsShipper = $status === 'shipping' && $order->isDelivery() && $order->shipperId === null;
+                if ($status !== 'cancelled' && $status !== 'failed' && !$needsShipper) {
                     $next[$status] = self::ACTION_LABELS[$status] ?? Order::STATUS_LABELS[$status];
                 }
             }
@@ -137,6 +163,8 @@ class AdminOrderService
             'canConfirmPayment' => $awaitingMoney,
             'canCancel'         => in_array('cancelled', $this->orderService->allowedNextStatuses($order), true),
             'canRefund'         => $order->status === 'cancelled' && $order->isPaid(),
+            'canAssign'         => $delivery->canAssign($order),
+            'shippers'          => $delivery->shippers(),
         ];
     }
 
@@ -180,15 +208,20 @@ class AdminOrderService
         return $order;
     }
 
-    /** Nhân viên huỷ đơn, bắt buộc có lý do (khách đọc được lý do này trên trang đơn hàng). */
+    /**
+     * Nhân viên huỷ đơn, bắt buộc có lý do (khách đọc được lý do này trên trang đơn hàng).
+     * Đơn còn "Chờ xác nhận" thì đây là TỪ CHỐI đơn; đơn "Giao thất bại" thì đây là KẾT THÚC đơn sau khi giao hỏng.
+     */
     public function cancel(int $id, $reason, int $staffId): Order
     {
         $reason = AdminInput::text($reason, 'lý do huỷ đơn', 3, self::MAX_REASON_LENGTH);
-        $this->mustFind($id);
-        $order = $this->orderService->changeStatus($id, 'cancelled', $staffId, 'Tiệm huỷ: ' . $reason);
+        $before = $this->mustFind($id);
+        $prefix = ['pending' => 'Tiệm từ chối: ', 'failed' => 'Giao thất bại, tiệm kết thúc đơn: '][$before->status] ?? 'Tiệm huỷ: ';
+        $order  = $this->orderService->changeStatus($id, 'cancelled', $staffId, $prefix . $reason);
         $this->orders->setStaffIfEmpty($id, $staffId);
 
-        ActivityLog::record('order.cancel', 'order', $id, $order->code . ': ' . $reason . ($order->isPaid() ? ' (đơn đã thanh toán, cần hoàn tiền)' : ''));
+        $action = $before->status === 'pending' ? 'order.reject' : 'order.cancel';
+        ActivityLog::record($action, 'order', $id, $order->code . ': ' . $reason . ($order->isPaid() ? ' (đơn đã thanh toán, cần hoàn tiền)' : ''));
         return $order;
     }
 

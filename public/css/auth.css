@@ -529,3 +529,71 @@ a.social-btn { text-decoration: none; }
 .auth-card .auth-links { margin-top: 16px; font-size: 13px; }
 .auth-card .auth-links a { color: #ff6b35; text-decoration: none; }
 .message.info { color: #2b6cb0; }
+
+/* Ghi nhớ email + quên mật khẩu trên cùng một hàng */
+.form-item .form-row {
+    width: 240px;
+    margin: 0 auto;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+}
+.form-item .form-row .form-link { margin-top: 0; }
+.form-item .remember {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 13px;
+    color: #4a5568;
+    cursor: pointer;
+}
+.form-item .remember input { width: auto; margin: 0; accent-color: #ff6b35; }
+
+/* Captcha ảnh (PHP GD): ảnh + ô nhập trên một hàng; bấm ảnh để đổi mã */
+.captcha-box {
+    width: 240px;
+    margin: 0 auto 12px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+.captcha-box .captcha-img-btn {
+    position: relative;
+    flex: 0 0 auto;
+    padding: 0;
+    border: 1px solid #ddd;
+    border-radius: 6px;
+    background: #fff;
+    cursor: pointer;
+    line-height: 0;
+    overflow: hidden;
+}
+.captcha-box .captcha-img-btn img { width: 105px; height: 35px; display: block; }
+.captcha-box .captcha-img-btn i {
+    position: absolute;
+    right: 2px;
+    bottom: 2px;
+    font-size: 10px;
+    color: #ff6b35;
+    background: rgba(255,255,255,.9);
+    border-radius: 50%;
+    padding: 2px;
+    line-height: 1;
+}
+.captcha-box input {
+    flex: 1 1 auto;
+    min-width: 0;
+    margin: 0 !important;
+    padding-left: 12px !important;
+    text-transform: uppercase;
+    letter-spacing: 2px;
+}
+.captcha-box input::placeholder { text-transform: none; letter-spacing: normal; }
+.auth-card .captcha-box { width: 100%; }
+.auth-card .captcha-box input { margin-bottom: 0; }
+
+/* Form đăng ký có thêm captcha: tăng chiều cao khung trên máy tính để không cắt nút Google */
+@media screen and (min-width: 769px) {
+    .container, .container-form { height: 600px; }
+}

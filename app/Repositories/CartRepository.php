@@ -5,7 +5,7 @@ use App\Core\Database;
 
 /**
  * Mọi câu lệnh SQL của giỏ hàng: đọc món và lựa chọn để tính giá,
- * đọc/ghi bảng cart_items (giỏ của thành viên). Giỏ của khách nằm trong session, không qua đây.
+ * đọc/ghi bảng carts (giỏ) và cart_items (chi tiết giỏ) của cả thành viên lẫn khách vãng lai.
  */
 class CartRepository
 {
@@ -84,15 +84,41 @@ class CartRepository
     }
 
     // ------------------------------------------------------------------
-    // Giỏ của thành viên (bảng cart_items)
+    // Giỏ hàng (bảng carts) và chi tiết giỏ (bảng cart_items)
     // ------------------------------------------------------------------
 
-    /** @return array[] Các dòng theo thứ tự thêm vào giỏ: product_id, choice_ids, quantity, note. */
-    public function linesOfUser(int $userId): array
+    public function cartIdOfUser(int $userId): ?int
+    {
+        $id = Database::run('SELECT id FROM carts WHERE user_id = ?', [$userId])->fetchColumn();
+        return $id === false ? null : (int) $id;
+    }
+
+    /** Giỏ của khách vãng lai theo bản băm của mã trong cookie. */
+    public function cartIdByTokenHash(string $tokenHash): ?int
+    {
+        $id = Database::run('SELECT id FROM carts WHERE token_hash = ? AND user_id IS NULL', [$tokenHash])->fetchColumn();
+        return $id === false ? null : (int) $id;
+    }
+
+    /** Giỏ của thành viên; chưa có thì tạo. INSERT IGNORE + đọc lại để hai request đồng thời không tạo hai giỏ. */
+    public function ensureUserCart(int $userId): int
+    {
+        Database::run('INSERT IGNORE INTO carts (user_id) VALUES (?)', [$userId]);
+        return (int) $this->cartIdOfUser($userId);
+    }
+
+    public function createGuestCart(string $tokenHash): int
+    {
+        Database::run('INSERT INTO carts (token_hash) VALUES (?)', [$tokenHash]);
+        return (int) Database::pdo()->lastInsertId();
+    }
+
+    /** @return array[] Chi tiết giỏ theo thứ tự thêm vào: product_id, choice_ids, quantity, note. */
+    public function linesOfCart(int $cartId): array
     {
         return Database::run(
-            'SELECT product_id, choice_ids, quantity, note FROM cart_items WHERE user_id = ? ORDER BY id',
-            [$userId]
+            'SELECT product_id, choice_ids, quantity, note FROM cart_items WHERE cart_id = ? ORDER BY id',
+            [$cartId]
         )->fetchAll();
     }
 
@@ -100,37 +126,56 @@ class CartRepository
      * Thêm dòng mới, hoặc cộng dồn số lượng nếu dòng (món + lựa chọn) đã có; không vượt quá $maxQuantity.
      * Ghi chú mới (nếu có) thay ghi chú cũ.
      */
-    public function increaseLine(int $userId, int $productId, string $choiceIds, int $quantity, ?string $note, int $maxQuantity): void
+    public function increaseLine(int $cartId, int $productId, string $choiceIds, int $quantity, ?string $note, int $maxQuantity): void
     {
         Database::run(
-            'INSERT INTO cart_items (user_id, product_id, choice_ids, quantity, note)
+            'INSERT INTO cart_items (cart_id, product_id, choice_ids, quantity, note)
              VALUES (?, ?, ?, LEAST(?, ?), ?)
              ON DUPLICATE KEY UPDATE
                  quantity = LEAST(quantity + VALUES(quantity), ?),
                  note     = COALESCE(VALUES(note), note)',
-            [$userId, $productId, $choiceIds, $quantity, $maxQuantity, $note, $maxQuantity]
+            [$cartId, $productId, $choiceIds, $quantity, $maxQuantity, $note, $maxQuantity]
         );
+        $this->touch($cartId);
     }
 
-    public function setQuantity(int $userId, int $productId, string $choiceIds, int $quantity): void
+    public function setQuantity(int $cartId, int $productId, string $choiceIds, int $quantity): void
     {
         Database::run(
-            'UPDATE cart_items SET quantity = ? WHERE user_id = ? AND product_id = ? AND choice_ids = ?',
-            [$quantity, $userId, $productId, $choiceIds]
+            'UPDATE cart_items SET quantity = ? WHERE cart_id = ? AND product_id = ? AND choice_ids = ?',
+            [$quantity, $cartId, $productId, $choiceIds]
         );
+        $this->touch($cartId);
     }
 
-    public function deleteLine(int $userId, int $productId, string $choiceIds): void
+    /** Xoá MỘT chi tiết giỏ (dòng món). */
+    public function deleteLine(int $cartId, int $productId, string $choiceIds): void
     {
         Database::run(
-            'DELETE FROM cart_items WHERE user_id = ? AND product_id = ? AND choice_ids = ?',
-            [$userId, $productId, $choiceIds]
+            'DELETE FROM cart_items WHERE cart_id = ? AND product_id = ? AND choice_ids = ?',
+            [$cartId, $productId, $choiceIds]
         );
     }
 
-    public function clear(int $userId): void
+    /** Xoá cả giỏ; chi tiết giỏ tự xoá theo (khoá ngoại ON DELETE CASCADE). */
+    public function deleteCart(int $cartId): void
     {
-        Database::run('DELETE FROM cart_items WHERE user_id = ?', [$userId]);
+        Database::run('DELETE FROM carts WHERE id = ?', [$cartId]);
+    }
+
+    /** Dọn giỏ của khách vãng lai bỏ quên quá $days ngày (cookie cũng đã hết hạn). @return int số giỏ đã xoá */
+    public function purgeStaleGuestCarts(int $days): int
+    {
+        return Database::run(
+            'DELETE FROM carts WHERE user_id IS NULL AND updated_at < NOW() - INTERVAL ? DAY',
+            [$days]
+        )->rowCount();
+    }
+
+    /** Ghi lại thời điểm giỏ được dùng (để biết giỏ vãng lai nào đã bị bỏ quên). */
+    private function touch(int $cartId): void
+    {
+        Database::run('UPDATE carts SET updated_at = NOW() WHERE id = ?', [$cartId]);
     }
 
     /** Chạy nhiều câu lệnh trong một giao dịch: lỗi ở bất kỳ câu nào thì huỷ tất cả. */

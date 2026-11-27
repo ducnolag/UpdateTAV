@@ -305,6 +305,23 @@ class AdminProductRepository extends AdminRepository
         return Database::run($sql, $params)->fetchAll();
     }
 
+    /** @return array[] Mọi sản phẩm để xuất CSV: id, slug, name, category, price, price_old, status. */
+    public function allForExport(): array
+    {
+        return Database::run(
+            'SELECT p.id, p.slug, p.name, c.name AS category, p.price, p.price_old, p.status
+               FROM products p
+               LEFT JOIN categories c ON c.id = p.category_id
+              ORDER BY c.name, p.name'
+        )->fetchAll();
+    }
+
+    /** @return array<string, int> slug => id, để nhập CSV theo slug khi file không có cột id. */
+    public function idsBySlug(): array
+    {
+        return array_map('intval', array_column(Database::run('SELECT id, slug FROM products')->fetchAll(), 'id', 'slug'));
+    }
+
     public function updatePrice(int $id, int $price, ?int $priceOld): void
     {
         Database::run('UPDATE products SET price = ?, price_old = ? WHERE id = ?', [$price, $priceOld, $id]);

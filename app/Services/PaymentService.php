@@ -6,6 +6,8 @@ use App\Models\BankTransfer;
 use App\Models\Payment;
 use App\Repositories\OrderRepository;
 use App\Repositories\PaymentRepository;
+use App\Services\Payment\PaymentMethods;
+use App\Services\Payment\VnpayGateway;
 
 /**
  * Thanh toán chuyển khoản bằng mã QR. Có hai chế độ:
@@ -28,6 +30,9 @@ class PaymentService
     private OrderRepository $orders;
     private OrderService $orderService;
     private VietQrService $vietQr;
+    private ?PaymentMethods $methods = null;
+    /** @var int[] Đơn vừa được xác nhận thanh toán, chờ gửi thư biên nhận khi giao dịch CSDL đã ghi xong. */
+    private static array $paidOrders = [];
 
     public function __construct(
         ?PaymentRepository $payments = null,
@@ -65,27 +70,20 @@ class PaymentService
         return $this->staticQrEnabled() || $this->vietQrConfigured();
     }
 
+    /** Danh sách phương thức thanh toán (mỗi phương thức là một đối tượng cài đặt interface PaymentMethod). */
+    public function methods(): PaymentMethods
+    {
+        return $this->methods ??= new PaymentMethods($this);
+    }
+
     /** @return array<string, array{title: string, description: string}> Các phương thức khách chọn được, theo mã. */
     public function availableMethods(): array
     {
-        $methods = [
-            'cod' => [
-                'title'       => 'Thanh toán khi nhận hàng (COD)',
-                'description' => 'Trả tiền mặt cho tiệm lúc nhận món',
-            ],
-        ];
-        if ($this->bankQrEnabled()) {
-            $methods['bank_qr'] = $this->staticQrEnabled()
-                ? [
-                    'title'       => 'Chuyển khoản qua mã QR',
-                    'description' => 'Quét mã QR của tiệm để chuyển khoản; tiệm xác nhận đơn khi nhận được tiền',
-                ]
-                : [
-                    'title'       => 'Chuyển khoản ngân hàng',
-                    'description' => 'Quét mã VietQR bằng app ngân hàng, đơn được xác nhận tự động',
-                ];
+        $list = [];
+        foreach ($this->methods()->available() as $code => $method) {
+            $list[$code] = ['title' => $method->title(), 'description' => $method->description()];
         }
-        return $methods;
+        return $list;
     }
 
     // ------------------------------------------------------------------
@@ -102,8 +100,17 @@ class PaymentService
         if (!$this->bankQrEnabled()) {
             throw new ValidationException('Tiệm hiện chưa nhận thanh toán chuyển khoản. Vui lòng chọn phương thức khác.');
         }
+        return $this->createRequest($orderId, 'bank_qr', $orderCode, $amount, $now);
+    }
+
+    /**
+     * Tạo yêu cầu thanh toán trực tuyến (bank_qr hoặc vnpay) cho đơn, có hạn thanh toán; quá hạn thì đơn tự huỷ.
+     * Mã yêu cầu (transfer_content) là nội dung chuyển khoản với bank_qr, là vnp_TxnRef với VNPAY.
+     */
+    public function createRequest(int $orderId, string $method, string $orderCode, int $amount, string $now): Payment
+    {
         if ($amount < 1) {
-            throw new ValidationException('Đơn 0₫ không cần chuyển khoản. Vui lòng chọn thanh toán khi nhận hàng.');
+            throw new ValidationException('Đơn 0₫ không cần thanh toán trước. Vui lòng chọn thanh toán khi nhận hàng.');
         }
 
         $content = $orderCode;
@@ -116,7 +123,7 @@ class PaymentService
 
         $minutes   = max(1, Settings::int('payment_expire_minutes'));
         $expiresAt = date('Y-m-d H:i:s', strtotime($now) + $minutes * 60);
-        $id        = $this->payments->create($orderId, 'bank_qr', $content, $amount, $expiresAt, $now);
+        $id        = $this->payments->create($orderId, $method, $content, $amount, $expiresAt, $now);
         return $this->payments->findById($id);
     }
 
@@ -170,6 +177,10 @@ class PaymentService
      */
     public function notifyTransferred(Payment $payment): void
     {
+        if ($payment->method !== 'bank_qr') {
+            // VNPAY tự báo kết quả về; khách không "báo đã chuyển" được (nếu không đơn sẽ không còn tự huỷ khi quá hạn)
+            throw new ValidationException('Đơn này thanh toán qua cổng VNPAY, kết quả được cập nhật tự động.');
+        }
         $this->orders->transaction(function () use ($payment): void {
             $order   = $this->orders->findByIdForUpdate($payment->orderId);
             $current = $this->payments->findByIdForUpdate($payment->id);
@@ -244,8 +255,10 @@ class PaymentService
             $this->orders->setPaymentStatus($order->id, 'paid');
             $this->payments->linkBankTransaction($bankTransactionId, $payment->id);
             $this->orders->addHistory($order->id, $order->status, null, self::PAID_NOTE, $now);
+            self::$paidOrders[] = $order->id;
             return self::RESULT_PAID;
         });
+        $this->flushPaidNotifications();
 
         if ($result === self::RESULT_UNMATCHED) {
             error_log(sprintf(
@@ -288,7 +301,9 @@ class PaymentService
                 $this->orders->updateStatus($order->id, 'confirmed');
                 $this->orders->addHistory($order->id, 'confirmed', $staffId, 'Xác nhận đơn sau khi nhận thanh toán', $now);
             }
+            self::$paidOrders[] = $order->id;
         });
+        $this->flushPaidNotifications();
     }
 
     /**
@@ -325,6 +340,133 @@ class PaymentService
             $this->confirmManually($payment->id, $staffId);
             $this->payments->linkBankTransaction($transaction['id'], $payment->id);
         });
+        $this->flushPaidNotifications();
+    }
+
+    // ------------------------------------------------------------------
+    // Cổng VNPAY
+    // ------------------------------------------------------------------
+
+    public const VNPAY_OK         = '00';      // đã ghi nhận thanh toán
+    public const VNPAY_NOT_FOUND  = '01';      // không có yêu cầu thanh toán
+    public const VNPAY_ALREADY    = '02';      // đã xử lý trước đó
+    public const VNPAY_BAD_AMOUNT = '04';      // số tiền không khớp
+    public const VNPAY_BAD_HASH   = '97';      // sai chữ ký
+    public const VNPAY_FAILED     = 'FAILED';  // khách huỷ / giao dịch không thành công (mã nội bộ, không gửi cho VNPAY)
+
+    /** URL sang cổng VNPAY cho yêu cầu đang chờ của một đơn. */
+    public function vnpayUrl(Payment $payment, string $orderCode): string
+    {
+        return (new VnpayGateway())->paymentUrl(
+            $payment->transferContent,
+            $payment->amount,
+            'Thanh toan don hang ' . $orderCode,
+            app_url('/thanh-toan/vnpay/ket-qua'),
+            client_ip(),
+            $payment->expiresAt
+        );
+    }
+
+    /**
+     * Xử lý kết quả VNPAY gửi về (IPN hoặc Return URL - cùng một logic, gọi lặp không sao):
+     * kiểm tra chữ ký, tìm yêu cầu thanh toán theo vnp_TxnRef, khớp số tiền, rồi ghi nhận đã thanh toán.
+     *
+     * @return array{code: string, payment: ?Payment} code là một trong các hằng VNPAY_*
+     */
+    public function handleVnpayResult(array $input): array
+    {
+        $gateway = new VnpayGateway();
+        if (!$gateway->verify($input)) {
+            return ['code' => self::VNPAY_BAD_HASH, 'payment' => null];
+        }
+        $found = $this->payments->findByTxnRef('vnpay', (string) ($input['vnp_TxnRef'] ?? ''));
+        if ($found === null) {
+            return ['code' => self::VNPAY_NOT_FOUND, 'payment' => null];
+        }
+        if (VnpayGateway::amountOf($input) !== $found->amount) {
+            return ['code' => self::VNPAY_BAD_AMOUNT, 'payment' => $found];
+        }
+        if (!VnpayGateway::isSuccess($input)) {
+            // Khách huỷ hoặc thẻ lỗi: yêu cầu vẫn chờ, khách có thể bấm thanh toán lại cho tới khi hết hạn
+            return ['code' => $found->isPending() ? self::VNPAY_FAILED : self::VNPAY_ALREADY, 'payment' => $found];
+        }
+
+        $code = $this->orders->transaction(function () use ($found, $input): string {
+            // Khoá đơn trước rồi mới khoá yêu cầu thanh toán (cùng thứ tự với mọi thao tác khác)
+            $order   = $this->orders->findByIdForUpdate($found->orderId);
+            $payment = $this->payments->findByIdForUpdate($found->id);
+            if ($order === null || $payment === null) {
+                return self::VNPAY_NOT_FOUND;
+            }
+            if (!$payment->isPending()) {
+                return self::VNPAY_ALREADY;
+            }
+            $now = date('Y-m-d H:i:s');
+            // Lưu giao dịch của cổng (khoá duy nhất provider + mã giao dịch: báo lặp không ghi hai lần)
+            $txnId = $this->payments->insertBankTransaction(
+                'vnpay',
+                (string) ($input['vnp_TransactionNo'] ?? $payment->transferContent),
+                $payment->amount,
+                trim('VNPAY ' . ($input['vnp_BankCode'] ?? '') . ' ' . $payment->transferContent),
+                $now,
+                (string) json_encode($input, JSON_UNESCAPED_UNICODE)
+            );
+            $this->payments->markPaid($payment->id, $now, null);
+            if ($txnId !== null) {
+                $this->payments->linkBankTransaction($txnId, $payment->id);
+            }
+            $this->orders->setPaymentStatus($order->id, 'paid');
+            $this->orders->addHistory($order->id, $order->status, null, self::PAID_NOTE . ' qua VNPAY', $now);
+            if ($order->status === 'pending') {
+                $this->orders->updateStatus($order->id, 'confirmed');
+                $this->orders->addHistory($order->id, 'confirmed', null, 'Xác nhận đơn sau khi nhận thanh toán', $now);
+            }
+            self::$paidOrders[] = $order->id;
+            return self::VNPAY_OK;
+        });
+        $this->flushPaidNotifications();
+        return ['code' => $code, 'payment' => $this->payments->findById($found->id)];
+    }
+
+    // ------------------------------------------------------------------
+    // Thư biên nhận khi thanh toán thành công
+    // ------------------------------------------------------------------
+
+    /**
+     * Gửi thư "Đã nhận thanh toán" (đính kèm hoá đơn, BCC cho chủ tiệm) cho các đơn vừa thanh toán xong.
+     * Chỉ gửi khi giao dịch CSDL ngoài cùng đã ghi xong (không gửi cho thanh toán bị hoàn tác),
+     * và gửi SAU khi đã trả lời trình duyệt (defer) để người dùng không phải chờ máy chủ thư.
+     */
+    private function flushPaidNotifications(): void
+    {
+        if (!self::$paidOrders || \App\Core\Database::pdo()->inTransaction()) {
+            return;
+        }
+        $orderIds = array_values(array_unique(self::$paidOrders));
+        self::$paidOrders = [];
+        defer(function () use ($orderIds): void {
+            foreach ($orderIds as $orderId) {
+                $this->sendPaymentReceipt($orderId);
+            }
+        });
+    }
+
+    /** Thư lỗi chỉ ghi nhật ký: tiền đã ghi nhận xong không được hỏng vì máy chủ thư. */
+    public function sendPaymentReceipt(int $orderId): void
+    {
+        try {
+            $order = $this->orders->findById($orderId);
+            if ($order === null || $order->userId === null) {
+                return;
+            }
+            $user = (new \App\Repositories\UserRepository())->findById($order->userId);
+            if ($user === null) {
+                return;
+            }
+            (new Mailer())->sendPaymentReceipt($user->email, $order, $this->orders->itemsOf($order->id), $this->payments->paidOfOrder($order->id));
+        } catch (\Throwable $e) {
+            error_log('[thanh-toan] Không gửi được thư biên nhận cho đơn #' . $orderId . ': ' . $e->getMessage());
+        }
     }
 
     // ------------------------------------------------------------------

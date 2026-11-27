@@ -7,6 +7,50 @@
   const itemCount = document.getElementById('itemCount');
   const subtotal = document.getElementById('subtotal');
   const checkoutBtn = document.getElementById('checkoutBtn');
+  const pickedCount = document.getElementById('pickedCount');
+  const selectAll = document.getElementById('selectAll');
+  let canCheckout = !checkoutBtn.disabled;   // giỏ có ít nhất một món còn đặt được (theo server)
+
+  // ---------- Chọn món để thanh toán ----------
+  // Tạm tính = tổng thành tiền (do server tính, lưu ở data-total) của các món đang được tích chọn.
+  // Đây chỉ là con số hiển thị; khi đặt hàng server tính lại toàn bộ từ CSDL.
+  function formatMoney(value) {
+    return Math.round(value).toString().replace(/\B(?=(\d{3})+(?!\d))/g, '.') + '₫';
+  }
+
+  function selectableBoxes() {
+    return Array.from(list.querySelectorAll('.line-select:not(:disabled)'));
+  }
+
+  function refreshSelection() {
+    const boxes = selectableBoxes();
+    let total = 0;
+    let picked = 0;
+    boxes.forEach((box) => {
+      const item = box.closest('.cart-item');
+      item.classList.toggle('is-unpicked', !box.checked);
+      if (box.checked) {
+        picked += 1;
+        total += Number(item.dataset.total) || 0;
+      }
+    });
+    if (pickedCount) pickedCount.textContent = picked;
+    subtotal.textContent = formatMoney(total);
+    if (selectAll) {
+      selectAll.disabled = boxes.length === 0;
+      selectAll.checked = boxes.length > 0 && picked === boxes.length;
+      selectAll.indeterminate = picked > 0 && picked < boxes.length;
+    }
+    setCheckoutEnabled(canCheckout && picked > 0);
+  }
+
+  list.addEventListener('change', (e) => {
+    if (e.target.classList.contains('line-select')) refreshSelection();
+    if (e.target === selectAll) {
+      selectableBoxes().forEach((box) => { box.checked = selectAll.checked; });
+      refreshSelection();
+    }
+  });
 
   // ---------- Thông báo nhanh ----------
   const ICONS = {
@@ -87,19 +131,13 @@
   function applySummary(res) {
     if (typeof res.count === 'number') App.setCartCount(res.count);
     if (typeof res.line_count === 'number') itemCount.textContent = res.line_count;
-    if (typeof res.subtotal === 'string') subtotal.textContent = res.subtotal;
-    if (typeof res.can_checkout === 'boolean') setCheckoutEnabled(res.can_checkout);
+    if (typeof res.can_checkout === 'boolean') canCheckout = res.can_checkout;
+    refreshSelection();
   }
 
   function setCheckoutEnabled(enabled) {
     checkoutBtn.classList.toggle('is-disabled', !enabled);
-    if (enabled) {
-      checkoutBtn.removeAttribute('aria-disabled');
-      checkoutBtn.removeAttribute('tabindex');
-    } else {
-      checkoutBtn.setAttribute('aria-disabled', 'true');
-      checkoutBtn.setAttribute('tabindex', '-1');
-    }
+    checkoutBtn.disabled = !enabled;
   }
 
   function showEmptyCart() {
@@ -129,6 +167,7 @@
       return;
     }
     setQuantity(form, res.line.quantity);
+    item.dataset.total = res.line.line_total_value;
     item.querySelector('.item-price').textContent = res.line.unit_price;
     item.querySelector('.item-total span').textContent = res.line.line_total;
     applySummary(res);
@@ -157,6 +196,7 @@
       return;
     }
     showEmptyCart();
+    document.getElementById('clearCartForm')?.remove();
     applySummary(res);
     notify(res.message, 'success');
   }
@@ -179,8 +219,5 @@
     }
   });
 
-  // Nút thanh toán là thẻ <a>: chặn bấm khi giỏ không có món nào mua được
-  checkoutBtn.addEventListener('click', (e) => {
-    if (checkoutBtn.classList.contains('is-disabled')) e.preventDefault();
-  });
+  refreshSelection();
 })();

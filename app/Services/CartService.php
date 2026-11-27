@@ -2,14 +2,24 @@
 namespace App\Services;
 
 use App\Core\Auth;
+use App\Core\Cookie;
 use App\Core\Session;
 use App\Core\ValidationException;
 use App\Models\CartLine;
 use App\Repositories\CartRepository;
 
 /**
- * Nghiệp vụ giỏ hàng. Khách chưa đăng nhập: giỏ nằm trong session; thành viên: bảng cart_items.
+ * Nghiệp vụ giỏ hàng. Giỏ lưu trong CSDL theo mô hình Giỏ (carts) - Chi tiết giỏ (cart_items):
+ *  - Thành viên: giỏ gắn với user_id, mở trên máy nào cũng thấy cùng một giỏ.
+ *  - Khách vãng lai: giỏ nhận diện bằng mã ngẫu nhiên 64 ký tự trong COOKIE tav_cart (HttpOnly, 30 ngày);
+ *    CSDL chỉ lưu bản băm SHA-256 của mã. Cookie chỉ giữ "chìa khoá", không giữ nội dung hay giá.
+ *  - Đăng nhập: giỏ vãng lai được gộp vào giỏ thành viên, rồi xoá giỏ vãng lai và xoá cookie.
  * Nơi gọi (controller, view) không cần biết giỏ đang lưu ở đâu.
+ *
+ * Đặt hàng (CheckoutService):
+ *  - TH1 đặt toàn bộ giỏ: tạo đơn + chi tiết đơn, rồi xoá giỏ và chi tiết giỏ, xoá cookie mã giỏ (nếu có).
+ *  - TH2 đặt một phần giỏ (khách tích chọn món ở trang giỏ): tạo đơn + chi tiết đơn,
+ *    rồi chỉ xoá các chi tiết giỏ tương ứng với chi tiết đơn đã tạo; các món chưa chọn vẫn nằm trong giỏ.
  *
  * Giỏ KHÔNG lưu giá: mỗi lần hiển thị hay tính tổng, giá được lấy lại từ CSDL
  * (giá món + phụ thu của các lựa chọn), nên người dùng không thể tự sửa giá.
@@ -20,10 +30,14 @@ class CartService
     public const MAX_LINES             = 50;
     private const MAX_NOTE_LENGTH      = 255;
 
-    private const SESSION_CART  = 'cart';        // giỏ của khách: [khoá dòng => product_id, choice_ids, quantity, note]
-    private const SESSION_COUNT = 'cart_count';  // tổng số lượng hiển thị ở header, lưu sẵn để trang thường không phải truy vấn giỏ
+    public const COOKIE_NAME     = 'tav_cart';        // mã giỏ của khách vãng lai
+    private const COOKIE_DAYS    = 30;
+    private const SESSION_COUNT  = 'cart_count';      // tổng số lượng hiển thị ở header, lưu sẵn để trang thường không phải truy vấn giỏ
+    private const SESSION_PICKED = 'checkout_lines';  // khoá các dòng khách chọn để đặt (TH2); không có = đặt cả giỏ
 
     private CartRepository $repo;
+    /** @var int|null|false Id giỏ đã tìm trong request này (false = chưa tìm, null = chưa có giỏ). */
+    private $cartId = false;
     /** @var CartLine[]|null Các dòng đã tính giá trong request này. */
     private ?array $lines = null;
 
@@ -77,18 +91,7 @@ class CartService
             );
         }
 
-        $userId = Auth::id();
-        if ($userId === null) {
-            $stored[$key] = [
-                'product_id' => $productId,
-                'choice_ids' => $choiceKey,
-                'quantity'   => $current + $quantity,
-                'note'       => $note ?? ($stored[$key]['note'] ?? null),
-            ];
-            Session::set(self::SESSION_CART, $stored);
-        } else {
-            $this->repo->increaseLine($userId, $productId, $choiceKey, $quantity, $note, self::MAX_QUANTITY_PER_LINE);
-        }
+        $this->repo->increaseLine($this->cartId(true), $productId, $choiceKey, $quantity, $note, self::MAX_QUANTITY_PER_LINE);
 
         $this->changed();
         return $this->requireLine($key);
@@ -104,14 +107,7 @@ class CartService
             throw new ValidationException((string) $line->unavailableReason);
         }
 
-        $userId = Auth::id();
-        if ($userId === null) {
-            $stored = $this->storedLines();
-            $stored[$lineKey]['quantity'] = $quantity;
-            Session::set(self::SESSION_CART, $stored);
-        } else {
-            $this->repo->setQuantity($userId, $line->productId, $line->choiceIds, $quantity);
-        }
+        $this->repo->setQuantity((int) $this->cartId(false), $line->productId, $line->choiceIds, $quantity);
 
         $this->changed();
         return $this->requireLine($lineKey);
@@ -128,32 +124,36 @@ class CartService
         $this->changed();
     }
 
+    /** Xoá cả giỏ: xoá dòng giỏ (chi tiết giỏ xoá theo), xoá cookie mã giỏ nếu có, quên các món đã chọn. */
     public function clear(): void
     {
-        $userId = Auth::id();
-        if ($userId === null) {
-            Session::forget(self::SESSION_CART);
-        } else {
-            $this->repo->clear($userId);
+        $cartId = $this->cartId(false);
+        if ($cartId !== null) {
+            $this->repo->deleteCart($cartId);
         }
+        $this->cartId = null;
+        Cookie::forget(self::COOKIE_NAME);
+        Session::forget(self::SESSION_PICKED);
         $this->changed();
     }
 
     /**
-     * Gộp giỏ lúc còn là khách vào giỏ của thành viên; gọi ngay sau khi đăng nhập thành công.
-     * Trùng dòng thì cộng số lượng (không quá mức tối đa), sau đó xoá giỏ trong session.
+     * Gộp giỏ lúc còn là khách (tìm theo cookie) vào giỏ của thành viên; gọi ngay sau khi đăng nhập thành công.
+     * Trùng dòng thì cộng số lượng (không quá mức tối đa), sau đó xoá giỏ vãng lai và xoá cookie mã giỏ.
      */
     public function mergeGuestCartIntoUser(int $userId): void
     {
-        $guest = Session::get(self::SESSION_CART, []);
-        if (is_array($guest) && $guest) {
+        $guestCartId = $this->guestCartIdFromCookie();
+        if ($guestCartId !== null) {
+            $guest = $this->repo->linesOfCart($guestCartId);
             // Món đã bị xoá khỏi CSDL thì bỏ qua, nếu không khoá ngoại sẽ làm hỏng cả lần gộp
             $products = $this->repo->productsByIds(array_values(array_unique(array_map('intval', array_column($guest, 'product_id')))));
 
-            // Giao dịch: hoặc gộp đủ mọi dòng, hoặc không gộp dòng nào
-            $this->repo->transaction(function () use ($userId, $guest, $products): void {
+            // Giao dịch: hoặc gộp đủ mọi dòng và xoá giỏ vãng lai, hoặc không thay đổi gì
+            $this->repo->transaction(function () use ($userId, $guest, $products, $guestCartId): void {
+                $userCartId = $this->repo->ensureUserCart($userId);
                 $existing = [];
-                foreach ($this->repo->linesOfUser($userId) as $row) {
+                foreach ($this->repo->linesOfCart($userCartId) as $row) {
                     $existing[CartLine::makeKey((int) $row['product_id'], $row['choice_ids'])] = true;
                 }
                 foreach ($guest as $item) {
@@ -170,12 +170,14 @@ class CartService
                         $existing[$key] = true;
                     }
                     $this->repo->increaseLine(
-                        $userId, $productId, $choiceIds, (int) $item['quantity'], $item['note'] ?? null, self::MAX_QUANTITY_PER_LINE
+                        $userCartId, $productId, $choiceIds, (int) $item['quantity'], $item['note'] ?? null, self::MAX_QUANTITY_PER_LINE
                     );
                 }
+                $this->repo->deleteCart($guestCartId);
             });
         }
-        Session::forget(self::SESSION_CART);
+        Cookie::forget(self::COOKIE_NAME);
+        $this->cartId = false;
         $this->changed();
     }
 
@@ -299,20 +301,138 @@ class CartService
     }
 
     // ------------------------------------------------------------------
-    // Nơi lưu giỏ: session (khách) hoặc CSDL (thành viên)
+    // Chọn món để đặt (TH2: đặt một phần giỏ)
     // ------------------------------------------------------------------
+
+    /**
+     * Ghi nhớ các dòng khách tích chọn ở trang giỏ để sang bước thanh toán.
+     *
+     * @param string[] $keys khoá dòng gửi từ form
+     * @throws ValidationException khi không chọn món nào hoặc món đã chọn không còn đặt được
+     */
+    public function pickForCheckout(array $keys): void
+    {
+        $lines = [];
+        foreach ($this->lines() as $line) {
+            $lines[$line->key] = $line;
+        }
+        $picked = [];
+        foreach ($keys as $key) {
+            if (!is_string($key) || !isset($lines[$key])) {
+                continue;               // khoá lạ hoặc dòng đã bị xoá ở tab khác
+            }
+            if (!$lines[$key]->available) {
+                throw new ValidationException('Món "' . $lines[$key]->name . '" hiện không đặt được. Vui lòng bỏ chọn món này.');
+            }
+            $picked[$key] = true;
+        }
+        if (!$picked) {
+            throw new ValidationException('Vui lòng chọn ít nhất một món để thanh toán.');
+        }
+        Session::set(self::SESSION_PICKED, array_keys($picked));
+    }
+
+    /**
+     * Các dòng sẽ được đặt: những dòng khách đã chọn (còn trong giỏ), hoặc cả giỏ nếu khách chưa chọn.
+     *
+     * @return CartLine[]
+     */
+    public function linesForCheckout(): array
+    {
+        $picked = Session::get(self::SESSION_PICKED);
+        $lines  = $this->lines();
+        if (!is_array($picked) || !$picked) {
+            return $lines;
+        }
+        $picked   = array_flip($picked);
+        $selected = array_values(array_filter($lines, static function (CartLine $l) use ($picked): bool {
+            return isset($picked[$l->key]);
+        }));
+        // Các món đã chọn đều đã bị xoá khỏi giỏ (ở tab khác): quay về đặt cả giỏ
+        return $selected ?: $lines;
+    }
+
+    /** Khách đang đặt một phần giỏ (TH2) hay cả giỏ (TH1). */
+    public function isPartialCheckout(): bool
+    {
+        return count($this->linesForCheckout()) < count($this->lines());
+    }
+
+    /**
+     * Gọi sau khi đã tạo đơn + chi tiết đơn (trong cùng giao dịch):
+     *  - đặt hết mọi dòng của giỏ (TH1): xoá giỏ, chi tiết giỏ và cookie mã giỏ;
+     *  - đặt một phần (TH2): chỉ xoá các chi tiết giỏ tương ứng với các dòng đã đặt.
+     *
+     * @param CartLine[] $ordered các dòng vừa được ghi vào chi tiết đơn
+     */
+    public function removeOrderedLines(array $ordered): void
+    {
+        $orderedKeys = [];
+        foreach ($ordered as $line) {
+            $orderedKeys[$line->key] = true;
+        }
+        $remaining = array_filter($this->lines(), static function (CartLine $l) use ($orderedKeys): bool {
+            return !isset($orderedKeys[$l->key]);
+        });
+
+        if (!$remaining) {
+            $this->clear();                                      // TH1
+            return;
+        }
+        $cartId = (int) $this->cartId(false);
+        foreach ($ordered as $line) {                            // TH2
+            $this->repo->deleteLine($cartId, $line->productId, $line->choiceIds);
+        }
+        Session::forget(self::SESSION_PICKED);
+        $this->changed();
+    }
+
+    // ------------------------------------------------------------------
+    // Nơi lưu giỏ: bảng carts/cart_items, tìm giỏ theo tài khoản hoặc theo cookie
+    // ------------------------------------------------------------------
+
+    /**
+     * Id giỏ của người đang xem. $create = true thì tạo giỏ nếu chưa có (lúc thêm món đầu tiên);
+     * với khách vãng lai, tạo giỏ đồng thời ghi cookie chứa mã giỏ.
+     */
+    private function cartId(bool $create): ?int
+    {
+        if ($this->cartId !== false && ($this->cartId !== null || !$create)) {
+            return $this->cartId;
+        }
+        $userId = Auth::id();
+        if ($userId !== null) {
+            $id = $create ? $this->repo->ensureUserCart($userId) : $this->repo->cartIdOfUser($userId);
+        } else {
+            $id = $this->guestCartIdFromCookie();
+            if ($id === null && $create) {
+                $token = bin2hex(random_bytes(32));             // 256 bit ngẫu nhiên: không đoán được
+                $id    = $this->repo->createGuestCart(hash('sha256', $token));
+                Cookie::set(self::COOKIE_NAME, $token, self::COOKIE_DAYS);
+            }
+        }
+        return $this->cartId = $id;
+    }
+
+    /** Giỏ vãng lai ứng với mã trong cookie; mã sai định dạng hoặc không còn giỏ thì coi như chưa có. */
+    private function guestCartIdFromCookie(): ?int
+    {
+        $token = Cookie::get(self::COOKIE_NAME);
+        if ($token === null || !preg_match('/^[0-9a-f]{64}$/', $token)) {
+            return null;
+        }
+        return $this->repo->cartIdByTokenHash(hash('sha256', $token));
+    }
 
     /** @return array<string, array{product_id: int, choice_ids: string, quantity: int, note: ?string}> theo khoá dòng */
     private function storedLines(): array
     {
-        $userId = Auth::id();
-        if ($userId === null) {
-            $cart = Session::get(self::SESSION_CART, []);
-            return is_array($cart) ? $cart : [];
+        $cartId = $this->cartId(false);
+        if ($cartId === null) {
+            return [];
         }
-
         $lines = [];
-        foreach ($this->repo->linesOfUser($userId) as $row) {
+        foreach ($this->repo->linesOfCart($cartId) as $row) {
             $lines[CartLine::makeKey((int) $row['product_id'], $row['choice_ids'])] = [
                 'product_id' => (int) $row['product_id'],
                 'choice_ids' => $row['choice_ids'],
@@ -325,15 +445,9 @@ class CartService
 
     private function deleteStored(string $key, int $productId, string $choiceIds): void
     {
-        $userId = Auth::id();
-        if ($userId === null) {
-            $cart = Session::get(self::SESSION_CART, []);
-            if (is_array($cart)) {
-                unset($cart[$key]);
-                Session::set(self::SESSION_CART, $cart);
-            }
-        } else {
-            $this->repo->deleteLine($userId, $productId, $choiceIds);
+        $cartId = $this->cartId(false);
+        if ($cartId !== null) {
+            $this->repo->deleteLine($cartId, $productId, $choiceIds);
         }
     }
 

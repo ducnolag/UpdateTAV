@@ -102,13 +102,15 @@ class CheckoutService
     public function page(int $userId, array $input): array
     {
         $preview = $this->preview($userId, $input, true);
-        $lines   = (new CartService())->lines();
+        $cart    = new CartService();
+        $lines   = $cart->linesForCheckout();
         // Kênh web bị tắt thì trang hiện cùng ô cảnh báo "chưa đặt được" như khi ngoài giờ, với lý do riêng
         $channelOn = $this->webChannelActive();
 
         return $preview + [
             'lines'       => array_values(array_filter($lines, static function (CartLine $l): bool { return $l->available; })),
             'unavailable' => array_values(array_filter($lines, static function (CartLine $l): bool { return !$l->available; })),
+            'partial'     => $cart->isPartialCheckout(),      // đang đặt một phần giỏ (TH2)
             'zones'       => $this->pricingRepo->activeZones(),
             'addresses'   => $this->addresses->ofUser($userId),
             'user'        => $this->users->findById($userId),
@@ -128,7 +130,7 @@ class CheckoutService
     {
         $selection = $this->selection($userId, $input, $useDefaultAddress);
         $quote     = $this->pricing->quote(
-            (new CartService())->lines(),
+            (new CartService())->linesForCheckout(),
             $userId,
             $selection['fulfillment'],
             $selection['zone_id'],
@@ -156,7 +158,7 @@ class CheckoutService
             throw new ValidationException('Vui lòng nhập mã giảm giá.');
         }
         $selection = $this->selection($userId, $input, true);
-        $quote     = $this->pricing->quote((new CartService())->lines(), $userId, $selection['fulfillment'], $selection['zone_id'], $code);
+        $quote     = $this->pricing->quote((new CartService())->linesForCheckout(), $userId, $selection['fulfillment'], $selection['zone_id'], $code);
         if ($quote->couponError !== null) {
             throw new ValidationException($quote->couponError);
         }
@@ -259,8 +261,9 @@ class CheckoutService
             // Hai lần bấm "Đặt hàng" liên tiếp phải chạy lần lượt: lần sau sẽ thấy giỏ đã trống
             $this->orders->lockUser($userId);
 
+            // Chỉ các món khách đã chọn ở trang giỏ (TH2), hoặc cả giỏ nếu khách không chọn riêng (TH1)
             $cart  = new CartService();
-            $lines = $cart->lines();
+            $lines = $cart->linesForCheckout();
             if (!$lines) {
                 throw new ValidationException('Giỏ hàng đang trống nên chưa thể đặt hàng.');
             }
@@ -354,9 +357,9 @@ class CheckoutService
                 $this->pricingRepo->addCouponUsage($coupon->id, $userId, $orderId, $now);
             }
 
-            if ($method === 'bank_qr') {
-                $this->payments->createForOrder($orderId, $code, $total, $now);
-            }
+            // Đa hình: mỗi phương thức tự biết cần làm gì sau khi tạo đơn
+            // (COD: không làm gì; chuyển khoản QR / VNPAY: tạo yêu cầu thanh toán có hạn)
+            $this->payments->methods()->get($method)->onOrderCreated($orderId, $code, $total, $now);
 
             if ($receiver['save'] !== null) {
                 $s = $receiver['save'];
@@ -366,7 +369,8 @@ class CheckoutService
                 }
             }
 
-            $cart->clear();
+            // TH1: xoá giỏ + chi tiết giỏ + cookie mã giỏ; TH2: chỉ xoá chi tiết giỏ của các món vừa đặt
+            $cart->removeOrderedLines($lines);
             return $orderId;
         });
     }

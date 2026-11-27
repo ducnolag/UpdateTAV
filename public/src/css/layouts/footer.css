@@ -257,3 +257,6 @@ html, body {
     order: 1;
   }
 }
+/* Facebook Page Plugin */
+.footer_fb-page{ margin-top:14px; max-width:300px; border-radius:8px; overflow:hidden; background:rgba(255,255,255,.06) }
+.footer_fb-page iframe{ display:block; width:100%; max-width:300px }

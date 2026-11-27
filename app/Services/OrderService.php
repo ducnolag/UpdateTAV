@@ -25,7 +25,8 @@ class OrderService
         'pending'   => ['confirmed', 'cancelled'],
         'confirmed' => ['preparing', 'cancelled'],
         'preparing' => ['shipping', 'cancelled'],
-        'shipping'  => ['completed', 'cancelled'],
+        'shipping'  => ['completed', 'failed', 'cancelled'],
+        'failed'    => ['cancelled'],                 // giao thất bại: quầy xem lý do rồi kết thúc đơn
         'completed' => [],
         'cancelled' => [],
     ];
@@ -183,9 +184,16 @@ class OrderService
                     'Không thể chuyển đơn từ "' . $order->statusLabel() . '" sang "' . Order::STATUS_LABELS[$newStatus] . '".'
                 );
             }
-            // Đơn chọn chuyển khoản chỉ được xử lý tiếp khi tiền đã về (tự động hoặc nhân viên xác nhận tay)
-            if ($newStatus !== 'cancelled' && $order->paymentMethod === 'bank_qr' && !$order->isPaid()) {
-                throw new ValidationException('Đơn này thanh toán chuyển khoản nhưng chưa nhận được tiền nên chưa thể xử lý tiếp.');
+            // Đơn thanh toán trực tuyến chỉ được xử lý tiếp khi tiền đã về (tự động hoặc nhân viên xác nhận tay)
+            if ($newStatus !== 'cancelled' && in_array($order->paymentMethod, ['bank_qr', 'vnpay'], true) && !$order->isPaid()) {
+                throw new ValidationException('Đơn này thanh toán trực tuyến nhưng chưa nhận được tiền nên chưa thể xử lý tiếp.');
+            }
+            // Đơn giao tận nơi phải có người giao được phân công trước khi chuyển sang "Đang giao"
+            if ($newStatus === 'shipping' && $order->isDelivery() && $order->shipperId === null) {
+                throw new ValidationException('Hãy phân công nhân viên giao hàng cho đơn trước khi chuyển sang "Đang giao".');
+            }
+            if ($newStatus === 'failed' && ($note === null || mb_strlen($note) < 3)) {
+                throw new ValidationException('Vui lòng nhập lý do giao thất bại.');
             }
 
             $now = date('Y-m-d H:i:s');
@@ -193,6 +201,9 @@ class OrderService
             // Ghi lịch sử trước khi đụng tới dòng mã giảm giá: giữ cùng thứ tự khoá (người dùng rồi mới tới mã)
             // với lúc đặt hàng, để khách vừa huỷ đơn vừa đặt đơn mới cùng một mã không làm hai giao dịch kẹt chéo.
             $this->orders->addHistory($order->id, $newStatus, $actorId, $note, $now);
+            if ($newStatus === 'failed') {
+                $this->orders->setFailedReason($order->id, (string) $note);
+            }
             if ($newStatus === 'cancelled') {
                 $this->pricing->releaseCouponOfOrder($order->id);
                 $this->payments->expirePendingOfOrder($order->id);
@@ -209,6 +220,10 @@ class OrderService
     {
         if ($order->paymentMethod === 'cod' && $order->paymentStatus === 'unpaid') {
             $this->orders->setPaymentStatus($order->id, 'paid');     // khách đã trả tiền mặt khi nhận hàng
+            // Đơn có người giao: tiền đang nằm ở người giao, ghi lại để quầy đối soát khi nhận bàn giao
+            if ($order->isDelivery() && $order->shipperId !== null) {
+                $this->orders->recordCodCollected($order->id, $order->shipperId, $order->total, $now);
+            }
         }
         $this->orders->increaseSoldCounts($order->id);
 

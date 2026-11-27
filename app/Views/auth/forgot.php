@@ -5,6 +5,7 @@
     <form method="post" action="/quen-mat-khau">
         <?= csrf_field() ?>
         <input type="email" name="email" placeholder="Email của bạn" value="<?= e(old('email')) ?>" required autofocus autocomplete="email">
+        <?php View::partial('auth/_captcha', ['form' => 'forgot']) ?>
         <?php View::partial('auth/_messages') ?>
         <button class="btn-submit" type="submit">Gửi mã</button>
     </form>

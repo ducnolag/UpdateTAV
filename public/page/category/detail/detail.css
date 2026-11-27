@@ -715,3 +715,9 @@ a { text-decoration: none; color: inherit; transition: 0.3s; }
         font-size: 20px;
     }
 }
+/* Nút chia sẻ mạng xã hội */
+.pd-share { display: flex; align-items: center; flex-wrap: wrap; gap: 8px; margin: -10px 0 20px; font-size: 14px; color: #555; }
+.pd-share .share-btn { display: inline-flex; align-items: center; gap: 6px; padding: 6px 12px; border-radius: 18px; border: 1px solid #ddd; background: #fff; color: #333; font-size: 13px; font-weight: 600; text-decoration: none; cursor: pointer; }
+.pd-share .share-facebook { background: #1877f2; border-color: #1877f2; color: #fff; }
+.pd-share .share-messenger { background: #fff; border-color: #0084ff; color: #0084ff; }
+.pd-share .share-btn:hover { filter: brightness(0.95); }

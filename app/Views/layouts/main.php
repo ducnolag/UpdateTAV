@@ -1,11 +1,33 @@
-<?php use App\Core\View; ?>
+<?php
+use App\Core\View;
+
+// Thẻ Open Graph: Facebook/Zalo đọc để hiện tiêu đề, mô tả, ảnh khi khách chia sẻ link
+$meta        = page_meta();
+$siteName    = 'Tiệm Ăn Vặt Ngon Nhất Thế Giới';
+$pageTitle   = $title ?? $siteName;
+$description = (string) ($meta['description'] ?? 'Đồ ăn vặt ngon, giao nhanh tận nơi. Đặt món online, thanh toán khi nhận hàng hoặc chuyển khoản VietQR.');
+$ogImage     = (string) ($meta['og_image'] ?? '/assets/logo.svg');
+if ($ogImage !== '' && $ogImage[0] === '/') {
+    $ogImage = app_url($ogImage);
+}
+$canonical   = app_url(strtok($_SERVER['REQUEST_URI'] ?? '/', '?') ?: '/');
+?>
 <!DOCTYPE html>
 <html lang="vi">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <meta name="csrf-token" content="<?= e(App\Core\Csrf::token()) ?>">
-    <title><?= e($title ?? 'Tiệm Ăn Vặt Ngon Nhất Thế Giới') ?></title>
+    <title><?= e($pageTitle) ?></title>
+    <meta name="description" content="<?= e($description) ?>">
+    <link rel="canonical" href="<?= e($canonical) ?>">
+    <meta property="og:site_name" content="<?= e($siteName) ?>">
+    <meta property="og:locale" content="vi_VN">
+    <meta property="og:type" content="<?= e((string) ($meta['og_type'] ?? 'website')) ?>">
+    <meta property="og:title" content="<?= e($pageTitle) ?>">
+    <meta property="og:description" content="<?= e($description) ?>">
+    <meta property="og:url" content="<?= e($canonical) ?>">
+    <meta property="og:image" content="<?= e($ogImage) ?>">
     <link rel="icon" type="image/x-icon" href="/assets/logo.svg">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/7.0.1/css/all.min.css">

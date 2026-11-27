@@ -114,6 +114,18 @@ class OrderController extends AdminController
         $this->done($this->back($id), 'Đã ghi nhận hoàn tiền cho đơn ' . $order->code . '.');
     }
 
+    /** Phân công / đổi nhân viên giao hàng cho đơn giao tận nơi. */
+    public function assign(string $id): void
+    {
+        $id = $this->id($id);
+        try {
+            $order = (new \App\Services\DeliveryService())->assign($id, (int) $this->input('shipper_id'), (int) Auth::id());
+        } catch (ValidationException $e) {
+            $this->fail($this->back($id), $e->getMessage());
+        }
+        $this->done($this->back($id), 'Đã phân công giao đơn ' . $order->code . '.');
+    }
+
     /** Sau thao tác: quay lại danh sách (giữ bộ lọc) nếu thao tác từ danh sách, còn không thì về trang chi tiết đơn. */
     private function back(int $id): string
     {
