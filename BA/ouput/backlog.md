@@ -1,6 +1,6 @@
 # Backlog tiêu chí đồ án – Tiệm Ăn Vặt (bản 2)
 
-Cập nhật: 27/11/2026 · Bản trước: `BA/old/backlog-v1-2026-11-27.md`
+Cập nhật: 30/11/2026 · Bản trước: `BA/old/backlog-v1-2026-11-27.md`
 
 Trạng thái: ✅ Đã xong · ⚠️ Làm một phần · ❌ Chưa làm · — Không áp dụng
 Ưu tiên: P1 (phải làm) · P2 (nên làm) · P3 (tuỳ yêu cầu giảng viên)
@@ -12,6 +12,7 @@ Trạng thái: ✅ Đã xong · ⚠️ Làm một phần · ❌ Chưa làm · �
 | Q1 | Lưu giỏ hàng | **CSDL (`carts` + `cart_items`) + cookie `tav_cart`** chứa mã ngẫu nhiên cho khách vãng lai; CSDL chỉ lưu SHA-256 của mã |
 | Q3 | Phạm vi vai trò | **4 vai trò**: khách hàng, nhân viên quầy, nhân viên giao hàng, chủ tiệm |
 | Q4 | Thanh toán online | **Giữ VietQR + SePay, thêm cổng VNPAY sandbox** |
+| Q5 | Framework (30/11/2026) | **Không dùng framework.** Nhóm giữ **PHP thuần theo mô hình MVC tự xây** (Front Controller, Router, Controller, Service, Repository, Model, View, Middleware trong `app/Core`). Bản thử chuyển sang Laravel 12 (28/11) được lưu ở nhánh git `laravel`, không dùng để nộp. |
 
 ## Tổng quan
 
@@ -19,14 +20,14 @@ Trạng thái: ✅ Đã xong · ⚠️ Làm một phần · ❌ Chưa làm · �
 |---|---|---|---|---|
 | A. Thanh toán | 3 | 0 | 0 | |
 | B. Bảo mật | 3 | 0 | 0 | |
-| C. Kiến trúc | 5 | 0 | 1 | C5 framework: chờ hỏi cô |
+| C. Kiến trúc | 5 | 0 | 0 | C5 không áp dụng (Q5: không dùng framework) |
 | D. Đặt hàng | 5 | 0 | 0 | |
 | E. Kỹ thuật lập trình | 9 | 0 | 0 | |
 | F. Báo cáo – lý do kỹ thuật | 0 | 0 | 2 | Việc viết báo cáo |
 | G. Đối chiếu môn học | 33 | 2 | 5 | Còn lại chủ yếu là triển khai và tài liệu |
 | H. Ghi chú BTL / Jira | 6 | 1 | 6 | Phần còn lại là sản phẩm báo cáo |
 
-**Còn phải làm (theo thứ tự):** H1 sửa ghi chú phạm vi → F1/F2 bảng lý do kỹ thuật từ khảo sát → H3 viết báo cáo, chạy bộ test KT → G7.1 đưa lên hosting → G7.4 hướng dẫn sử dụng → hỏi cô về C5.
+**Còn phải làm (theo thứ tự):** H1 sửa ghi chú phạm vi (công nghệ: PHP 8.2 thuần, Mini MVC tự xây, PDO, MariaDB, Composer, PHPMailer) → F1/F2 bảng lý do kỹ thuật từ khảo sát (thêm lý do không dùng framework, Q5) → H3 viết báo cáo, chạy bộ test KT → G7.1 đưa lên hosting → G7.4 hướng dẫn sử dụng.
 
 ---
 
@@ -54,7 +55,7 @@ Trạng thái: ✅ Đã xong · ⚠️ Làm một phần · ❌ Chưa làm · �
 | C2 | Composer | ✅ | `composer.json`, `composer.lock`; `composer install`, `composer serve`. |
 | C3 | Namespace | ✅ | `App\...` |
 | C4 | Autoload | ✅ | **PSR-4 của Composer** (`"App\\": "app/"`, `files: app/helpers.php`). Thiếu `vendor/` thì tự dùng bộ nạp dự phòng theo đúng quy ước PSR-4. |
-| C5 | Framework | ❌ P3 | **Hỏi cô.** Nếu không bắt buộc: báo cáo trình bày "Mini MVC tự xây" + bảng so sánh PHP thuần / Mini MVC / Laravel (slide 6.16). |
+| C5 | Framework | — Không áp dụng | **Nhóm quyết định không dùng framework (Q5).** Trong báo cáo: trình bày "Mini MVC tự xây" (slide 6.6: Front Controller `public/index.php`, `app/Core/Router.php`, Middleware, Controller → Service → Repository, View + layout) và bảng so sánh PHP thuần / Mini MVC / Laravel (slide 6.16). Có thể dẫn ví dụ code từ nhánh `laravel` để so sánh. Lý do chọn phải lấy từ khảo sát / năng lực nhóm (F1). |
 | C6 | Thư viện qua Composer | ✅ | `phpmailer/phpmailer` ^6.9. |
 
 ## D. Đặt hàng
@@ -85,7 +86,7 @@ Trạng thái: ✅ Đã xong · ⚠️ Làm một phần · ❌ Chưa làm · �
 
 | ID | Tiêu chí | Trạng thái | Việc cần làm |
 |---|---|---|---|
-| F1 | Mỗi quyết định có bối cảnh + lý do | ❌ P1 | Lập bảng "Quyết định – Bối cảnh – Lý do – Nguồn khảo sát" cho: lưu giỏ CSDL + cookie (Q1), 4 vai trò (Q3), VNPAY + VietQR (Q4), mã đơn 11 ký tự bỏ chữ dễ nhầm, token băm SHA-256, captcha chỉ sau 3 lần sai, COD bàn giao qua quầy. |
+| F1 | Mỗi quyết định có bối cảnh + lý do | ❌ P1 | Lập bảng "Quyết định – Bối cảnh – Lý do – Nguồn khảo sát" cho: không dùng framework mà tự xây Mini MVC (Q5), lưu giỏ CSDL + cookie (Q1), 4 vai trò (Q3), VNPAY + VietQR (Q4), mã đơn 11 ký tự bỏ chữ dễ nhầm, token băm SHA-256, captcha chỉ sau 3 lần sai, COD bàn giao qua quầy. |
 | F2 | Lý do lấy từ khảo sát thật | ❌ P1 | Mỗi lý do dẫn câu hỏi khảo sát; câu nào chưa có thì bổ sung vào phiếu. |
 
 ## G. Đối chiếu với nội dung môn học (slide Chương 3–7)
@@ -135,7 +136,7 @@ Trạng thái: ✅ Đã xong · ⚠️ Làm một phần · ❌ Chưa làm · �
 |---|---|---|---|
 | G6.1–G6.4 | Mini MVC, layout, Repository/Service, Middleware | ✅ | |
 | G6.5 | Composer, Namespace, Autoload | ✅ | C2–C4 |
-| G6.6 | Framework | ❌ P3 | C5 |
+| G6.6 | Framework | — Không áp dụng | C5, Q5 |
 
 ### Chương 7 – Quản trị website
 | ID | Kỹ thuật | TT | Bằng chứng / việc còn lại |
@@ -170,5 +171,6 @@ Trạng thái: ✅ Đã xong · ⚠️ Làm một phần · ❌ Chưa làm · �
 
 | Ngày | Thay đổi |
 |---|---|
+| 30/11/2026 | Q5: nhóm quyết định không dùng framework, giữ PHP thuần + MVC tự xây. C5, G6.6 chuyển sang "không áp dụng". Bản Laravel thử nghiệm lưu ở nhánh `laravel` (kế hoạch chuyển đổi: `BA/old/ke-hoach-laravel.md`). |
 | 27/11/2026 | Bản 1: đối chiếu A–H (xem `BA/old/`). |
 | 27/11/2026 | Bản 2: chốt Q1, Q3, Q4. Làm xong A1, A3, B1, C2, C4, C6, D2–D5, E6, E7, E9, G3.3, G5.2–G5.6, G5.9, G5.11, G5.13, G5.15, G5.17, G7.3, G7.7, H2.1–H2.4, H3.7. Thêm 3 migration (001 giỏ hàng, 002 người giao + COD, 003 token API). |
