@@ -1,18 +1,20 @@
 .env
 /vendor/
+.vscode/
+
+# File sinh ra khi chạy
 /storage/logs/*
 !/storage/logs/.gitkeep
 /storage/cache/
+/storage/*.zip
+/storage/backups/*
+!/storage/backups/.gitkeep
+
+# Ảnh nội dung do chủ tiệm tải lên (chia sẻ bằng bin/media.php)
 /public/uploads/*
 !/public/uploads/.htaccess
+
+# Tài liệu nặng: file Word/PDF
 *.docx
 ~$*
-.vscode/
-/docs/tools/
 /docs/*.pdf
-/docs/report/schema.json
-/storage/*.zip
-# Ảnh sinh ra khi dựng báo cáo (tạo lại bằng script, không cần lưu trong Git)
-/docs/report/img/
-/docs/diagrams/*.png
-/storage/cache/*

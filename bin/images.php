@@ -7,6 +7,11 @@
 //   php bin/images.php            -> xử lý products, categories, banners, posts, news, home, pages, promotions
 //   php bin/images.php products   -> chỉ một thư mục
 
+if (PHP_SAPI !== 'cli') {
+    http_response_code(404);
+    exit;
+}
+
 require dirname(__DIR__) . '/app/bootstrap.php';
 
 use App\Services\ImageVariants;

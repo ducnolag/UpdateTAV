@@ -85,6 +85,9 @@ class ActivityLog
         'theme.update'         => 'Sửa chữ giao diện',
         'theme.image'          => 'Đổi ảnh giao diện',
         'theme.reset'          => 'Khôi phục giao diện mặc định',
+        // Vận hành (bin/db-backup.php, bin/db-restore.php)
+        'backup.create'        => 'Sao lưu CSDL',
+        'backup.restore'       => 'Khôi phục CSDL',
     ];
 
     /**

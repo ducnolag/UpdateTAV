@@ -5,7 +5,12 @@
 //   php bin/media.php pack                 -> tạo storage/media-<ngày>.zip
 //   php bin/media.php unpack <file.zip>    -> giải nén vào public/uploads/ (không ghi đè file đã có)
 
-$root    = dirname(__DIR__);
+if (PHP_SAPI !== 'cli') {
+    http_response_code(404);
+    exit;
+}
+
+$root   = dirname(__DIR__);
 $uploads = $root . '/public/uploads';
 $command = $argv[1] ?? '';
 

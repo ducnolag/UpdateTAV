@@ -2,6 +2,9 @@
 
 Website bán hàng và quản lý cửa hàng đồ ăn vặt, viết bằng PHP thuần theo mô hình MVC, CSDL MySQL/MariaDB.
 
+> **Đây là BẢN THỬ (prototype).** Nhóm có thể làm lại từ đầu. Mã hiện tại và các mô tả bên dưới chỉ để tham khảo, không phải đặc tả đã chốt.
+> Phân tích nghiệp vụ đề xuất nằm ở `docs/BA/` (tạm thời, nhóm sẽ sửa). AI agent: đọc `AGENTS.md` trước khi làm gì.
+
 ## Chạy trên máy (XAMPP)
 
 1. Bật **MySQL** trong XAMPP Control Panel.
@@ -30,13 +33,31 @@ dùng lệnh ở bước 5, hoặc trỏ DocumentRoot của Apache vào thư m�
 | `app/Models/` | Đối tượng dữ liệu (sản phẩm, đơn hàng...) |
 | `app/Views/` | Giao diện: `layouts/`, `partials/` và view theo từng trang |
 | `config/routes.php` | Bảng định tuyến URL |
-| `database/` | `schema.sql` (lược đồ), `seed.php` (dữ liệu mẫu) |
-| `storage/logs/` | Nhật ký lỗi |
-| `docs/` | Sơ đồ và tài liệu cho báo cáo |
+| `database/` | `schema.sql` (lược đồ), `seed*.php` (dữ liệu mẫu), `create_owner.php` (tạo tài khoản chủ tiệm) |
+| `bin/` | Lệnh chạy tay bằng dòng lệnh: huỷ đơn quá hạn, xử lý và đóng gói ảnh |
+| `storage/` | File sinh ra khi chạy: `logs/` (nhật ký lỗi), `cache/` (dữ liệu lưu đệm), `backups/` (bản sao lưu CSDL) |
+| `docs/BA/` | Phân tích nghiệp vụ **đề xuất, tạm thời** (luồng, quy tắc, câu hỏi cần chốt); không phải yêu cầu đã chốt |
+| `docs/diagrams/` | Nơi đặt sơ đồ (hiện để trống) |
+
+## Lệnh vận hành (`bin/`)
+
+Các lệnh dành cho người cài đặt và bảo trì, chạy bằng dòng lệnh từ thư mục gốc dự án. Không lệnh nào tự chạy:
+muốn chạy định kỳ thì đặt lịch trên máy chủ (cron hoặc Task Scheduler).
+
+| Lệnh | Việc làm | Khi nào chạy |
+|---|---|---|
+| `php bin/check-system.php` | Kiểm tra PHP, extension, `.env`, kết nối CSDL, đủ bảng, quyền ghi thư mục, ảnh món, bản sao lưu. Chỉ đọc. | Sau khi cài đặt, sau khi chuyển máy chủ, khi web báo lỗi |
+| `php bin/db-backup.php` | Sao lưu toàn bộ CSDL thành file `.sql.gz` trong `storage/backups/`, giữ 10 bản gần nhất | Mỗi ngày (đặt lịch), và trước mỗi lần cập nhật |
+| `php bin/db-restore.php <file>` | Khôi phục CSDL từ một bản sao lưu. Mặc định chỉ chạy thử; thêm `--apply` để làm thật. Tự sao lưu hiện trạng trước khi khôi phục. | Khi mất hoặc hỏng dữ liệu |
+| `php bin/expire-payments.php` | Huỷ đơn chuyển khoản quá hạn thanh toán, trả lại lượt dùng mã giảm giá | Mỗi 5 phút (đặt lịch) |
+| `php bin/cleanup-storage.php` | Xoá file đếm lượt truy cập đã hết hiệu lực, xoay vòng file log khi vượt 5 MB | Mỗi tuần (đặt lịch) |
+| `php bin/media.php pack` / `unpack <file.zip>` | Đóng gói ảnh trong `public/uploads/` thành zip, hoặc giải nén zip vào đó | Khi chuyển dự án sang máy khác |
+| `php bin/images.php` | Sinh bản WebP thu nhỏ cho ảnh trong `public/uploads/` | Sau khi giải nén hoặc chép ảnh mới |
+| `php bin/media-cloudinary.php` | Đưa ảnh lên Cloudinary. Mặc định chỉ chạy thử; thêm `--apply` để làm thật. | Một lần, khi triển khai lên máy chủ thật |
 
 ## Trạng thái chuyển đổi
 
-Đã chạy bằng PHP và CSDL: trang chủ, tài khoản (đăng ký, đăng nhập mật khẩu / Google / mã OTP, quên mật khẩu),
+Đã chạy bằng PHP và CSDL: trang chủ, tài khoản (đăng ký, đăng nhập mật khẩu / Google, quên mật khẩu bằng mã 6 số qua email),
 danh sách và chi tiết sản phẩm, giỏ hàng, thanh toán (COD / chuyển khoản VietQR), đơn hàng của khách, 
 giới thiệu, khuyến mãi (đọc ưu đãi từ CSDL), tin tức + bình luận, liên hệ, chính sách, hướng dẫn, trợ lý trả lời tự động (`/api/tro-ly`).
 Địa chỉ `/page/...html` và `/index.htm` của bản HTML tĩnh cũ chuyển hẳn (301) sang địa chỉ mới; mã HTML/CSS/JS cũ đã được gỡ.
