@@ -10,4 +10,4 @@ Dự án này là **bản thử (prototype)** của nhóm sinh viên. Nhóm có 
 6. **Bí mật:** không đọc, in hay ghi nội dung `.env` vào chat, log hay tài liệu. `.env` không được đưa lên Git.
 7. Ảnh nội dung nằm ở `public/uploads/` và không thuộc Git (xem README mục "Ảnh và Cloudinary").
 
-Cách chạy dự án: xem `README.md`. Danh sách việc cần chốt: `docs/BA/05-cau-hoi-can-chot.md`.
+Cách chạy dự án: xem `README.md`. Danh sách việc cần chốt: `docs/BA/decision/quyet-dinh.md`.

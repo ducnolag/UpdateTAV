@@ -18,3 +18,6 @@
 *.docx
 ~$*
 /docs/*.pdf
+
+# File .env gửi kèm tài liệu (chứa mật khẩu thật), không đưa lên Git
+docs/BA/input/*.env
