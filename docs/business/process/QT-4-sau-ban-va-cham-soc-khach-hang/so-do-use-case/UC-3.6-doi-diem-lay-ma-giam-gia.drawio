@@ -1,0 +1,63 @@
+<mxfile host="65bd71144e">
+    <diagram id="uc36_diag" name="Sơ đồ Use Case">
+        <mxGraphModel dx="1300" dy="744" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="1150" pageHeight="760" math="0" shadow="0">
+            <root>
+                <mxCell id="0"/>
+                <mxCell id="1" parent="0"/>
+                <mxCell id="frame" parent="1" style="html=1;whiteSpace=wrap;fontFamily=Times New Roman;fontSize=12;fontColor=#000000;strokeColor=#000000;fillColor=#ffffff;verticalAlign=top;fontStyle=1;fontSize=15;spacingTop=10;" value="Hệ thống Tiệm Ăn Vặt — UC-3.6 Đổi điểm lấy mã giảm giá" vertex="1">
+                    <mxGeometry height="700" width="780" x="180" y="20" as="geometry"/>
+                </mxCell>
+                <mxCell id="main" parent="1" style="html=1;whiteSpace=wrap;fontFamily=Times New Roman;fontSize=12;fontColor=#000000;strokeColor=#000000;fillColor=#ffffff;ellipse;fontStyle=1;" value="UC-3.6 Đổi điểm lấy mã giảm giá" vertex="1">
+                    <mxGeometry height="85" width="280" x="360" y="315" as="geometry"/>
+                </mxCell>
+                <mxCell id="actor0" parent="1" style="html=1;whiteSpace=wrap;fontFamily=Times New Roman;fontSize=12;fontColor=#000000;strokeColor=#000000;fillColor=#ffffff;shape=umlActor;verticalLabelPosition=bottom;verticalAlign=top;outlineConnect=0;labelWidth=150;align=center;overflow=visible;" value="Khách hàng" vertex="1">
+                    <mxGeometry height="65" width="40" x="65" y="150" as="geometry"/>
+                </mxCell>
+                <mxCell id="e_actor0_main" edge="1" parent="1" source="actor0" style="html=1;whiteSpace=wrap;fontFamily=Times New Roman;fontSize=12;fontColor=#000000;strokeColor=#000000;fillColor=#ffffff;fillColor=none;endArrow=none;rounded=0;" target="main" value="">
+                    <mxGeometry relative="1" as="geometry"/>
+                </mxCell>
+                <mxCell id="note" parent="1" style="html=1;whiteSpace=wrap;fontFamily=Times New Roman;fontSize=12;fontColor=#000000;strokeColor=#000000;fillColor=#ffffff;text;strokeColor=none;fillColor=none;align=left;spacing=4;" value="Các bước kiểm tra, lưu dữ liệu và tính toán được mô tả tại trang Đặc tả và sơ đồ hoạt động / tuần tự.&lt;br&gt;Các quy tắc ghi đề xuất chưa phải quyết định đã chốt." vertex="1">
+                    <mxGeometry height="55" width="690" x="220" y="645" as="geometry"/>
+                </mxCell>
+            </root>
+        </mxGraphModel>
+    </diagram>
+    <diagram id="uc36_spec" name="Đặc tả">
+  <mxGraphModel dx="988" dy="565" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="1000" pageHeight="850" math="0" shadow="0">
+    <root>
+      <mxCell id="0" />
+      <mxCell id="1" parent="0" />
+      <mxCell id="spec_row_1_label" parent="1" style="html=1;whiteSpace=wrap;fontFamily=Times New Roman;fontSize=13;fontColor=#000000;strokeColor=#000000;fillColor=#ffffff;rounded=0;align=left;verticalAlign=top;spacingLeft=8;spacingRight=8;spacingTop=6;spacingBottom=6;" value="Tên ca sử dụng" vertex="1">
+        <mxGeometry height="38" width="210" x="30" y="30" as="geometry" />
+      </mxCell>
+      <mxCell id="spec_row_1_value" parent="1" style="html=1;whiteSpace=wrap;fontFamily=Times New Roman;fontSize=13;fontColor=#000000;strokeColor=#000000;fillColor=#ffffff;rounded=0;align=left;verticalAlign=top;spacingLeft=8;spacingRight=8;spacingTop=6;spacingBottom=6;" value="UC-3.6 — Đổi điểm lấy mã giảm giá" vertex="1">
+        <mxGeometry height="38" width="730" x="240" y="30" as="geometry" />
+      </mxCell>
+      <mxCell id="spec_row_2_label" parent="1" style="html=1;whiteSpace=wrap;fontFamily=Times New Roman;fontSize=13;fontColor=#000000;strokeColor=#000000;fillColor=#ffffff;rounded=0;align=left;verticalAlign=top;spacingLeft=8;spacingRight=8;spacingTop=6;spacingBottom=6;" value="Tác nhân" vertex="1">
+        <mxGeometry height="38" width="210" x="30" y="68" as="geometry" />
+      </mxCell>
+      <mxCell id="spec_row_2_value" parent="1" style="html=1;whiteSpace=wrap;fontFamily=Times New Roman;fontSize=13;fontColor=#000000;strokeColor=#000000;fillColor=#ffffff;rounded=0;align=left;verticalAlign=top;spacingLeft=8;spacingRight=8;spacingTop=6;spacingBottom=6;" value="Khách hàng." vertex="1">
+        <mxGeometry height="38" width="730" x="240" y="68" as="geometry" />
+      </mxCell>
+      <mxCell id="spec_row_3_label" parent="1" style="html=1;whiteSpace=wrap;fontFamily=Times New Roman;fontSize=13;fontColor=#000000;strokeColor=#000000;fillColor=#ffffff;rounded=0;align=left;verticalAlign=top;spacingLeft=8;spacingRight=8;spacingTop=6;spacingBottom=6;" value="Điều kiện đầu vào" vertex="1">
+        <mxGeometry height="38" width="210" x="30" y="106" as="geometry" />
+      </mxCell>
+      <mxCell id="spec_row_3_value" parent="1" style="html=1;whiteSpace=wrap;fontFamily=Times New Roman;fontSize=13;fontColor=#000000;strokeColor=#000000;fillColor=#ffffff;rounded=0;align=left;verticalAlign=top;spacingLeft=8;spacingRight=8;spacingTop=6;spacingBottom=6;" value="Khách hàng đã đăng nhập; có chức năng xem điểm và danh sách mã đổi điểm." vertex="1">
+        <mxGeometry height="38" width="730" x="240" y="106" as="geometry" />
+      </mxCell>
+      <mxCell id="spec_row_4_label" parent="1" style="html=1;whiteSpace=wrap;fontFamily=Times New Roman;fontSize=13;fontColor=#000000;strokeColor=#000000;fillColor=#ffffff;rounded=0;align=left;verticalAlign=top;spacingLeft=8;spacingRight=8;spacingTop=6;spacingBottom=6;" value="Các luồng sự kiện" vertex="1">
+        <mxGeometry height="341" width="210" x="30" y="144" as="geometry" />
+      </mxCell>
+      <mxCell id="spec_row_4_value" parent="1" style="html=1;whiteSpace=wrap;fontFamily=Times New Roman;fontSize=13;fontColor=#000000;strokeColor=#000000;fillColor=#ffffff;rounded=0;align=left;verticalAlign=top;spacingLeft=8;spacingRight=8;spacingTop=6;spacingBottom=6;" value="&lt;b&gt;Luồng sự kiện chính:&lt;/b&gt;&lt;br&gt;1) Khách hàng mở trang Điểm và ưu đãi.&lt;br&gt;2) Hệ thống hiển thị số điểm, hạng thành viên, lịch sử điểm và ví mã.&lt;br&gt;3) Khách hàng chọn mã và bấm Đổi.&lt;br&gt;4) Hệ thống kiểm tra mã còn được đổi, giới hạn nhận mã và số điểm hiện có.&lt;br&gt;5) Hệ thống trừ đúng số điểm, ghi lịch sử và thêm mã vào ví cùng một lần xử lý.&lt;br&gt;6) Hệ thống hiển thị số dư, ví mã mới và thông báo thành công.&lt;br&gt;&lt;br&gt;&lt;b&gt;Luồng sự kiện phụ:&lt;/b&gt;&lt;br&gt;Luồng 1 (tại bước 4): Mã hết hạn, bị tắt hoặc hết lượt: hệ thống báo không thể đổi.&lt;br&gt;Luồng 2 (tại bước 4): Khách thiếu điểm hoặc đã đạt giới hạn: hệ thống từ chối và giữ nguyên điểm, ví mã.&lt;br&gt;Luồng 3 (tại bước 5): Lỗi khoá, trừ điểm hoặc ghi sổ/ví trước commit: rollback toàn bộ, không lưu dở dang; báo lỗi.&lt;br&gt;Luồng 4 (tại bước 5): Chưa rõ kết quả commit do mất kết nối: đối chiếu giao dịch trước khi thử lại; chưa báo thành công hay khẳng định điểm và ví giữ nguyên.&lt;br&gt;&lt;br&gt;&lt;i&gt;Ghi chú: Bản đề xuất; cần chốt giới hạn nhận/dùng mã, giữ lượt khi đổi, xử lý mã hết lượt trước khi dùng và yêu cầu đổi gửi trùng.&lt;/i&gt;" vertex="1">
+        <mxGeometry height="341" width="730" x="240" y="144" as="geometry" />
+      </mxCell>
+      <mxCell id="spec_row_5_label" parent="1" style="html=1;whiteSpace=wrap;fontFamily=Times New Roman;fontSize=13;fontColor=#000000;strokeColor=#000000;fillColor=#ffffff;rounded=0;align=left;verticalAlign=top;spacingLeft=8;spacingRight=8;spacingTop=6;spacingBottom=6;" value="Kết quả trả về" vertex="1">
+        <mxGeometry height="56" width="210" x="30" y="485" as="geometry" />
+      </mxCell>
+      <mxCell id="spec_row_5_value" parent="1" style="html=1;whiteSpace=wrap;fontFamily=Times New Roman;fontSize=13;fontColor=#000000;strokeColor=#000000;fillColor=#ffffff;rounded=0;align=left;verticalAlign=top;spacingLeft=8;spacingRight=8;spacingTop=6;spacingBottom=6;" value="Thành công: trừ đúng điểm và thêm mã vào ví. Thất bại đã rollback: giữ nguyên điểm và ví. Kết quả commit chưa rõ: chờ đối chiếu." vertex="1">
+        <mxGeometry height="56" width="730" x="240" y="485" as="geometry" />
+      </mxCell>
+    </root>
+  </mxGraphModel>
+</diagram>
+</mxfile>

@@ -1,0 +1,112 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<mxfile host="app.diagrams.net" version="24.7.17" type="device">
+  <diagram id="QT-4--Sau-b-n-v--ch-m-s-c-kh-ch-h-ng" name="Sơ đồ Use Case">
+    <mxGraphModel grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="1250" pageHeight="1330" math="0" shadow="0">
+      <root>
+        <mxCell id="0" />
+        <mxCell id="1" parent="0" />
+        <mxCell id="frame" value="QT-4: Sau bán và chăm sóc khách hàng" style="html=1;whiteSpace=wrap;fontFamily=Times New Roman;fontSize=12;fontColor=#000000;strokeColor=#000000;fillColor=#ffffff;verticalAlign=top;fontStyle=1;fontSize=15;spacingTop=10;" vertex="1" parent="1">
+          <mxGeometry x="240" y="20" width="800" height="1290" as="geometry" />
+        </mxCell>
+        <mxCell id="news" value="UC-3.8 Xem tin tức, bình luận" style="html=1;whiteSpace=wrap;fontFamily=Times New Roman;fontSize=12;fontColor=#000000;strokeColor=#000000;fillColor=#ffffff;ellipse;" vertex="1" parent="1">
+          <mxGeometry x="480" y="110" width="310" height="70" as="geometry" />
+        </mxCell>
+        <mxCell id="contact" value="UC-3.7 Gửi liên hệ" style="html=1;whiteSpace=wrap;fontFamily=Times New Roman;fontSize=12;fontColor=#000000;strokeColor=#000000;fillColor=#ffffff;ellipse;" vertex="1" parent="1">
+          <mxGeometry x="480" y="220" width="310" height="70" as="geometry" />
+        </mxCell>
+        <mxCell id="redeem" value="UC-3.6 Đổi điểm lấy mã giảm giá" style="html=1;whiteSpace=wrap;fontFamily=Times New Roman;fontSize=12;fontColor=#000000;strokeColor=#000000;fillColor=#ffffff;ellipse;" vertex="1" parent="1">
+          <mxGeometry x="480" y="330" width="310" height="70" as="geometry" />
+        </mxCell>
+        <mxCell id="review" value="UC-3.4 Đánh giá món đã mua" style="html=1;whiteSpace=wrap;fontFamily=Times New Roman;fontSize=12;fontColor=#000000;strokeColor=#000000;fillColor=#ffffff;ellipse;" vertex="1" parent="1">
+          <mxGeometry x="480" y="440" width="310" height="70" as="geometry" />
+        </mxCell>
+        <mxCell id="delete" value="UC-3.5 Xoá đánh giá" style="html=1;whiteSpace=wrap;fontFamily=Times New Roman;fontSize=12;fontColor=#000000;strokeColor=#000000;fillColor=#ffffff;ellipse;" vertex="1" parent="1">
+          <mxGeometry x="480" y="550" width="310" height="70" as="geometry" />
+        </mxCell>
+        <mxCell id="moderate" value="UC-7.4 Xử lý đánh giá" style="html=1;whiteSpace=wrap;fontFamily=Times New Roman;fontSize=12;fontColor=#000000;strokeColor=#000000;fillColor=#ffffff;ellipse;" vertex="1" parent="1">
+          <mxGeometry x="480" y="660" width="310" height="70" as="geometry" />
+        </mxCell>
+        <mxCell id="handle" value="UC-7.1 Xử lý liên hệ" style="html=1;whiteSpace=wrap;fontFamily=Times New Roman;fontSize=12;fontColor=#000000;strokeColor=#000000;fillColor=#ffffff;ellipse;" vertex="1" parent="1">
+          <mxGeometry x="480" y="770" width="310" height="70" as="geometry" />
+        </mxCell>
+        <mxCell id="incident" value="UC-7.5 Xử lý sự cố" style="html=1;whiteSpace=wrap;fontFamily=Times New Roman;fontSize=12;fontColor=#000000;strokeColor=#000000;fillColor=#ffffff;ellipse;" vertex="1" parent="1">
+          <mxGeometry x="480" y="880" width="310" height="70" as="geometry" />
+        </mxCell>
+        <mxCell id="gift" value="UC-7.3 Xử lý khách không hài lòng&lt;br&gt;(tặng mã)" style="html=1;whiteSpace=wrap;fontFamily=Times New Roman;fontSize=12;fontColor=#000000;strokeColor=#000000;fillColor=#ffffff;ellipse;" vertex="1" parent="1">
+          <mxGeometry x="480" y="990" width="310" height="70" as="geometry" />
+        </mxCell>
+        <mxCell id="email" value="UC-7.2 Gửi email CSKH" style="html=1;whiteSpace=wrap;fontFamily=Times New Roman;fontSize=12;fontColor=#000000;strokeColor=#000000;fillColor=#ffffff;ellipse;" vertex="1" parent="1">
+          <mxGeometry x="480" y="1100" width="310" height="70" as="geometry" />
+        </mxCell>
+        <mxCell id="guest" value="Khách vãng lai" style="html=1;whiteSpace=wrap;fontFamily=Times New Roman;fontSize=12;fontColor=#000000;strokeColor=#000000;fillColor=#ffffff;shape=umlActor;verticalLabelPosition=bottom;verticalAlign=top;outlineConnect=0;labelWidth=150;align=center;overflow=visible;" vertex="1" parent="1">
+          <mxGeometry x="100" y="145" width="40" height="65" as="geometry" />
+        </mxCell>
+        <mxCell id="customer" value="Khách hàng" style="html=1;whiteSpace=wrap;fontFamily=Times New Roman;fontSize=12;fontColor=#000000;strokeColor=#000000;fillColor=#ffffff;shape=umlActor;verticalLabelPosition=bottom;verticalAlign=top;outlineConnect=0;labelWidth=150;align=center;overflow=visible;" vertex="1" parent="1">
+          <mxGeometry x="100" y="430" width="40" height="65" as="geometry" />
+        </mxCell>
+        <mxCell id="staff" value="Nhân viên quầy" style="html=1;whiteSpace=wrap;fontFamily=Times New Roman;fontSize=12;fontColor=#000000;strokeColor=#000000;fillColor=#ffffff;shape=umlActor;verticalLabelPosition=bottom;verticalAlign=top;outlineConnect=0;labelWidth=150;align=center;overflow=visible;" vertex="1" parent="1">
+          <mxGeometry x="100" y="770" width="40" height="65" as="geometry" />
+        </mxCell>
+        <mxCell id="owner" value="Chủ tiệm" style="html=1;whiteSpace=wrap;fontFamily=Times New Roman;fontSize=12;fontColor=#000000;strokeColor=#000000;fillColor=#ffffff;shape=umlActor;verticalLabelPosition=bottom;verticalAlign=top;outlineConnect=0;labelWidth=150;align=center;overflow=visible;" vertex="1" parent="1">
+          <mxGeometry x="100" y="1100" width="40" height="65" as="geometry" />
+        </mxCell>
+        <mxCell id="sepay" value="SePay" style="html=1;whiteSpace=wrap;fontFamily=Times New Roman;fontSize=12;fontColor=#000000;strokeColor=#000000;fillColor=#ffffff;shape=umlActor;verticalLabelPosition=bottom;verticalAlign=top;outlineConnect=0;labelWidth=150;align=center;overflow=visible;" vertex="1" parent="1">
+          <mxGeometry x="1120" y="880" width="40" height="65" as="geometry" />
+        </mxCell>
+        <mxCell id="gmail" value="Gmail SMTP" style="html=1;whiteSpace=wrap;fontFamily=Times New Roman;fontSize=12;fontColor=#000000;strokeColor=#000000;fillColor=#ffffff;shape=umlActor;verticalLabelPosition=bottom;verticalAlign=top;outlineConnect=0;labelWidth=150;align=center;overflow=visible;" vertex="1" parent="1">
+          <mxGeometry x="1120" y="1100" width="40" height="65" as="geometry" />
+        </mxCell>
+        <mxCell id="e_guest_news" value="" style="html=1;whiteSpace=wrap;fontFamily=Times New Roman;fontSize=12;fontColor=#000000;strokeColor=#000000;fillColor=#ffffff;fillColor=none;endArrow=none;rounded=0;" edge="1" parent="1" source="guest" target="news">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e_guest_contact" value="" style="html=1;whiteSpace=wrap;fontFamily=Times New Roman;fontSize=12;fontColor=#000000;strokeColor=#000000;fillColor=#ffffff;fillColor=none;endArrow=none;rounded=0;" edge="1" parent="1" source="guest" target="contact">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e_customer_redeem" value="" style="html=1;whiteSpace=wrap;fontFamily=Times New Roman;fontSize=12;fontColor=#000000;strokeColor=#000000;fillColor=#ffffff;fillColor=none;endArrow=none;rounded=0;" edge="1" parent="1" source="customer" target="redeem">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e_customer_review" value="" style="html=1;whiteSpace=wrap;fontFamily=Times New Roman;fontSize=12;fontColor=#000000;strokeColor=#000000;fillColor=#ffffff;fillColor=none;endArrow=none;rounded=0;" edge="1" parent="1" source="customer" target="review">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e_customer_delete" value="" style="html=1;whiteSpace=wrap;fontFamily=Times New Roman;fontSize=12;fontColor=#000000;strokeColor=#000000;fillColor=#ffffff;fillColor=none;endArrow=none;rounded=0;" edge="1" parent="1" source="customer" target="delete">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e_staff_moderate" value="" style="html=1;whiteSpace=wrap;fontFamily=Times New Roman;fontSize=12;fontColor=#000000;strokeColor=#000000;fillColor=#ffffff;fillColor=none;endArrow=none;rounded=0;" edge="1" parent="1" source="staff" target="moderate">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e_staff_handle" value="" style="html=1;whiteSpace=wrap;fontFamily=Times New Roman;fontSize=12;fontColor=#000000;strokeColor=#000000;fillColor=#ffffff;fillColor=none;endArrow=none;rounded=0;" edge="1" parent="1" source="staff" target="handle">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e_staff_incident" value="" style="html=1;whiteSpace=wrap;fontFamily=Times New Roman;fontSize=12;fontColor=#000000;strokeColor=#000000;fillColor=#ffffff;fillColor=none;endArrow=none;rounded=0;" edge="1" parent="1" source="staff" target="incident">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e_staff_email" value="" style="html=1;whiteSpace=wrap;fontFamily=Times New Roman;fontSize=12;fontColor=#000000;strokeColor=#000000;fillColor=none;endArrow=none;rounded=0;edgeStyle=orthogonalEdgeStyle;exitX=1;exitY=0.5;entryX=0;entryY=0.5;" edge="1" parent="1" source="staff" target="email">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="420" y="802" />
+              <mxPoint x="420" y="1135" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="e_owner_gift" value="" style="html=1;whiteSpace=wrap;fontFamily=Times New Roman;fontSize=12;fontColor=#000000;strokeColor=#000000;fillColor=#ffffff;fillColor=none;endArrow=none;rounded=0;" edge="1" parent="1" source="owner" target="gift">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e_sepay_incident" value="" style="html=1;whiteSpace=wrap;fontFamily=Times New Roman;fontSize=12;fontColor=#000000;strokeColor=#000000;fillColor=#ffffff;fillColor=none;endArrow=none;rounded=0;" edge="1" parent="1" source="sepay" target="incident">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e_gmail_email" value="" style="html=1;whiteSpace=wrap;fontFamily=Times New Roman;fontSize=12;fontColor=#000000;strokeColor=#000000;fillColor=#ffffff;fillColor=none;endArrow=none;rounded=0;" edge="1" parent="1" source="gmail" target="email">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e_customer_guest" value="" style="html=1;whiteSpace=wrap;fontFamily=Times New Roman;fontSize=12;fontColor=#000000;strokeColor=#000000;fillColor=none;endArrow=block;endFill=0;rounded=0;exitX=0.5;exitY=0;entryX=0.5;entryY=1.6;entryPerimeter=0;" edge="1" parent="1" source="customer" target="guest">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e_owner_staff" value="" style="html=1;whiteSpace=wrap;fontFamily=Times New Roman;fontSize=12;fontColor=#000000;strokeColor=#000000;fillColor=none;endArrow=block;endFill=0;rounded=0;exitX=0.5;exitY=0;entryX=0.5;entryY=1.6;entryPerimeter=0;" edge="1" parent="1" source="owner" target="staff">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="notes" value="Khách hàng kế thừa quyền xem tin / gửi liên hệ của khách vãng lai; chỉ khách đăng nhập được bình luận.&lt;br&gt;Chủ tiệm kế thừa các chức năng của nhân viên và có quyền tặng mã. Các quan hệ mở rộng, điều kiện email / tặng mã và đặc tả nằm tại từng UC." style="html=1;whiteSpace=wrap;fontFamily=Times New Roman;fontSize=12;fontColor=#000000;strokeColor=#000000;fillColor=#ffffff;text;strokeColor=none;fillColor=none;align=left;spacing=4;" vertex="1" parent="1">
+          <mxGeometry x="290" y="1210" width="690" height="70" as="geometry" />
+        </mxCell>
+      </root>
+    </mxGraphModel>
+  </diagram>
+</mxfile>

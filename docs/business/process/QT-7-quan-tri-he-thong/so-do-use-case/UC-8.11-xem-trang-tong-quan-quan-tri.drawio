@@ -1,0 +1,79 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<mxfile host="app.diagrams.net" version="24.7.17" type="device">
+  <diagram id="uc811_p1" name="Sơ đồ Use Case">
+    <mxGraphModel grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="1270" pageHeight="680" math="0" shadow="0">
+      <root>
+        <mxCell id="0" />
+        <mxCell id="1" parent="0" />
+        <mxCell id="frame" value="Hệ thống Tiệm Ăn Vặt — UC-8.11 Xem trang tổng quan quản trị" style="html=1;whiteSpace=wrap;fontFamily=Times New Roman;fontSize=12;fontColor=#000000;strokeColor=#000000;fillColor=#ffffff;verticalAlign=top;align=center;fontSize=15;fontStyle=1;spacingTop=10;" vertex="1" parent="1">
+          <mxGeometry x="210" y="20" width="850" height="640" as="geometry" />
+        </mxCell>
+        <mxCell id="owner" value="Chủ tiệm" style="html=1;whiteSpace=wrap;fontFamily=Times New Roman;fontSize=12;fontColor=#000000;strokeColor=#000000;fillColor=#ffffff;shape=umlActor;verticalLabelPosition=bottom;verticalAlign=top;labelWidth=150;align=center;overflow=visible;outlineConnect=0;" vertex="1" parent="1">
+          <mxGeometry x="70" y="300" width="40" height="65" as="geometry" />
+        </mxCell>
+        <mxCell id="staff" value="Nhân viên quầy" style="html=1;whiteSpace=wrap;fontFamily=Times New Roman;fontSize=12;fontColor=#000000;strokeColor=#000000;fillColor=#ffffff;shape=umlActor;verticalLabelPosition=bottom;verticalAlign=top;labelWidth=150;align=center;overflow=visible;outlineConnect=0;" vertex="1" parent="1">
+          <mxGeometry x="1140" y="180" width="40" height="65" as="geometry" />
+        </mxCell>
+        <mxCell id="goal_0" value="Xem khối công việc đúng vai trò" style="html=1;whiteSpace=wrap;fontFamily=Times New Roman;fontSize=12;fontColor=#000000;strokeColor=#000000;fillColor=#ffffff;ellipse;" vertex="1" parent="1">
+          <mxGeometry x="430" y="140" width="365" height="85" as="geometry" />
+        </mxCell>
+        <mxCell id="e_owner_goal_0" value="" edge="1" parent="1" source="owner" target="goal_0" style="html=1;whiteSpace=wrap;fontFamily=Times New Roman;fontSize=12;fontColor=#000000;strokeColor=#000000;fillColor=#ffffff;fillColor=none;endArrow=none;rounded=0;labelBackgroundColor=#ffffff;fontSize=11;">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e_staff_goal_0" value="" edge="1" parent="1" source="staff" target="goal_0" style="html=1;whiteSpace=wrap;fontFamily=Times New Roman;fontSize=12;fontColor=#000000;strokeColor=#000000;fillColor=#ffffff;fillColor=none;endArrow=none;rounded=0;labelBackgroundColor=#ffffff;fontSize=11;">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="goal_1" value="Xem doanh thu / chỉ số dành Chủ tiệm" style="html=1;whiteSpace=wrap;fontFamily=Times New Roman;fontSize=12;fontColor=#000000;strokeColor=#000000;fillColor=#ffffff;ellipse;" vertex="1" parent="1">
+          <mxGeometry x="430" y="290" width="365" height="85" as="geometry" />
+        </mxCell>
+        <mxCell id="e_owner_goal_1" value="" edge="1" parent="1" source="owner" target="goal_1" style="html=1;whiteSpace=wrap;fontFamily=Times New Roman;fontSize=12;fontColor=#000000;strokeColor=#000000;fillColor=#ffffff;fillColor=none;endArrow=none;rounded=0;labelBackgroundColor=#ffffff;fontSize=11;">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="scope" value="Staff không nhận dữ liệu owner trong payload / cache; không chỉ ẩn widget. Lối tắt kho của nhân viên chỉ tới lập Nháp theo quyền QT-5." style="html=1;whiteSpace=wrap;fontFamily=Times New Roman;fontSize=12;fontColor=#000000;strokeColor=#000000;fillColor=#ffffff;text;strokeColor=none;fillColor=none;align=left;spacing=4;" vertex="1" parent="1">
+          <mxGeometry x="265" y="515" width="735" height="70" as="geometry" />
+        </mxCell>
+        <mxCell id="proposal" value="Bản đề xuất; các quyết định đã chốt và quy tắc còn cần chốt được phân biệt tại trang Đặc tả." style="html=1;whiteSpace=wrap;fontFamily=Times New Roman;fontSize=12;fontColor=#000000;strokeColor=#000000;fillColor=#ffffff;text;strokeColor=none;fillColor=none;align=left;spacing=4;" vertex="1" parent="1">
+          <mxGeometry x="265" y="605" width="735" height="35" as="geometry" />
+        </mxCell>
+      </root>
+    </mxGraphModel>
+  </diagram>
+  <diagram id="uc811_p2" name="Đặc tả">
+    <mxGraphModel grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="1000" pageHeight="850" math="0" shadow="0">
+      <root>
+        <mxCell id="0" />
+        <mxCell id="1" parent="0" />
+        <mxCell id="spec_row_1_label" value="Tên ca sử dụng" style="html=1;whiteSpace=wrap;fontFamily=Times New Roman;fontSize=13;fontColor=#000000;strokeColor=#000000;fillColor=#ffffff;rounded=0;align=left;verticalAlign=top;spacingLeft=8;spacingRight=8;spacingTop=6;spacingBottom=6;" vertex="1" parent="1">
+          <mxGeometry x="30" y="30" width="210" height="38" as="geometry" />
+        </mxCell>
+        <mxCell id="spec_row_1_value" value="UC-8.11 — Xem trang tổng quan quản trị" style="html=1;whiteSpace=wrap;fontFamily=Times New Roman;fontSize=13;fontColor=#000000;strokeColor=#000000;fillColor=#ffffff;rounded=0;align=left;verticalAlign=top;spacingLeft=8;spacingRight=8;spacingTop=6;spacingBottom=6;" vertex="1" parent="1">
+          <mxGeometry x="240" y="30" width="730" height="38" as="geometry" />
+        </mxCell>
+        <mxCell id="spec_row_2_label" value="Tác nhân" style="html=1;whiteSpace=wrap;fontFamily=Times New Roman;fontSize=13;fontColor=#000000;strokeColor=#000000;fillColor=#ffffff;rounded=0;align=left;verticalAlign=top;spacingLeft=8;spacingRight=8;spacingTop=6;spacingBottom=6;" vertex="1" parent="1">
+          <mxGeometry x="30" y="68" width="210" height="38" as="geometry" />
+        </mxCell>
+        <mxCell id="spec_row_2_value" value="Nhân viên quầy, Chủ tiệm." style="html=1;whiteSpace=wrap;fontFamily=Times New Roman;fontSize=13;fontColor=#000000;strokeColor=#000000;fillColor=#ffffff;rounded=0;align=left;verticalAlign=top;spacingLeft=8;spacingRight=8;spacingTop=6;spacingBottom=6;" vertex="1" parent="1">
+          <mxGeometry x="240" y="68" width="730" height="38" as="geometry" />
+        </mxCell>
+        <mxCell id="spec_row_3_label" value="Điều kiện đầu vào" style="html=1;whiteSpace=wrap;fontFamily=Times New Roman;fontSize=13;fontColor=#000000;strokeColor=#000000;fillColor=#ffffff;rounded=0;align=left;verticalAlign=top;spacingLeft=8;spacingRight=8;spacingTop=6;spacingBottom=6;" vertex="1" parent="1">
+          <mxGeometry x="30" y="106" width="210" height="38" as="geometry" />
+        </mxCell>
+        <mxCell id="spec_row_3_value" value="Người dùng đã đăng nhập với vai trò được phép mở trang tổng quan." style="html=1;whiteSpace=wrap;fontFamily=Times New Roman;fontSize=13;fontColor=#000000;strokeColor=#000000;fillColor=#ffffff;rounded=0;align=left;verticalAlign=top;spacingLeft=8;spacingRight=8;spacingTop=6;spacingBottom=6;" vertex="1" parent="1">
+          <mxGeometry x="240" y="106" width="730" height="38" as="geometry" />
+        </mxCell>
+        <mxCell id="spec_row_4_label" value="Các luồng sự kiện" style="html=1;whiteSpace=wrap;fontFamily=Times New Roman;fontSize=13;fontColor=#000000;strokeColor=#000000;fillColor=#ffffff;rounded=0;align=left;verticalAlign=top;spacingLeft=8;spacingRight=8;spacingTop=6;spacingBottom=6;" vertex="1" parent="1">
+          <mxGeometry x="30" y="144" width="210" height="356" as="geometry" />
+        </mxCell>
+        <mxCell id="spec_row_4_value" value="&lt;b&gt;Luồng sự kiện chính:&lt;/b&gt;&lt;br&gt;1) Người dùng mở trang Tổng quan quản trị.&lt;br&gt;2) Hệ thống kiểm tra vai trò và phạm vi dữ liệu hiện tại.&lt;br&gt;3) Hệ thống chuẩn bị các chỉ số công việc được phép xem.&lt;br&gt;4) Hệ thống hiển thị khối công việc; riêng Chủ tiệm được xem thêm doanh thu và chỉ số quản trị theo quyền.&lt;br&gt;5) Người dùng chọn một chỉ số hoặc lối tắt để tiếp tục công việc.&lt;br&gt;6) Hệ thống chuyển tới chức năng tương ứng và kiểm tra lại quyền của trang đích.&lt;br&gt;&lt;br&gt;&lt;b&gt;Luồng sự kiện phụ:&lt;/b&gt;&lt;br&gt;Luồng 1 (tại bước 2): Vai trò không được phép: hệ thống từ chối và không trả số liệu.&lt;br&gt;Luồng 2 (tại bước 3): Không có phát sinh: hiển thị trạng thái trống hoặc 0 phù hợp.&lt;br&gt;Luồng 3 (tại bước 3): Dữ liệu lỗi hoặc cũ: hiển thị tình trạng chưa tải được/thời điểm cập nhật, không giả số liệu bằng 0.&lt;br&gt;Luồng 4 (tại bước 4): Người dùng là nhân viên: hệ thống không cung cấp các trường dữ liệu chỉ dành Chủ tiệm.&lt;br&gt;Luồng 5 (tại bước 6): Không có quyền tại trang đích: hệ thống chặn thao tác dù người dùng có đường dẫn.&lt;br&gt;&lt;br&gt;&lt;i&gt;Ghi chú: Widget, mốc ngày và chu kỳ làm mới còn cần chốt. Lối tắt kho của nhân viên chỉ tới lập phiếu Nháp theo quyền đã chốt.&lt;/i&gt;" style="html=1;whiteSpace=wrap;fontFamily=Times New Roman;fontSize=13;fontColor=#000000;strokeColor=#000000;fillColor=#ffffff;rounded=0;align=left;verticalAlign=top;spacingLeft=8;spacingRight=8;spacingTop=6;spacingBottom=6;" vertex="1" parent="1">
+          <mxGeometry x="240" y="144" width="730" height="356" as="geometry" />
+        </mxCell>
+        <mxCell id="spec_row_5_label" value="Kết quả trả về" style="html=1;whiteSpace=wrap;fontFamily=Times New Roman;fontSize=13;fontColor=#000000;strokeColor=#000000;fillColor=#ffffff;rounded=0;align=left;verticalAlign=top;spacingLeft=8;spacingRight=8;spacingTop=6;spacingBottom=6;" vertex="1" parent="1">
+          <mxGeometry x="30" y="500" width="210" height="38" as="geometry" />
+        </mxCell>
+        <mxCell id="spec_row_5_value" value="Người dùng thấy tổng quan và lối tắt đúng quyền; dữ liệu dành Chủ tiệm không được cung cấp cho nhân viên." style="html=1;whiteSpace=wrap;fontFamily=Times New Roman;fontSize=13;fontColor=#000000;strokeColor=#000000;fillColor=#ffffff;rounded=0;align=left;verticalAlign=top;spacingLeft=8;spacingRight=8;spacingTop=6;spacingBottom=6;" vertex="1" parent="1">
+          <mxGeometry x="240" y="500" width="730" height="38" as="geometry" />
+        </mxCell>
+      </root>
+    </mxGraphModel>
+  </diagram>
+</mxfile>
