@@ -39,41 +39,41 @@
     </mxGraphModel>
   </diagram>
   <diagram id="uc61_p2" name="Đặc tả">
-    <mxGraphModel grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="1000" pageHeight="850" math="0" shadow="0">
-      <root>
-        <mxCell id="0" />
-        <mxCell id="1" parent="0" />
-        <mxCell id="spec_row_1_label" value="Tên ca sử dụng" style="html=1;whiteSpace=wrap;fontFamily=Times New Roman;fontSize=13;fontColor=#000000;strokeColor=#000000;fillColor=#ffffff;rounded=0;align=left;verticalAlign=top;spacingLeft=8;spacingRight=8;spacingTop=6;spacingBottom=6;" vertex="1" parent="1">
-          <mxGeometry x="30" y="30" width="210" height="38" as="geometry" />
-        </mxCell>
-        <mxCell id="spec_row_1_value" value="UC-6.1 — Kịch bản khuyến mãi" style="html=1;whiteSpace=wrap;fontFamily=Times New Roman;fontSize=13;fontColor=#000000;strokeColor=#000000;fillColor=#ffffff;rounded=0;align=left;verticalAlign=top;spacingLeft=8;spacingRight=8;spacingTop=6;spacingBottom=6;" vertex="1" parent="1">
-          <mxGeometry x="240" y="30" width="730" height="38" as="geometry" />
-        </mxCell>
-        <mxCell id="spec_row_2_label" value="Tác nhân" style="html=1;whiteSpace=wrap;fontFamily=Times New Roman;fontSize=13;fontColor=#000000;strokeColor=#000000;fillColor=#ffffff;rounded=0;align=left;verticalAlign=top;spacingLeft=8;spacingRight=8;spacingTop=6;spacingBottom=6;" vertex="1" parent="1">
-          <mxGeometry x="30" y="68" width="210" height="38" as="geometry" />
-        </mxCell>
-        <mxCell id="spec_row_2_value" value="Chủ tiệm." style="html=1;whiteSpace=wrap;fontFamily=Times New Roman;fontSize=13;fontColor=#000000;strokeColor=#000000;fillColor=#ffffff;rounded=0;align=left;verticalAlign=top;spacingLeft=8;spacingRight=8;spacingTop=6;spacingBottom=6;" vertex="1" parent="1">
-          <mxGeometry x="240" y="68" width="730" height="38" as="geometry" />
-        </mxCell>
-        <mxCell id="spec_row_3_label" value="Điều kiện đầu vào" style="html=1;whiteSpace=wrap;fontFamily=Times New Roman;fontSize=13;fontColor=#000000;strokeColor=#000000;fillColor=#ffffff;rounded=0;align=left;verticalAlign=top;spacingLeft=8;spacingRight=8;spacingTop=6;spacingBottom=6;" vertex="1" parent="1">
-          <mxGeometry x="30" y="106" width="210" height="38" as="geometry" />
-        </mxCell>
-        <mxCell id="spec_row_3_value" value="Chủ tiệm đã đăng nhập; có danh mục hoặc sản phẩm thuộc phạm vi ưu đãi." style="html=1;whiteSpace=wrap;fontFamily=Times New Roman;fontSize=13;fontColor=#000000;strokeColor=#000000;fillColor=#ffffff;rounded=0;align=left;verticalAlign=top;spacingLeft=8;spacingRight=8;spacingTop=6;spacingBottom=6;" vertex="1" parent="1">
-          <mxGeometry x="240" y="106" width="730" height="38" as="geometry" />
-        </mxCell>
-        <mxCell id="spec_row_4_label" value="Các luồng sự kiện" style="html=1;whiteSpace=wrap;fontFamily=Times New Roman;fontSize=13;fontColor=#000000;strokeColor=#000000;fillColor=#ffffff;rounded=0;align=left;verticalAlign=top;spacingLeft=8;spacingRight=8;spacingTop=6;spacingBottom=6;" vertex="1" parent="1">
-          <mxGeometry x="30" y="144" width="210" height="390" as="geometry" />
-        </mxCell>
-        <mxCell id="spec_row_4_value" value="&lt;b&gt;Luồng sự kiện chính:&lt;/b&gt;&lt;br&gt;1) Chủ tiệm mở danh sách khuyến mãi và chọn Thêm hoặc Sửa.&lt;br&gt;2) Hệ thống hiển thị biểu mẫu loại chương trình, điều kiện mua, mức giảm, thời gian và trạng thái.&lt;br&gt;3) Chủ tiệm nhập thông tin rồi bấm Lưu.&lt;br&gt;4) Hệ thống kiểm tra dữ liệu, phạm vi áp dụng và khoảng thời gian.&lt;br&gt;5) Hệ thống lưu chương trình hợp lệ cùng lịch sử thay đổi.&lt;br&gt;6) Hệ thống hiển thị kết quả và trạng thái chương trình.&lt;br&gt;&lt;br&gt;&lt;b&gt;Luồng sự kiện phụ:&lt;/b&gt;&lt;br&gt;Luồng 1 (tại bước 4): Thiếu điều kiện mua kèm, danh mục không hợp lệ hoặc giờ/ngày sai: hệ thống báo lỗi và giữ biểu mẫu.&lt;br&gt;Luồng 2 (tại bước 1): Chủ tiệm chọn bật/tắt hoặc lưu trữ: hệ thống kiểm tra quyền, giữ lịch sử của chương trình đã được dùng.&lt;br&gt;Luồng 3 (tại bước 5): Dữ liệu vừa thay đổi hoặc lưu lỗi: hệ thống không lưu một phần.&lt;br&gt;Luồng 4 (tại bước 6): Khi ưu đãi thay đổi lúc khách đặt ở QT-2/QT-3: hệ thống tính lại và yêu cầu xác nhận giá mới trước khi tạo đơn.&lt;br&gt;&lt;br&gt;&lt;i&gt;Ghi chú: Cách cộng dồn, mua X giảm Y, phạm vi danh mục, phụ thu, làm tròn và mốc giờ là đề xuất cần chốt. Áp ưu đãi khi mua là lần thực hiện riêng.&lt;/i&gt;" style="html=1;whiteSpace=wrap;fontFamily=Times New Roman;fontSize=13;fontColor=#000000;strokeColor=#000000;fillColor=#ffffff;rounded=0;align=left;verticalAlign=top;spacingLeft=8;spacingRight=8;spacingTop=6;spacingBottom=6;" vertex="1" parent="1">
-          <mxGeometry x="240" y="144" width="730" height="390" as="geometry" />
-        </mxCell>
-        <mxCell id="spec_row_5_label" value="Kết quả trả về" style="html=1;whiteSpace=wrap;fontFamily=Times New Roman;fontSize=13;fontColor=#000000;strokeColor=#000000;fillColor=#ffffff;rounded=0;align=left;verticalAlign=top;spacingLeft=8;spacingRight=8;spacingTop=6;spacingBottom=6;" vertex="1" parent="1">
-          <mxGeometry x="30" y="534" width="210" height="38" as="geometry" />
-        </mxCell>
-        <mxCell id="spec_row_5_value" value="Chương trình được cập nhật; đơn đã chốt giữ ưu đãi và giá lịch sử." style="html=1;whiteSpace=wrap;fontFamily=Times New Roman;fontSize=13;fontColor=#000000;strokeColor=#000000;fillColor=#ffffff;rounded=0;align=left;verticalAlign=top;spacingLeft=8;spacingRight=8;spacingTop=6;spacingBottom=6;" vertex="1" parent="1">
-          <mxGeometry x="240" y="534" width="730" height="38" as="geometry" />
-        </mxCell>
-      </root>
-    </mxGraphModel>
-  </diagram>
+  <mxGraphModel grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="1000" pageHeight="850" math="0" shadow="0">
+    <root>
+      <mxCell id="0" />
+      <mxCell id="1" parent="0" />
+      <mxCell id="spec_row_1_label" value="Tên ca sử dụng" style="html=1;whiteSpace=wrap;fontFamily=Times New Roman;fontSize=13;fontColor=#000000;strokeColor=#000000;fillColor=#ffffff;rounded=0;align=left;verticalAlign=top;spacingLeft=8;spacingRight=8;spacingTop=6;spacingBottom=6;" vertex="1" parent="1">
+        <mxGeometry x="30" y="30" width="210" height="38" as="geometry" />
+      </mxCell>
+      <mxCell id="spec_row_1_value" value="UC-6.1 — Kịch bản khuyến mãi" style="html=1;whiteSpace=wrap;fontFamily=Times New Roman;fontSize=13;fontColor=#000000;strokeColor=#000000;fillColor=#ffffff;rounded=0;align=left;verticalAlign=top;spacingLeft=8;spacingRight=8;spacingTop=6;spacingBottom=6;" vertex="1" parent="1">
+        <mxGeometry x="240" y="30" width="730" height="38" as="geometry" />
+      </mxCell>
+      <mxCell id="spec_row_2_label" value="Tác nhân" style="html=1;whiteSpace=wrap;fontFamily=Times New Roman;fontSize=13;fontColor=#000000;strokeColor=#000000;fillColor=#ffffff;rounded=0;align=left;verticalAlign=top;spacingLeft=8;spacingRight=8;spacingTop=6;spacingBottom=6;" vertex="1" parent="1">
+        <mxGeometry x="30" y="68" width="210" height="38" as="geometry" />
+      </mxCell>
+      <mxCell id="spec_row_2_value" value="Chủ tiệm." style="html=1;whiteSpace=wrap;fontFamily=Times New Roman;fontSize=13;fontColor=#000000;strokeColor=#000000;fillColor=#ffffff;rounded=0;align=left;verticalAlign=top;spacingLeft=8;spacingRight=8;spacingTop=6;spacingBottom=6;" vertex="1" parent="1">
+        <mxGeometry x="240" y="68" width="730" height="38" as="geometry" />
+      </mxCell>
+      <mxCell id="spec_row_3_label" value="Điều kiện đầu vào" style="html=1;whiteSpace=wrap;fontFamily=Times New Roman;fontSize=13;fontColor=#000000;strokeColor=#000000;fillColor=#ffffff;rounded=0;align=left;verticalAlign=top;spacingLeft=8;spacingRight=8;spacingTop=6;spacingBottom=6;" vertex="1" parent="1">
+        <mxGeometry x="30" y="106" width="210" height="38" as="geometry" />
+      </mxCell>
+      <mxCell id="spec_row_3_value" value="Chủ tiệm đã đăng nhập; có danh mục hoặc sản phẩm thuộc phạm vi ưu đãi." style="html=1;whiteSpace=wrap;fontFamily=Times New Roman;fontSize=13;fontColor=#000000;strokeColor=#000000;fillColor=#ffffff;rounded=0;align=left;verticalAlign=top;spacingLeft=8;spacingRight=8;spacingTop=6;spacingBottom=6;" vertex="1" parent="1">
+        <mxGeometry x="240" y="106" width="730" height="38" as="geometry" />
+      </mxCell>
+      <mxCell id="spec_row_4_label" value="Các luồng sự kiện" style="html=1;whiteSpace=wrap;fontFamily=Times New Roman;fontSize=13;fontColor=#000000;strokeColor=#000000;fillColor=#ffffff;rounded=0;align=left;verticalAlign=top;spacingLeft=8;spacingRight=8;spacingTop=6;spacingBottom=6;" vertex="1" parent="1">
+        <mxGeometry x="30" y="144" width="210" height="360" as="geometry" />
+      </mxCell>
+      <mxCell id="spec_row_4_value" value="&lt;b&gt;Luồng sự kiện chính:&lt;/b&gt;&lt;br&gt;1) Chủ tiệm mở danh sách khuyến mãi và chọn Thêm hoặc Sửa.&lt;br&gt;2) Hệ thống hiển thị biểu mẫu loại chương trình, điều kiện mua, mức giảm, thời gian và trạng thái.&lt;br&gt;3) Chủ tiệm nhập thông tin rồi bấm Lưu.&lt;br&gt;4) Hệ thống kiểm tra dữ liệu, phạm vi áp dụng và khoảng thời gian.&lt;br&gt;5) Hệ thống lưu chương trình hợp lệ cùng lịch sử thay đổi.&lt;br&gt;6) Hệ thống hiển thị kết quả và trạng thái chương trình.&lt;br&gt;&lt;br&gt;&lt;b&gt;Luồng sự kiện phụ:&lt;/b&gt;&lt;br&gt;Luồng 1 (tại bước 4): Thiếu điều kiện mua kèm, danh mục không hợp lệ hoặc giờ/ngày sai: hệ thống báo lỗi và giữ biểu mẫu.&lt;br&gt;Luồng 2 (tại bước 1): Chủ tiệm chọn bật/tắt hoặc lưu trữ: hệ thống kiểm tra quyền, giữ lịch sử của chương trình đã được dùng.&lt;br&gt;Luồng 3 (tại bước 5): Dữ liệu vừa thay đổi hoặc lưu lỗi: hệ thống không lưu một phần.&lt;br&gt;&lt;br&gt;&lt;i&gt;Ghi chú: Cách cộng dồn, mua X giảm Y, phạm vi danh mục, phụ thu, làm tròn và mốc giờ là đề xuất cần chốt. Áp ưu đãi khi mua là lần thực hiện riêng ở QT-2/QT-3: kiểm tra lại điều kiện, tính giá và yêu cầu khách xác nhận nếu giá thay đổi trước khi tạo đơn.&lt;/i&gt;" style="html=1;whiteSpace=wrap;fontFamily=Times New Roman;fontSize=13;fontColor=#000000;strokeColor=#000000;fillColor=#ffffff;rounded=0;align=left;verticalAlign=top;spacingLeft=8;spacingRight=8;spacingTop=6;spacingBottom=6;" vertex="1" parent="1">
+        <mxGeometry x="240" y="144" width="730" height="360" as="geometry" />
+      </mxCell>
+      <mxCell id="spec_row_5_label" value="Kết quả trả về" style="html=1;whiteSpace=wrap;fontFamily=Times New Roman;fontSize=13;fontColor=#000000;strokeColor=#000000;fillColor=#ffffff;rounded=0;align=left;verticalAlign=top;spacingLeft=8;spacingRight=8;spacingTop=6;spacingBottom=6;" vertex="1" parent="1">
+        <mxGeometry x="30" y="504" width="210" height="38" as="geometry" />
+      </mxCell>
+      <mxCell id="spec_row_5_value" value="Chương trình được cập nhật; đơn đã chốt giữ ưu đãi và giá lịch sử." style="html=1;whiteSpace=wrap;fontFamily=Times New Roman;fontSize=13;fontColor=#000000;strokeColor=#000000;fillColor=#ffffff;rounded=0;align=left;verticalAlign=top;spacingLeft=8;spacingRight=8;spacingTop=6;spacingBottom=6;" vertex="1" parent="1">
+        <mxGeometry x="240" y="504" width="730" height="38" as="geometry" />
+      </mxCell>
+    </root>
+  </mxGraphModel>
+</diagram>
 </mxfile>

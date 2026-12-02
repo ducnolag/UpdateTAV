@@ -33,41 +33,41 @@
     </mxGraphModel>
   </diagram>
   <diagram id="uc52_p2" name="Đặc tả">
-    <mxGraphModel grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="1000" pageHeight="850" math="0" shadow="0">
-      <root>
-        <mxCell id="0" />
-        <mxCell id="1" parent="0" />
-        <mxCell id="spec_row_1_label" value="Tên ca sử dụng" style="html=1;whiteSpace=wrap;fontFamily=Times New Roman;fontSize=13;fontColor=#000000;strokeColor=#000000;fillColor=#ffffff;rounded=0;align=left;verticalAlign=top;spacingLeft=8;spacingRight=8;spacingTop=6;spacingBottom=6;" vertex="1" parent="1">
-          <mxGeometry x="30" y="30" width="210" height="38" as="geometry" />
-        </mxCell>
-        <mxCell id="spec_row_1_value" value="UC-5.2 — Sửa tag gắn trên mỗi sản phẩm" style="html=1;whiteSpace=wrap;fontFamily=Times New Roman;fontSize=13;fontColor=#000000;strokeColor=#000000;fillColor=#ffffff;rounded=0;align=left;verticalAlign=top;spacingLeft=8;spacingRight=8;spacingTop=6;spacingBottom=6;" vertex="1" parent="1">
-          <mxGeometry x="240" y="30" width="730" height="38" as="geometry" />
-        </mxCell>
-        <mxCell id="spec_row_2_label" value="Tác nhân" style="html=1;whiteSpace=wrap;fontFamily=Times New Roman;fontSize=13;fontColor=#000000;strokeColor=#000000;fillColor=#ffffff;rounded=0;align=left;verticalAlign=top;spacingLeft=8;spacingRight=8;spacingTop=6;spacingBottom=6;" vertex="1" parent="1">
-          <mxGeometry x="30" y="68" width="210" height="38" as="geometry" />
-        </mxCell>
-        <mxCell id="spec_row_2_value" value="Chủ tiệm." style="html=1;whiteSpace=wrap;fontFamily=Times New Roman;fontSize=13;fontColor=#000000;strokeColor=#000000;fillColor=#ffffff;rounded=0;align=left;verticalAlign=top;spacingLeft=8;spacingRight=8;spacingTop=6;spacingBottom=6;" vertex="1" parent="1">
-          <mxGeometry x="240" y="68" width="730" height="38" as="geometry" />
-        </mxCell>
-        <mxCell id="spec_row_3_label" value="Điều kiện đầu vào" style="html=1;whiteSpace=wrap;fontFamily=Times New Roman;fontSize=13;fontColor=#000000;strokeColor=#000000;fillColor=#ffffff;rounded=0;align=left;verticalAlign=top;spacingLeft=8;spacingRight=8;spacingTop=6;spacingBottom=6;" vertex="1" parent="1">
-          <mxGeometry x="30" y="106" width="210" height="38" as="geometry" />
-        </mxCell>
-        <mxCell id="spec_row_3_value" value="Chủ tiệm đã đăng nhập; có sản phẩm cần gắn hoặc sửa nhãn." style="html=1;whiteSpace=wrap;fontFamily=Times New Roman;fontSize=13;fontColor=#000000;strokeColor=#000000;fillColor=#ffffff;rounded=0;align=left;verticalAlign=top;spacingLeft=8;spacingRight=8;spacingTop=6;spacingBottom=6;" vertex="1" parent="1">
-          <mxGeometry x="240" y="106" width="730" height="38" as="geometry" />
-        </mxCell>
-        <mxCell id="spec_row_4_label" value="Các luồng sự kiện" style="html=1;whiteSpace=wrap;fontFamily=Times New Roman;fontSize=13;fontColor=#000000;strokeColor=#000000;fillColor=#ffffff;rounded=0;align=left;verticalAlign=top;spacingLeft=8;spacingRight=8;spacingTop=6;spacingBottom=6;" vertex="1" parent="1">
-          <mxGeometry x="30" y="144" width="210" height="336" as="geometry" />
-        </mxCell>
-        <mxCell id="spec_row_4_value" value="&lt;b&gt;Luồng sự kiện chính:&lt;/b&gt;&lt;br&gt;1) Chủ tiệm mở phần Nhãn của sản phẩm.&lt;br&gt;2) Hệ thống hiển thị nhãn hiện có và các nhãn được phép dùng theo phương án đã chọn.&lt;br&gt;3) Chủ tiệm chọn hoặc bỏ nhãn rồi bấm Lưu.&lt;br&gt;4) Hệ thống kiểm tra nhãn hợp lệ, không lặp, giới hạn cho phép và dữ liệu chưa thay đổi.&lt;br&gt;5) Hệ thống lưu tập nhãn, ghi nhận thao tác và cập nhật hiển thị.&lt;br&gt;6) Hệ thống thông báo kết quả.&lt;br&gt;&lt;br&gt;&lt;b&gt;Luồng sự kiện phụ:&lt;/b&gt;&lt;br&gt;Luồng 1 (tại bước 2): Chưa chốt cách biểu diễn nhãn: cần thống nhất phương án trước khi triển khai.&lt;br&gt;Luồng 2 (tại bước 3): Chủ tiệm bỏ hết nhãn đặt tay: hệ thống cho phép nếu không có quy định bắt buộc.&lt;br&gt;Luồng 3 (tại bước 4): Nhãn không còn hợp lệ, vượt giới hạn hoặc dữ liệu thay đổi: hệ thống từ chối và yêu cầu xem lại.&lt;br&gt;Luồng 4 (tại bước 5): Lưu lỗi: hệ thống giữ nguyên tập nhãn cũ.&lt;br&gt;&lt;br&gt;&lt;i&gt;Ghi chú: Q-20 chưa chốt loại nhãn, số nhãn và khả năng lọc. Chỉ áp quy tắc của phương án nhóm chọn, không áp đồng thời các phương án.&lt;/i&gt;" style="html=1;whiteSpace=wrap;fontFamily=Times New Roman;fontSize=13;fontColor=#000000;strokeColor=#000000;fillColor=#ffffff;rounded=0;align=left;verticalAlign=top;spacingLeft=8;spacingRight=8;spacingTop=6;spacingBottom=6;" vertex="1" parent="1">
-          <mxGeometry x="240" y="144" width="730" height="336" as="geometry" />
-        </mxCell>
-        <mxCell id="spec_row_5_label" value="Kết quả trả về" style="html=1;whiteSpace=wrap;fontFamily=Times New Roman;fontSize=13;fontColor=#000000;strokeColor=#000000;fillColor=#ffffff;rounded=0;align=left;verticalAlign=top;spacingLeft=8;spacingRight=8;spacingTop=6;spacingBottom=6;" vertex="1" parent="1">
-          <mxGeometry x="30" y="480" width="210" height="38" as="geometry" />
-        </mxCell>
-        <mxCell id="spec_row_5_value" value="Nhãn của món được cập nhật; giá, tồn và trạng thái phục vụ không tự thay đổi." style="html=1;whiteSpace=wrap;fontFamily=Times New Roman;fontSize=13;fontColor=#000000;strokeColor=#000000;fillColor=#ffffff;rounded=0;align=left;verticalAlign=top;spacingLeft=8;spacingRight=8;spacingTop=6;spacingBottom=6;" vertex="1" parent="1">
-          <mxGeometry x="240" y="480" width="730" height="38" as="geometry" />
-        </mxCell>
-      </root>
-    </mxGraphModel>
-  </diagram>
+  <mxGraphModel grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="1000" pageHeight="850" math="0" shadow="0">
+    <root>
+      <mxCell id="0" />
+      <mxCell id="1" parent="0" />
+      <mxCell id="spec_row_1_label" value="Tên ca sử dụng" style="html=1;whiteSpace=wrap;fontFamily=Times New Roman;fontSize=13;fontColor=#000000;strokeColor=#000000;fillColor=#ffffff;rounded=0;align=left;verticalAlign=top;spacingLeft=8;spacingRight=8;spacingTop=6;spacingBottom=6;" vertex="1" parent="1">
+        <mxGeometry x="30" y="30" width="210" height="38" as="geometry" />
+      </mxCell>
+      <mxCell id="spec_row_1_value" value="UC-5.2 — Sửa tag gắn trên mỗi sản phẩm" style="html=1;whiteSpace=wrap;fontFamily=Times New Roman;fontSize=13;fontColor=#000000;strokeColor=#000000;fillColor=#ffffff;rounded=0;align=left;verticalAlign=top;spacingLeft=8;spacingRight=8;spacingTop=6;spacingBottom=6;" vertex="1" parent="1">
+        <mxGeometry x="240" y="30" width="730" height="38" as="geometry" />
+      </mxCell>
+      <mxCell id="spec_row_2_label" value="Tác nhân" style="html=1;whiteSpace=wrap;fontFamily=Times New Roman;fontSize=13;fontColor=#000000;strokeColor=#000000;fillColor=#ffffff;rounded=0;align=left;verticalAlign=top;spacingLeft=8;spacingRight=8;spacingTop=6;spacingBottom=6;" vertex="1" parent="1">
+        <mxGeometry x="30" y="68" width="210" height="38" as="geometry" />
+      </mxCell>
+      <mxCell id="spec_row_2_value" value="Chủ tiệm." style="html=1;whiteSpace=wrap;fontFamily=Times New Roman;fontSize=13;fontColor=#000000;strokeColor=#000000;fillColor=#ffffff;rounded=0;align=left;verticalAlign=top;spacingLeft=8;spacingRight=8;spacingTop=6;spacingBottom=6;" vertex="1" parent="1">
+        <mxGeometry x="240" y="68" width="730" height="38" as="geometry" />
+      </mxCell>
+      <mxCell id="spec_row_3_label" value="Điều kiện đầu vào" style="html=1;whiteSpace=wrap;fontFamily=Times New Roman;fontSize=13;fontColor=#000000;strokeColor=#000000;fillColor=#ffffff;rounded=0;align=left;verticalAlign=top;spacingLeft=8;spacingRight=8;spacingTop=6;spacingBottom=6;" vertex="1" parent="1">
+        <mxGeometry x="30" y="106" width="210" height="56" as="geometry" />
+      </mxCell>
+      <mxCell id="spec_row_3_value" value="Chủ tiệm đã đăng nhập. Gắn/bỏ nhãn cần sản phẩm hợp lệ; quản lý danh mục tag riêng chỉ áp dụng nếu nhóm chọn phương án này." style="html=1;whiteSpace=wrap;fontFamily=Times New Roman;fontSize=13;fontColor=#000000;strokeColor=#000000;fillColor=#ffffff;rounded=0;align=left;verticalAlign=top;spacingLeft=8;spacingRight=8;spacingTop=6;spacingBottom=6;" vertex="1" parent="1">
+        <mxGeometry x="240" y="106" width="730" height="56" as="geometry" />
+      </mxCell>
+      <mxCell id="spec_row_4_label" value="Các luồng sự kiện" style="html=1;whiteSpace=wrap;fontFamily=Times New Roman;fontSize=13;fontColor=#000000;strokeColor=#000000;fillColor=#ffffff;rounded=0;align=left;verticalAlign=top;spacingLeft=8;spacingRight=8;spacingTop=6;spacingBottom=6;" vertex="1" parent="1">
+        <mxGeometry x="30" y="162" width="210" height="379" as="geometry" />
+      </mxCell>
+      <mxCell id="spec_row_4_value" value="&lt;b&gt;Luồng sự kiện chính:&lt;/b&gt;&lt;br&gt;1) Chủ tiệm mở phần Nhãn của sản phẩm.&lt;br&gt;2) Hệ thống hiển thị nhãn hiện có và các nhãn được phép dùng theo phương án đã chọn.&lt;br&gt;3) Chủ tiệm chọn hoặc bỏ nhãn rồi bấm Lưu.&lt;br&gt;4) Hệ thống kiểm tra nhãn hợp lệ, không lặp, giới hạn cho phép và dữ liệu chưa thay đổi.&lt;br&gt;5) Hệ thống lưu tập nhãn, ghi nhận thao tác và cập nhật hiển thị.&lt;br&gt;6) Hệ thống thông báo kết quả.&lt;br&gt;&lt;br&gt;&lt;b&gt;Luồng sự kiện phụ:&lt;/b&gt;&lt;br&gt;Luồng 1 (tại bước 2): Chưa chốt cách biểu diễn nhãn: cần thống nhất phương án trước khi triển khai.&lt;br&gt;Luồng 2 (tại bước 3): Chủ tiệm bỏ hết nhãn đặt tay: hệ thống cho phép nếu không có quy định bắt buộc.&lt;br&gt;Luồng 3 (tại bước 4): Nhãn không còn hợp lệ, vượt giới hạn hoặc dữ liệu thay đổi: hệ thống từ chối và yêu cầu xem lại.&lt;br&gt;Luồng 4 (tại bước 5): Lưu lỗi: hệ thống giữ nguyên tập nhãn cũ.&lt;br&gt;Luồng 5 (tại bước 1): Chỉ nếu nhóm chọn phương án có danh mục tag riêng: Chủ tiệm mở quản lý tag, tạo/sửa hoặc ngừng dùng tag; hệ thống kiểm tra dữ liệu và các món đang gắn trước khi lưu. Không tự xoá tham chiếu hay đổi nhãn của món. Nếu không chọn phương án này thì không có luồng quản lý danh mục tag.&lt;br&gt;&lt;br&gt;&lt;i&gt;Ghi chú: Q-20 chưa chốt loại nhãn, số nhãn và khả năng lọc. Chỉ áp quy tắc của phương án nhóm chọn, không áp đồng thời các phương án.&lt;/i&gt;" style="html=1;whiteSpace=wrap;fontFamily=Times New Roman;fontSize=13;fontColor=#000000;strokeColor=#000000;fillColor=#ffffff;rounded=0;align=left;verticalAlign=top;spacingLeft=8;spacingRight=8;spacingTop=6;spacingBottom=6;" vertex="1" parent="1">
+        <mxGeometry x="240" y="162" width="730" height="379" as="geometry" />
+      </mxCell>
+      <mxCell id="spec_row_5_label" value="Kết quả trả về" style="html=1;whiteSpace=wrap;fontFamily=Times New Roman;fontSize=13;fontColor=#000000;strokeColor=#000000;fillColor=#ffffff;rounded=0;align=left;verticalAlign=top;spacingLeft=8;spacingRight=8;spacingTop=6;spacingBottom=6;" vertex="1" parent="1">
+        <mxGeometry x="30" y="541" width="210" height="38" as="geometry" />
+      </mxCell>
+      <mxCell id="spec_row_5_value" value="Nhãn của món được cập nhật; giá, tồn và trạng thái phục vụ không tự thay đổi." style="html=1;whiteSpace=wrap;fontFamily=Times New Roman;fontSize=13;fontColor=#000000;strokeColor=#000000;fillColor=#ffffff;rounded=0;align=left;verticalAlign=top;spacingLeft=8;spacingRight=8;spacingTop=6;spacingBottom=6;" vertex="1" parent="1">
+        <mxGeometry x="240" y="541" width="730" height="38" as="geometry" />
+      </mxCell>
+    </root>
+  </mxGraphModel>
+</diagram>
 </mxfile>

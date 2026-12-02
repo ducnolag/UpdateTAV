@@ -48,41 +48,41 @@
     </mxGraphModel>
   </diagram>
   <diagram id="uc66_p2" name="Đặc tả">
-    <mxGraphModel grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="1000" pageHeight="850" math="0" shadow="0">
-      <root>
-        <mxCell id="0" />
-        <mxCell id="1" parent="0" />
-        <mxCell id="spec_row_1_label" value="Tên ca sử dụng" style="html=1;whiteSpace=wrap;fontFamily=Times New Roman;fontSize=13;fontColor=#000000;strokeColor=#000000;fillColor=#ffffff;rounded=0;align=left;verticalAlign=top;spacingLeft=8;spacingRight=8;spacingTop=6;spacingBottom=6;" vertex="1" parent="1">
-          <mxGeometry x="30" y="30" width="210" height="38" as="geometry" />
-        </mxCell>
-        <mxCell id="spec_row_1_value" value="UC-6.6 — Quản lý banner và giao diện" style="html=1;whiteSpace=wrap;fontFamily=Times New Roman;fontSize=13;fontColor=#000000;strokeColor=#000000;fillColor=#ffffff;rounded=0;align=left;verticalAlign=top;spacingLeft=8;spacingRight=8;spacingTop=6;spacingBottom=6;" vertex="1" parent="1">
-          <mxGeometry x="240" y="30" width="730" height="38" as="geometry" />
-        </mxCell>
-        <mxCell id="spec_row_2_label" value="Tác nhân" style="html=1;whiteSpace=wrap;fontFamily=Times New Roman;fontSize=13;fontColor=#000000;strokeColor=#000000;fillColor=#ffffff;rounded=0;align=left;verticalAlign=top;spacingLeft=8;spacingRight=8;spacingTop=6;spacingBottom=6;" vertex="1" parent="1">
-          <mxGeometry x="30" y="68" width="210" height="38" as="geometry" />
-        </mxCell>
-        <mxCell id="spec_row_2_value" value="Chủ tiệm; dịch vụ lưu ảnh nếu được chọn." style="html=1;whiteSpace=wrap;fontFamily=Times New Roman;fontSize=13;fontColor=#000000;strokeColor=#000000;fillColor=#ffffff;rounded=0;align=left;verticalAlign=top;spacingLeft=8;spacingRight=8;spacingTop=6;spacingBottom=6;" vertex="1" parent="1">
-          <mxGeometry x="240" y="68" width="730" height="38" as="geometry" />
-        </mxCell>
-        <mxCell id="spec_row_3_label" value="Điều kiện đầu vào" style="html=1;whiteSpace=wrap;fontFamily=Times New Roman;fontSize=13;fontColor=#000000;strokeColor=#000000;fillColor=#ffffff;rounded=0;align=left;verticalAlign=top;spacingLeft=8;spacingRight=8;spacingTop=6;spacingBottom=6;" vertex="1" parent="1">
-          <mxGeometry x="30" y="106" width="210" height="38" as="geometry" />
-        </mxCell>
-        <mxCell id="spec_row_3_value" value="Chủ tiệm đã đăng nhập và có quyền quản lý banner/giao diện." style="html=1;whiteSpace=wrap;fontFamily=Times New Roman;fontSize=13;fontColor=#000000;strokeColor=#000000;fillColor=#ffffff;rounded=0;align=left;verticalAlign=top;spacingLeft=8;spacingRight=8;spacingTop=6;spacingBottom=6;" vertex="1" parent="1">
-          <mxGeometry x="240" y="106" width="730" height="38" as="geometry" />
-        </mxCell>
-        <mxCell id="spec_row_4_label" value="Các luồng sự kiện" style="html=1;whiteSpace=wrap;fontFamily=Times New Roman;fontSize=13;fontColor=#000000;strokeColor=#000000;fillColor=#ffffff;rounded=0;align=left;verticalAlign=top;spacingLeft=8;spacingRight=8;spacingTop=6;spacingBottom=6;" vertex="1" parent="1">
-          <mxGeometry x="30" y="144" width="210" height="374" as="geometry" />
-        </mxCell>
-        <mxCell id="spec_row_4_value" value="&lt;b&gt;Luồng sự kiện chính:&lt;/b&gt;&lt;br&gt;1) Chủ tiệm chọn quản lý banner, popup hoặc một nhóm giao diện.&lt;br&gt;2) Hệ thống hiển thị nội dung, ảnh, liên kết, thứ tự và trạng thái hiện tại.&lt;br&gt;3) Chủ tiệm chỉnh sửa các mục được phép rồi yêu cầu lưu.&lt;br&gt;4) Hệ thống kiểm tra nội dung, liên kết, ảnh, quyền và dữ liệu hiện tại.&lt;br&gt;5) Hệ thống lưu đầy đủ thay đổi và ghi nhận thao tác.&lt;br&gt;6) Hệ thống thông báo kết quả, hiển thị giao diện theo cấu hình mới.&lt;br&gt;&lt;br&gt;&lt;b&gt;Luồng sự kiện phụ:&lt;/b&gt;&lt;br&gt;Luồng 1 (tại bước 4): Liên kết, ảnh hoặc khoá cấu hình không hợp lệ: hệ thống báo lỗi và giữ biểu mẫu.&lt;br&gt;Luồng 2 (tại bước 1): Chủ tiệm chọn khôi phục mặc định: hệ thống yêu cầu xác nhận và khôi phục đúng mục đã chọn.&lt;br&gt;Luồng 3 (tại bước 5): Dữ liệu vừa thay đổi hoặc lưu lỗi: hệ thống giữ cấu hình cũ, không lưu một phần.&lt;br&gt;Luồng 4 (tại bước 5): Không dọn được ảnh cũ sau khi đã lưu: hệ thống ghi nhận để xử lý lại, không đảo cấu hình đã thành công.&lt;br&gt;Luồng 5 (tại bước 6): Khi khách xem, nếu trình duyệt không hỗ trợ lưu trạng thái popup: hệ thống bỏ qua popup, trang vẫn hoạt động.&lt;br&gt;&lt;br&gt;&lt;i&gt;Ghi chú: Nhóm giao diện, kích thước ảnh, nguồn liên kết, lịch popup và giới hạn hiển thị là đề xuất cần chốt.&lt;/i&gt;" style="html=1;whiteSpace=wrap;fontFamily=Times New Roman;fontSize=13;fontColor=#000000;strokeColor=#000000;fillColor=#ffffff;rounded=0;align=left;verticalAlign=top;spacingLeft=8;spacingRight=8;spacingTop=6;spacingBottom=6;" vertex="1" parent="1">
-          <mxGeometry x="240" y="144" width="730" height="374" as="geometry" />
-        </mxCell>
-        <mxCell id="spec_row_5_label" value="Kết quả trả về" style="html=1;whiteSpace=wrap;fontFamily=Times New Roman;fontSize=13;fontColor=#000000;strokeColor=#000000;fillColor=#ffffff;rounded=0;align=left;verticalAlign=top;spacingLeft=8;spacingRight=8;spacingTop=6;spacingBottom=6;" vertex="1" parent="1">
-          <mxGeometry x="30" y="518" width="210" height="38" as="geometry" />
-        </mxCell>
-        <mxCell id="spec_row_5_value" value="Banner và giao diện được cập nhật đúng phạm vi; tài nguyên mặc định hoặc ảnh dùng chung được bảo toàn." style="html=1;whiteSpace=wrap;fontFamily=Times New Roman;fontSize=13;fontColor=#000000;strokeColor=#000000;fillColor=#ffffff;rounded=0;align=left;verticalAlign=top;spacingLeft=8;spacingRight=8;spacingTop=6;spacingBottom=6;" vertex="1" parent="1">
-          <mxGeometry x="240" y="518" width="730" height="38" as="geometry" />
-        </mxCell>
-      </root>
-    </mxGraphModel>
-  </diagram>
+  <mxGraphModel grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="1000" pageHeight="850" math="0" shadow="0">
+    <root>
+      <mxCell id="0" />
+      <mxCell id="1" parent="0" />
+      <mxCell id="spec_row_1_label" value="Tên ca sử dụng" style="html=1;whiteSpace=wrap;fontFamily=Times New Roman;fontSize=13;fontColor=#000000;strokeColor=#000000;fillColor=#ffffff;rounded=0;align=left;verticalAlign=top;spacingLeft=8;spacingRight=8;spacingTop=6;spacingBottom=6;" vertex="1" parent="1">
+        <mxGeometry x="30" y="30" width="210" height="38" as="geometry" />
+      </mxCell>
+      <mxCell id="spec_row_1_value" value="UC-6.6 — Quản lý banner và giao diện" style="html=1;whiteSpace=wrap;fontFamily=Times New Roman;fontSize=13;fontColor=#000000;strokeColor=#000000;fillColor=#ffffff;rounded=0;align=left;verticalAlign=top;spacingLeft=8;spacingRight=8;spacingTop=6;spacingBottom=6;" vertex="1" parent="1">
+        <mxGeometry x="240" y="30" width="730" height="38" as="geometry" />
+      </mxCell>
+      <mxCell id="spec_row_2_label" value="Tác nhân" style="html=1;whiteSpace=wrap;fontFamily=Times New Roman;fontSize=13;fontColor=#000000;strokeColor=#000000;fillColor=#ffffff;rounded=0;align=left;verticalAlign=top;spacingLeft=8;spacingRight=8;spacingTop=6;spacingBottom=6;" vertex="1" parent="1">
+        <mxGeometry x="30" y="68" width="210" height="38" as="geometry" />
+      </mxCell>
+      <mxCell id="spec_row_2_value" value="Chủ tiệm; dịch vụ lưu ảnh nếu được chọn." style="html=1;whiteSpace=wrap;fontFamily=Times New Roman;fontSize=13;fontColor=#000000;strokeColor=#000000;fillColor=#ffffff;rounded=0;align=left;verticalAlign=top;spacingLeft=8;spacingRight=8;spacingTop=6;spacingBottom=6;" vertex="1" parent="1">
+        <mxGeometry x="240" y="68" width="730" height="38" as="geometry" />
+      </mxCell>
+      <mxCell id="spec_row_3_label" value="Điều kiện đầu vào" style="html=1;whiteSpace=wrap;fontFamily=Times New Roman;fontSize=13;fontColor=#000000;strokeColor=#000000;fillColor=#ffffff;rounded=0;align=left;verticalAlign=top;spacingLeft=8;spacingRight=8;spacingTop=6;spacingBottom=6;" vertex="1" parent="1">
+        <mxGeometry x="30" y="106" width="210" height="38" as="geometry" />
+      </mxCell>
+      <mxCell id="spec_row_3_value" value="Chủ tiệm đã đăng nhập và có quyền quản lý banner/giao diện." style="html=1;whiteSpace=wrap;fontFamily=Times New Roman;fontSize=13;fontColor=#000000;strokeColor=#000000;fillColor=#ffffff;rounded=0;align=left;verticalAlign=top;spacingLeft=8;spacingRight=8;spacingTop=6;spacingBottom=6;" vertex="1" parent="1">
+        <mxGeometry x="240" y="106" width="730" height="38" as="geometry" />
+      </mxCell>
+      <mxCell id="spec_row_4_label" value="Các luồng sự kiện" style="html=1;whiteSpace=wrap;fontFamily=Times New Roman;fontSize=13;fontColor=#000000;strokeColor=#000000;fillColor=#ffffff;rounded=0;align=left;verticalAlign=top;spacingLeft=8;spacingRight=8;spacingTop=6;spacingBottom=6;" vertex="1" parent="1">
+        <mxGeometry x="30" y="144" width="210" height="360" as="geometry" />
+      </mxCell>
+      <mxCell id="spec_row_4_value" value="&lt;b&gt;Luồng sự kiện chính:&lt;/b&gt;&lt;br&gt;1) Chủ tiệm chọn quản lý banner, popup hoặc một nhóm giao diện.&lt;br&gt;2) Hệ thống hiển thị nội dung, ảnh, liên kết, thứ tự và trạng thái hiện tại.&lt;br&gt;3) Chủ tiệm chỉnh sửa các mục được phép rồi yêu cầu lưu.&lt;br&gt;4) Hệ thống kiểm tra nội dung, liên kết, ảnh, quyền và dữ liệu hiện tại.&lt;br&gt;5) Hệ thống lưu đầy đủ thay đổi và ghi nhận thao tác.&lt;br&gt;6) Hệ thống thông báo kết quả, hiển thị giao diện theo cấu hình mới.&lt;br&gt;&lt;br&gt;&lt;b&gt;Luồng sự kiện phụ:&lt;/b&gt;&lt;br&gt;Luồng 1 (tại bước 4): Liên kết, ảnh hoặc khoá cấu hình không hợp lệ: hệ thống báo lỗi và giữ biểu mẫu.&lt;br&gt;Luồng 2 (tại bước 1): Chủ tiệm chọn khôi phục mặc định: hệ thống yêu cầu xác nhận và khôi phục đúng mục đã chọn.&lt;br&gt;Luồng 3 (tại bước 5): Dữ liệu vừa thay đổi hoặc lưu lỗi: hệ thống giữ cấu hình cũ, không lưu một phần.&lt;br&gt;Luồng 4 (tại bước 5): Không dọn được ảnh cũ sau khi đã lưu: hệ thống ghi nhận để xử lý lại, không đảo cấu hình đã thành công.&lt;br&gt;&lt;br&gt;&lt;i&gt;Ghi chú: Nhóm giao diện, kích thước ảnh, nguồn liên kết, lịch popup và giới hạn hiển thị là đề xuất cần chốt. Ở lần khách xem trang: nếu trình duyệt không hỗ trợ lưu trạng thái popup, bỏ qua popup và giữ trang hoạt động; đây là hành vi hiển thị riêng.&lt;/i&gt;" style="html=1;whiteSpace=wrap;fontFamily=Times New Roman;fontSize=13;fontColor=#000000;strokeColor=#000000;fillColor=#ffffff;rounded=0;align=left;verticalAlign=top;spacingLeft=8;spacingRight=8;spacingTop=6;spacingBottom=6;" vertex="1" parent="1">
+        <mxGeometry x="240" y="144" width="730" height="360" as="geometry" />
+      </mxCell>
+      <mxCell id="spec_row_5_label" value="Kết quả trả về" style="html=1;whiteSpace=wrap;fontFamily=Times New Roman;fontSize=13;fontColor=#000000;strokeColor=#000000;fillColor=#ffffff;rounded=0;align=left;verticalAlign=top;spacingLeft=8;spacingRight=8;spacingTop=6;spacingBottom=6;" vertex="1" parent="1">
+        <mxGeometry x="30" y="504" width="210" height="38" as="geometry" />
+      </mxCell>
+      <mxCell id="spec_row_5_value" value="Banner và giao diện được cập nhật đúng phạm vi; tài nguyên mặc định hoặc ảnh dùng chung được bảo toàn." style="html=1;whiteSpace=wrap;fontFamily=Times New Roman;fontSize=13;fontColor=#000000;strokeColor=#000000;fillColor=#ffffff;rounded=0;align=left;verticalAlign=top;spacingLeft=8;spacingRight=8;spacingTop=6;spacingBottom=6;" vertex="1" parent="1">
+        <mxGeometry x="240" y="504" width="730" height="38" as="geometry" />
+      </mxCell>
+    </root>
+  </mxGraphModel>
+</diagram>
 </mxfile>
