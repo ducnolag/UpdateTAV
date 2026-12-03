@@ -33,7 +33,7 @@ User story → Code → Kiểm thử
 | QT-7 Quản trị hệ thống | 22 | 17 | 5 | 15 | 55 | |
 | **Tổng** | **144** | **102** | **42** | **114** | **395** | |
 
-**Use case chưa có user story (13):** UC-2.10 Hỏi trợ lý gợi ý món, UC-4.7 Nhận và giao đơn, UC-4.8 Xử lý đơn giao thất bại, UC-4.9 Bàn giao tiền COD, UC-2.11 Nhận thông báo trạng thái đơn, UC-4.10 Nhận đơn từ sàn tự động, UC-5.7 Nhập bảng giá từ file CSV, UC-6.7 Chia sẻ món lên Facebook, UC-6.8 Xem trang thông tin, UC-8.8 Cấp và thu hồi khoá API, UC-8.9 Tra cứu dữ liệu qua Web API, UC-8.10 Xuất dữ liệu ra file CSV, UC-8.11 Xem trang tổng quan quản trị. Cần viết story trước khi đưa vào sprint.
+**Use case chưa có user story (13):** UC-2.10 Hỏi trợ lý gợi ý món, UC-2.19 Nhận và giao đơn, UC-2.20 Xử lý đơn giao thất bại, UC-2.21 Bàn giao tiền COD, UC-2.11 Nhận thông báo trạng thái đơn, UC-3.3 Nhận đơn từ sàn tự động, UC-5.7 Nhập bảng giá từ file CSV, UC-6.7 Chia sẻ món lên Facebook, UC-6.8 Xem trang thông tin, UC-7.8 Cấp và thu hồi khoá API, UC-7.9 Tra cứu dữ liệu qua Web API, UC-7.10 Xuất dữ liệu ra file CSV, UC-7.11 Xem trang tổng quan quản trị. Cần viết story trước khi đưa vào sprint.
 
 ## 3. Story cần code
 
@@ -47,26 +47,26 @@ User story → Code → Kiểm thử
 | US-2.7.1 | UC-2.7 Thanh toán qua cổng VNPAY | Là khách hàng, tôi muốn trả bằng thẻ qua VNPAY để có thêm cách thanh toán online. | L | có ở `btl/php-thuan` | | ☐ | ☐ |
 | US-2.7.2 | UC-2.7 Thanh toán qua cổng VNPAY | Là khách hàng, tôi muốn thử lại khi thanh toán VNPAY thất bại để không phải đặt đơn mới. | S | có ở `btl/php-thuan` | | ☐ | ☐ |
 | US-2.8.1 | UC-2.8 Nhận mail xác nhận đã thanh toán | Là khách hàng, tôi muốn nhận thư biên nhận kèm hoá đơn khi thanh toán xong để làm chứng từ. | M | có ở `btl/php-thuan` | | ☐ | ☐ |
-| US-4.6.1 | UC-4.6 Phân công người giao | Là nhân viên quầy, tôi muốn phân công đơn giao tận nơi cho một người giao để biết ai đang cầm đơn. | M | có sẵn ở `btl/php-thuan`, chờ chốt phương án | | ☐ | ☐ |
-| US-4.6.2 | UC-4.6 Phân công người giao | Là người giao hàng, tôi muốn xem đơn của mình và báo đã giao hoặc giao thất bại để quầy cập nhật đơn. | M |  | | ☐ | ☐ |
-| US-4.6.3 | UC-4.6 Phân công người giao | Là nhân viên quầy, tôi muốn xác nhận đã nhận tiền COD người giao nộp về để cuối ca tiền mặt khớp. | S |  | | ☐ | ☐ |
-| US-4.4.3 | UC-4.4 Bán tại quầy | Là nhân viên quầy, tôi muốn tìm khách theo số điện thoại để đơn tại quầy được tích điểm vào tài khoản của khách. | M |  | | ☐ | ☐ |
-| US-4.4.4 | UC-4.4 Bán tại quầy | Là nhân viên quầy, tôi muốn mở nhiều đơn cùng lúc để phục vụ nhiều khách xếp hàng mà không mất giỏ đang soạn. | M |  | | ☐ | ☐ |
-| US-3.4.2 | UC-3.4 Đánh giá món đã mua | Là khách hàng, tôi muốn đánh giá một lần cho cả đơn ngay trong trang đơn để không phải đánh giá từng món. | L |  | | ☐ | ☐ |
-| US-3.4.3 | UC-3.4 Đánh giá món đã mua | Là chủ tiệm, tôi muốn dữ liệu đánh giá cũ (từng món) được chuyển sang cấu trúc mới để không mất đánh giá. | M |  | | ☐ | ☐ |
-| US-3.4.4 | UC-3.4 Đánh giá món đã mua | Là khách hàng, tôi muốn trang món chỉ dẫn tôi sang trang đơn để biết chỗ đánh giá. | S |  | | ☐ | ☐ |
-| US-3.5.1 | UC-3.5 Xoá đánh giá (khách tự xoá) | Là khách hàng, tôi muốn tự xoá đánh giá của mình để rút lại ý kiến. | M |  | | ☐ | ☐ |
-| US-3.5.2 | UC-3.5 Xoá đánh giá (khách tự xoá) | Là chủ tiệm, tôi muốn biết đánh giá nào do khách tự xoá để theo dõi kết quả chăm sóc. | S |  | | ☐ | ☐ |
-| US-3.8.3 | UC-3.8 Xem tin tức, bình luận | Là khách hàng, tôi muốn xoá bình luận của mình để sửa sai sót. | S |  | | ☐ | ☐ |
-| US-7.2.1 | UC-7.2 Gửi email CSKH | Là nhân viên, tôi muốn trả lời khách bằng email ngay trong trang liên hệ để không phải chép địa chỉ sang ứng dụng khác. | M |  | | ☐ | ☐ |
-| US-7.2.2 | UC-7.2 Gửi email CSKH | Là chủ tiệm, tôi muốn xem lịch sử thư đã gửi cho một khách để biết ai đã nói gì. | S |  | | ☐ | ☐ |
-| US-7.3.1 | UC-7.3 Xử lý khách không hài lòng (tặng mã giảm giá) | Là chủ tiệm, tôi muốn tặng riêng một khách mã giảm giá vào ví để bù cho trải nghiệm không tốt. | M |  | | ☐ | ☐ |
-| US-7.3.2 | UC-7.3 Xử lý khách không hài lòng (tặng mã giảm giá) | Là khách hàng, tôi muốn nhận email báo có mã quà để biết mà dùng. | S |  | | ☐ | ☐ |
-| US-7.4.2 | UC-7.4 Xử lý đánh giá | Là nhân viên, tôi muốn ghi lại kết quả liên hệ khách về một đánh giá xấu để có bằng chứng khách đồng ý. | M |  | | ☐ | ☐ |
-| US-7.4.3 | UC-7.4 Xử lý đánh giá | Là chủ tiệm, tôi muốn xoá đánh giá khi khách đã đồng ý để tôn trọng ý kiến khách. | M |  | | ☐ | ☐ |
-| US-7.5.1 | UC-7.5 Xử lý sự cố | Là nhân viên, tôi muốn ghi nhận sự cố gắn với một đơn để theo dõi tới khi xử lý xong. | L | chờ nhóm chốt | | ☐ | ☐ |
-| US-7.5.2 | UC-7.5 Xử lý sự cố | Là nhân viên, tôi muốn thấy ngay tiền khách chuyển cho đơn đã huỷ để hoàn lại kịp thời. | M | chờ nhóm chốt | | ☐ | ☐ |
-| US-7.5.3 | UC-7.5 Xử lý sự cố | Là chủ tiệm, tôi muốn chặn COD với khách bom hàng nhiều lần để giảm thiệt hại. | M | chờ nhóm chốt | | ☐ | ☐ |
+| US-2.18.1 | UC-2.18 Phân công người giao | Là nhân viên quầy, tôi muốn phân công đơn giao tận nơi cho một người giao để biết ai đang cầm đơn. | M | có sẵn ở `btl/php-thuan`, chờ chốt phương án | | ☐ | ☐ |
+| US-2.18.2 | UC-2.18 Phân công người giao | Là người giao hàng, tôi muốn xem đơn của mình và báo đã giao hoặc giao thất bại để quầy cập nhật đơn. | M |  | | ☐ | ☐ |
+| US-2.18.3 | UC-2.18 Phân công người giao | Là nhân viên quầy, tôi muốn xác nhận đã nhận tiền COD người giao nộp về để cuối ca tiền mặt khớp. | S |  | | ☐ | ☐ |
+| US-3.1.3 | UC-3.1 Bán tại quầy | Là nhân viên quầy, tôi muốn tìm khách theo số điện thoại để đơn tại quầy được tích điểm vào tài khoản của khách. | M |  | | ☐ | ☐ |
+| US-3.1.4 | UC-3.1 Bán tại quầy | Là nhân viên quầy, tôi muốn mở nhiều đơn cùng lúc để phục vụ nhiều khách xếp hàng mà không mất giỏ đang soạn. | M |  | | ☐ | ☐ |
+| US-4.1.2 | UC-4.1 Đánh giá món đã mua | Là khách hàng, tôi muốn đánh giá một lần cho cả đơn ngay trong trang đơn để không phải đánh giá từng món. | L |  | | ☐ | ☐ |
+| US-4.1.3 | UC-4.1 Đánh giá món đã mua | Là chủ tiệm, tôi muốn dữ liệu đánh giá cũ (từng món) được chuyển sang cấu trúc mới để không mất đánh giá. | M |  | | ☐ | ☐ |
+| US-4.1.4 | UC-4.1 Đánh giá món đã mua | Là khách hàng, tôi muốn trang món chỉ dẫn tôi sang trang đơn để biết chỗ đánh giá. | S |  | | ☐ | ☐ |
+| US-4.2.1 | UC-4.2 Xoá đánh giá (khách tự xoá) | Là khách hàng, tôi muốn tự xoá đánh giá của mình để rút lại ý kiến. | M |  | | ☐ | ☐ |
+| US-4.2.2 | UC-4.2 Xoá đánh giá (khách tự xoá) | Là chủ tiệm, tôi muốn biết đánh giá nào do khách tự xoá để theo dõi kết quả chăm sóc. | S |  | | ☐ | ☐ |
+| US-4.5.3 | UC-4.5 Xem tin tức, bình luận | Là khách hàng, tôi muốn xoá bình luận của mình để sửa sai sót. | S |  | | ☐ | ☐ |
+| US-4.7.1 | UC-4.7 Gửi email CSKH | Là nhân viên, tôi muốn trả lời khách bằng email ngay trong trang liên hệ để không phải chép địa chỉ sang ứng dụng khác. | M |  | | ☐ | ☐ |
+| US-4.7.2 | UC-4.7 Gửi email CSKH | Là chủ tiệm, tôi muốn xem lịch sử thư đã gửi cho một khách để biết ai đã nói gì. | S |  | | ☐ | ☐ |
+| US-4.8.1 | UC-4.8 Xử lý khách không hài lòng (tặng mã giảm giá) | Là chủ tiệm, tôi muốn tặng riêng một khách mã giảm giá vào ví để bù cho trải nghiệm không tốt. | M |  | | ☐ | ☐ |
+| US-4.8.2 | UC-4.8 Xử lý khách không hài lòng (tặng mã giảm giá) | Là khách hàng, tôi muốn nhận email báo có mã quà để biết mà dùng. | S |  | | ☐ | ☐ |
+| US-4.9.2 | UC-4.9 Xử lý đánh giá | Là nhân viên, tôi muốn ghi lại kết quả liên hệ khách về một đánh giá xấu để có bằng chứng khách đồng ý. | M |  | | ☐ | ☐ |
+| US-4.9.3 | UC-4.9 Xử lý đánh giá | Là chủ tiệm, tôi muốn xoá đánh giá khi khách đã đồng ý để tôn trọng ý kiến khách. | M |  | | ☐ | ☐ |
+| US-4.10.1 | UC-4.10 Xử lý sự cố | Là nhân viên, tôi muốn ghi nhận sự cố gắn với một đơn để theo dõi tới khi xử lý xong. | L | chờ nhóm chốt | | ☐ | ☐ |
+| US-4.10.2 | UC-4.10 Xử lý sự cố | Là nhân viên, tôi muốn thấy ngay tiền khách chuyển cho đơn đã huỷ để hoàn lại kịp thời. | M | chờ nhóm chốt | | ☐ | ☐ |
+| US-4.10.3 | UC-4.10 Xử lý sự cố | Là chủ tiệm, tôi muốn chặn COD với khách bom hàng nhiều lần để giảm thiệt hại. | M | chờ nhóm chốt | | ☐ | ☐ |
 | US-5.2.1 | UC-5.2 Sửa tag gắn trên mỗi sản phẩm | Là chủ tiệm, tôi muốn gắn nhãn "Bán chạy"/"Mới" cho món để khách chú ý món tôi muốn đẩy. | S |  | | ☐ | ☐ |
 | US-5.2.2 | UC-5.2 Sửa tag gắn trên mỗi sản phẩm | Là khách, tôi muốn lọc món theo tag (ví dụ "Cay", "Chay") để tìm món hợp khẩu vị. | L | chỉ khi chọn P-B | | ☐ | ☐ |
 | US-5.6.2 | UC-5.6 Lập phiếu kiểm kho (cân kho) | Là chủ tiệm, tôi muốn báo cáo xuất–nhập–tồn theo kỳ để "cân kho" cuối tháng. | M | nếu nhóm chốt cách hiểu (b | | ☐ | ☐ |
@@ -76,11 +76,11 @@ User story → Code → Kiểm thử
 | US-6.4.3 | UC-6.4 Module flash sale | Là chủ tiệm, tôi muốn hệ thống không bao giờ bán vượt số suất khi nhiều người đặt cùng lúc để không phải huỷ đơn khách. | L |  | | ☐ | ☐ |
 | US-6.5.3 | UC-6.5 Tạo tin tức và duyệt bình luận | Là chủ tiệm, tôi muốn bình luận mới phải chờ duyệt mới hiện để không lộ nội dung xấu. | S | nếu nhóm chọn tiền kiểm | | ☐ | ☐ |
 | US-6.6.3 | UC-6.6 Quản lý banner và giao diện | Là chủ tiệm, tôi muốn đặt thời gian bắt đầu/kết thúc cho banner để banner tự tắt khi hết đợt. | S |  | | ☐ | ☐ |
-| US-8.1.5 | UC-8.1 Quản lý nhân viên | Là chủ tiệm, tôi muốn nâng một khách đã có tài khoản thành nhân viên để không phải tạo email mới. | M | Đề xuất | | ☐ | ☐ |
-| US-8.2.2 | UC-8.2 Thêm role | Là chủ tiệm, tôi muốn có vai trò "Nhân viên giao hàng" chỉ thấy đơn được giao cho mình. | L | Đề xuất PA2; có sẵn ở `btl/php-thuan` | | ☐ | ☐ |
-| US-8.5.3 | UC-8.5 Thống kê doanh thu | Là chủ tiệm, tôi muốn thấy số khách mới đăng ký trong kỳ để đo hiệu quả khuyến mãi. | S | Đề xuất theo BA F-26 | | ☐ | ☐ |
-| US-8.7.3 | UC-8.7 Sao lưu, khôi phục CSDL | Là chủ tiệm không rành dòng lệnh, tôi muốn bấm nút sao lưu và tải file về trong trang quản trị. | M | Đề xuất; có sẵn ở `btl/php-thuan`: `app/Controllers/Admin/BackupController.php` | | ☐ | ☐ |
-| US-8.7.4 | UC-8.7 Sao lưu, khôi phục CSDL | Là chủ tiệm, tôi muốn bản sao lưu có cả ảnh món và banner để khôi phục được đầy đủ. | M | Đề xuất theo BA F-29 | | ☐ | ☐ |
+| US-7.1.5 | UC-7.1 Quản lý nhân viên | Là chủ tiệm, tôi muốn nâng một khách đã có tài khoản thành nhân viên để không phải tạo email mới. | M | Đề xuất | | ☐ | ☐ |
+| US-7.2.2 | UC-7.2 Thêm role | Là chủ tiệm, tôi muốn có vai trò "Nhân viên giao hàng" chỉ thấy đơn được giao cho mình. | L | Đề xuất PA2; có sẵn ở `btl/php-thuan` | | ☐ | ☐ |
+| US-7.5.3 | UC-7.5 Thống kê doanh thu | Là chủ tiệm, tôi muốn thấy số khách mới đăng ký trong kỳ để đo hiệu quả khuyến mãi. | S | Đề xuất theo BA F-26 | | ☐ | ☐ |
+| US-7.7.3 | UC-7.7 Sao lưu, khôi phục CSDL | Là chủ tiệm không rành dòng lệnh, tôi muốn bấm nút sao lưu và tải file về trong trang quản trị. | M | Đề xuất; có sẵn ở `btl/php-thuan`: `app/Controllers/Admin/BackupController.php` | | ☐ | ☐ |
+| US-7.7.4 | UC-7.7 Sao lưu, khôi phục CSDL | Là chủ tiệm, tôi muốn bản sao lưu có cả ảnh món và banner để khôi phục được đầy đủ. | M | Đề xuất theo BA F-29 | | ☐ | ☐ |
 
 Story ghi "chờ chốt" chỉ làm sau khi nhóm trả lời câu hỏi ở mục 7 của `1-tai-lieu.md`.
 
@@ -487,477 +487,477 @@ Là khách hàng, tôi muốn nhận thư biên nhận kèm hoá đơn khi thanh
 | KT-2.8.1-3 | Cho giao dịch bị rollback, Khi xử lý, Thì không có thư nào được gửi. | ☐ |
 | KT-2.8.1-4 | Cho máy chủ thư lỗi, Khi gửi, Thì thanh toán vẫn giữ `paid`, lỗi ghi log. | ☐ |
 
-#### UC-4.2 Nhân viên xác nhận giao dịch
+#### UC-2.16 Nhân viên xác nhận giao dịch
 
-**US-4.2.1** · S · Đã có  
+**US-2.16.1** · S · Đã có  
 Là nhân viên quầy, tôi muốn xác nhận tay đã nhận tiền chuyển khoản để đơn MoMo/QR tĩnh được xử lý tiếp.
 
 | Ca kiểm thử | Tiêu chí (Cho / Khi / Thì) | Kết quả |
 |---|---|:-:|
-| KT-4.2.1-1 | Cho đơn `momo_qr` `pending` có yêu cầu thanh toán đang chờ, khi tôi bấm "Xác nhận đã nhận tiền", thì đơn thành "Đã thanh toán" và "Đã xác nhận", `payments.confirmed_by` là tôi. | ☐ |
-| KT-4.2.1-2 | Cho đơn chuyển khoản chưa có tiền, khi tôi mở chi tiết, thì không thấy nút chuyển trạng thái nào ngoài xác nhận tiền và huỷ. | ☐ |
-| KT-4.2.1-3 | Cho yêu cầu thanh toán đã hết hạn, khi tôi bấm xác nhận, thì hệ thống báo lỗi và đơn không đổi. | ☐ |
+| KT-2.16.1-1 | Cho đơn `momo_qr` `pending` có yêu cầu thanh toán đang chờ, khi tôi bấm "Xác nhận đã nhận tiền", thì đơn thành "Đã thanh toán" và "Đã xác nhận", `payments.confirmed_by` là tôi. | ☐ |
+| KT-2.16.1-2 | Cho đơn chuyển khoản chưa có tiền, khi tôi mở chi tiết, thì không thấy nút chuyển trạng thái nào ngoài xác nhận tiền và huỷ. | ☐ |
+| KT-2.16.1-3 | Cho yêu cầu thanh toán đã hết hạn, khi tôi bấm xác nhận, thì hệ thống báo lỗi và đơn không đổi. | ☐ |
 
-**US-4.2.2** · M · Đã có  
+**US-2.16.2** · M · Đã có  
 Là nhân viên quầy, tôi muốn gắn giao dịch ngân hàng chưa khớp vào đúng đơn để khách ghi sai nội dung vẫn được xác nhận.
 
 | Ca kiểm thử | Tiêu chí (Cho / Khi / Thì) | Kết quả |
 |---|---|:-:|
-| KT-4.2.2-1 | Cho giao dịch 120.000₫ chưa khớp và đơn đang chờ 120.000₫, khi tôi gắn bằng mã đơn, thì đơn được xác nhận thanh toán và giao dịch biến khỏi danh sách chưa khớp. | ☐ |
-| KT-4.2.2-2 | Cho giao dịch 100.000₫ và đơn chờ 120.000₫, khi tôi gắn, thì hệ thống báo giao dịch ít tiền hơn và không gắn. | ☐ |
-| KT-4.2.2-3 | Cho giao dịch đã gắn với đơn khác, khi tôi gắn lại, thì báo `Giao dịch này đã được gắn với một đơn khác.` | ☐ |
+| KT-2.16.2-1 | Cho giao dịch 120.000₫ chưa khớp và đơn đang chờ 120.000₫, khi tôi gắn bằng mã đơn, thì đơn được xác nhận thanh toán và giao dịch biến khỏi danh sách chưa khớp. | ☐ |
+| KT-2.16.2-2 | Cho giao dịch 100.000₫ và đơn chờ 120.000₫, khi tôi gắn, thì hệ thống báo giao dịch ít tiền hơn và không gắn. | ☐ |
+| KT-2.16.2-3 | Cho giao dịch đã gắn với đơn khác, khi tôi gắn lại, thì báo `Giao dịch này đã được gắn với một đơn khác.` | ☐ |
 
-#### UC-4.1 Xử lý đơn hàng
+#### UC-2.15 Xử lý đơn hàng
 
-**US-4.1.1** · M · Đã có  
+**US-2.15.1** · M · Đã có  
 Là nhân viên quầy, tôi muốn chuyển đơn qua từng bước xác nhận → chuẩn bị → giao → hoàn tất để khách biết đơn đang ở đâu.
 
 | Ca kiểm thử | Tiêu chí (Cho / Khi / Thì) | Kết quả |
 |---|---|:-:|
-| KT-4.1.1-1 | Cho đơn COD `pending`, khi tôi bấm "Xác nhận đơn", thì đơn thành "Đã xác nhận" và có thêm một dòng lịch sử ghi tên tôi. | ☐ |
-| KT-4.1.1-2 | Cho đơn ở "Đang chuẩn bị" loại giao tận nơi, khi tôi mở chi tiết, thì chỉ thấy nút "Giao hàng" và "Huỷ đơn". | ☐ |
-| KT-4.1.1-3 | Cho đơn đến lấy ở "Đang chuẩn bị", khi tôi mở chi tiết, thì thấy thêm nút "Hoàn tất đơn". | ☐ |
-| KT-4.1.1-4 | Cho hai nhân viên cùng bấm "Xác nhận đơn" trên một đơn, khi người thứ hai gửi, thì nhận lỗi `Không thể chuyển đơn từ "Đã xác nhận" sang "Đã xác nhận".` | ☐ |
+| KT-2.15.1-1 | Cho đơn COD `pending`, khi tôi bấm "Xác nhận đơn", thì đơn thành "Đã xác nhận" và có thêm một dòng lịch sử ghi tên tôi. | ☐ |
+| KT-2.15.1-2 | Cho đơn ở "Đang chuẩn bị" loại giao tận nơi, khi tôi mở chi tiết, thì chỉ thấy nút "Giao hàng" và "Huỷ đơn". | ☐ |
+| KT-2.15.1-3 | Cho đơn đến lấy ở "Đang chuẩn bị", khi tôi mở chi tiết, thì thấy thêm nút "Hoàn tất đơn". | ☐ |
+| KT-2.15.1-4 | Cho hai nhân viên cùng bấm "Xác nhận đơn" trên một đơn, khi người thứ hai gửi, thì nhận lỗi `Không thể chuyển đơn từ "Đã xác nhận" sang "Đã xác nhận".` | ☐ |
 
-**US-4.1.2** · S · Đã có  
+**US-2.15.2** · S · Đã có  
 Là nhân viên quầy, tôi muốn huỷ đơn kèm lý do bắt buộc để khách hiểu vì sao đơn bị huỷ.
 
 | Ca kiểm thử | Tiêu chí (Cho / Khi / Thì) | Kết quả |
 |---|---|:-:|
-| KT-4.1.2-1 | Cho đơn chưa hoàn tất, khi tôi để trống lý do, thì hệ thống báo `Vui lòng nhập lý do huỷ đơn.` và đơn không đổi. | ☐ |
-| KT-4.1.2-2 | Cho lý do 3–200 ký tự, khi tôi bấm huỷ, thì đơn "Đã huỷ", `cancel_reason` bắt đầu bằng "Tiệm huỷ:" và lượt mã giảm giá được trả lại. | ☐ |
-| KT-4.1.2-3 | Cho đơn đã thanh toán, khi tôi huỷ, thì thông báo nhắc hoàn tiền và trạng thái thanh toán vẫn "Đã thanh toán". | ☐ |
+| KT-2.15.2-1 | Cho đơn chưa hoàn tất, khi tôi để trống lý do, thì hệ thống báo `Vui lòng nhập lý do huỷ đơn.` và đơn không đổi. | ☐ |
+| KT-2.15.2-2 | Cho lý do 3–200 ký tự, khi tôi bấm huỷ, thì đơn "Đã huỷ", `cancel_reason` bắt đầu bằng "Tiệm huỷ:" và lượt mã giảm giá được trả lại. | ☐ |
+| KT-2.15.2-3 | Cho đơn đã thanh toán, khi tôi huỷ, thì thông báo nhắc hoàn tiền và trạng thái thanh toán vẫn "Đã thanh toán". | ☐ |
 
-**US-4.1.3** · M · Đã có  
+**US-2.15.3** · M · Đã có  
 Là chủ tiệm, tôi muốn đơn hoàn tất tự trừ kho, cộng lượt bán và tích điểm để không phải nhập tay.
 
 | Ca kiểm thử | Tiêu chí (Cho / Khi / Thì) | Kết quả |
 |---|---|:-:|
-| KT-4.1.3-1 | Cho đơn có món có định mức, khi đơn chuyển "Hoàn tất", thì mỗi nguyên liệu có một dòng `stock_movements` loại `out` tham chiếu đơn. | ☐ |
-| KT-4.1.3-2 | Cho đơn đã trừ kho, khi việc hoàn tất bị gọi lại, thì kho không bị trừ lần hai. | ☐ |
-| KT-4.1.3-3 | Cho đơn của khách có tài khoản tổng 95.000₫ và cấu hình 10.000₫/điểm, khi hoàn tất, thì khách được 9 điểm. | ☐ |
-| KT-4.1.3-4 | Cho đơn COD chưa thanh toán, khi hoàn tất, thì trạng thái thanh toán thành "Đã thanh toán". | ☐ |
+| KT-2.15.3-1 | Cho đơn có món có định mức, khi đơn chuyển "Hoàn tất", thì mỗi nguyên liệu có một dòng `stock_movements` loại `out` tham chiếu đơn. | ☐ |
+| KT-2.15.3-2 | Cho đơn đã trừ kho, khi việc hoàn tất bị gọi lại, thì kho không bị trừ lần hai. | ☐ |
+| KT-2.15.3-3 | Cho đơn của khách có tài khoản tổng 95.000₫ và cấu hình 10.000₫/điểm, khi hoàn tất, thì khách được 9 điểm. | ☐ |
+| KT-2.15.3-4 | Cho đơn COD chưa thanh toán, khi hoàn tất, thì trạng thái thanh toán thành "Đã thanh toán". | ☐ |
 
-**US-4.1.4** · S · Đã có  
+**US-2.15.4** · S · Đã có  
 Là nhân viên quầy, tôi muốn được báo khi có đơn mới hoặc khách báo đã chuyển khoản để xử lý kịp.
 
 | Ca kiểm thử | Tiêu chí (Cho / Khi / Thì) | Kết quả |
 |---|---|:-:|
-| KT-4.1.4-1 | Cho tôi đang mở trang quản trị, khi khách đặt đơn website mới, thì trong tối đa khoảng 20 giây hiện thanh "Đơn mới" và tiêu đề tab có "(Đơn mới)". | ☐ |
-| KT-4.1.4-2 | Cho tôi đã chạm vào trang ít nhất một lần, khi có đơn mới, thì máy phát tiếng báo. | ☐ |
-| KT-4.1.4-3 | Cho có khách bấm "Tôi đã chuyển khoản", khi lượt thăm dò tiếp theo chạy, thì huy hiệu số đơn chờ chuyển sang kiểu khẩn. | ☐ |
+| KT-2.15.4-1 | Cho tôi đang mở trang quản trị, khi khách đặt đơn website mới, thì trong tối đa khoảng 20 giây hiện thanh "Đơn mới" và tiêu đề tab có "(Đơn mới)". | ☐ |
+| KT-2.15.4-2 | Cho tôi đã chạm vào trang ít nhất một lần, khi có đơn mới, thì máy phát tiếng báo. | ☐ |
+| KT-2.15.4-3 | Cho có khách bấm "Tôi đã chuyển khoản", khi lượt thăm dò tiếp theo chạy, thì huy hiệu số đơn chờ chuyển sang kiểu khẩn. | ☐ |
 
-#### UC-4.6 Phân công người giao
+#### UC-2.18 Phân công người giao
 
-**US-4.6.1** · M · **Cần làm** · có sẵn ở `btl/php-thuan`, chờ chốt phương án  
+**US-2.18.1** · M · **Cần làm** · có sẵn ở `btl/php-thuan`, chờ chốt phương án  
 Là nhân viên quầy, tôi muốn phân công đơn giao tận nơi cho một người giao để biết ai đang cầm đơn.
 
 | Ca kiểm thử | Tiêu chí (Cho / Khi / Thì) | Kết quả |
 |---|---|:-:|
-| KT-4.6.1-1 | Cho đơn giao tận nơi "Đã xác nhận", khi tôi chọn người giao và bấm phân công, thì đơn có người giao và lịch sử ghi "Phân công giao cho <tên>". | ☐ |
-| KT-4.6.1-2 | Cho đơn chưa phân công, khi tôi bấm "Giao hàng", thì hệ thống yêu cầu phân công trước. | ☐ |
-| KT-4.6.1-3 | Cho đơn đã "Đang giao", khi tôi đổi người giao, thì bị từ chối. | ☐ |
+| KT-2.18.1-1 | Cho đơn giao tận nơi "Đã xác nhận", khi tôi chọn người giao và bấm phân công, thì đơn có người giao và lịch sử ghi "Phân công giao cho <tên>". | ☐ |
+| KT-2.18.1-2 | Cho đơn chưa phân công, khi tôi bấm "Giao hàng", thì hệ thống yêu cầu phân công trước. | ☐ |
+| KT-2.18.1-3 | Cho đơn đã "Đang giao", khi tôi đổi người giao, thì bị từ chối. | ☐ |
 
-**US-4.6.2** · M · **Cần làm**  
+**US-2.18.2** · M · **Cần làm**  
 Là người giao hàng, tôi muốn xem đơn của mình và báo đã giao hoặc giao thất bại để quầy cập nhật đơn.
 
 | Ca kiểm thử | Tiêu chí (Cho / Khi / Thì) | Kết quả |
 |---|---|:-:|
-| KT-4.6.2-1 | Cho tôi đăng nhập role `shipper`, khi mở `/giao-hang`, thì chỉ thấy đơn được phân công cho tôi. | ☐ |
-| KT-4.6.2-2 | Cho đơn "Đang giao" của tôi, khi tôi bấm "Đã giao", thì đơn "Hoàn tất" và (nếu COD) tiền được ghi là tôi đang cầm. | ☐ |
-| KT-4.6.2-3 | Cho tôi bấm "Giao thất bại" không nhập lý do, thì bị từ chối; có lý do thì đơn sang "Giao thất bại". | ☐ |
-| KT-4.6.2-4 | Cho đơn của người giao khác, khi tôi gửi thao tác với id đó, thì báo không tìm thấy. | ☐ |
+| KT-2.18.2-1 | Cho tôi đăng nhập role `shipper`, khi mở `/giao-hang`, thì chỉ thấy đơn được phân công cho tôi. | ☐ |
+| KT-2.18.2-2 | Cho đơn "Đang giao" của tôi, khi tôi bấm "Đã giao", thì đơn "Hoàn tất" và (nếu COD) tiền được ghi là tôi đang cầm. | ☐ |
+| KT-2.18.2-3 | Cho tôi bấm "Giao thất bại" không nhập lý do, thì bị từ chối; có lý do thì đơn sang "Giao thất bại". | ☐ |
+| KT-2.18.2-4 | Cho đơn của người giao khác, khi tôi gửi thao tác với id đó, thì báo không tìm thấy. | ☐ |
 
-**US-4.6.3** · S · **Cần làm**  
+**US-2.18.3** · S · **Cần làm**  
 Là nhân viên quầy, tôi muốn xác nhận đã nhận tiền COD người giao nộp về để cuối ca tiền mặt khớp.
 
 | Ca kiểm thử | Tiêu chí (Cho / Khi / Thì) | Kết quả |
 |---|---|:-:|
-| KT-4.6.3-1 | Cho có khoản COD chưa bàn giao, khi tôi bấm "Đã nhận", thì khoản đó có thời điểm bàn giao và tên tôi. | ☐ |
-| KT-4.6.3-2 | Cho khoản đã xác nhận, khi bấm lại, thì báo đã xác nhận trước đó. | ☐ |
-| KT-4.6.3-3 | Cho một người giao, khi xem màn hình đối soát, thì thấy tổng tiền người đó còn đang cầm. | ☐ |
+| KT-2.18.3-1 | Cho có khoản COD chưa bàn giao, khi tôi bấm "Đã nhận", thì khoản đó có thời điểm bàn giao và tên tôi. | ☐ |
+| KT-2.18.3-2 | Cho khoản đã xác nhận, khi bấm lại, thì báo đã xác nhận trước đó. | ☐ |
+| KT-2.18.3-3 | Cho một người giao, khi xem màn hình đối soát, thì thấy tổng tiền người đó còn đang cầm. | ☐ |
 
-#### UC-3.2 Theo dõi trạng thái đơn
+#### UC-2.13 Theo dõi trạng thái đơn
 
-**US-3.2.1** · S · Đã có  
+**US-2.13.1** · S · Đã có  
 Là khách hàng, tôi muốn xem tiến trình đơn kèm thời điểm và ghi chú để biết đơn đang ở đâu.
 
 | Ca kiểm thử | Tiêu chí (Cho / Khi / Thì) | Kết quả |
 |---|---|:-:|
-| KT-3.2.1-1 | Cho đơn đã qua "Chờ xác nhận" → "Đã xác nhận", khi mở chi tiết, thì dòng thời gian có hai mốc kèm giờ. | ☐ |
-| KT-3.2.1-2 | Cho đơn bị tiệm huỷ, khi mở chi tiết, thì thấy ghi chú "Tiệm huỷ: <lý do>". | ☐ |
+| KT-2.13.1-1 | Cho đơn đã qua "Chờ xác nhận" → "Đã xác nhận", khi mở chi tiết, thì dòng thời gian có hai mốc kèm giờ. | ☐ |
+| KT-2.13.1-2 | Cho đơn bị tiệm huỷ, khi mở chi tiết, thì thấy ghi chú "Tiệm huỷ: <lý do>". | ☐ |
 
-**US-3.2.2** · M · Đã có  
+**US-2.13.2** · M · Đã có  
 Là khách hàng chuyển khoản, tôi muốn trang tự báo khi tiệm nhận được tiền để không phải tải lại.
 
 | Ca kiểm thử | Tiêu chí (Cho / Khi / Thì) | Kết quả |
 |---|---|:-:|
-| KT-3.2.2-1 | Cho đơn VietQR đang chờ, khi SePay báo tiền đủ và đúng nội dung, thì trong ≤ 3 giây trang hiện "Đã nhận thanh toán". | ☐ |
-| KT-3.2.2-2 | Cho đơn quá 15 phút chưa có tiền và khách chưa bấm "Tôi đã chuyển khoản", khi trang hỏi trạng thái, thì đơn bị huỷ với lý do "Hết hạn thanh toán" và trang hiện "Hết thời gian thanh toán". | ☐ |
-| KT-3.2.2-3 | Cho đơn COD, khi mở chi tiết, thì trang không gọi `/trang-thai` định kỳ. | ☐ |
+| KT-2.13.2-1 | Cho đơn VietQR đang chờ, khi SePay báo tiền đủ và đúng nội dung, thì trong ≤ 3 giây trang hiện "Đã nhận thanh toán". | ☐ |
+| KT-2.13.2-2 | Cho đơn quá 15 phút chưa có tiền và khách chưa bấm "Tôi đã chuyển khoản", khi trang hỏi trạng thái, thì đơn bị huỷ với lý do "Hết hạn thanh toán" và trang hiện "Hết thời gian thanh toán". | ☐ |
+| KT-2.13.2-3 | Cho đơn COD, khi mở chi tiết, thì trang không gọi `/trang-thai` định kỳ. | ☐ |
 
-#### UC-3.1 Xem đơn hàng đã mua
+#### UC-2.12 Xem đơn hàng đã mua
 
-**US-3.1.1** · M · Đã có  
+**US-2.12.1** · M · Đã có  
 Là khách hàng, tôi muốn xem danh sách đơn đã đặt để biết mình đã mua gì và tốn bao nhiêu.
 
 | Ca kiểm thử | Tiêu chí (Cho / Khi / Thì) | Kết quả |
 |---|---|:-:|
-| KT-3.1.1-1 | Cho khách có 12 đơn, khi mở `/tai-khoan/don-hang`, thì trang 1 hiện 10 đơn mới nhất và có phân trang sang trang 2. | ☐ |
-| KT-3.1.1-2 | Cho mỗi đơn, khi hiển thị, thì có mã đơn, trạng thái đơn, trạng thái thanh toán, tên món, tổng số lượng, thời điểm và tổng tiền. | ☐ |
-| KT-3.1.1-3 | Cho khách chưa đăng nhập, khi mở trang, thì bị chuyển tới `/dang-nhap` và quay lại sau khi đăng nhập. | ☐ |
+| KT-2.12.1-1 | Cho khách có 12 đơn, khi mở `/tai-khoan/don-hang`, thì trang 1 hiện 10 đơn mới nhất và có phân trang sang trang 2. | ☐ |
+| KT-2.12.1-2 | Cho mỗi đơn, khi hiển thị, thì có mã đơn, trạng thái đơn, trạng thái thanh toán, tên món, tổng số lượng, thời điểm và tổng tiền. | ☐ |
+| KT-2.12.1-3 | Cho khách chưa đăng nhập, khi mở trang, thì bị chuyển tới `/dang-nhap` và quay lại sau khi đăng nhập. | ☐ |
 
-**US-3.1.2** · S · Đã có  
+**US-2.12.2** · S · Đã có  
 Là khách hàng, tôi muốn chỉ mình xem được đơn của mình để thông tin không bị lộ.
 
 | Ca kiểm thử | Tiêu chí (Cho / Khi / Thì) | Kết quả |
 |---|---|:-:|
-| KT-3.1.2-1 | Cho đơn của khách A, khi khách B mở `/don-hang/<mã>`, thì nhận 404. | ☐ |
-| KT-3.1.2-2 | Cho mã đơn sai dạng (có chữ thường hoặc ký tự lạ), khi mở, thì nhận 404 giống đơn không tồn tại. | ☐ |
+| KT-2.12.2-1 | Cho đơn của khách A, khi khách B mở `/don-hang/<mã>`, thì nhận 404. | ☐ |
+| KT-2.12.2-2 | Cho mã đơn sai dạng (có chữ thường hoặc ký tự lạ), khi mở, thì nhận 404 giống đơn không tồn tại. | ☐ |
 
-#### UC-3.3 Huỷ đơn, đặt lại đơn cũ
+#### UC-2.14 Huỷ đơn, đặt lại đơn cũ
 
-**US-3.3.1** · M · Đã có  
+**US-2.14.1** · M · Đã có  
 Là khách hàng, tôi muốn tự huỷ đơn khi tiệm chưa nhận để đổi ý mà không phải gọi điện.
 
 | Ca kiểm thử | Tiêu chí (Cho / Khi / Thì) | Kết quả |
 |---|---|:-:|
-| KT-3.3.1-1 | Cho đơn "Chờ xác nhận", khi khách nhập lý do và xác nhận, thì đơn thành "Đã huỷ", lịch sử có "Khách huỷ: <lý do>", lượt mã giảm giá được trả. | ☐ |
-| KT-3.3.1-2 | Cho lý do rỗng, khi gửi, thì báo "Vui lòng cho tiệm biết lý do huỷ đơn." và đơn không đổi. | ☐ |
-| KT-3.3.1-3 | Cho đơn "Đã xác nhận", khi mở chi tiết, thì không có nút huỷ và hiện hướng dẫn gọi tiệm. | ☐ |
-| KT-3.3.1-4 | Cho tiệm vừa xác nhận đơn trước khi khách bấm, khi khách gửi huỷ, thì báo "Đơn đã được tiệm tiếp nhận nên không thể tự huỷ…". | ☐ |
+| KT-2.14.1-1 | Cho đơn "Chờ xác nhận", khi khách nhập lý do và xác nhận, thì đơn thành "Đã huỷ", lịch sử có "Khách huỷ: <lý do>", lượt mã giảm giá được trả. | ☐ |
+| KT-2.14.1-2 | Cho lý do rỗng, khi gửi, thì báo "Vui lòng cho tiệm biết lý do huỷ đơn." và đơn không đổi. | ☐ |
+| KT-2.14.1-3 | Cho đơn "Đã xác nhận", khi mở chi tiết, thì không có nút huỷ và hiện hướng dẫn gọi tiệm. | ☐ |
+| KT-2.14.1-4 | Cho tiệm vừa xác nhận đơn trước khi khách bấm, khi khách gửi huỷ, thì báo "Đơn đã được tiệm tiếp nhận nên không thể tự huỷ…". | ☐ |
 
-**US-3.3.2** · S · Đã có  
+**US-2.14.2** · S · Đã có  
 Là khách hàng đã thanh toán, tôi muốn được báo rằng tiệm sẽ hoàn tiền khi tôi huỷ để yên tâm.
 
 | Ca kiểm thử | Tiêu chí (Cho / Khi / Thì) | Kết quả |
 |---|---|:-:|
-| KT-3.3.2-1 | Cho đơn "Chờ xác nhận" đã thanh toán, khi khách huỷ, thì thông báo có câu "Tiệm sẽ liên hệ để hoàn lại số tiền bạn đã thanh toán." và đơn vẫn "Đã thanh toán" tới khi nhân viên ghi hoàn tiền. | ☐ |
+| KT-2.14.2-1 | Cho đơn "Chờ xác nhận" đã thanh toán, khi khách huỷ, thì thông báo có câu "Tiệm sẽ liên hệ để hoàn lại số tiền bạn đã thanh toán." và đơn vẫn "Đã thanh toán" tới khi nhân viên ghi hoàn tiền. | ☐ |
 
-**US-3.3.3** · M · Đã có  
+**US-2.14.3** · M · Đã có  
 Là khách hàng, tôi muốn đặt lại một đơn cũ bằng một nút để không phải chọn lại từng món.
 
 | Ca kiểm thử | Tiêu chí (Cho / Khi / Thì) | Kết quả |
 |---|---|:-:|
-| KT-3.3.3-1 | Cho đơn có 3 món đều còn bán, khi bấm "Đặt lại đơn này", thì 3 món vào giỏ với đúng lựa chọn, ghi chú, giá hiện tại và chuyển sang `/gio-hang`. | ☐ |
-| KT-3.3.3-2 | Cho đơn có món đã ngừng bán, khi đặt lại, thì món đó bị bỏ qua và có thông báo "Chưa thêm lại được: <tên> (<lý do>)". | ☐ |
-| KT-3.3.3-3 | Cho mọi món đều không thêm được, khi đặt lại, thì ở lại trang đơn và báo "Chưa thêm lại được món nào vào giỏ: …". | ☐ |
+| KT-2.14.3-1 | Cho đơn có 3 món đều còn bán, khi bấm "Đặt lại đơn này", thì 3 món vào giỏ với đúng lựa chọn, ghi chú, giá hiện tại và chuyển sang `/gio-hang`. | ☐ |
+| KT-2.14.3-2 | Cho đơn có món đã ngừng bán, khi đặt lại, thì món đó bị bỏ qua và có thông báo "Chưa thêm lại được: <tên> (<lý do>)". | ☐ |
+| KT-2.14.3-3 | Cho mọi món đều không thêm được, khi đặt lại, thì ở lại trang đơn và báo "Chưa thêm lại được món nào vào giỏ: …". | ☐ |
 
-#### UC-4.3 Hoàn tiền, in hoá đơn
+#### UC-2.17 Hoàn tiền, in hoá đơn
 
-**US-4.3.1** · S · Đã có  
+**US-2.17.1** · S · Đã có  
 Là nhân viên quầy, tôi muốn ghi nhận đã hoàn tiền cho đơn huỷ sau khi thu tiền để sổ sách khớp.
 
 | Ca kiểm thử | Tiêu chí (Cho / Khi / Thì) | Kết quả |
 |---|---|:-:|
-| KT-4.3.1-1 | Cho đơn đã huỷ và đã thanh toán, khi tôi bấm "Đã hoàn tiền" kèm ghi chú, thì trạng thái thanh toán thành "Đã hoàn tiền" và lịch sử ghi số tiền đã hoàn. | ☐ |
-| KT-4.3.1-2 | Cho đơn đã hoàn, khi tôi bấm lại, thì báo `Đơn này đã được ghi nhận hoàn tiền trước đó.` | ☐ |
-| KT-4.3.1-3 | Cho đơn chưa huỷ, khi tôi gửi yêu cầu hoàn, thì báo `Chỉ ghi nhận hoàn tiền cho đơn đã huỷ.` | ☐ |
+| KT-2.17.1-1 | Cho đơn đã huỷ và đã thanh toán, khi tôi bấm "Đã hoàn tiền" kèm ghi chú, thì trạng thái thanh toán thành "Đã hoàn tiền" và lịch sử ghi số tiền đã hoàn. | ☐ |
+| KT-2.17.1-2 | Cho đơn đã hoàn, khi tôi bấm lại, thì báo `Đơn này đã được ghi nhận hoàn tiền trước đó.` | ☐ |
+| KT-2.17.1-3 | Cho đơn chưa huỷ, khi tôi gửi yêu cầu hoàn, thì báo `Chỉ ghi nhận hoàn tiền cho đơn đã huỷ.` | ☐ |
 
-**US-4.3.2** · S · Đã có  
+**US-2.17.2** · S · Đã có  
 Là nhân viên quầy, tôi muốn in hoá đơn khổ 80 mm để đưa khách và dán lên túi hàng.
 
 | Ca kiểm thử | Tiêu chí (Cho / Khi / Thì) | Kết quả |
 |---|---|:-:|
-| KT-4.3.2-1 | Cho một đơn bất kỳ, khi tôi bấm "In hoá đơn", thì tab mới mở trang hoá đơn và hộp thoại in tự hiện. | ☐ |
-| KT-4.3.2-2 | Cho chủ tiệm đã đổi tiêu đề hoá đơn trong cấu hình, khi in, thì hoá đơn dùng tiêu đề mới. | ☐ |
-| KT-4.3.2-3 | Cho đơn tổng 125.000₫, khi in, thì hoá đơn có dòng số tiền bằng chữ tương ứng. | ☐ |
+| KT-2.17.2-1 | Cho một đơn bất kỳ, khi tôi bấm "In hoá đơn", thì tab mới mở trang hoá đơn và hộp thoại in tự hiện. | ☐ |
+| KT-2.17.2-2 | Cho chủ tiệm đã đổi tiêu đề hoá đơn trong cấu hình, khi in, thì hoá đơn dùng tiêu đề mới. | ☐ |
+| KT-2.17.2-3 | Cho đơn tổng 125.000₫, khi in, thì hoá đơn có dòng số tiền bằng chữ tương ứng. | ☐ |
 
 ### QT-3 — Bán tại quầy và kênh sàn
 
-#### UC-4.4 Bán tại quầy
+#### UC-3.1 Bán tại quầy
 
-**US-4.4.1** · M · Đã có  
+**US-3.1.1** · M · Đã có  
 Là nhân viên quầy, tôi muốn chọn món, xem tổng tiền và lưu đơn đã thu tiền để bán nhanh cho khách tại tiệm.
 
 | Ca kiểm thử | Tiêu chí (Cho / Khi / Thì) | Kết quả |
 |---|---|:-:|
-| KT-4.4.1-1 | Cho tôi chọn 2 món kênh "Tại quầy" có khuyến mãi đang chạy, khi giỏ thay đổi, thì phần tính tiền hiện dòng giảm giá và tổng mới. | ☐ |
-| KT-4.4.1-2 | Cho giỏ hợp lệ, khi tôi bấm lưu, thì đơn được tạo ở "Hoàn tất" + "Đã thanh toán", phương thức "Tiền mặt", và có nút "In hoá đơn". | ☐ |
-| KT-4.4.1-3 | Cho món đang tạm hết, khi tôi cố lưu đơn có món đó, thì báo `Món "<tên>" đang tạm hết hàng.` và giỏ vẫn được giữ. | ☐ |
-| KT-4.4.1-4 | Cho tổng tiền hàng trên 50.000.000₫, khi lưu, thì bị từ chối. | ☐ |
+| KT-3.1.1-1 | Cho tôi chọn 2 món kênh "Tại quầy" có khuyến mãi đang chạy, khi giỏ thay đổi, thì phần tính tiền hiện dòng giảm giá và tổng mới. | ☐ |
+| KT-3.1.1-2 | Cho giỏ hợp lệ, khi tôi bấm lưu, thì đơn được tạo ở "Hoàn tất" + "Đã thanh toán", phương thức "Tiền mặt", và có nút "In hoá đơn". | ☐ |
+| KT-3.1.1-3 | Cho món đang tạm hết, khi tôi cố lưu đơn có món đó, thì báo `Món "<tên>" đang tạm hết hàng.` và giỏ vẫn được giữ. | ☐ |
+| KT-3.1.1-4 | Cho tổng tiền hàng trên 50.000.000₫, khi lưu, thì bị từ chối. | ☐ |
 
-**US-4.4.2** · S · Đã có  
+**US-3.1.2** · S · Đã có  
 Là nhân viên quầy, tôi muốn ghi chi tiết một đơn sàn kèm mã đơn sàn để số liệu món bán và kho đúng.
 
 | Ca kiểm thử | Tiêu chí (Cho / Khi / Thì) | Kết quả |
 |---|---|:-:|
-| KT-4.4.2-1 | Cho kênh GrabFood có giá riêng và phí 25%, khi tôi lưu đơn 100.000₫, thì đơn dùng giá riêng, không giảm, `channel_fee` = 25.000₫. | ☐ |
-| KT-4.4.2-2 | Cho mã đơn sàn đã được ghi cho kênh đó, khi tôi lưu lại cùng mã, thì báo trùng và không tạo đơn. | ☐ |
-| KT-4.4.2-3 | Cho mã đơn sàn có dấu cách hoặc chữ có dấu, khi lưu, thì báo sai định dạng. | ☐ |
+| KT-3.1.2-1 | Cho kênh GrabFood có giá riêng và phí 25%, khi tôi lưu đơn 100.000₫, thì đơn dùng giá riêng, không giảm, `channel_fee` = 25.000₫. | ☐ |
+| KT-3.1.2-2 | Cho mã đơn sàn đã được ghi cho kênh đó, khi tôi lưu lại cùng mã, thì báo trùng và không tạo đơn. | ☐ |
+| KT-3.1.2-3 | Cho mã đơn sàn có dấu cách hoặc chữ có dấu, khi lưu, thì báo sai định dạng. | ☐ |
 
-**US-4.4.3** · M · **Cần làm**  
+**US-3.1.3** · M · **Cần làm**  
 Là nhân viên quầy, tôi muốn tìm khách theo số điện thoại để đơn tại quầy được tích điểm vào tài khoản của khách.
 
 | Ca kiểm thử | Tiêu chí (Cho / Khi / Thì) | Kết quả |
 |---|---|:-:|
-| KT-4.4.3-1 | Cho khách có tài khoản với số 0901234567, khi tôi nhập số đó, thì hệ thống hiện tên, hạng và điểm của khách. | ☐ |
-| KT-4.4.3-2 | Cho tôi đã gắn khách, khi lưu đơn, thì đơn có `user_id` của khách và khách được cộng điểm theo tỉ lệ cấu hình. | ☐ |
-| KT-4.4.3-3 | Cho số điện thoại không thuộc tài khoản nào, khi tìm, thì hệ thống báo chưa có tài khoản và đơn vẫn lưu như khách lẻ. | ☐ |
-| KT-4.4.3-4 | Cho tài khoản bị khoá, khi tìm, thì không cho gắn. | ☐ |
+| KT-3.1.3-1 | Cho khách có tài khoản với số 0901234567, khi tôi nhập số đó, thì hệ thống hiện tên, hạng và điểm của khách. | ☐ |
+| KT-3.1.3-2 | Cho tôi đã gắn khách, khi lưu đơn, thì đơn có `user_id` của khách và khách được cộng điểm theo tỉ lệ cấu hình. | ☐ |
+| KT-3.1.3-3 | Cho số điện thoại không thuộc tài khoản nào, khi tìm, thì hệ thống báo chưa có tài khoản và đơn vẫn lưu như khách lẻ. | ☐ |
+| KT-3.1.3-4 | Cho tài khoản bị khoá, khi tìm, thì không cho gắn. | ☐ |
 
-**US-4.4.4** · M · **Cần làm**  
+**US-3.1.4** · M · **Cần làm**  
 Là nhân viên quầy, tôi muốn mở nhiều đơn cùng lúc để phục vụ nhiều khách xếp hàng mà không mất giỏ đang soạn.
 
 | Ca kiểm thử | Tiêu chí (Cho / Khi / Thì) | Kết quả |
 |---|---|:-:|
-| KT-4.4.4-1 | Cho tôi đang soạn Đơn 1, khi tôi mở thêm Đơn 2, thì giỏ Đơn 1 vẫn giữ nguyên. | ☐ |
-| KT-4.4.4-2 | Cho có 3 đơn đang mở, khi tôi lưu Đơn 2, thì chỉ Đơn 2 được tạo và đóng; Đơn 1 và 3 còn nguyên. | ☐ |
-| KT-4.4.4-3 | Cho tôi tải lại trang, khi màn hình mở lại, thì các đơn đang soạn vẫn còn (trên cùng trình duyệt). | ☐ |
+| KT-3.1.4-1 | Cho tôi đang soạn Đơn 1, khi tôi mở thêm Đơn 2, thì giỏ Đơn 1 vẫn giữ nguyên. | ☐ |
+| KT-3.1.4-2 | Cho có 3 đơn đang mở, khi tôi lưu Đơn 2, thì chỉ Đơn 2 được tạo và đóng; Đơn 1 và 3 còn nguyên. | ☐ |
+| KT-3.1.4-3 | Cho tôi tải lại trang, khi màn hình mở lại, thì các đơn đang soạn vẫn còn (trên cùng trình duyệt). | ☐ |
 
-#### UC-4.5 Nhập tổng kết doanh thu sàn
+#### UC-3.2 Nhập tổng kết doanh thu sàn
 
-**US-4.5.1** · M · Đã có  
+**US-3.2.1** · M · Đã có  
 Là chủ tiệm, tôi muốn nhập số đơn và doanh thu mỗi sàn mỗi ngày để biết tiền thực nhận sau phí.
 
 | Ca kiểm thử | Tiêu chí (Cho / Khi / Thì) | Kết quả |
 |---|---|:-:|
-| KT-4.5.1-1 | Cho ShopeeFood phí 20%, khi tôi nhập doanh thu 1.000.000₫ và để trống phí, thì phí lưu là 200.000₫ và tiền tiệm nhận là 800.000₫. | ☐ |
-| KT-4.5.1-2 | Cho ngày đó đã có tổng kết, khi tôi lưu lại, thì dòng cũ được ghi đè và thông báo "Đã cập nhật tổng kết". | ☐ |
-| KT-4.5.1-3 | Cho ngày ở tương lai, khi lưu, thì báo `Ngày tổng kết không được ở tương lai.` | ☐ |
-| KT-4.5.1-4 | Cho doanh thu > 0 và số đơn 0, khi lưu, thì báo lỗi. | ☐ |
+| KT-3.2.1-1 | Cho ShopeeFood phí 20%, khi tôi nhập doanh thu 1.000.000₫ và để trống phí, thì phí lưu là 200.000₫ và tiền tiệm nhận là 800.000₫. | ☐ |
+| KT-3.2.1-2 | Cho ngày đó đã có tổng kết, khi tôi lưu lại, thì dòng cũ được ghi đè và thông báo "Đã cập nhật tổng kết". | ☐ |
+| KT-3.2.1-3 | Cho ngày ở tương lai, khi lưu, thì báo `Ngày tổng kết không được ở tương lai.` | ☐ |
+| KT-3.2.1-4 | Cho doanh thu > 0 và số đơn 0, khi lưu, thì báo lỗi. | ☐ |
 
-**US-4.5.2** · S · Đã có  
+**US-3.2.2** · S · Đã có  
 Là chủ tiệm, tôi muốn nhập tiền sàn thực trả và được nhắc ngày chưa nhập để đối soát không sót.
 
 | Ca kiểm thử | Tiêu chí (Cho / Khi / Thì) | Kết quả |
 |---|---|:-:|
-| KT-4.5.2-1 | Cho net 800.000₫, khi tôi nhập thực nhận 790.000₫, thì hệ thống báo chênh lệch -10.000₫. | ☐ |
-| KT-4.5.2-2 | Cho hôm qua sàn đang bật chưa có tổng kết, khi tôi mở trang Tổng quan, thì thấy nhắc (ngày, sàn) đó. | ☐ |
-| KT-4.5.2-3 | Cho nhân viên role `staff`, khi mở `/admin/tong-ket-san`, thì bị từ chối truy cập. | ☐ |
+| KT-3.2.2-1 | Cho net 800.000₫, khi tôi nhập thực nhận 790.000₫, thì hệ thống báo chênh lệch -10.000₫. | ☐ |
+| KT-3.2.2-2 | Cho hôm qua sàn đang bật chưa có tổng kết, khi tôi mở trang Tổng quan, thì thấy nhắc (ngày, sàn) đó. | ☐ |
+| KT-3.2.2-3 | Cho nhân viên role `staff`, khi mở `/admin/tong-ket-san`, thì bị từ chối truy cập. | ☐ |
 
 ### QT-4 — Sau bán và chăm sóc khách hàng
 
-#### UC-3.4 Đánh giá món đã mua
+#### UC-4.1 Đánh giá món đã mua
 
-**US-3.4.1** · S · Đã có  
+**US-4.1.1** · S · Đã có  
 Là khách hàng, tôi muốn chỉ người đã nhận món mới đánh giá được để đánh giá đáng tin.
 
 | Ca kiểm thử | Tiêu chí (Cho / Khi / Thì) | Kết quả |
 |---|---|:-:|
-| KT-3.4.1-1 | Cho khách chưa mua món, khi mở trang món, thì thấy "Chỉ khách đã mua và nhận món này mới đánh giá được." và không có form. | ☐ |
-| KT-3.4.1-2 | Cho đơn chưa hoàn tất, khi gửi đánh giá, thì báo "Đánh giá sau khi nhận món: đơn <mã> chưa hoàn tất." | ☐ |
+| KT-4.1.1-1 | Cho khách chưa mua món, khi mở trang món, thì thấy "Chỉ khách đã mua và nhận món này mới đánh giá được." và không có form. | ☐ |
+| KT-4.1.1-2 | Cho đơn chưa hoàn tất, khi gửi đánh giá, thì báo "Đánh giá sau khi nhận món: đơn <mã> chưa hoàn tất." | ☐ |
 
-**US-3.4.2** · L · **Cần làm**  
+**US-4.1.2** · L · **Cần làm**  
 Là khách hàng, tôi muốn đánh giá một lần cho cả đơn ngay trong trang đơn để không phải đánh giá từng món.
 
 | Ca kiểm thử | Tiêu chí (Cho / Khi / Thì) | Kết quả |
 |---|---|:-:|
-| KT-3.4.2-1 | Cho đơn hoàn tất chưa đánh giá, khi mở chi tiết, thì có một khối "Đánh giá đơn hàng" liệt kê các món. | ☐ |
-| KT-3.4.2-2 | Cho đơn gồm Mì trộn và Mì cay, khi khách gửi 4 sao kèm nhận xét, thì trang Mì trộn và trang Mì cay đều hiện đánh giá đó và điểm trung bình hai món được tính lại. | ☐ |
-| KT-3.4.2-3 | Cho đơn đã đánh giá, khi gửi lại, thì báo "Bạn đã đánh giá đơn <mã> rồi." và không tạo bản ghi mới. | ☐ |
-| KT-3.4.2-4 | Cho đơn có hai dòng cùng một món (khác lựa chọn), khi đánh giá, thì món đó chỉ nhận một dòng `reviews`. | ☐ |
+| KT-4.1.2-1 | Cho đơn hoàn tất chưa đánh giá, khi mở chi tiết, thì có một khối "Đánh giá đơn hàng" liệt kê các món. | ☐ |
+| KT-4.1.2-2 | Cho đơn gồm Mì trộn và Mì cay, khi khách gửi 4 sao kèm nhận xét, thì trang Mì trộn và trang Mì cay đều hiện đánh giá đó và điểm trung bình hai món được tính lại. | ☐ |
+| KT-4.1.2-3 | Cho đơn đã đánh giá, khi gửi lại, thì báo "Bạn đã đánh giá đơn <mã> rồi." và không tạo bản ghi mới. | ☐ |
+| KT-4.1.2-4 | Cho đơn có hai dòng cùng một món (khác lựa chọn), khi đánh giá, thì món đó chỉ nhận một dòng `reviews`. | ☐ |
 
-**US-3.4.3** · M · **Cần làm**  
+**US-4.1.3** · M · **Cần làm**  
 Là chủ tiệm, tôi muốn dữ liệu đánh giá cũ (từng món) được chuyển sang cấu trúc mới để không mất đánh giá.
 
 | Ca kiểm thử | Tiêu chí (Cho / Khi / Thì) | Kết quả |
 |---|---|:-:|
-| KT-3.4.3-1 | Cho các dòng `reviews` cũ cùng `order_id`, khi chạy chuyển đổi, thì mỗi đơn có đúng một `order_reviews` và mọi dòng cũ có `order_review_id`. | ☐ |
-| KT-3.4.3-2 | Cho sau chuyển đổi, khi so `products.rating_avg`, thì giá trị không đổi so với trước. | ☐ |
+| KT-4.1.3-1 | Cho các dòng `reviews` cũ cùng `order_id`, khi chạy chuyển đổi, thì mỗi đơn có đúng một `order_reviews` và mọi dòng cũ có `order_review_id`. | ☐ |
+| KT-4.1.3-2 | Cho sau chuyển đổi, khi so `products.rating_avg`, thì giá trị không đổi so với trước. | ☐ |
 
-**US-3.4.4** · S · **Cần làm**  
+**US-4.1.4** · S · **Cần làm**  
 Là khách hàng, tôi muốn trang món chỉ dẫn tôi sang trang đơn để biết chỗ đánh giá.
 
 | Ca kiểm thử | Tiêu chí (Cho / Khi / Thì) | Kết quả |
 |---|---|:-:|
-| KT-3.4.4-1 | Cho khách có đơn hoàn tất chứa món chưa đánh giá, khi mở trang món, thì thấy liên kết "Đánh giá trong đơn <mã>" thay cho form. | ☐ |
+| KT-4.1.4-1 | Cho khách có đơn hoàn tất chứa món chưa đánh giá, khi mở trang món, thì thấy liên kết "Đánh giá trong đơn <mã>" thay cho form. | ☐ |
 
-#### UC-3.5 Xoá đánh giá (khách tự xoá)
+#### UC-4.2 Xoá đánh giá (khách tự xoá)
 
-**US-3.5.1** · M · **Cần làm**  
+**US-4.2.1** · M · **Cần làm**  
 Là khách hàng, tôi muốn tự xoá đánh giá của mình để rút lại ý kiến.
 
 | Ca kiểm thử | Tiêu chí (Cho / Khi / Thì) | Kết quả |
 |---|---|:-:|
-| KT-3.5.1-1 | Cho đơn có đánh giá đang hiện, khi khách bấm "Xoá đánh giá" và xác nhận, thì đánh giá biến mất khỏi trang mọi món trong đơn và điểm các món được tính lại. | ☐ |
-| KT-3.5.1-2 | Cho khách B, khi gửi xoá đánh giá đơn của khách A, thì nhận 404. | ☐ |
-| KT-3.5.1-3 | Cho đánh giá đã xoá, khi gửi xoá lần nữa, thì báo "Đánh giá này đã được xoá." | ☐ |
+| KT-4.2.1-1 | Cho đơn có đánh giá đang hiện, khi khách bấm "Xoá đánh giá" và xác nhận, thì đánh giá biến mất khỏi trang mọi món trong đơn và điểm các món được tính lại. | ☐ |
+| KT-4.2.1-2 | Cho khách B, khi gửi xoá đánh giá đơn của khách A, thì nhận 404. | ☐ |
+| KT-4.2.1-3 | Cho đánh giá đã xoá, khi gửi xoá lần nữa, thì báo "Đánh giá này đã được xoá." | ☐ |
 
-**US-3.5.2** · S · **Cần làm**  
+**US-4.2.2** · S · **Cần làm**  
 Là chủ tiệm, tôi muốn biết đánh giá nào do khách tự xoá để theo dõi kết quả chăm sóc.
 
 | Ca kiểm thử | Tiêu chí (Cho / Khi / Thì) | Kết quả |
 |---|---|:-:|
-| KT-3.5.2-1 | Cho khách tự xoá, khi chủ tiệm lọc đánh giá đã xoá, thì dòng đó ghi "Khách tự xoá" và thời điểm. | ☐ |
+| KT-4.2.2-1 | Cho khách tự xoá, khi chủ tiệm lọc đánh giá đã xoá, thì dòng đó ghi "Khách tự xoá" và thời điểm. | ☐ |
 
-#### UC-3.6 Đổi điểm lấy mã giảm giá
+#### UC-4.3 Đổi điểm lấy mã giảm giá
 
-**US-3.6.1** · S · Đã có  
+**US-4.3.1** · S · Đã có  
 Là khách hàng, tôi muốn được cộng điểm khi đơn hoàn tất để tích luỹ ưu đãi.
 
 | Ca kiểm thử | Tiêu chí (Cho / Khi / Thì) | Kết quả |
 |---|---|:-:|
-| KT-3.6.1-1 | Cho tỉ lệ 10.000 đ/điểm và đơn tổng 85.000 đ, khi đơn hoàn tất, thì khách được cộng 8 điểm và sổ điểm có dòng "Tích điểm đơn hàng <mã>". | ☐ |
-| KT-3.6.1-2 | Cho tỉ lệ đặt 0, khi đơn hoàn tất, thì không cộng điểm. | ☐ |
+| KT-4.3.1-1 | Cho tỉ lệ 10.000 đ/điểm và đơn tổng 85.000 đ, khi đơn hoàn tất, thì khách được cộng 8 điểm và sổ điểm có dòng "Tích điểm đơn hàng <mã>". | ☐ |
+| KT-4.3.1-2 | Cho tỉ lệ đặt 0, khi đơn hoàn tất, thì không cộng điểm. | ☐ |
 
-**US-3.6.2** · M · Đã có  
+**US-4.3.2** · M · Đã có  
 Là khách hàng, tôi muốn đổi điểm lấy mã vào ví để dùng khi thanh toán.
 
 | Ca kiểm thử | Tiêu chí (Cho / Khi / Thì) | Kết quả |
 |---|---|:-:|
-| KT-3.6.2-1 | Cho khách có 120 điểm và mã cần 100 điểm, khi bấm "Đổi", thì còn 20 điểm, sổ điểm có dòng −100, ví có mã chưa dùng. | ☐ |
-| KT-3.6.2-2 | Cho khách có 50 điểm, khi đổi mã 100 điểm, thì báo "Bạn chưa đủ điểm: mã <CODE> cần 100 điểm." và điểm không đổi. | ☐ |
-| KT-3.6.2-3 | Cho khách đã đổi mã đủ `per_user_limit` lần, khi đổi tiếp, thì bị từ chối. | ☐ |
+| KT-4.3.2-1 | Cho khách có 120 điểm và mã cần 100 điểm, khi bấm "Đổi", thì còn 20 điểm, sổ điểm có dòng −100, ví có mã chưa dùng. | ☐ |
+| KT-4.3.2-2 | Cho khách có 50 điểm, khi đổi mã 100 điểm, thì báo "Bạn chưa đủ điểm: mã <CODE> cần 100 điểm." và điểm không đổi. | ☐ |
+| KT-4.3.2-3 | Cho khách đã đổi mã đủ `per_user_limit` lần, khi đổi tiếp, thì bị từ chối. | ☐ |
 
-**US-3.6.3** · S · Đã có  
+**US-4.3.3** · S · Đã có  
 Là khách hàng, tôi muốn bấm đổi hai lần liên tiếp mà không bị trừ quá số dư.
 
 | Ca kiểm thử | Tiêu chí (Cho / Khi / Thì) | Kết quả |
 |---|---|:-:|
-| KT-3.6.3-1 | Cho khách có 100 điểm, khi gửi đồng thời hai yêu cầu đổi mã 100 điểm, thì chỉ một yêu cầu thành công và điểm không âm. | ☐ |
+| KT-4.3.3-1 | Cho khách có 100 điểm, khi gửi đồng thời hai yêu cầu đổi mã 100 điểm, thì chỉ một yêu cầu thành công và điểm không âm. | ☐ |
 
-#### UC-3.7 Gửi liên hệ
+#### UC-4.4 Gửi liên hệ
 
-**US-3.7.1** · S · Đã có  
+**US-4.4.1** · S · Đã có  
 Là khách (kể cả chưa đăng nhập), tôi muốn gửi tin nhắn cho tiệm để hỏi hoặc góp ý.
 
 | Ca kiểm thử | Tiêu chí (Cho / Khi / Thì) | Kết quả |
 |---|---|:-:|
-| KT-3.7.1-1 | Cho form hợp lệ, khi gửi, thì có dòng `contacts` trạng thái `new` và hiện "Đã gửi tin nhắn thành công…". | ☐ |
-| KT-3.7.1-2 | Cho nội dung 5 ký tự, khi gửi, thì báo "Nội dung liên hệ phải có ít nhất 10 ký tự." và form giữ dữ liệu. | ☐ |
+| KT-4.4.1-1 | Cho form hợp lệ, khi gửi, thì có dòng `contacts` trạng thái `new` và hiện "Đã gửi tin nhắn thành công…". | ☐ |
+| KT-4.4.1-2 | Cho nội dung 5 ký tự, khi gửi, thì báo "Nội dung liên hệ phải có ít nhất 10 ký tự." và form giữ dữ liệu. | ☐ |
 
-**US-3.7.2** · S · Đã có  
+**US-4.4.2** · S · Đã có  
 Là chủ tiệm, tôi muốn form liên hệ chống spam để hộp thư không bị rác.
 
 | Ca kiểm thử | Tiêu chí (Cho / Khi / Thì) | Kết quả |
 |---|---|:-:|
-| KT-3.7.2-1 | Cho cùng một IP đã gửi 3 tin trong 10 phút, khi gửi tin thứ 4, thì bị từ chối kèm số điện thoại tiệm. | ☐ |
-| KT-3.7.2-2 | Cho ô bẫy `website` có dữ liệu, khi gửi, thì không lưu nhưng vẫn hiện thông báo thành công. | ☐ |
+| KT-4.4.2-1 | Cho cùng một IP đã gửi 3 tin trong 10 phút, khi gửi tin thứ 4, thì bị từ chối kèm số điện thoại tiệm. | ☐ |
+| KT-4.4.2-2 | Cho ô bẫy `website` có dữ liệu, khi gửi, thì không lưu nhưng vẫn hiện thông báo thành công. | ☐ |
 
-#### UC-3.8 Xem tin tức, bình luận
+#### UC-4.5 Xem tin tức, bình luận
 
-**US-3.8.1** · S · Đã có  
+**US-4.5.1** · S · Đã có  
 Là khách, tôi muốn đọc tin tức theo chuyên mục để biết khuyến mãi và sự kiện.
 
 | Ca kiểm thử | Tiêu chí (Cho / Khi / Thì) | Kết quả |
 |---|---|:-:|
-| KT-3.8.1-1 | Cho 8 bài đã đăng, khi mở `/tin-tuc`, thì trang 1 có 6 bài mới nhất. | ☐ |
-| KT-3.8.1-2 | Cho bài có `published_at` ở tương lai, khi mở theo slug, thì nhận 404. | ☐ |
+| KT-4.5.1-1 | Cho 8 bài đã đăng, khi mở `/tin-tuc`, thì trang 1 có 6 bài mới nhất. | ☐ |
+| KT-4.5.1-2 | Cho bài có `published_at` ở tương lai, khi mở theo slug, thì nhận 404. | ☐ |
 
-**US-3.8.2** · S · Đã có  
+**US-4.5.2** · S · Đã có  
 Là khách hàng đã đăng nhập, tôi muốn bình luận dưới bài để trao đổi với tiệm.
 
 | Ca kiểm thử | Tiêu chí (Cho / Khi / Thì) | Kết quả |
 |---|---|:-:|
-| KT-3.8.2-1 | Cho nội dung hợp lệ, khi gửi, thì bình luận hiện ngay dưới bài. | ☐ |
-| KT-3.8.2-2 | Cho khách vừa bình luận 10 giây trước, khi gửi tiếp, thì báo "Bạn vừa gửi bình luận. Vui lòng đợi 30 giây rồi gửi tiếp." | ☐ |
-| KT-3.8.2-3 | Cho khách chưa đăng nhập, khi bấm "Đăng nhập để bình luận", thì sau khi đăng nhập được đưa về đúng ô bình luận của bài. | ☐ |
+| KT-4.5.2-1 | Cho nội dung hợp lệ, khi gửi, thì bình luận hiện ngay dưới bài. | ☐ |
+| KT-4.5.2-2 | Cho khách vừa bình luận 10 giây trước, khi gửi tiếp, thì báo "Bạn vừa gửi bình luận. Vui lòng đợi 30 giây rồi gửi tiếp." | ☐ |
+| KT-4.5.2-3 | Cho khách chưa đăng nhập, khi bấm "Đăng nhập để bình luận", thì sau khi đăng nhập được đưa về đúng ô bình luận của bài. | ☐ |
 
-**US-3.8.3** · S · **Cần làm**  
+**US-4.5.3** · S · **Cần làm**  
 Là khách hàng, tôi muốn xoá bình luận của mình để sửa sai sót.
 
 | Ca kiểm thử | Tiêu chí (Cho / Khi / Thì) | Kết quả |
 |---|---|:-:|
-| KT-3.8.3-1 | Cho bình luận của chính khách, khi bấm "Xoá", thì bình luận không còn hiện; bình luận của người khác không có nút xoá. | ☐ |
+| KT-4.5.3-1 | Cho bình luận của chính khách, khi bấm "Xoá", thì bình luận không còn hiện; bình luận của người khác không có nút xoá. | ☐ |
 
-#### UC-7.1 Xử lý liên hệ
+#### UC-4.6 Xử lý liên hệ
 
-**US-7.1.1** · S · Đã có  
+**US-4.6.1** · S · Đã có  
 Là nhân viên, tôi muốn xem và lọc tin liên hệ mới để không bỏ sót khách.
 
 | Ca kiểm thử | Tiêu chí (Cho / Khi / Thì) | Kết quả |
 |---|---|:-:|
-| KT-7.1.1-1 | Cho 3 tin `new`, khi vào quản trị, thì menu "Liên hệ" có huy hiệu 3. | ☐ |
-| KT-7.1.1-2 | Cho lọc `?trang-thai=moi`, khi xem danh sách, thì chỉ có tin chưa xử lý, 20 tin/trang. | ☐ |
+| KT-4.6.1-1 | Cho 3 tin `new`, khi vào quản trị, thì menu "Liên hệ" có huy hiệu 3. | ☐ |
+| KT-4.6.1-2 | Cho lọc `?trang-thai=moi`, khi xem danh sách, thì chỉ có tin chưa xử lý, 20 tin/trang. | ☐ |
 
-**US-7.1.2** · S · Đã có  
+**US-4.6.2** · S · Đã có  
 Là nhân viên, tôi muốn đánh dấu đã xử lý hoặc mở lại tin để cả nhóm biết tin nào xong.
 
 | Ca kiểm thử | Tiêu chí (Cho / Khi / Thì) | Kết quả |
 |---|---|:-:|
-| KT-7.1.2-1 | Cho tin `new`, khi bấm "Đánh dấu đã xử lý", thì tin thành `handled` và nhật ký có `contact.handled`. | ☐ |
-| KT-7.1.2-2 | Cho nhân viên (không phải chủ tiệm), khi gửi yêu cầu xoá tin, thì bị chặn. | ☐ |
+| KT-4.6.2-1 | Cho tin `new`, khi bấm "Đánh dấu đã xử lý", thì tin thành `handled` và nhật ký có `contact.handled`. | ☐ |
+| KT-4.6.2-2 | Cho nhân viên (không phải chủ tiệm), khi gửi yêu cầu xoá tin, thì bị chặn. | ☐ |
 
-#### UC-7.2 Gửi email CSKH
+#### UC-4.7 Gửi email CSKH
 
-**US-7.2.1** · M · **Cần làm**  
+**US-4.7.1** · M · **Cần làm**  
 Là nhân viên, tôi muốn trả lời khách bằng email ngay trong trang liên hệ để không phải chép địa chỉ sang ứng dụng khác.
 
 | Ca kiểm thử | Tiêu chí (Cho / Khi / Thì) | Kết quả |
 |---|---|:-:|
-| KT-7.2.1-1 | Cho tin liên hệ có email, khi nhân viên soạn và gửi, thì khách nhận thư, `customer_emails` có dòng `sent` và tin thành `handled`. | ☐ |
-| KT-7.2.1-2 | Cho SMTP lỗi, khi gửi, thì báo "Chưa gửi được email…", nội dung được lưu với `status = 'failed'` và tin vẫn `new`. | ☐ |
-| KT-7.2.1-3 | Cho nội dung dưới 10 ký tự, khi gửi, thì bị từ chối và giữ nội dung đã soạn. | ☐ |
+| KT-4.7.1-1 | Cho tin liên hệ có email, khi nhân viên soạn và gửi, thì khách nhận thư, `customer_emails` có dòng `sent` và tin thành `handled`. | ☐ |
+| KT-4.7.1-2 | Cho SMTP lỗi, khi gửi, thì báo "Chưa gửi được email…", nội dung được lưu với `status = 'failed'` và tin vẫn `new`. | ☐ |
+| KT-4.7.1-3 | Cho nội dung dưới 10 ký tự, khi gửi, thì bị từ chối và giữ nội dung đã soạn. | ☐ |
 
-**US-7.2.2** · S · **Cần làm**  
+**US-4.7.2** · S · **Cần làm**  
 Là chủ tiệm, tôi muốn xem lịch sử thư đã gửi cho một khách để biết ai đã nói gì.
 
 | Ca kiểm thử | Tiêu chí (Cho / Khi / Thì) | Kết quả |
 |---|---|:-:|
-| KT-7.2.2-1 | Cho khách đã nhận 2 thư, khi mở chi tiết khách hoặc chi tiết liên hệ, thì thấy 2 thư kèm người gửi và thời điểm. | ☐ |
+| KT-4.7.2-1 | Cho khách đã nhận 2 thư, khi mở chi tiết khách hoặc chi tiết liên hệ, thì thấy 2 thư kèm người gửi và thời điểm. | ☐ |
 
-#### UC-7.3 Xử lý khách không hài lòng (tặng mã giảm giá)
+#### UC-4.8 Xử lý khách không hài lòng (tặng mã giảm giá)
 
-**US-7.3.1** · M · **Cần làm**  
+**US-4.8.1** · M · **Cần làm**  
 Là chủ tiệm, tôi muốn tặng riêng một khách mã giảm giá vào ví để bù cho trải nghiệm không tốt.
 
 | Ca kiểm thử | Tiêu chí (Cho / Khi / Thì) | Kết quả |
 |---|---|:-:|
-| KT-7.3.1-1 | Cho mã chỉ phát vào ví đang chạy, khi chủ tiệm tặng cho khách A kèm lý do, thì ví khách A có mã đó với nhãn "Quà từ tiệm". | ☐ |
-| KT-7.3.1-2 | Cho khách B không có mã trong ví, khi nhập mã đó ở thanh toán, thì bị từ chối. | ☐ |
-| KT-7.3.1-3 | Cho mã tặng không có trong danh sách đổi điểm, khi khách mở `/tai-khoan/diem`, thì mã không hiện ở mục "Đổi điểm". | ☐ |
-| KT-7.3.1-4 | Cho lý do rỗng, khi tặng, thì báo "Vui lòng nhập lý do tặng mã." | ☐ |
+| KT-4.8.1-1 | Cho mã chỉ phát vào ví đang chạy, khi chủ tiệm tặng cho khách A kèm lý do, thì ví khách A có mã đó với nhãn "Quà từ tiệm". | ☐ |
+| KT-4.8.1-2 | Cho khách B không có mã trong ví, khi nhập mã đó ở thanh toán, thì bị từ chối. | ☐ |
+| KT-4.8.1-3 | Cho mã tặng không có trong danh sách đổi điểm, khi khách mở `/tai-khoan/diem`, thì mã không hiện ở mục "Đổi điểm". | ☐ |
+| KT-4.8.1-4 | Cho lý do rỗng, khi tặng, thì báo "Vui lòng nhập lý do tặng mã." | ☐ |
 
-**US-7.3.2** · S · **Cần làm**  
+**US-4.8.2** · S · **Cần làm**  
 Là khách hàng, tôi muốn nhận email báo có mã quà để biết mà dùng.
 
 | Ca kiểm thử | Tiêu chí (Cho / Khi / Thì) | Kết quả |
 |---|---|:-:|
-| KT-7.3.2-1 | Cho chủ tiệm chọn "Gửi email báo khách", khi tặng thành công, thì khách nhận thư có mã, giá trị và hạn dùng; lỗi gửi thư không làm mất mã đã tặng. | ☐ |
+| KT-4.8.2-1 | Cho chủ tiệm chọn "Gửi email báo khách", khi tặng thành công, thì khách nhận thư có mã, giá trị và hạn dùng; lỗi gửi thư không làm mất mã đã tặng. | ☐ |
 
-#### UC-7.4 Xử lý đánh giá
+#### UC-4.9 Xử lý đánh giá
 
-**US-7.4.1** · S · Đã có  
+**US-4.9.1** · S · Đã có  
 Là nhân viên, tôi muốn lọc và ẩn đánh giá vi phạm để trang món sạch sẽ.
 
 | Ca kiểm thử | Tiêu chí (Cho / Khi / Thì) | Kết quả |
 |---|---|:-:|
-| KT-7.4.1-1 | Cho đánh giá đang hiện, khi bấm "Ẩn", thì đánh giá không còn ở trang món và điểm trung bình món được tính lại. | ☐ |
-| KT-7.4.1-2 | Cho lọc `?sao=1`, khi xem danh sách, thì chỉ có đánh giá 1 sao. | ☐ |
+| KT-4.9.1-1 | Cho đánh giá đang hiện, khi bấm "Ẩn", thì đánh giá không còn ở trang món và điểm trung bình món được tính lại. | ☐ |
+| KT-4.9.1-2 | Cho lọc `?sao=1`, khi xem danh sách, thì chỉ có đánh giá 1 sao. | ☐ |
 
-**US-7.4.2** · M · **Cần làm**  
+**US-4.9.2** · M · **Cần làm**  
 Là nhân viên, tôi muốn ghi lại kết quả liên hệ khách về một đánh giá xấu để có bằng chứng khách đồng ý.
 
 | Ca kiểm thử | Tiêu chí (Cho / Khi / Thì) | Kết quả |
 |---|---|:-:|
-| KT-7.4.2-1 | Cho đánh giá 1 sao, khi nhân viên chọn "Khách đồng ý xoá" kèm ghi chú, thì đánh giá lưu kết quả, người ghi và thời điểm. | ☐ |
-| KT-7.4.2-2 | Cho kết quả "Không liên lạc được", khi lưu, thì đánh giá vẫn ở hàng chờ xử lý và đếm số lần liên hệ. | ☐ |
+| KT-4.9.2-1 | Cho đánh giá 1 sao, khi nhân viên chọn "Khách đồng ý xoá" kèm ghi chú, thì đánh giá lưu kết quả, người ghi và thời điểm. | ☐ |
+| KT-4.9.2-2 | Cho kết quả "Không liên lạc được", khi lưu, thì đánh giá vẫn ở hàng chờ xử lý và đếm số lần liên hệ. | ☐ |
 
-**US-7.4.3** · M · **Cần làm**  
+**US-4.9.3** · M · **Cần làm**  
 Là chủ tiệm, tôi muốn xoá đánh giá khi khách đã đồng ý để tôn trọng ý kiến khách.
 
 | Ca kiểm thử | Tiêu chí (Cho / Khi / Thì) | Kết quả |
 |---|---|:-:|
-| KT-7.4.3-1 | Cho đánh giá có kết quả "Khách đồng ý xoá", khi bấm "Xoá", thì đánh giá thành `deleted`, biến mất khỏi mọi món trong đơn, điểm được tính lại, nhật ký có `review.delete`. | ☐ |
-| KT-7.4.3-2 | Cho đánh giá chưa có kết quả đồng ý, khi bấm "Xoá", thì báo "Cần ghi nhận khách đồng ý xoá trước khi xoá đánh giá." | ☐ |
+| KT-4.9.3-1 | Cho đánh giá có kết quả "Khách đồng ý xoá", khi bấm "Xoá", thì đánh giá thành `deleted`, biến mất khỏi mọi món trong đơn, điểm được tính lại, nhật ký có `review.delete`. | ☐ |
+| KT-4.9.3-2 | Cho đánh giá chưa có kết quả đồng ý, khi bấm "Xoá", thì báo "Cần ghi nhận khách đồng ý xoá trước khi xoá đánh giá." | ☐ |
 
-#### UC-7.5 Xử lý sự cố
+#### UC-4.10 Xử lý sự cố
 
-**US-7.5.1** · L · **Cần làm** · chờ nhóm chốt  
+**US-4.10.1** · L · **Cần làm** · chờ nhóm chốt  
 Là nhân viên, tôi muốn ghi nhận sự cố gắn với một đơn để theo dõi tới khi xử lý xong.
 
 | Ca kiểm thử | Tiêu chí (Cho / Khi / Thì) | Kết quả |
 |---|---|:-:|
-| KT-7.5.1-1 | Cho chi tiết đơn, khi nhân viên tạo sự cố loại "Giao thất bại" kèm mô tả, thì có sự cố `open` và lịch sử đơn có dòng "Ghi nhận sự cố". | ☐ |
-| KT-7.5.1-2 | Cho sự cố đã chọn cách xử lý, khi đóng với kết quả, thì sự cố thành `resolved` và lưu người, thời điểm. | ☐ |
-| KT-7.5.1-3 | Cho sự cố chưa có kết quả, khi đóng, thì báo "Vui lòng ghi kết quả xử lý." | ☐ |
+| KT-4.10.1-1 | Cho chi tiết đơn, khi nhân viên tạo sự cố loại "Giao thất bại" kèm mô tả, thì có sự cố `open` và lịch sử đơn có dòng "Ghi nhận sự cố". | ☐ |
+| KT-4.10.1-2 | Cho sự cố đã chọn cách xử lý, khi đóng với kết quả, thì sự cố thành `resolved` và lưu người, thời điểm. | ☐ |
+| KT-4.10.1-3 | Cho sự cố chưa có kết quả, khi đóng, thì báo "Vui lòng ghi kết quả xử lý." | ☐ |
 
-**US-7.5.2** · M · **Cần làm** · chờ nhóm chốt  
+**US-4.10.2** · M · **Cần làm** · chờ nhóm chốt  
 Là nhân viên, tôi muốn thấy ngay tiền khách chuyển cho đơn đã huỷ để hoàn lại kịp thời.
 
 | Ca kiểm thử | Tiêu chí (Cho / Khi / Thì) | Kết quả |
 |---|---|:-:|
-| KT-7.5.2-1 | Cho giao dịch tiền vào có nội dung khớp một đơn đã huỷ, khi SePay báo về, thì hệ thống tạo sự cố "Tiền về cho đơn đã huỷ" gắn đơn và giao dịch. | ☐ |
-| KT-7.5.2-2 | Cho sự cố đó, khi nhân viên ghi "Đã hoàn", thì giao dịch không còn ở danh sách chưa khớp. | ☐ |
+| KT-4.10.2-1 | Cho giao dịch tiền vào có nội dung khớp một đơn đã huỷ, khi SePay báo về, thì hệ thống tạo sự cố "Tiền về cho đơn đã huỷ" gắn đơn và giao dịch. | ☐ |
+| KT-4.10.2-2 | Cho sự cố đó, khi nhân viên ghi "Đã hoàn", thì giao dịch không còn ở danh sách chưa khớp. | ☐ |
 
-**US-7.5.3** · M · **Cần làm** · chờ nhóm chốt  
+**US-4.10.3** · M · **Cần làm** · chờ nhóm chốt  
 Là chủ tiệm, tôi muốn chặn COD với khách bom hàng nhiều lần để giảm thiệt hại.
 
 | Ca kiểm thử | Tiêu chí (Cho / Khi / Thì) | Kết quả |
 |---|---|:-:|
-| KT-7.5.3-1 | Cho khách có 2 đơn bị huỷ với lý do "Khách không nhận hàng", khi khách tới bước thanh toán, thì không thấy lựa chọn COD. | ☐ |
-| KT-7.5.3-2 | Cho chủ tiệm gỡ cờ, khi khách đặt lại, thì COD hiện lại. | ☐ |
+| KT-4.10.3-1 | Cho khách có 2 đơn bị huỷ với lý do "Khách không nhận hàng", khi khách tới bước thanh toán, thì không thấy lựa chọn COD. | ☐ |
+| KT-4.10.3-2 | Cho chủ tiệm gỡ cờ, khi khách đặt lại, thì COD hiện lại. | ☐ |
 
 ### QT-5 — Vận hành kho và sản phẩm
 
@@ -1266,203 +1266,203 @@ Là chủ tiệm, tôi muốn đặt thời gian bắt đầu/kết thúc cho ba
 
 ### QT-7 — Quản trị hệ thống
 
-#### UC-8.1 Quản lý nhân viên
+#### UC-7.1 Quản lý nhân viên
 
-**US-8.1.1** · S · Đã có  
+**US-7.1.1** · S · Đã có  
 Là chủ tiệm, tôi muốn tạo tài khoản cho nhân viên quầy để họ xử lý đơn.
 
 | Ca kiểm thử | Tiêu chí (Cho / Khi / Thì) | Kết quả |
 |---|---|:-:|
-| KT-8.1.1-1 | Cho email mới và mật khẩu ban đầu hợp lệ, khi tạo, thì có `users` (role `staff`, đã xác minh email) và `staff_profiles`, cùng nhật ký `staff.create`. | ☐ |
-| KT-8.1.1-2 | Cho email đã thuộc một khách hàng, khi tạo, thì báo "Email này đã có tài khoản. Hãy dùng email khác." | ☐ |
-| KT-8.1.1-3 | Cho nhân viên vừa tạo, khi đăng nhập và mở `/admin/thong-ke`, thì nhận 403. | ☐ |
+| KT-7.1.1-1 | Cho email mới và mật khẩu ban đầu hợp lệ, khi tạo, thì có `users` (role `staff`, đã xác minh email) và `staff_profiles`, cùng nhật ký `staff.create`. | ☐ |
+| KT-7.1.1-2 | Cho email đã thuộc một khách hàng, khi tạo, thì báo "Email này đã có tài khoản. Hãy dùng email khác." | ☐ |
+| KT-7.1.1-3 | Cho nhân viên vừa tạo, khi đăng nhập và mở `/admin/thong-ke`, thì nhận 403. | ☐ |
 
-**US-8.1.2** · S · Đã có  
+**US-7.1.2** · S · Đã có  
 Là chủ tiệm, tôi muốn khoá nhân viên nghỉ việc ngay lập tức để họ không thao tác tiếp.
 
 | Ca kiểm thử | Tiêu chí (Cho / Khi / Thì) | Kết quả |
 |---|---|:-:|
-| KT-8.1.2-1 | Cho nhân viên đang mở trang quản trị, khi chủ tiệm khoá, thì request kế tiếp của nhân viên bị đăng xuất với thông báo "Tài khoản đã bị khoá hoặc không còn tồn tại." | ☐ |
-| KT-8.1.2-2 | Cho chủ tiệm tự khoá mình qua POST, khi xử lý, thì báo "Bạn không thể tự khoá tài khoản của chính mình." | ☐ |
-| KT-8.1.2-3 | Cho chủ tiệm A là chủ tiệm đang hoạt động duy nhất, khi A sửa chính mình thành "Nhân viên", thì báo "Bạn không thể tự hạ quyền của chính mình." và vai trò không đổi. | ☐ |
-| KT-8.1.2-4 | Cho trang danh sách nhân viên, khi xem dòng của chính mình, thì không có nút Khoá và Xoá. | ☐ |
+| KT-7.1.2-1 | Cho nhân viên đang mở trang quản trị, khi chủ tiệm khoá, thì request kế tiếp của nhân viên bị đăng xuất với thông báo "Tài khoản đã bị khoá hoặc không còn tồn tại." | ☐ |
+| KT-7.1.2-2 | Cho chủ tiệm tự khoá mình qua POST, khi xử lý, thì báo "Bạn không thể tự khoá tài khoản của chính mình." | ☐ |
+| KT-7.1.2-3 | Cho chủ tiệm A là chủ tiệm đang hoạt động duy nhất, khi A sửa chính mình thành "Nhân viên", thì báo "Bạn không thể tự hạ quyền của chính mình." và vai trò không đổi. | ☐ |
+| KT-7.1.2-4 | Cho trang danh sách nhân viên, khi xem dòng của chính mình, thì không có nút Khoá và Xoá. | ☐ |
 
-**US-8.1.3** · S · Đã có  
+**US-7.1.3** · S · Đã có  
 Là chủ tiệm, tôi muốn đặt lại mật khẩu khi nhân viên quên.
 
 | Ca kiểm thử | Tiêu chí (Cho / Khi / Thì) | Kết quả |
 |---|---|:-:|
-| KT-8.1.3-1 | Cho mật khẩu mới hợp lệ và hai ô khớp nhau, khi lưu, thì nhân viên đăng nhập được bằng mật khẩu mới, và có nhật ký `staff.reset_password`. | ☐ |
-| KT-8.1.3-2 | Cho hai ô khác nhau, khi lưu, thì báo "Hai mật khẩu nhập không khớp." | ☐ |
+| KT-7.1.3-1 | Cho mật khẩu mới hợp lệ và hai ô khớp nhau, khi lưu, thì nhân viên đăng nhập được bằng mật khẩu mới, và có nhật ký `staff.reset_password`. | ☐ |
+| KT-7.1.3-2 | Cho hai ô khác nhau, khi lưu, thì báo "Hai mật khẩu nhập không khớp." | ☐ |
 
-**US-8.1.4** · S · Đã có  
+**US-7.1.4** · S · Đã có  
 Là chủ tiệm, tôi muốn chỉ xoá được tài khoản tạo nhầm, còn tài khoản đã làm việc thì giữ lại để tra lịch sử.
 
 | Ca kiểm thử | Tiêu chí (Cho / Khi / Thì) | Kết quả |
 |---|---|:-:|
-| KT-8.1.4-1 | Cho tài khoản chưa có dấu vết công việc, khi xoá, thì dòng `users` bị xoá và có nhật ký `staff.delete`. | ☐ |
-| KT-8.1.4-2 | Cho tài khoản đã xác nhận một thanh toán, khi xoá, thì báo "… đã có lịch sử thao tác hoặc đơn hàng nên không thể xoá. Hãy khoá tài khoản thay vì xoá." | ☐ |
+| KT-7.1.4-1 | Cho tài khoản chưa có dấu vết công việc, khi xoá, thì dòng `users` bị xoá và có nhật ký `staff.delete`. | ☐ |
+| KT-7.1.4-2 | Cho tài khoản đã xác nhận một thanh toán, khi xoá, thì báo "… đã có lịch sử thao tác hoặc đơn hàng nên không thể xoá. Hãy khoá tài khoản thay vì xoá." | ☐ |
 
-**US-8.1.5** · M · **Cần làm** · Đề xuất  
+**US-7.1.5** · M · **Cần làm** · Đề xuất  
 Là chủ tiệm, tôi muốn nâng một khách đã có tài khoản thành nhân viên để không phải tạo email mới.
 
 | Ca kiểm thử | Tiêu chí (Cho / Khi / Thì) | Kết quả |
 |---|---|:-:|
-| KT-8.1.5-1 | Cho khách `customer` có sẵn, khi chủ tiệm chọn "Nâng thành nhân viên" ở trang chi tiết khách, thì `role` đổi thành `staff`, có `staff_profiles` và nhật ký `staff.create`. | ☐ |
-| KT-8.1.5-2 | Cho tài khoản đã là nhân viên, khi thao tác, thì không tạo bản trùng. | ☐ |
+| KT-7.1.5-1 | Cho khách `customer` có sẵn, khi chủ tiệm chọn "Nâng thành nhân viên" ở trang chi tiết khách, thì `role` đổi thành `staff`, có `staff_profiles` và nhật ký `staff.create`. | ☐ |
+| KT-7.1.5-2 | Cho tài khoản đã là nhân viên, khi thao tác, thì không tạo bản trùng. | ☐ |
 
-#### UC-8.2 Thêm role
+#### UC-7.2 Thêm role
 
-**US-8.2.1** · S · Đã có · PA1  
+**US-7.2.1** · S · Đã có · PA1  
 Là chủ tiệm, tôi muốn chọn vai trò khi tạo nhân viên để phân quyền đúng việc.
 
 | Ca kiểm thử | Tiêu chí (Cho / Khi / Thì) | Kết quả |
 |---|---|:-:|
-| KT-8.2.1-1 | Cho form thêm nhân viên, khi mở, thì ô vai trò có đúng 2 lựa chọn: "Nhân viên", "Chủ tiệm". | ☐ |
-| KT-8.2.1-2 | Cho gửi `role=customer` hoặc giá trị lạ, khi lưu, thì báo "Vai trò không hợp lệ." | ☐ |
+| KT-7.2.1-1 | Cho form thêm nhân viên, khi mở, thì ô vai trò có đúng 2 lựa chọn: "Nhân viên", "Chủ tiệm". | ☐ |
+| KT-7.2.1-2 | Cho gửi `role=customer` hoặc giá trị lạ, khi lưu, thì báo "Vai trò không hợp lệ." | ☐ |
 
-**US-8.2.2** · L · **Cần làm** · Đề xuất PA2; có sẵn ở `btl/php-thuan`  
+**US-7.2.2** · L · **Cần làm** · Đề xuất PA2; có sẵn ở `btl/php-thuan`  
 Là chủ tiệm, tôi muốn có vai trò "Nhân viên giao hàng" chỉ thấy đơn được giao cho mình.
 
 | Ca kiểm thử | Tiêu chí (Cho / Khi / Thì) | Kết quả |
 |---|---|:-:|
-| KT-8.2.2-1 | Cho nhân viên `shipper`, khi đăng nhập, thì được chuyển tới `/giao-hang`. | ☐ |
-| KT-8.2.2-2 | Cho `shipper` mở `/admin/don-hang`, khi xử lý, thì nhận 403. | ☐ |
-| KT-8.2.2-3 | Cho chủ tiệm sửa một nhân viên thành `shipper`, khi lưu, thì nhật ký ghi "Nhân viên quầy -> Nhân viên giao hàng". | ☐ |
+| KT-7.2.2-1 | Cho nhân viên `shipper`, khi đăng nhập, thì được chuyển tới `/giao-hang`. | ☐ |
+| KT-7.2.2-2 | Cho `shipper` mở `/admin/don-hang`, khi xử lý, thì nhận 403. | ☐ |
+| KT-7.2.2-3 | Cho chủ tiệm sửa một nhân viên thành `shipper`, khi lưu, thì nhật ký ghi "Nhân viên quầy -> Nhân viên giao hàng". | ☐ |
 
-#### UC-8.3 Quản lý khách hàng
+#### UC-7.3 Quản lý khách hàng
 
-**US-8.3.1** · S · Đã có  
+**US-7.3.1** · S · Đã có  
 Là chủ tiệm, tôi muốn tìm khách theo tên, email hoặc số điện thoại để tra cứu nhanh.
 
 | Ca kiểm thử | Tiêu chí (Cho / Khi / Thì) | Kết quả |
 |---|---|:-:|
-| KT-8.3.1-1 | Cho từ khoá "0912", khi tìm, thì danh sách chỉ gồm khách có tên, email hoặc số điện thoại chứa "0912". | ☐ |
-| KT-8.3.1-2 | Cho lọc "Đã khoá", khi xem, thì chỉ hiện khách `status='locked'`. | ☐ |
-| KT-8.3.1-3 | Cho hơn 20 khách, khi xem, thì có phân trang 20 dòng/trang. | ☐ |
+| KT-7.3.1-1 | Cho từ khoá "0912", khi tìm, thì danh sách chỉ gồm khách có tên, email hoặc số điện thoại chứa "0912". | ☐ |
+| KT-7.3.1-2 | Cho lọc "Đã khoá", khi xem, thì chỉ hiện khách `status='locked'`. | ☐ |
+| KT-7.3.1-3 | Cho hơn 20 khách, khi xem, thì có phân trang 20 dòng/trang. | ☐ |
 
-**US-8.3.2** · S · Đã có  
+**US-7.3.2** · S · Đã có  
 Là chủ tiệm, tôi muốn khoá khách gian lận để họ không đặt hàng được nữa.
 
 | Ca kiểm thử | Tiêu chí (Cho / Khi / Thì) | Kết quả |
 |---|---|:-:|
-| KT-8.3.2-1 | Cho khách đang `active`, khi khoá, thì `status='locked'`, có nhật ký `customer.lock`, và khách không đăng nhập được. | ☐ |
-| KT-8.3.2-2 | Cho khách bị khoá đang có phiên, khi khách mở `/tai-khoan`, thì bị đăng xuất. | ☐ |
-| KT-8.3.2-3 | Cho khách bị khoá, khi mở khoá, thì khách đăng nhập lại được và đơn, điểm, địa chỉ vẫn nguyên. | ☐ |
+| KT-7.3.2-1 | Cho khách đang `active`, khi khoá, thì `status='locked'`, có nhật ký `customer.lock`, và khách không đăng nhập được. | ☐ |
+| KT-7.3.2-2 | Cho khách bị khoá đang có phiên, khi khách mở `/tai-khoan`, thì bị đăng xuất. | ☐ |
+| KT-7.3.2-3 | Cho khách bị khoá, khi mở khoá, thì khách đăng nhập lại được và đơn, điểm, địa chỉ vẫn nguyên. | ☐ |
 
-#### UC-8.4 Cấu hình tiệm
+#### UC-7.4 Cấu hình tiệm
 
-**US-8.4.1** · S · Đã có  
+**US-7.4.1** · S · Đã có  
 Là chủ tiệm, tôi muốn sửa phí giao theo khu vực để tính đúng tiền ship.
 
 | Ca kiểm thử | Tiêu chí (Cho / Khi / Thì) | Kết quả |
 |---|---|:-:|
-| KT-8.4.1-1 | Cho khu vực "Đống Đa", khi đổi phí từ 15.000đ sang 20.000đ, thì nhật ký `zone.update` ghi "phí 15.000đ -> 20.000đ". | ☐ |
-| KT-8.4.1-2 | Cho khu vực đang có địa chỉ khách dùng, khi xoá, thì khu vực chuyển sang ngừng giao, không bị xoá. | ☐ |
-| KT-8.4.1-3 | Cho thêm khu vực trùng tên, khi lưu, thì báo "Đã có khu vực tên "…"." | ☐ |
+| KT-7.4.1-1 | Cho khu vực "Đống Đa", khi đổi phí từ 15.000đ sang 20.000đ, thì nhật ký `zone.update` ghi "phí 15.000đ -> 20.000đ". | ☐ |
+| KT-7.4.1-2 | Cho khu vực đang có địa chỉ khách dùng, khi xoá, thì khu vực chuyển sang ngừng giao, không bị xoá. | ☐ |
+| KT-7.4.1-3 | Cho thêm khu vực trùng tên, khi lưu, thì báo "Đã có khu vực tên "…"." | ☐ |
 
-**US-8.4.2** · S · Đã có  
+**US-7.4.2** · S · Đã có  
 Là chủ tiệm, tôi muốn nhập tài khoản ngân hàng để khách thanh toán bằng VietQR.
 
 | Ca kiểm thử | Tiêu chí (Cho / Khi / Thì) | Kết quả |
 |---|---|:-:|
-| KT-8.4.2-1 | Cho chỉ nhập 3/4 ô ngân hàng, khi lưu, thì báo "Thông tin tài khoản ngân hàng phải nhập đủ cả 4 ô, …" | ☐ |
-| KT-8.4.2-2 | Cho tên chủ tài khoản "nguyen van a", khi lưu, thì hệ thống lưu "NGUYEN VAN A". | ☐ |
-| KT-8.4.2-3 | Cho tên có dấu "NGUYỄN", khi lưu, thì báo lỗi "phải viết HOA KHÔNG DẤU". | ☐ |
+| KT-7.4.2-1 | Cho chỉ nhập 3/4 ô ngân hàng, khi lưu, thì báo "Thông tin tài khoản ngân hàng phải nhập đủ cả 4 ô, …" | ☐ |
+| KT-7.4.2-2 | Cho tên chủ tài khoản "nguyen van a", khi lưu, thì hệ thống lưu "NGUYEN VAN A". | ☐ |
+| KT-7.4.2-3 | Cho tên có dấu "NGUYỄN", khi lưu, thì báo lỗi "phải viết HOA KHÔNG DẤU". | ☐ |
 
-**US-8.4.3** · S · Đã có  
+**US-7.4.3** · S · Đã có  
 Là chủ tiệm, tôi muốn đặt giờ nhận đơn và tỉ lệ tích điểm mà không cần lập trình viên.
 
 | Ca kiểm thử | Tiêu chí (Cho / Khi / Thì) | Kết quả |
 |---|---|:-:|
-| KT-8.4.3-1 | Cho giờ mở và giờ đóng trùng nhau, khi lưu, thì báo "Giờ mở cửa và giờ đóng cửa không được trùng nhau." | ☐ |
-| KT-8.4.3-2 | Cho số tiền mỗi điểm là 500, khi lưu, thì báo "… hoặc từ 1.000đ trở lên." | ☐ |
-| KT-8.4.3-3 | Cho bấm lưu mà không đổi gì, khi xử lý, thì không có dòng nhật ký mới. | ☐ |
+| KT-7.4.3-1 | Cho giờ mở và giờ đóng trùng nhau, khi lưu, thì báo "Giờ mở cửa và giờ đóng cửa không được trùng nhau." | ☐ |
+| KT-7.4.3-2 | Cho số tiền mỗi điểm là 500, khi lưu, thì báo "… hoặc từ 1.000đ trở lên." | ☐ |
+| KT-7.4.3-3 | Cho bấm lưu mà không đổi gì, khi xử lý, thì không có dòng nhật ký mới. | ☐ |
 
-**US-8.4.4** · S · Đã có  
+**US-7.4.4** · S · Đã có  
 Là chủ tiệm, tôi muốn chỉnh phí sàn của từng kênh để thống kê ra đúng thực thu.
 
 | Ca kiểm thử | Tiêu chí (Cho / Khi / Thì) | Kết quả |
 |---|---|:-:|
-| KT-8.4.4-1 | Cho phí "12,5", khi lưu, thì `commission_rate` = 12.50. | ☐ |
-| KT-8.4.4-2 | Cho phí "101", khi lưu, thì báo "Phí sàn phải là số từ 0 đến 100 (%), …" | ☐ |
+| KT-7.4.4-1 | Cho phí "12,5", khi lưu, thì `commission_rate` = 12.50. | ☐ |
+| KT-7.4.4-2 | Cho phí "101", khi lưu, thì báo "Phí sàn phải là số từ 0 đến 100 (%), …" | ☐ |
 
-#### UC-8.5 Thống kê doanh thu
+#### UC-7.5 Thống kê doanh thu
 
-**US-8.5.1** · M · Đã có  
+**US-7.5.1** · M · Đã có  
 Là chủ tiệm, tôi muốn xem doanh thu theo ngày và theo kênh để biết kênh nào bán tốt.
 
 | Ca kiểm thử | Tiêu chí (Cho / Khi / Thì) | Kết quả |
 |---|---|:-:|
-| KT-8.5.1-1 | Cho không chọn ngày, khi mở trang, thì báo cáo là 30 ngày gần nhất, tính đến hôm nay. | ☐ |
-| KT-8.5.1-2 | Cho sàn có cả tổng kết ngày và đơn chi tiết trong cùng ngày, khi xem, thì chỉ tính tổng kết ngày (không cộng trùng). | ☐ |
-| KT-8.5.1-3 | Cho chọn "từ" sau "đến", khi xem, thì hệ thống tự đổi chỗ hai ngày. | ☐ |
-| KT-8.5.1-4 | Cho nhân viên mở `/admin/thong-ke`, khi xử lý, thì nhận 403. | ☐ |
+| KT-7.5.1-1 | Cho không chọn ngày, khi mở trang, thì báo cáo là 30 ngày gần nhất, tính đến hôm nay. | ☐ |
+| KT-7.5.1-2 | Cho sàn có cả tổng kết ngày và đơn chi tiết trong cùng ngày, khi xem, thì chỉ tính tổng kết ngày (không cộng trùng). | ☐ |
+| KT-7.5.1-3 | Cho chọn "từ" sau "đến", khi xem, thì hệ thống tự đổi chỗ hai ngày. | ☐ |
+| KT-7.5.1-4 | Cho nhân viên mở `/admin/thong-ke`, khi xử lý, thì nhận 403. | ☐ |
 
-**US-8.5.2** · S · Đã có  
+**US-7.5.2** · S · Đã có  
 Là chủ tiệm, tôi muốn biết món bán chạy và tỉ lệ huỷ để điều chỉnh thực đơn.
 
 | Ca kiểm thử | Tiêu chí (Cho / Khi / Thì) | Kết quả |
 |---|---|:-:|
-| KT-8.5.2-1 | Cho có đơn hoàn tất, khi xem, thì có 2 bảng top 10 (theo số lượng, theo doanh thu). | ☐ |
-| KT-8.5.2-2 | Cho 2 đơn huỷ trên 20 đơn ghi nhận, khi xem, thì tỉ lệ huỷ hiện 10,0%. | ☐ |
+| KT-7.5.2-1 | Cho có đơn hoàn tất, khi xem, thì có 2 bảng top 10 (theo số lượng, theo doanh thu). | ☐ |
+| KT-7.5.2-2 | Cho 2 đơn huỷ trên 20 đơn ghi nhận, khi xem, thì tỉ lệ huỷ hiện 10,0%. | ☐ |
 
-**US-8.5.3** · S · **Cần làm** · Đề xuất theo BA F-26  
+**US-7.5.3** · S · **Cần làm** · Đề xuất theo BA F-26  
 Là chủ tiệm, tôi muốn thấy số khách mới đăng ký trong kỳ để đo hiệu quả khuyến mãi.
 
 | Ca kiểm thử | Tiêu chí (Cho / Khi / Thì) | Kết quả |
 |---|---|:-:|
-| KT-8.5.3-1 | Cho 5 tài khoản `customer` tạo trong khoảng ngày đã chọn, khi xem thống kê, thì ô "Khách mới" hiện 5. | ☐ |
+| KT-7.5.3-1 | Cho 5 tài khoản `customer` tạo trong khoảng ngày đã chọn, khi xem thống kê, thì ô "Khách mới" hiện 5. | ☐ |
 
-#### UC-8.6 Xem nhật ký thao tác
+#### UC-7.6 Xem nhật ký thao tác
 
-**US-8.6.1** · S · Đã có  
+**US-7.6.1** · S · Đã có  
 Là chủ tiệm, tôi muốn xem ai đã đổi gì trong trang quản trị để truy trách nhiệm.
 
 | Ca kiểm thử | Tiêu chí (Cho / Khi / Thì) | Kết quả |
 |---|---|:-:|
-| KT-8.6.1-1 | Cho nhân viên A vừa huỷ một đơn, khi mở `/admin/nhat-ky`, thì dòng đầu là "Huỷ đơn hàng" của A, kèm IP. | ☐ |
-| KT-8.6.1-2 | Cho lọc người = A và ngày = hôm nay, khi xem, thì chỉ hiện thao tác của A trong hôm nay. | ☐ |
-| KT-8.6.1-3 | Cho hơn 30 dòng, khi xem, thì có phân trang 30 dòng/trang. | ☐ |
+| KT-7.6.1-1 | Cho nhân viên A vừa huỷ một đơn, khi mở `/admin/nhat-ky`, thì dòng đầu là "Huỷ đơn hàng" của A, kèm IP. | ☐ |
+| KT-7.6.1-2 | Cho lọc người = A và ngày = hôm nay, khi xem, thì chỉ hiện thao tác của A trong hôm nay. | ☐ |
+| KT-7.6.1-3 | Cho hơn 30 dòng, khi xem, thì có phân trang 30 dòng/trang. | ☐ |
 
-**US-8.6.2** · S · Đã có  
+**US-7.6.2** · S · Đã có  
 Là chủ tiệm, tôi muốn thao tác chính vẫn thành công khi việc ghi nhật ký bị lỗi.
 
 | Ca kiểm thử | Tiêu chí (Cho / Khi / Thì) | Kết quả |
 |---|---|:-:|
-| KT-8.6.2-1 | Cho bảng `activity_logs` lỗi ghi, khi khoá một khách, thì khách vẫn bị khoá và lỗi chỉ nằm trong log máy chủ. | ☐ |
+| KT-7.6.2-1 | Cho bảng `activity_logs` lỗi ghi, khi khoá một khách, thì khách vẫn bị khoá và lỗi chỉ nằm trong log máy chủ. | ☐ |
 
-#### UC-8.7 Sao lưu, khôi phục CSDL
+#### UC-7.7 Sao lưu, khôi phục CSDL
 
-**US-8.7.1** · S · Đã có  
+**US-7.7.1** · S · Đã có  
 Là người vận hành, tôi muốn sao lưu CSDL hằng ngày để không mất dữ liệu khi có sự cố.
 
 | Ca kiểm thử | Tiêu chí (Cho / Khi / Thì) | Kết quả |
 |---|---|:-:|
-| KT-8.7.1-1 | Cho chạy `php bin/db-backup.php`, khi xong, thì có file `<csdl>-YYYYMMDD-HHMMSS.sql.gz` và có nhật ký `backup.create`. | ☐ |
-| KT-8.7.1-2 | Cho đã có 10 bản, khi tạo bản thứ 11, thì bản cũ nhất bị xoá. | ☐ |
-| KT-8.7.1-3 | Cho mở `/bin/db-backup.php` qua trình duyệt, khi gọi, thì nhận 404 (hoặc không truy cập được vì nằm ngoài `public/`). | ☐ |
+| KT-7.7.1-1 | Cho chạy `php bin/db-backup.php`, khi xong, thì có file `<csdl>-YYYYMMDD-HHMMSS.sql.gz` và có nhật ký `backup.create`. | ☐ |
+| KT-7.7.1-2 | Cho đã có 10 bản, khi tạo bản thứ 11, thì bản cũ nhất bị xoá. | ☐ |
+| KT-7.7.1-3 | Cho mở `/bin/db-backup.php` qua trình duyệt, khi gọi, thì nhận 404 (hoặc không truy cập được vì nằm ngoài `public/`). | ☐ |
 
-**US-8.7.2** · M · Đã có  
+**US-7.7.2** · M · Đã có  
 Là người vận hành, tôi muốn khôi phục có bước chạy thử và có đường quay lại để không làm hỏng thêm.
 
 | Ca kiểm thử | Tiêu chí (Cho / Khi / Thì) | Kết quả |
 |---|---|:-:|
-| KT-8.7.2-1 | Cho chạy `php bin/db-restore.php <tên>` không có `--apply`, khi xong, thì chỉ in danh sách bảng, CSDL không đổi. | ☐ |
-| KT-8.7.2-2 | Cho chạy với `--apply`, khi xong, thì trước đó có thêm một bản sao lưu an toàn, và nhật ký có `backup.restore`. | ☐ |
-| KT-8.7.2-3 | Cho file không có chữ ký `-- tav-db-backup v1`, khi chạy, thì báo "File không phải bản sao lưu do bin/db-backup.php tạo ra." | ☐ |
+| KT-7.7.2-1 | Cho chạy `php bin/db-restore.php <tên>` không có `--apply`, khi xong, thì chỉ in danh sách bảng, CSDL không đổi. | ☐ |
+| KT-7.7.2-2 | Cho chạy với `--apply`, khi xong, thì trước đó có thêm một bản sao lưu an toàn, và nhật ký có `backup.restore`. | ☐ |
+| KT-7.7.2-3 | Cho file không có chữ ký `-- tav-db-backup v1`, khi chạy, thì báo "File không phải bản sao lưu do bin/db-backup.php tạo ra." | ☐ |
 
-**US-8.7.3** · M · **Cần làm** · Đề xuất; có sẵn ở `btl/php-thuan`: `app/Controllers/Admin/BackupController.php`  
+**US-7.7.3** · M · **Cần làm** · Đề xuất; có sẵn ở `btl/php-thuan`: `app/Controllers/Admin/BackupController.php`  
 Là chủ tiệm không rành dòng lệnh, tôi muốn bấm nút sao lưu và tải file về trong trang quản trị.
 
 | Ca kiểm thử | Tiêu chí (Cho / Khi / Thì) | Kết quả |
 |---|---|:-:|
-| KT-8.7.3-1 | Cho chủ tiệm ở `/admin/sao-luu`, khi bấm "Tạo bản sao lưu", thì danh sách có thêm một bản mới. | ☐ |
-| KT-8.7.3-2 | Cho nhân viên mở `/admin/sao-luu`, khi xử lý, thì nhận 403. | ☐ |
+| KT-7.7.3-1 | Cho chủ tiệm ở `/admin/sao-luu`, khi bấm "Tạo bản sao lưu", thì danh sách có thêm một bản mới. | ☐ |
+| KT-7.7.3-2 | Cho nhân viên mở `/admin/sao-luu`, khi xử lý, thì nhận 403. | ☐ |
 
-**US-8.7.4** · M · **Cần làm** · Đề xuất theo BA F-29  
+**US-7.7.4** · M · **Cần làm** · Đề xuất theo BA F-29  
 Là chủ tiệm, tôi muốn bản sao lưu có cả ảnh món và banner để khôi phục được đầy đủ.
 
 | Ca kiểm thử | Tiêu chí (Cho / Khi / Thì) | Kết quả |
 |---|---|:-:|
-| KT-8.7.4-1 | Cho có ảnh trong thư mục ảnh tải lên, khi sao lưu, thì có thêm file nén ảnh cùng mốc thời gian. | ☐ |
+| KT-7.7.4-1 | Cho có ảnh trong thư mục ảnh tải lên, khi sao lưu, thì có thêm file nén ảnh cùng mốc thời gian. | ☐ |

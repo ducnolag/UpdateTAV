@@ -98,14 +98,8 @@
             <mxPoint x="0" y="40" as="offset" />
           </mxGeometry>
         </mxCell>
-        <mxCell id="e_redelivery" value="Quầy xác nhận giao lại [đúng quyền, đủ điều kiện]" edge="1" parent="1" source="failed" target="preparing" style="html=1;whiteSpace=wrap;fontFamily=Times New Roman;fontSize=12;fontColor=#000000;strokeColor=#000000;edgeStyle=orthogonalEdgeStyle;rounded=0;endArrow=classic;labelBackgroundColor=#ffffff;fontSize=11;labelWidth=400;exitX=1;exitY=0.5;entryX=0.5;entryY=0;">
+        <mxCell id="e_redelivery" value="Quầy xác nhận giao lại [đúng quyền, đủ điều kiện]" edge="1" parent="1" source="failed" target="preparing" style="html=1;whiteSpace=wrap;fontFamily=Times New Roman;fontSize=12;fontColor=#000000;strokeColor=#000000;edgeStyle=orthogonalEdgeStyle;rounded=0;endArrow=classic;labelBackgroundColor=#ffffff;fontSize=11;labelWidth=200;exitX=0.5;exitY=0;entryX=0.25;entryY=1;">
           <mxGeometry relative="1" x="0" y="0" as="geometry">
-            <Array as="points">
-              <mxPoint x="1100" y="720" />
-              <mxPoint x="1100" y="225" />
-              <mxPoint x="1370" y="225" />
-            </Array>
-            <mxPoint x="-205" y="0" as="offset" />
           </mxGeometry>
         </mxCell>
         <mxCell id="e_cancel" value="Huỷ [đúng quyền, trạng thái cho phép, đã đối chiếu nghĩa vụ]&lt;br&gt;/ ghi lý do; xét hoàn tiền và lượt giữ" edge="1" parent="1" source="active" target="cancelled" style="html=1;whiteSpace=wrap;fontFamily=Times New Roman;fontSize=12;fontColor=#000000;strokeColor=#000000;edgeStyle=orthogonalEdgeStyle;rounded=0;endArrow=classic;labelBackgroundColor=#ffffff;fontSize=11;labelWidth=500;exitX=1;exitY=0.8775;entryX=0;entryY=0.5;">

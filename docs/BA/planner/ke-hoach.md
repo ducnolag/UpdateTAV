@@ -26,16 +26,16 @@ Mỗi lát chạy được từ giao diện tới CSDL và thử tay được ng
 | Lát | Nội dung | Use case | Câu hỏi cần chốt trước |
 |---|---|---|---|
 | 0 | Nền tảng kỹ thuật theo tiêu chí đồ án: Composer, PHPMailer, captcha, đóng kết nối CSDL, truyền tham số SQL có kiểu, `.htaccess` | — | Q-13 |
-| 1 | Tài khoản và phân quyền 4 vai trò | UC-1.1–1.7, 8.1, 8.2 | Q-11 |
+| 1 | Tài khoản và phân quyền 4 vai trò | UC-1.1–1.7, 7.1, 7.2 | Q-11 |
 | 2 | Thực đơn: danh mục, món, tuỳ chọn, xem và tìm món | UC-5.3, 5.1, 2.1, 2.9 | Q-15, Q-17 |
-| 3 | Giỏ hàng, đặt hàng, COD, đơn của khách, cấu hình khu vực và phí giao | UC-2.2, 2.4, 2.3, 2.6, 3.1–3.3, 8.4 | Q-05, Q-12, Q-18 |
-| 4 | Xử lý đơn, người giao hàng, thông báo trạng thái, trang tổng quan | UC-4.1, 4.6–4.9, 2.11, 8.11 | Q-23 |
-| 5 | Thanh toán online, xác nhận giao dịch, hoàn tiền | UC-2.5, 2.7, 2.8, 4.2, 4.3 | — |
-| 6 | Ưu đãi: khuyến mãi, mã giảm giá, hạng thành viên, flash sale, đổi điểm | UC-6.1–6.4, 3.6 | Q-18 |
-| 7 | Bán tại quầy và kênh sàn | UC-4.4, 4.5, 4.10 | — |
-| 8 | Sau bán và chăm sóc khách hàng | UC-3.4, 3.5, 3.7, 7.1–7.5 | Q-19, Q-22 |
+| 3 | Giỏ hàng, đặt hàng, COD, đơn của khách, cấu hình khu vực và phí giao | UC-2.2, 2.4, 2.3, 2.6, 2.12–2.14, 7.4 | Q-05, Q-12, Q-18 |
+| 4 | Xử lý đơn, người giao hàng, thông báo trạng thái, trang tổng quan | UC-2.15, 2.18–2.21, 2.11, 7.11 | Q-23 |
+| 5 | Thanh toán online, xác nhận giao dịch, hoàn tiền | UC-2.5, 2.7, 2.8, 2.16, 2.17 | — |
+| 6 | Ưu đãi: khuyến mãi, mã giảm giá, hạng thành viên, flash sale, đổi điểm | UC-6.1–6.4, 4.3 | Q-18 |
+| 7 | Bán tại quầy và kênh sàn | UC-3.1, 3.2, 3.3 | — |
+| 8 | Sau bán và chăm sóc khách hàng | UC-4.1, 4.2, 4.4, 4.6–4.10 | Q-19, Q-22 |
 | 9 | Kho đầy đủ | UC-5.2, 5.4–5.7 | Q-06, Q-20, Q-21 |
-| 10 | Nội dung và quản trị còn lại | UC-6.5–6.8, 2.10, 3.8, 8.3, 8.5–8.10 | Q-14 |
+| 10 | Nội dung và quản trị còn lại | UC-6.5–6.8, 2.10, 4.5, 7.3, 7.5–7.10 | Q-14 |
 
 **Mốc gợi ý:** xong lát 0–4 là cửa hàng bán được đơn COD có người giao → chạy thử nội bộ.
 

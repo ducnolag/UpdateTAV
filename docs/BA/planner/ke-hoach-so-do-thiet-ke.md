@@ -42,7 +42,10 @@ Mục tiêu: điền nội dung cho 113 file sơ đồ có sẵn trong `docs/bus
 
 ### 2.3 Sơ đồ tuần tự (`TT-x.y`)
 - Đối tượng xếp từ trái sang phải: tác nhân → boundary (màn hình) → control (xử lý) → entity (bảng) → dịch vụ ngoài. Dùng ký hiệu boundary / control / entity của draw.io (nhóm UML).
-- Mỗi đối tượng có đường sống nét đứt và thanh kích hoạt. Tin nhắn trả về vẽ nét đứt. Rẽ nhánh ghi ngay trên nhãn: "If True: Lưu …", "else: Thông báo lỗi".
+- Mỗi đối tượng có đường sống nét đứt và thanh kích hoạt. Tin nhắn trả về vẽ nét đứt.
+- Rẽ nhánh dùng khung UML: `alt` (hai nhánh, có đường gạch ngăn `[else]`), `opt` (có thể xảy ra), `break` (dừng luồng). Tối đa khoảng 3 khung mỗi sơ đồ, chỉ cho nhánh nghiệp vụ (hết suất, thiếu điểm, khoá sai…).
+- Không vẽ lỗi kỹ thuật chung (ghi CSDL lỗi, COMMIT lỗi, rollback) ở từng sơ đồ: đã vẽ một lần trong `_chung/TT-MAU`, sơ đồ khác ghi một dòng chú thích cuối trang.
+- Khoảng 12–25 tin nhắn, một trang. Hai trang chỉ khi use case có hai luồng thật sự khác nhau. Mỗi bảng một đối tượng, không gộp ("tblOrders / Items" là sai).
 - **Tên đối tượng:**
   - Boundary: `frm` + tên màn hình không dấu (`frmThanhToan`, `frmGioHang`, `frmQuanLyDonHang`); API thì dùng `api…` (`apiWebhookSePay`).
   - Control: dùng tên lớp thật nếu code đã có (`CheckoutController`, `CheckoutService`, `PricingService`). Chức năng mới đặt theo cùng kiểu (`DeliveryController`, `IncidentService`).
@@ -71,16 +74,16 @@ Mục tiêu: điền nội dung cho 113 file sơ đồ có sẵn trong `docs/bus
 | Bảng / cột | Dùng cho |
 |---|---|
 | `carts` (id, token_hash, user_id, expires_at) + `cart_items.cart_id` | Giỏ hàng CSDL + cookie (D-02, UC-2.2) |
-| `users.role` thêm `shipper`; `users.no_show_count` | Người giao hàng (D-04, D-05); khách bom hàng (UC-4.8) |
-| `orders.shipper_id`, `assigned_at`, `picked_up_at`, `delivered_at`, `fail_reason`, `redelivery_count`; trạng thái đơn thêm `failed` | UC-4.6–4.8 |
-| `cod_handovers` + `cod_handover_orders` (mỗi đơn một lần) | UC-4.9 |
+| `users.role` thêm `shipper`; `users.no_show_count` | Người giao hàng (D-04, D-05); khách bom hàng (UC-2.20) |
+| `orders.shipper_id`, `assigned_at`, `picked_up_at`, `delivered_at`, `fail_reason`, `redelivery_count`; trạng thái đơn thêm `failed` | UC-2.18–2.20 |
+| `cod_handovers` + `cod_handover_orders` (mỗi đơn một lần) | UC-2.21 |
 | `products.portion_left` (để trống = không giới hạn) | Còn 1 món (Q-18, UC-2.3) |
 | `flash_sales` + `flash_sale_items` (sale_price, quota, sold, per_customer_limit) | UC-6.4 |
 | `order_reviews` (order_id duy nhất) + `reviews.order_review_id` | Đánh giá theo đơn (Q-19) |
 | `tags` + `product_tags` | Q-20, UC-5.2 |
-| `incidents` | Q-22, UC-7.5 |
-| `api_tokens` (token_hash, scopes, expires_at, revoked_at) | UC-8.8, 8.9 |
-| `channel_product_maps` | Nhận đơn sàn (UC-4.10) |
+| `incidents` | Q-22, UC-4.10 |
+| `api_tokens` (token_hash, scopes, expires_at, revoked_at) | UC-7.8, 7.9 |
+| `channel_product_maps` | Nhận đơn sàn (UC-3.3) |
 | `users.order_email_opt_out` | UC-2.11 |
 
 ## 4. Khối lượng và chia việc
@@ -109,7 +112,7 @@ Ghi chú: số sơ đồ tuần tự tính cả TT-2.3b (hai khách cùng đặt
 |---|---|--:|---|---|---|
 | TV1 | QT-1 + QT-7 | 21,5 | | | |
 | TV2 | QT-2, trừ phần người giao hàng | 23,5 | | | |
-| TV3 | QT-3 + QT-4 + phần người giao hàng của QT-2 (UC-4.6–4.9, HĐ-4.7, TT-4.9) | 23,75 | | | |
+| TV3 | QT-3 + QT-4 + phần người giao hàng của QT-2 (UC-2.18–2.21, HĐ-2.19, TT-2.21) | 23,75 | | | |
 | TV4 | QT-5 + QT-6 + sơ đồ chung | 21 | | | |
 | TV5 | Luồng màn hình + thiết kế CSDL | 16 | | | |
 
