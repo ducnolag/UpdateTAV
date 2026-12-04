@@ -1,0 +1,4 @@
+﻿Use Case nguồn,Quan hệ,Use Case đích,Mã Sequence Diagram,Cách thể hiện trong Sequence,Giải thích
+QT01.07,«extend»,QT01.06,QT01-SD05,opt [Người dùng chọn chỉnh sửa thông tin],Xem thông tin không bắt buộc cập nhật
+QT01.09,«include»,QT01.10,QT01-SD07,Chủ cửa hàng xác định vai trò; hệ thống kiểm tra quyền và lưu vai trò,SD08 mô tả riêng việc kiểm tra quyền khi truy cập chức năng
+QT01.09,«include»,QT01.11,QT01-SD07,Tự động ghi nhật ký khi tài khoản/ vai trò đã được thay đổi,Không mở rộng ghi nhật ký cho các chức năng chưa được đặc tả

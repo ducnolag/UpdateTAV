@@ -1,0 +1,218 @@
+<?xml version='1.0' encoding='UTF-8'?>
+<mxfile host="app.diagrams.net" modified="2026-12-04T06:50:00.000Z" agent="ChatGPT BA" version="24.7.17" type="device">
+  <diagram id="QT02_SD04" name="QT02-SD04 - Tính và áp dụng khuyến mãi">
+    <mxGraphModel dx="1400" dy="900" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="1675" pageHeight="1539" math="0" shadow="0">
+      <root>
+        <mxCell id="0"/>
+        <mxCell id="1" parent="0"/>
+        <mxCell id="QT02-SD04-actor1" value="Khách hàng" style="shape=umlActor;html=1;verticalLabelPosition=bottom;verticalAlign=top;align=center;fontFamily=Arial;fontSize=15;fontColor=#000000;strokeColor=#000000;fillColor=#FFFFFF;whiteSpace=wrap;" parent="1" vertex="1">
+          <mxGeometry x="109.00" y="80.00" width="62.00" height="74.00" as="geometry"/>
+        </mxCell>
+        <mxCell id="QT02-SD04-line2" value="" style="shape=line;direction=south;html=1;strokeColor=#000000;strokeWidth=1.05;dashed=1;dashPattern=5 5;endArrow=none;startArrow=none;fillColor=none;" parent="1" vertex="1">
+          <mxGeometry x="139.50" y="160.00" width="1.00" height="1183.00" as="geometry"/>
+        </mxCell>
+        <mxCell id="QT02-SD04-head3" value="Giao diện đặt hàng" style="rounded=0;whiteSpace=wrap;html=1;align=center;verticalAlign=middle;fillColor=#FFFFFF;strokeColor=#000000;strokeWidth=1.35;fontFamily=Arial;fontSize=14;fontColor=#000000;spacing=5;" parent="1" vertex="1">
+          <mxGeometry x="323.00" y="95.00" width="184.00" height="46.00" as="geometry"/>
+        </mxCell>
+        <mxCell id="QT02-SD04-line4" value="" style="shape=line;direction=south;html=1;strokeColor=#000000;strokeWidth=1.05;dashed=1;dashPattern=5 5;endArrow=none;startArrow=none;fillColor=none;" parent="1" vertex="1">
+          <mxGeometry x="414.50" y="160.00" width="1.00" height="1183.00" as="geometry"/>
+        </mxCell>
+        <mxCell id="QT02-SD04-head5" value="Controller đặt hàng" style="rounded=0;whiteSpace=wrap;html=1;align=center;verticalAlign=middle;fillColor=#FFFFFF;strokeColor=#000000;strokeWidth=1.35;fontFamily=Arial;fontSize=14;fontColor=#000000;spacing=5;" parent="1" vertex="1">
+          <mxGeometry x="598.00" y="95.00" width="184.00" height="46.00" as="geometry"/>
+        </mxCell>
+        <mxCell id="QT02-SD04-line6" value="" style="shape=line;direction=south;html=1;strokeColor=#000000;strokeWidth=1.05;dashed=1;dashPattern=5 5;endArrow=none;startArrow=none;fillColor=none;" parent="1" vertex="1">
+          <mxGeometry x="689.50" y="160.00" width="1.00" height="1138.00" as="geometry"/>
+        </mxCell>
+        <mxCell id="QT02-SD04-head7" value="Service khuyến mãi" style="rounded=0;whiteSpace=wrap;html=1;align=center;verticalAlign=middle;fillColor=#FFFFFF;strokeColor=#000000;strokeWidth=1.35;fontFamily=Arial;fontSize=14;fontColor=#000000;spacing=5;" parent="1" vertex="1">
+          <mxGeometry x="873.00" y="95.00" width="184.00" height="46.00" as="geometry"/>
+        </mxCell>
+        <mxCell id="QT02-SD04-line8" value="" style="shape=line;direction=south;html=1;strokeColor=#000000;strokeWidth=1.05;dashed=1;dashPattern=5 5;endArrow=none;startArrow=none;fillColor=none;" parent="1" vertex="1">
+          <mxGeometry x="964.50" y="160.00" width="1.00" height="1093.00" as="geometry"/>
+        </mxCell>
+        <mxCell id="QT02-SD04-head9" value="Repository" style="rounded=0;whiteSpace=wrap;html=1;align=center;verticalAlign=middle;fillColor=#FFFFFF;strokeColor=#000000;strokeWidth=1.35;fontFamily=Arial;fontSize=14;fontColor=#000000;spacing=5;" parent="1" vertex="1">
+          <mxGeometry x="1148.00" y="95.00" width="184.00" height="46.00" as="geometry"/>
+        </mxCell>
+        <mxCell id="QT02-SD04-line10" value="" style="shape=line;direction=south;html=1;strokeColor=#000000;strokeWidth=1.05;dashed=1;dashPattern=5 5;endArrow=none;startArrow=none;fillColor=none;" parent="1" vertex="1">
+          <mxGeometry x="1239.50" y="160.00" width="1.00" height="302.00" as="geometry"/>
+        </mxCell>
+        <mxCell id="QT02-SD04-head11" value="Cơ sở dữ liệu" style="rounded=0;whiteSpace=wrap;html=1;align=center;verticalAlign=middle;fillColor=#FFFFFF;strokeColor=#000000;strokeWidth=1.35;fontFamily=Arial;fontSize=14;fontColor=#000000;spacing=5;" parent="1" vertex="1">
+          <mxGeometry x="1423.00" y="95.00" width="184.00" height="46.00" as="geometry"/>
+        </mxCell>
+        <mxCell id="QT02-SD04-line12" value="" style="shape=line;direction=south;html=1;strokeColor=#000000;strokeWidth=1.05;dashed=1;dashPattern=5 5;endArrow=none;startArrow=none;fillColor=none;" parent="1" vertex="1">
+          <mxGeometry x="1514.50" y="160.00" width="1.00" height="257.00" as="geometry"/>
+        </mxCell>
+        <mxCell id="QT02-SD04-frag13" value="" style="rounded=0;html=1;fillColor=none;strokeColor=#000000;strokeWidth=1.25;container=0;" parent="1" vertex="1">
+          <mxGeometry x="35.00" y="668.00" width="1035.00" height="293.00" as="geometry"/>
+        </mxCell>
+        <mxCell id="QT02-SD04-op14" value="opt" style="shape=label;html=1;align=left;verticalAlign=middle;fillColor=#FFFFFF;strokeColor=#000000;fontFamily=Arial;fontStyle=1;fontSize=15;fontColor=#000000;spacingLeft=9;" parent="1" vertex="1">
+          <mxGeometry x="35.00" y="668.00" width="58.00" height="27.00" as="geometry"/>
+        </mxCell>
+        <mxCell id="QT02-SD04-guard15" value="[Khách nhập mã giảm giá]" style="text;html=1;align=left;verticalAlign=middle;whiteSpace=wrap;strokeColor=none;fillColor=none;fontFamily=Arial;fontSize=13;fontColor=#000000;" parent="1" vertex="1">
+          <mxGeometry x="102.00" y="670.00" width="960.00" height="24.00" as="geometry"/>
+        </mxCell>
+        <mxCell id="QT02-SD04-message16" value="Yêu cầu tính giá đơn" style="edgeStyle=none;html=1;rounded=0;orthogonal=0;strokeColor=#000000;strokeWidth=1.4;fontFamily=Arial;fontSize=13.5;fontColor=#000000;labelBackgroundColor=#FFFFFF;labelBorderColor=none;align=center;verticalAlign=bottom;spacingBottom=5;dashed=0;startArrow=none;endArrow=block;endFill=1;endSize=9;exitX=0.5;exitY=0.033812;exitDx=0;exitDy=0;entryX=0.5;entryY=0.035149;entryDx=0;entryDy=0;" parent="1" source="QT02-SD04-line4" target="QT02-SD04-line6" edge="1">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+        <mxCell id="QT02-SD04-message17" value="Tính khuyến mãi cho giỏ" style="edgeStyle=none;html=1;rounded=0;orthogonal=0;strokeColor=#000000;strokeWidth=1.4;fontFamily=Arial;fontSize=13.5;fontColor=#000000;labelBackgroundColor=#FFFFFF;labelBorderColor=none;align=center;verticalAlign=bottom;spacingBottom=5;dashed=0;startArrow=none;endArrow=block;endFill=1;endSize=9;exitX=0.5;exitY=0.074692;exitDx=0;exitDy=0;entryX=0.5;entryY=0.077768;entryDx=0;entryDy=0;" parent="1" source="QT02-SD04-line6" target="QT02-SD04-line8" edge="1">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+        <mxCell id="QT02-SD04-message18" value="Lấy giỏ và ưu đãi hiệu lực" style="edgeStyle=none;html=1;rounded=0;orthogonal=0;strokeColor=#000000;strokeWidth=1.4;fontFamily=Arial;fontSize=13.5;fontColor=#000000;labelBackgroundColor=#FFFFFF;labelBorderColor=none;align=center;verticalAlign=bottom;spacingBottom=5;dashed=0;startArrow=none;endArrow=block;endFill=1;endSize=9;exitX=0.5;exitY=0.118939;exitDx=0;exitDy=0;entryX=0.5;entryY=0.430464;entryDx=0;entryDy=0;" parent="1" source="QT02-SD04-line8" target="QT02-SD04-line10" edge="1">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+        <mxCell id="QT02-SD04-message19" value="Đọc món và chương trình" style="edgeStyle=none;html=1;rounded=0;orthogonal=0;strokeColor=#000000;strokeWidth=1.4;fontFamily=Arial;fontSize=13.5;fontColor=#000000;labelBackgroundColor=#FFFFFF;labelBorderColor=none;align=center;verticalAlign=bottom;spacingBottom=5;dashed=0;startArrow=none;endArrow=block;endFill=1;endSize=9;exitX=0.5;exitY=0.579470;exitDx=0;exitDy=0;entryX=0.5;entryY=0.680934;entryDx=0;entryDy=0;" parent="1" source="QT02-SD04-line10" target="QT02-SD04-line12" edge="1">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+        <mxCell id="QT02-SD04-message20" value="Dữ liệu cần tính" style="edgeStyle=none;html=1;rounded=0;orthogonal=0;strokeColor=#000000;strokeWidth=1.4;fontFamily=Arial;fontSize=13.5;fontColor=#000000;labelBackgroundColor=#FFFFFF;labelBorderColor=none;align=center;verticalAlign=bottom;spacingBottom=5;dashed=1;dashPattern=6 4;startArrow=none;endArrow=open;endFill=0;endSize=10;exitX=0.5;exitY=0.856031;exitDx=0;exitDy=0;entryX=0.5;entryY=0.728477;entryDx=0;entryDy=0;" parent="1" source="QT02-SD04-line12" target="QT02-SD04-line10" edge="1">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+        <mxCell id="QT02-SD04-message21" value="Điều kiện ưu đãi" style="edgeStyle=none;html=1;rounded=0;orthogonal=0;strokeColor=#000000;strokeWidth=1.4;fontFamily=Arial;fontSize=13.5;fontColor=#000000;labelBackgroundColor=#FFFFFF;labelBorderColor=none;align=center;verticalAlign=bottom;spacingBottom=5;dashed=1;dashPattern=6 4;startArrow=none;endArrow=open;endFill=0;endSize=10;exitX=0.5;exitY=0.877483;exitDx=0;exitDy=0;entryX=0.5;entryY=0.242452;entryDx=0;entryDy=0;" parent="1" source="QT02-SD04-line10" target="QT02-SD04-line8" edge="1">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+        <mxCell id="QT02-SD04-self22" value="Tính tổng món trước giảm S" style="edgeStyle=orthogonalEdgeStyle;orthogonalLoop=1;jettySize=30;loopStyle=loop;html=1;strokeColor=#000000;strokeWidth=1.4;endArrow=block;endFill=1;fontFamily=Arial;fontSize=13.5;fontColor=#000000;labelBackgroundColor=#FFFFFF;exitX=0.5;exitY=0.283623;entryX=0.5;entryY=0.310156;" parent="1" source="QT02-SD04-line8" target="QT02-SD04-line8" edge="1">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="1019" y="470"/>
+              <mxPoint x="1019" y="499"/>
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="QT02-SD04-self23" value="Kiểm tra khung giờ áp dụng" style="edgeStyle=orthogonalEdgeStyle;orthogonalLoop=1;jettySize=30;loopStyle=loop;html=1;strokeColor=#000000;strokeWidth=1.4;endArrow=block;endFill=1;fontFamily=Arial;fontSize=13.5;fontColor=#000000;labelBackgroundColor=#FFFFFF;exitX=0.5;exitY=0.335773;entryX=0.5;entryY=0.362306;" parent="1" source="QT02-SD04-line8" target="QT02-SD04-line8" edge="1">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="1019" y="527"/>
+              <mxPoint x="1019" y="556"/>
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="QT02-SD04-self24" value="Kiểm tra nhóm món đủ điều kiện" style="edgeStyle=orthogonalEdgeStyle;orthogonalLoop=1;jettySize=30;loopStyle=loop;html=1;strokeColor=#000000;strokeWidth=1.4;endArrow=block;endFill=1;fontFamily=Arial;fontSize=13.5;fontColor=#000000;labelBackgroundColor=#FFFFFF;exitX=0.5;exitY=0.387923;entryX=0.5;entryY=0.414456;" parent="1" source="QT02-SD04-line8" target="QT02-SD04-line8" edge="1">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="1019" y="584"/>
+              <mxPoint x="1019" y="613"/>
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="QT02-SD04-self25" value="Kiểm tra ưu đãi chéo nhóm món" style="edgeStyle=orthogonalEdgeStyle;orthogonalLoop=1;jettySize=30;loopStyle=loop;html=1;strokeColor=#000000;strokeWidth=1.4;endArrow=block;endFill=1;fontFamily=Arial;fontSize=13.5;fontColor=#000000;labelBackgroundColor=#FFFFFF;exitX=0.5;exitY=0.440073;entryX=0.5;entryY=0.466606;" parent="1" source="QT02-SD04-line8" target="QT02-SD04-line8" edge="1">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="1019" y="641"/>
+              <mxPoint x="1019" y="670"/>
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="QT02-SD04-message26" value="Nhập mã giảm giá" style="edgeStyle=none;html=1;rounded=0;orthogonal=0;strokeColor=#000000;strokeWidth=1.4;fontFamily=Arial;fontSize=13.5;fontColor=#000000;labelBackgroundColor=#FFFFFF;labelBorderColor=none;align=center;verticalAlign=bottom;spacingBottom=5;dashed=0;startArrow=none;endArrow=block;endFill=1;endSize=9;exitX=0.5;exitY=0.502113;exitDx=0;exitDy=0;entryX=0.5;entryY=0.502113;entryDx=0;entryDy=0;" parent="1" source="QT02-SD04-line2" target="QT02-SD04-line4" edge="1">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+        <mxCell id="QT02-SD04-message27" value="Gửi mã áp dụng" style="edgeStyle=none;html=1;rounded=0;orthogonal=0;strokeColor=#000000;strokeWidth=1.4;fontFamily=Arial;fontSize=13.5;fontColor=#000000;labelBackgroundColor=#FFFFFF;labelBorderColor=none;align=center;verticalAlign=bottom;spacingBottom=5;dashed=0;startArrow=none;endArrow=block;endFill=1;endSize=9;exitX=0.5;exitY=0.540152;exitDx=0;exitDy=0;entryX=0.5;entryY=0.561511;entryDx=0;entryDy=0;" parent="1" source="QT02-SD04-line4" target="QT02-SD04-line6" edge="1">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+        <mxCell id="QT02-SD04-message28" value="Kiểm tra mã và điều kiện" style="edgeStyle=none;html=1;rounded=0;orthogonal=0;strokeColor=#000000;strokeWidth=1.4;fontFamily=Arial;fontSize=13.5;fontColor=#000000;labelBackgroundColor=#FFFFFF;labelBorderColor=none;align=center;verticalAlign=bottom;spacingBottom=5;dashed=0;startArrow=none;endArrow=block;endFill=1;endSize=9;exitX=0.5;exitY=0.601054;exitDx=0;exitDy=0;entryX=0.5;entryY=0.625801;entryDx=0;entryDy=0;" parent="1" source="QT02-SD04-line6" target="QT02-SD04-line8" edge="1">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+        <mxCell id="QT02-SD04-self29" value="Kiểm tra điều kiện khách mới" style="edgeStyle=orthogonalEdgeStyle;orthogonalLoop=1;jettySize=30;loopStyle=loop;html=1;strokeColor=#000000;strokeWidth=1.4;endArrow=block;endFill=1;fontFamily=Arial;fontSize=13.5;fontColor=#000000;labelBackgroundColor=#FFFFFF;exitX=0.5;exitY=0.666972;entryX=0.5;entryY=0.693504;" parent="1" source="QT02-SD04-line8" target="QT02-SD04-line8" edge="1">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="1019" y="889"/>
+              <mxPoint x="1019" y="918"/>
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="QT02-SD04-self30" value="Xác định ưu đãi đủ điều kiện" style="edgeStyle=orthogonalEdgeStyle;orthogonalLoop=1;jettySize=30;loopStyle=loop;html=1;strokeColor=#000000;strokeWidth=1.4;endArrow=block;endFill=1;fontFamily=Arial;fontSize=13.5;fontColor=#000000;labelBackgroundColor=#FFFFFF;exitX=0.5;exitY=0.757548;entryX=0.5;entryY=0.784081;" parent="1" source="QT02-SD04-line8" target="QT02-SD04-line8" edge="1">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="1019" y="988"/>
+              <mxPoint x="1019" y="1017"/>
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="QT02-SD04-self31" value="Áp dụng quy tắc kết hợp cấu hình" style="edgeStyle=orthogonalEdgeStyle;orthogonalLoop=1;jettySize=30;loopStyle=loop;html=1;strokeColor=#000000;strokeWidth=1.4;endArrow=block;endFill=1;fontFamily=Arial;fontSize=13.5;fontColor=#000000;labelBackgroundColor=#FFFFFF;exitX=0.5;exitY=0.809698;entryX=0.5;entryY=0.836231;" parent="1" source="QT02-SD04-line8" target="QT02-SD04-line8" edge="1">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="1019" y="1045"/>
+              <mxPoint x="1019" y="1074"/>
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="QT02-SD04-self32" value="Tính giảm giá D và phí sau ưu đãi F" style="edgeStyle=orthogonalEdgeStyle;orthogonalLoop=1;jettySize=30;loopStyle=loop;html=1;strokeColor=#000000;strokeWidth=1.4;endArrow=block;endFill=1;fontFamily=Arial;fontSize=13.5;fontColor=#000000;labelBackgroundColor=#FFFFFF;exitX=0.5;exitY=0.861848;entryX=0.5;entryY=0.888381;" parent="1" source="QT02-SD04-line8" target="QT02-SD04-line8" edge="1">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="1019" y="1102"/>
+              <mxPoint x="1019" y="1131"/>
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="QT02-SD04-self33" value="Tính tổng thanh toán T = S − D + F" style="edgeStyle=orthogonalEdgeStyle;orthogonalLoop=1;jettySize=30;loopStyle=loop;html=1;strokeColor=#000000;strokeWidth=1.4;endArrow=block;endFill=1;fontFamily=Arial;fontSize=13.5;fontColor=#000000;labelBackgroundColor=#FFFFFF;exitX=0.5;exitY=0.913998;entryX=0.5;entryY=0.940531;" parent="1" source="QT02-SD04-line8" target="QT02-SD04-line8" edge="1">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="1019" y="1159"/>
+              <mxPoint x="1019" y="1188"/>
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="QT02-SD04-message34" value="Chi tiết giá trị đơn" style="edgeStyle=none;html=1;rounded=0;orthogonal=0;strokeColor=#000000;strokeWidth=1.4;fontFamily=Arial;fontSize=13.5;fontColor=#000000;labelBackgroundColor=#FFFFFF;labelBorderColor=none;align=center;verticalAlign=bottom;spacingBottom=5;dashed=1;dashPattern=6 4;startArrow=none;endArrow=open;endFill=0;endSize=10;exitX=0.5;exitY=0.966148;exitDx=0;exitDy=0;entryX=0.5;entryY=0.927944;entryDx=0;entryDy=0;" parent="1" source="QT02-SD04-line8" target="QT02-SD04-line6" edge="1">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+        <mxCell id="QT02-SD04-message35" value="Thông tin giảm và tổng" style="edgeStyle=none;html=1;rounded=0;orthogonal=0;strokeColor=#000000;strokeWidth=1.4;fontFamily=Arial;fontSize=13.5;fontColor=#000000;labelBackgroundColor=#FFFFFF;labelBorderColor=none;align=center;verticalAlign=bottom;spacingBottom=5;dashed=1;dashPattern=6 4;startArrow=none;endArrow=open;endFill=0;endSize=10;exitX=0.5;exitY=0.967487;exitDx=0;exitDy=0;entryX=0.5;entryY=0.930685;entryDx=0;entryDy=0;" parent="1" source="QT02-SD04-line6" target="QT02-SD04-line4" edge="1">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+        <mxCell id="QT02-SD04-message36" value="Hiển thị giá trị đơn" style="edgeStyle=none;html=1;rounded=0;orthogonal=0;strokeColor=#000000;strokeWidth=1.4;fontFamily=Arial;fontSize=13.5;fontColor=#000000;labelBackgroundColor=#FFFFFF;labelBorderColor=none;align=center;verticalAlign=bottom;spacingBottom=5;dashed=1;dashPattern=6 4;startArrow=none;endArrow=open;endFill=0;endSize=10;exitX=0.5;exitY=0.968724;exitDx=0;exitDy=0;entryX=0.5;entryY=0.968724;entryDx=0;entryDy=0;" parent="1" source="QT02-SD04-line4" target="QT02-SD04-line2" edge="1">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+        <mxCell id="QT02-SD04-activation37" value="" style="rounded=0;html=1;fillColor=#FFFFFF;strokeColor=#000000;strokeWidth=1.1;" parent="1" vertex="1">
+          <mxGeometry x="1509.00" y="332.00" width="12.00" height="53.00" as="geometry"/>
+        </mxCell>
+        <mxCell id="QT02-SD04-activation38" value="" style="rounded=0;html=1;fillColor=#FFFFFF;strokeColor=#000000;strokeWidth=1.1;" parent="1" vertex="1">
+          <mxGeometry x="1234.00" y="287.00" width="12.00" height="143.00" as="geometry"/>
+        </mxCell>
+        <mxCell id="QT02-SD04-activation39" value="" style="rounded=0;html=1;fillColor=#FFFFFF;strokeColor=#000000;strokeWidth=1.1;" parent="1" vertex="1">
+          <mxGeometry x="959.00" y="466.00" width="12.00" height="36.00" as="geometry"/>
+        </mxCell>
+        <mxCell id="QT02-SD04-activation40" value="" style="rounded=0;html=1;fillColor=#FFFFFF;strokeColor=#000000;strokeWidth=1.1;" parent="1" vertex="1">
+          <mxGeometry x="959.00" y="523.00" width="12.00" height="36.00" as="geometry"/>
+        </mxCell>
+        <mxCell id="QT02-SD04-activation41" value="" style="rounded=0;html=1;fillColor=#FFFFFF;strokeColor=#000000;strokeWidth=1.1;" parent="1" vertex="1">
+          <mxGeometry x="959.00" y="580.00" width="12.00" height="36.00" as="geometry"/>
+        </mxCell>
+        <mxCell id="QT02-SD04-activation42" value="" style="rounded=0;html=1;fillColor=#FFFFFF;strokeColor=#000000;strokeWidth=1.1;" parent="1" vertex="1">
+          <mxGeometry x="959.00" y="637.00" width="12.00" height="36.00" as="geometry"/>
+        </mxCell>
+        <mxCell id="QT02-SD04-activation43" value="" style="rounded=0;html=1;fillColor=#FFFFFF;strokeColor=#000000;strokeWidth=1.1;" parent="1" vertex="1">
+          <mxGeometry x="959.00" y="885.00" width="12.00" height="36.00" as="geometry"/>
+        </mxCell>
+        <mxCell id="QT02-SD04-activation44" value="" style="rounded=0;html=1;fillColor=#FFFFFF;strokeColor=#000000;strokeWidth=1.1;" parent="1" vertex="1">
+          <mxGeometry x="684.00" y="197.00" width="12.00" height="160.00" as="geometry"/>
+        </mxCell>
+        <mxCell id="QT02-SD04-activation45" value="" style="rounded=0;html=1;fillColor=#FFFFFF;strokeColor=#000000;strokeWidth=1.1;" parent="1" vertex="1">
+          <mxGeometry x="684.00" y="796.00" width="12.00" height="157.00" as="geometry"/>
+        </mxCell>
+        <mxCell id="QT02-SD04-activation46" value="" style="rounded=0;html=1;fillColor=#FFFFFF;strokeColor=#000000;strokeWidth=1.1;" parent="1" vertex="1">
+          <mxGeometry x="959.00" y="242.00" width="12.00" height="160.00" as="geometry"/>
+        </mxCell>
+        <mxCell id="QT02-SD04-activation47" value="" style="rounded=0;html=1;fillColor=#FFFFFF;strokeColor=#000000;strokeWidth=1.1;" parent="1" vertex="1">
+          <mxGeometry x="959.00" y="841.00" width="12.00" height="112.00" as="geometry"/>
+        </mxCell>
+        <mxCell id="QT02-SD04-activation48" value="" style="rounded=0;html=1;fillColor=#FFFFFF;strokeColor=#000000;strokeWidth=1.1;" parent="1" vertex="1">
+          <mxGeometry x="409.00" y="751.00" width="12.00" height="160.00" as="geometry"/>
+        </mxCell>
+        <mxCell id="QT02-SD04-activation49" value="" style="rounded=0;html=1;fillColor=#FFFFFF;strokeColor=#000000;strokeWidth=1.1;" parent="1" vertex="1">
+          <mxGeometry x="959.00" y="984.00" width="12.00" height="36.00" as="geometry"/>
+        </mxCell>
+        <mxCell id="QT02-SD04-activation50" value="" style="rounded=0;html=1;fillColor=#FFFFFF;strokeColor=#000000;strokeWidth=1.1;" parent="1" vertex="1">
+          <mxGeometry x="959.00" y="1041.00" width="12.00" height="36.00" as="geometry"/>
+        </mxCell>
+        <mxCell id="QT02-SD04-activation51" value="" style="rounded=0;html=1;fillColor=#FFFFFF;strokeColor=#000000;strokeWidth=1.1;" parent="1" vertex="1">
+          <mxGeometry x="959.00" y="1098.00" width="12.00" height="36.00" as="geometry"/>
+        </mxCell>
+        <mxCell id="QT02-SD04-activation52" value="" style="rounded=0;html=1;fillColor=#FFFFFF;strokeColor=#000000;strokeWidth=1.1;" parent="1" vertex="1">
+          <mxGeometry x="959.00" y="1155.00" width="12.00" height="36.00" as="geometry"/>
+        </mxCell>
+        <mxCell id="QT02-SD04-note53" value="Chưa xác nhận thứ tự ưu tiên, cộng dồn và số mã/đơn; chỉ sử dụng quy tắc kết hợp đã được cấu hình." style="shape=note;whiteSpace=wrap;html=1;align=left;verticalAlign=middle;spacing=9;fillColor=#FFFFFF;strokeColor=#000000;strokeWidth=1.1;fontFamily=Arial;fontSize=13;fontColor=#000000;" parent="1" vertex="1">
+          <mxGeometry x="56.00" y="1386.00" width="1559.00" height="41.00" as="geometry"/>
+        </mxCell>
+        <mxCell id="QT02-SD04-title54" value="QT02-SD04 – Tính và áp dụng khuyến mãi" style="text;html=1;whiteSpace=wrap;align=left;verticalAlign=middle;fontFamily=Arial;fontSize=21;fontStyle=1;fontColor=#000000;fillColor=none;strokeColor=none;" parent="1" vertex="1">
+          <mxGeometry x="40.00" y="20.00" width="1595.00" height="45.00" as="geometry"/>
+        </mxCell>
+      </root>
+    </mxGraphModel>
+  </diagram>
+</mxfile>

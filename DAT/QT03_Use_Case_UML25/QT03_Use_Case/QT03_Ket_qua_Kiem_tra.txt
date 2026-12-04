@@ -1,0 +1,11 @@
+File tổng hợp: 4 tab; tên=Tổng thể, Bán hàng tại quầy, Tổng kết và đối soát kênh sàn, Tổng hợp doanh thu đa kênh
+Tổng thể: 13 UC; 2 actor; 15 edges; ảnh 3700x2600; lỗi hình học 0
+Bán hàng tại quầy: 7 UC; 2 actor; 9 edges; ảnh 3400x2400; lỗi hình học 0
+Tổng kết và đối soát kênh sàn: 4 UC; 1 actor; 3 edges; ảnh 3100x2200; lỗi hình học 0
+Tổng hợp doanh thu đa kênh: 3 UC; 1 actor; 3 edges; ảnh 3100x1940; lỗi hình học 0
+Đối chiếu 13 mã QT03: QT03.01, QT03.02, QT03.03, QT03.04, QT03.05, QT03.06, QT03.07, QT03.08, QT03.09, QT03.10, QT03.11, QT03.12, QT03.13
+Include trên biểu đồ tổng thể: QT03.01 → QT03.02, QT03.02 → QT03.03, QT03.05 → QT03.06, QT03.13 → QT03.12, QT03.12 → QT03.10
+Extend: Không thiết lập do chưa có điều kiện và điểm mở rộng đủ căn cứ.
+Chưa thể xác minh bằng Draw.io Desktop do ứng dụng không có trong môi trường.
+Chưa thể so sánh trực tiếp các file Draw.io QT01, QT02 trước đây do không truy xuất được bản gốc.
+Ghi chú nghiệp vụ chưa xác nhận: tham khảo mục VIII của báo cáo Word.

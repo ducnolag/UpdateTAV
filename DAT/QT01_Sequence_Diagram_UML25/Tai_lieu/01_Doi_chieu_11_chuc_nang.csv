@@ -1,0 +1,12 @@
+﻿Mã chức năng,Tên chức năng,Mã Sequence Diagram,Tên Sequence Diagram,Cách thể hiện,Ghi chú
+QT01.01,Đăng ký tài khoản,QT01-SD01,Đăng ký tài khoản,Toàn bộ luồng chính và lỗi đăng ký,Nghiệp vụ đã mô tả
+QT01.02,Đăng nhập bằng tài khoản và mật khẩu,QT01-SD02,Đăng nhập bằng tài khoản và mật khẩu,"Xác thực, kiểm tra quyền, khởi tạo phiên",Điều hướng vai trò đề xuất
+QT01.03,Đăng nhập bằng Google,QT01-SD03,Đăng nhập bằng Google,Google xác thực; tra cứu liên kết tài khoản,Chính sách liên kết chưa xác nhận
+QT01.04,Quên và đặt lại mật khẩu,QT01-SD04,Quên và đặt lại mật khẩu,Hai giai đoạn tương tác độc lập,Mã và liên kết một lần BA đề xuất
+QT01.05,Đăng xuất,QT01-SD09,Đăng xuất,Hủy phiên đăng nhập hiện tại,Không giả định ghi nhật ký
+QT01.06,Xem thông tin tài khoản,QT01-SD05,Quản lý thông tin tài khoản cá nhân,Luồng chính truy xuất và hiển thị thông tin,Luồng chính
+QT01.07,Cập nhật thông tin cá nhân,QT01-SD05,Quản lý thông tin tài khoản cá nhân,opt: mở rộng khi người dùng chọn sửa,BA phân rã bổ sung
+QT01.08,Đổi mật khẩu,QT01-SD06,Đổi mật khẩu,Xác thực mật khẩu hiện tại rồi cập nhật,BA phân rã bổ sung
+QT01.09,Quản lý tài khoản nhân viên,QT01-SD07,Quản lý tài khoản và phân quyền nhân viên,Tạo/cập nhật tài khoản và vai trò,BA phân rã; chỉ quyền chủ cửa hàng
+QT01.10,Phân quyền truy cập,QT01-SD07; QT01-SD08,Quản lý tài khoản và phân quyền nhân viên; Kiểm soát quyền truy cập,Gán vai trò trong quản lý; kiểm tra quyền khi truy cập,Hành vi include và kiểm tra phía máy chủ
+QT01.11,Ghi nhận nhật ký thao tác quan trọng,QT01-SD07,Quản lý tài khoản và phân quyền nhân viên,Hệ thống tự ghi nhật ký sau lưu thay đổi,Chỉ xác nhận cho thao tác quản lý tài khoản

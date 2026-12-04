@@ -1,0 +1,157 @@
+[
+  {
+    "code": "QT01-SD01",
+    "name": "Đăng ký tài khoản",
+    "roles": [
+      "Khách hàng",
+      "Giao diện",
+      "Controller",
+      "Service",
+      "Repository",
+      "CSDL"
+    ],
+    "functions": "QT01.01",
+    "diagram": "QT01_SD01_Dang_ky_tai_khoan",
+    "n_events": 28,
+    "n_fragments": 3,
+    "reason": "Khách hàng đăng ký; kiểm tra dữ liệu, trùng định danh, băm mật khẩu và lưu."
+  },
+  {
+    "code": "QT01-SD02",
+    "name": "Đăng nhập bằng tài khoản và mật khẩu",
+    "roles": [
+      "Người dùng",
+      "Giao diện",
+      "Controller",
+      "Service",
+      "Repository",
+      "CSDL",
+      "Quản lý phiên"
+    ],
+    "functions": "QT01.02",
+    "diagram": "QT01_SD02_Dang_nhap_tai_khoan",
+    "n_events": 26,
+    "n_fragments": 3,
+    "reason": "Xác thực tài khoản và mật khẩu, điều kiện truy cập, vai trò, khởi tạo phiên."
+  },
+  {
+    "code": "QT01-SD03",
+    "name": "Đăng nhập bằng Google",
+    "roles": [
+      "Khách hàng",
+      "Giao diện",
+      "Controller",
+      "Service",
+      "Repository",
+      "CSDL",
+      "Google",
+      "Quản lý phiên"
+    ],
+    "functions": "QT01.03",
+    "diagram": "QT01_SD03_Dang_nhap_Google",
+    "n_events": 25,
+    "n_fragments": 4,
+    "reason": "Dịch vụ Google xác thực; hệ thống đối chiếu liên kết rồi mới khởi tạo phiên."
+  },
+  {
+    "code": "QT01-SD04",
+    "name": "Quên và đặt lại mật khẩu",
+    "roles": [
+      "Người dùng",
+      "Giao diện",
+      "Controller",
+      "Service",
+      "Repository",
+      "CSDL",
+      "Dịch vụ email"
+    ],
+    "functions": "QT01.04",
+    "diagram": "QT01_SD04_Quen_va_dat_lai_mat_khau",
+    "n_events": 44,
+    "n_fragments": 4,
+    "reason": "Yêu cầu gửi email; sau đó người dùng truy cập liên kết ở lần tương tác khác."
+  },
+  {
+    "code": "QT01-SD05",
+    "name": "Quản lý thông tin tài khoản cá nhân",
+    "roles": [
+      "Người dùng",
+      "Giao diện",
+      "Controller",
+      "Service",
+      "Repository",
+      "CSDL"
+    ],
+    "functions": "QT01.06; QT01.07",
+    "diagram": "QT01_SD05_Quan_ly_thong_tin_ca_nhan",
+    "n_events": 26,
+    "n_fragments": 3,
+    "reason": "Xem thông tin bắt buộc; cập nhật chỉ trong nhánh opt."
+  },
+  {
+    "code": "QT01-SD06",
+    "name": "Đổi mật khẩu",
+    "roles": [
+      "Người dùng",
+      "Giao diện",
+      "Controller",
+      "Service",
+      "Repository",
+      "CSDL"
+    ],
+    "functions": "QT01.08",
+    "diagram": "QT01_SD06_Doi_mat_khau",
+    "n_events": 26,
+    "n_fragments": 3,
+    "reason": "Người dùng đã đăng nhập và có mật khẩu hiện tại để xác thực."
+  },
+  {
+    "code": "QT01-SD07",
+    "name": "Quản lý tài khoản và phân quyền nhân viên",
+    "roles": [
+      "Chủ cửa hàng",
+      "Giao diện",
+      "Controller",
+      "Service",
+      "Repository",
+      "CSDL"
+    ],
+    "functions": "QT01.09; QT01.10; QT01.11",
+    "diagram": "QT01_SD07_Quan_ly_tai_khoan_va_phan_quyen",
+    "n_events": 35,
+    "n_fragments": 4,
+    "reason": "Chủ cửa hàng quản lý tài khoản; hệ thống kiểm tra quyền và tự động ghi nhật ký."
+  },
+  {
+    "code": "QT01-SD08",
+    "name": "Kiểm soát quyền truy cập",
+    "roles": [
+      "Người dùng",
+      "Giao diện",
+      "Controller",
+      "Middleware quyền",
+      "Quản lý phiên",
+      "Xử lý chức năng"
+    ],
+    "functions": "QT01.10",
+    "diagram": "QT01_SD08_Kiem_soat_quyen_truy_cap",
+    "n_events": 20,
+    "n_fragments": 3,
+    "reason": "Middleware kiểm tra phiên và quyền khi có yêu cầu truy cập chức năng."
+  },
+  {
+    "code": "QT01-SD09",
+    "name": "Đăng xuất",
+    "roles": [
+      "Người dùng",
+      "Giao diện",
+      "Controller",
+      "Quản lý phiên"
+    ],
+    "functions": "QT01.05",
+    "diagram": "QT01_SD09_Dang_xuat",
+    "n_events": 6,
+    "n_fragments": 0,
+    "reason": "Một tương tác ngắn: nhận yêu cầu, hủy phiên hiện tại và điều hướng."
+  }
+]
