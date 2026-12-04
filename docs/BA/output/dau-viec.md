@@ -46,7 +46,7 @@ Tổng: 67 đặc tả · 7 + 7 sơ đồ cấp quy trình · 15 sơ đồ hoạ
 | UC-2.7 Thanh toán qua cổng VNPAY | ☐ | — | ☐ TT-2.7 | |
 | UC-2.8 Nhận mail xác nhận đã thanh toán | ☐ | — | — | |
 | UC-2.16 Nhân viên xác nhận giao dịch | ☐ | — | ☐ TT-2.16 | |
-| UC-2.15 Xử lý đơn hàng | ☐ | ☐ HĐ-2.15 | ☐ TT-2.15 (hoàn tất đơn: trừ kho, cộng điểm) | |
+| UC-2.15 Xử lý đơn hàng | ☐ | ☐ HĐ-2.15 | ☐ TT-2.15 (hoàn tất đơn: trừ kho, mời đánh giá) | |
 | UC-2.18 Phân công người giao | ☐ | — | — | |
 | UC-2.19 Nhận và giao đơn | ☐ | ☐ HĐ-2.19 (làn bơi Quầy · Người giao · Hệ thống, có nhánh giao thất bại) | — | |
 | UC-2.20 Xử lý đơn giao thất bại | ☐ | — | — | |
@@ -80,13 +80,13 @@ Tổng: 67 đặc tả · 7 + 7 sơ đồ cấp quy trình · 15 sơ đồ hoạ
 | Use case | Đặc tả | Sơ đồ hoạt động | Sơ đồ tuần tự | Người làm |
 |---|:-:|---|---|---|
 | UC-4.1 Đánh giá món đã mua | ☐ | ☐ HĐ-4.1 | — | |
-| UC-4.2 Xoá đánh giá (khách tự xoá) | ☐ | — | — | |
+| UC-4.2 Sửa, xoá đánh giá (khách tự làm) | ☐ | — | — | |
 | UC-4.3 Đổi điểm lấy mã giảm giá | ☐ | ☐ HĐ-4.3 | ☐ TT-4.3 | |
 | UC-4.4 Gửi liên hệ | ☐ | — | — | |
 | UC-4.5 Xem tin tức, bình luận | ☐ | — | — | |
 | UC-4.6 Xử lý liên hệ | ☐ | — | — | |
 | UC-4.7 Gửi email CSKH | ☐ | — | — | |
-| UC-4.8 Xử lý khách không hài lòng (tặng mã giảm giá) | ☐ | — | — | |
+| UC-4.8 Xử lý khách không hài lòng (tặng, nâng cấp mã giảm giá) | ☐ | — | — | |
 | UC-4.9 Xử lý đánh giá | ☐ | ☐ HĐ-4.9 | — | |
 | UC-4.10 Xử lý sự cố | ☐ | ☐ HĐ-4.10 | — | |
 
@@ -163,7 +163,7 @@ Story đã có trong code không liệt kê ở đây; chúng chỉ cần chạy
 
 | Story | Người làm | Code | Kiểm thử |
 |---|---|:-:|:-:|
-| [US-2.9.2] <chức năng "chọn giá" theo cách hiểu nhóm chốt> | | ☐ | ☐ |
+| [US-2.9.2] Lọc món theo khoảng giá (tuỳ chọn, D-13) | | ☐ | ☐ |
 | [US-2.2.3] Giỏ còn nguyên khi đóng trình duyệt mở lại | | ☐ | ☐ |
 | [US-2.4.1] Chỉ đặt một số món trong giỏ | | ☐ | ☐ |
 | [US-2.3.3] Khi hai khách cùng đặt món chỉ còn 1 phần thì chỉ một người đặt được | | ☐ | ☐ |
@@ -189,6 +189,7 @@ Story đã có trong code không liệt kê ở đây; chúng chỉ cần chạy
 | [US-4.1.2] Đánh giá một lần cho cả đơn ngay trong trang đơn | | ☐ | ☐ |
 | [US-4.1.3] Dữ liệu đánh giá cũ (từng món) được chuyển sang cấu trúc mới | | ☐ | ☐ |
 | [US-4.1.4] Trang món chỉ dẫn tôi sang trang đơn | | ☐ | ☐ |
+| [US-4.1.5] Hệ thống tự duyệt đánh giá theo số sao và từ cấm (D-23) | | ☐ | ☐ |
 | [US-4.2.1] Tự xoá đánh giá của mình | | ☐ | ☐ |
 | [US-4.2.2] Biết đánh giá nào do khách tự xoá | | ☐ | ☐ |
 | [US-4.5.3] Xoá bình luận của mình | | ☐ | ☐ |
@@ -226,7 +227,7 @@ Story đã có trong code không liệt kê ở đây; chúng chỉ cần chạy
 | Story | Người làm | Code | Kiểm thử |
 |---|---|:-:|:-:|
 | [US-7.1.5] Nâng một khách đã có tài khoản thành nhân viên | | ☐ | ☐ |
-| [US-7.2.2] Có vai trò "Nhân viên giao hàng" chỉ thấy đơn được giao cho mình | | ☐ | ☐ |
+| [US-7.2.2] Có vai trò "Người giao hàng" chỉ thấy đơn được giao cho mình | | ☐ | ☐ |
 | [US-7.5.3] Thấy số khách mới đăng ký trong kỳ | | ☐ | ☐ |
 | [US-7.7.3] Bấm nút sao lưu và tải file về trong trang quản trị | | ☐ | ☐ |
 | [US-7.7.4] Bản sao lưu có cả ảnh món và banner | | ☐ | ☐ |

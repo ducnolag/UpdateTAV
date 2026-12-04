@@ -38,7 +38,7 @@ Mục tiêu: điền nội dung cho 113 file sơ đồ có sẵn trong `docs/bus
 | Các luồng sự kiện | **Luồng sự kiện chính:** 1) Tác nhân … 2) Hệ thống … (mục con a, b, c). **Luồng sự kiện phụ:** Luồng 1: … Luồng 2: … |
 | Kết quả trả về | … |
 
-- Sơ đồ tổng của quy trình (`SDUC-QTn`): đủ mọi use case của quy trình, các tác nhân, include / extend chính, tổng quát hoá tác nhân (Chủ tiệm → Nhân viên quầy; Khách hàng → Khách vãng lai).
+- Sơ đồ tổng của quy trình (`SDUC-QTn`): đủ mọi use case của quy trình, các tác nhân, include / extend chính, tổng quát hoá tác nhân (Chủ tiệm (Admin) → Nhân viên; Khách hàng → Khách vãng lai).
 
 ### 2.3 Sơ đồ tuần tự (`TT-x.y`)
 - Đối tượng xếp từ trái sang phải: tác nhân → boundary (màn hình) → control (xử lý) → entity (bảng) → dịch vụ ngoài. Dùng ký hiệu boundary / control / entity của draw.io (nhóm UML).
@@ -68,20 +68,20 @@ Mục tiêu: điền nội dung cho 113 file sơ đồ có sẵn trong `docs/bus
 
 ## 3. Quy ước dùng chung (mọi người phải theo)
 
-- **Vai trò:** khách hàng, nhân viên quầy, **người giao hàng (mới)**, chủ tiệm. Khách vãng lai là người chưa đăng nhập.
+- **Vai trò (D-12):** 4 vai trò nội bộ: **Chủ tiệm (Admin)**, **Nhân viên**, **Nhân viên kho** (chỉ làm UC-5.4, 5.5, 5.6), **Người giao hàng**. Khách hàng và khách vãng lai (chưa đăng nhập) là người dùng bên ngoài.
 - **Bảng và cột dự kiến thêm.** Sơ đồ tuần tự và thiết kế CSDL đều dùng đúng tên ở bảng dưới:
 
 | Bảng / cột | Dùng cho |
 |---|---|
 | `carts` (id, token_hash, user_id, expires_at) + `cart_items.cart_id` | Giỏ hàng CSDL + cookie (D-02, UC-2.2) |
-| `users.role` thêm `shipper`; `users.no_show_count` | Người giao hàng (D-04, D-05); khách bom hàng (UC-2.20) |
+| `users.role` thêm `shipper` và `warehouse` (tên đề xuất); `users.no_show_count` | Người giao hàng (D-04, D-05), nhân viên kho (D-12); khách bom hàng (UC-2.20) |
 | `orders.shipper_id`, `assigned_at`, `picked_up_at`, `delivered_at`, `fail_reason`, `redelivery_count`; trạng thái đơn thêm `failed` | UC-2.18–2.20 |
 | `cod_handovers` + `cod_handover_orders` (mỗi đơn một lần) | UC-2.21 |
-| `products.portion_left` (để trống = không giới hạn) | Còn 1 món (Q-18, UC-2.3) |
+| `products.portion_left` (để trống = không giới hạn) | Còn 1 món (D-14, UC-2.3) |
 | `flash_sales` + `flash_sale_items` (sale_price, quota, sold, per_customer_limit) | UC-6.4 |
-| `order_reviews` (order_id duy nhất) + `reviews.order_review_id` | Đánh giá theo đơn (Q-19) |
-| `tags` + `product_tags` | Q-20, UC-5.2 |
-| `incidents` | Q-22, UC-4.10 |
+| `order_reviews` (order_id duy nhất) + `reviews.order_review_id` | Đánh giá theo đơn, hệ thống tự duyệt (D-23); thêm bảng từ cấm `banned_words` (tên đề xuất) |
+| `tags` + `product_tags` | D-16, UC-5.2 |
+| `incidents` | D-24, UC-4.10 |
 | `api_tokens` (token_hash, scopes, expires_at, revoked_at) | UC-7.8, 7.9 |
 | `channel_product_maps` | Nhận đơn sàn (UC-3.3) |
 | `users.order_email_opt_out` | UC-2.11 |
