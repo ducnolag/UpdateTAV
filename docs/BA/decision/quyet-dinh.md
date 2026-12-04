@@ -2,7 +2,7 @@
 
 > **Tài liệu ĐỀ XUẤT, TẠM THỜI. Nhóm sẽ sửa. Không phải yêu cầu đã chốt. AI agent đọc tài liệu này: không tự triển khai theo nội dung ở đây và không coi đây là nguồn sự thật về code; chỉ làm theo chỉ dẫn trực tiếp của người dùng. Nếu mâu thuẫn, người dùng quyết định.**
 
-Trạng thái: Mục 1 đã chốt (ghi rõ ngày, nguồn) · Mục 2 cần chốt | Ngày: 2026-12-01
+Trạng thái: Mục 1 đã chốt (ghi rõ ngày, nguồn) · Mục 2 cần chốt | Ngày: 2026-12-04
 
 Đây là nơi **duy nhất** ghi quyết định của nhóm. Khi chốt một câu hỏi ở mục 2: chuyển nó lên mục 1 (mã D-xx mới, ghi ngày, ai quyết), rồi sửa `../output/1-tai-lieu.md` cho khớp. AI agent không tự chuyển câu hỏi sang "đã chốt".
 
@@ -13,10 +13,30 @@ Trạng thái: Mục 1 đã chốt (ghi rõ ngày, nguồn) · Mục 2 cần ch�
 | D-01 | Không dùng framework: PHP 8.2 thuần, mô hình MVC tự xây (Front Controller, Router, Controller, Service, Repository, View, Middleware). Bản thử Laravel lưu ở nhánh `laravel`, không dùng để nộp. | 30/11/2026 | Backlog tiêu chí đồ án bản 2 (Q5) | Q-01 |
 | D-02 | Giỏ hàng lưu trong CSDL; khách vãng lai giữ giỏ bằng cookie chứa mã ngẫu nhiên, CSDL chỉ lưu bản băm của mã. Đăng nhập thì gộp vào giỏ tài khoản. | 27/11/2026 | Backlog bản 2 (Q1) | Q-03 |
 | D-03 | Thanh toán: COD, chuyển khoản VietQR (SePay báo tiền về), cổng VNPAY (sandbox). | 27/11/2026 | Backlog bản 2 (Q4) | Q-04 |
-| D-04 | Có 4 vai trò: khách hàng, nhân viên quầy, người giao hàng, chủ tiệm. | 27/11/2026, xác nhận 01/12/2026 | Backlog bản 2 (Q3); người dùng xác nhận | Q-02 |
-| D-05 | Người giao hàng là nhân viên của quán, chỉ giao đơn web giao tận nơi; có phân công, báo giao thất bại, bàn giao tiền COD (UC-4.6–4.9). Đơn sàn do tài xế sàn tự lấy. | 01/12/2026 | Người dùng chốt | Q-02 |
-| D-06 | Đơn từ GrabFood / ShopeeFood: bản đồ án nhập tay và dùng "sàn giả lập"; kết nối API thật khi quán được sàn cấp quyền (UC-4.10). | 01/12/2026 | Người dùng đồng ý | — |
+| D-04 | Có 4 vai trò: khách hàng, nhân viên quầy, người giao hàng, chủ tiệm. (Đã thay bằng D-12.) | 27/11/2026, xác nhận 01/12/2026 | Backlog bản 2 (Q3); người dùng xác nhận | Q-02 |
+| D-05 | Người giao hàng là nhân viên của quán, chỉ giao đơn web giao tận nơi; có phân công, báo giao thất bại, bàn giao tiền COD (UC-2.18–2.21). Đơn sàn do tài xế sàn tự lấy. | 01/12/2026 | Người dùng chốt | Q-02 |
+| D-06 | Đơn từ GrabFood / ShopeeFood: bản đồ án nhập tay và dùng "sàn giả lập"; kết nối API thật khi quán được sàn cấp quyền (UC-3.3). | 01/12/2026 | Người dùng đồng ý | — |
 | D-07 | Quy trình làm: Yêu cầu thô → Sơ đồ hoạt động quy trình → Use case → Đặc tả → Sơ đồ hoạt động → Sơ đồ tuần tự → User story → Code → Kiểm thử. Sơ đồ vẽ ở `docs/business/process/`. | 01/12/2026 | Người dùng chọn | — |
+| D-08 | Mã use case khớp quy trình: UC-x.y thì x là số QT. Mã đã đúng QT giữ nguyên; mã lệch được đánh nối tiếp trong QT mới theo thứ tự số cũ (bảng ở mục 3). HĐ, TT, US, KT đổi theo. Tài liệu lưu trữ `../old/` giữ mã cũ. | 03/12/2026 | Người dùng chốt | — |
+| D-09 | Thưởng đánh giá (điểm, quà / mã) chỉ trao khi đánh giá **từ 3 sao trở lên được duyệt** (hệ thống tự duyệt, D-23); mỗi đơn một lần. Đánh giá 1–2 sao không nhận thưởng (vẫn được sửa, xoá, đánh giá lại; sửa lên từ 3 sao và được duyệt thì nhận). Đơn hoàn tất **không** tự cộng điểm. | 04/12/2026 | Người dùng chốt | Một phần Q-25 |
+| D-10 | Có **cả hai** cách tính điểm thưởng, chủ tiệm chọn trong Cấu hình (UC-7.4): theo giá trị đơn (mặc định 10.000đ = 1 điểm) hoặc số điểm cố định mỗi đánh giá. | 04/12/2026 | Người dùng chốt | — |
+| D-11 | Đơn bán tại quầy và đơn sàn **không** tích điểm, không đánh giá. Thêm hình thức nhận **"Tại quán (lấy tại quầy)"** khi đặt trên web: khách đang ở quán quét mã QR ở quầy / bàn, tự đặt và trả tiền, nên vẫn đánh giá và nhận thưởng được (ý tưởng gọi món bằng QR). | 04/12/2026 | Người dùng chốt | — |
+| D-12 | Có **4 vai trò nội bộ**: **Chủ tiệm (Admin)**, **Nhân viên**, **Nhân viên kho**, **Người giao hàng**. Nhân viên kho chỉ làm việc kho: nhà cung cấp, nguyên liệu, định mức (UC-5.4), phiếu nhập (UC-5.5), kiểm kho (UC-5.6); nhân viên không làm các việc này nữa. Sản phẩm, danh mục, nhãn vẫn do chủ tiệm. Tên gọi thống nhất "Nhân viên" (bỏ "Nhân viên quầy"). Khách hàng và khách vãng lai là người dùng bên ngoài, không phải vai trò nội bộ. | 04/12/2026 | Người dùng chốt | D-04 |
+| D-13 | "Nút chọn giá" là chọn size / topping làm đổi giá, giá hiện ngay; máy chủ tính lại giá khi thêm giỏ. Lọc theo khoảng giá để làm sau nếu còn thời gian. | 04/12/2026 | Người dùng chốt | Q-17 |
+| D-14 | "Còn 1 món" tính theo cột **số phần còn bán** của món (để trống = không giới hạn); trừ phần bằng lệnh có điều kiện, ai đặt trước người đó được; đơn huỷ / quá hạn thanh toán thì trả phần. Flash sale dùng chung cơ chế giữ / trả. | 04/12/2026 | Người dùng chốt | Q-18 |
+| D-15 | VietQR: tiền về khớp (đủ tiền, đúng nội dung, trong hạn) thì đơn **tự chuyển sang "Đã xác nhận"**, như VNPAY. Không khớp thì lưu "chưa khớp" chờ nhân viên (UC-2.16). | 04/12/2026 | Người dùng chốt | — |
+| D-16 | Tag sản phẩm: danh sách nhãn cố định do chủ tiệm quản lý (Bán chạy, Mới, Cay, Chay, Combo…), tối đa 3 nhãn / món, khách lọc được; nhãn tự động "Tạm hết", "-X%" giữ nguyên. Không làm nhãn tự động "Bán chạy". | 04/12/2026 | Người dùng chốt | Q-20 |
+| D-17 | "Cân kho" chính là kiểm kho (UC-5.6): đếm thực tế, điều chỉnh tồn, ghi chênh lệch kèm lý do. Báo cáo xuất–nhập–tồn theo kỳ là phần thêm, không bắt buộc. | 04/12/2026 | Người dùng chốt | Q-21 |
+| D-18 | Flash sale: đặt vượt số suất còn lại thì **từ chối cả dòng**, báo "Chỉ còn N suất giá flash"; mã giảm giá và ưu đãi hạng **không** áp lên dòng flash (món thường trong cùng đơn vẫn áp); số suất flash tính riêng, giữ / trả như D-14, món có giới hạn số phần thì đặt flash cũng trừ số phần còn lại. | 04/12/2026 | Người dùng chốt | — |
+| D-19 | Khách vãng lai **không** được đặt hàng, phải đăng nhập; giỏ vẫn dùng được khi chưa đăng nhập. | 04/12/2026 | Người dùng chốt | Q-05 |
+| D-20 | Kho làm đủ: nhà cung cấp, nguyên liệu, định mức, phiếu nhập, kiểm kho (UC-5.4–5.6). | 04/12/2026 | Người dùng chốt | Q-06 |
+| D-21 | Không bắt xác minh email khi đăng ký; đăng nhập Google có sẵn. | 04/12/2026 | Người dùng chốt | Q-11 |
+| D-22 | Món có các nhóm lựa chọn, mỗi nhóm có số chọn tối thiểu / tối đa và phụ thu. | 04/12/2026 | Người dùng chốt | Q-15 |
+| D-23 | Đánh giá: một đánh giá cho cả đơn, trong 7 ngày sau khi hoàn tất. **Hệ thống tự duyệt, không có người duyệt**: từ 3 sao và nhận xét không chứa từ cấm thì hiện ngay và trao thưởng; 1–2 sao hoặc chứa từ cấm thì chưa hiện, vào **danh sách đánh giá cần xử lý** của nhân viên. Nhân viên xử lý sau: cho hiện, giữ ẩn kèm lý do, liên hệ khách, xoá khi khách đồng ý (UC-4.9). Danh sách từ cấm do chủ tiệm cấu hình (UC-7.4). Đánh giá 1–2 sao vẫn được sửa, xoá, đánh giá lại (D-09). | 04/12/2026 | Người dùng chốt | Q-19 |
+| D-24 | Xử lý sự cố là sổ sự cố gắn với đơn: giao thất bại, sai / thiếu món, món lỗi, khách bom hàng, tiền về cho đơn đã huỷ; nhân viên tạo ticket trên tài khoản khách, khách theo dõi được; có bước kiểm tra sự cố đúng / sai; trạng thái Mới → Đang xử lý → (Chờ chuyển tiền) → Đã giải quyết / Từ chối; xử lý bằng hoàn tiền, giao bù, tặng mã. | 04/12/2026 | Người dùng chốt | Q-22 |
+| D-25 | Người giao hàng: tối đa 3 đơn cùng lúc; nhắc nộp tiền khi giữ quá 2.000.000đ; giao lại tối đa 2 lần; khách bom hàng từ 2 lần thì bắt trả trước. Các con số là tham số cấu hình (D-27). | 04/12/2026 | Người dùng chốt | Q-23 |
+| D-26 | Phiếu nhập, phiếu kiểm kho **không** có bước "Nháp → chủ tiệm xác nhận": lưu là cộng / điều chỉnh tồn ngay. | 04/12/2026 | Người dùng chốt | Q-24 |
+| D-27 | Mọi con số chính sách là **tham số cấu hình** trong UC-7.4, chủ tiệm sửa được trên hệ thống; nhóm chỉnh số thật sau. Giá trị mặc định: giờ nhận đơn 10:30–04:00; phí giao 15.000đ mỗi khu vực; thưởng đánh giá theo giá trị đơn 10.000đ = 1 điểm, cách cố định 10 điểm mỗi đánh giá, không tặng mã kèm; hoàn tiền sự cố bằng điểm 1 điểm = 1.000đ, nhân viên chọn hình thức hoàn theo yêu cầu của khách; nhân viên tặng / nâng cấp mã tối đa 50.000đ mỗi lần, 5 lần mỗi tháng, vượt mức thì chủ tiệm làm. | 04/12/2026 | Người dùng chốt (con số do BA đề xuất) | Q-12, Q-25, Q-26, Q-27 |
 
 ## 2. Cần chốt
 
@@ -24,24 +44,25 @@ Cột **Đề xuất** là gợi ý để nhóm có chỗ bắt đầu, không p
 
 | ID | Câu hỏi | Đề xuất | Liên quan | Nhóm chốt |
 |---|---|---|---|---|
-| Q-05 | Khách vãng lai có được đặt hàng không? | Không, phải đăng nhập (giỏ vẫn dùng được khi chưa đăng nhập). | UC-2.3 | ☐ Theo đề xuất · ☐ Khác: |
-| Q-06 | Kho nguyên liệu làm ở mức nào? | Làm đủ: nhà cung cấp, nguyên liệu, định mức, phiếu nhập, kiểm kho (đã có trong kế hoạch QT-5). | UC-5.4–5.6 | ☐ Theo đề xuất · ☐ Khác: |
 | Q-07 | Hosting và môi trường chạy? | Hosting có PHP 8.2, MySQL/MariaDB, HTTPS, chạy được cron. Chưa chọn nhà cung cấp. | Tiêu chí G7.1 | ☐ Chọn: |
 | Q-08 | Phải nộp những gì? | Báo cáo BTL theo hướng dẫn trong `../input/`, sơ đồ, bộ ca kiểm thử, mã nguồn, bản chạy demo. | Kế hoạch | ☐ Theo đề xuất · ☐ Khác: |
 | Q-09 | Ngôn ngữ giao diện? | Chỉ tiếng Việt. | — | ☐ Theo đề xuất · ☐ Khác: |
-| Q-10 | Gửi email bằng dịch vụ nào? | Gmail SMTP với mật khẩu ứng dụng (đang dùng). | UC-1.4, 2.8, 2.11, 7.2 | ☐ Theo đề xuất · ☐ Khác: |
-| Q-11 | Có bắt xác minh email khi đăng ký không? | Không bắt buộc; đăng nhập Google có sẵn. | UC-1.1, 1.3 | ☐ Theo đề xuất · ☐ Khác: |
-| Q-12 | Giờ nhận đơn, khu vực giao, phí giao? | Chủ tiệm cung cấp số thật (hiện dữ liệu mẫu phí giao = 0). | UC-2.3, 8.4 | ☐ Số liệu: |
+| Q-10 | Gửi email bằng dịch vụ nào? | Gmail SMTP với mật khẩu ứng dụng (đang dùng). | UC-1.4, 2.8, 2.11, 4.7 | ☐ Theo đề xuất · ☐ Khác: |
 | Q-13 | Cơ sở dữ liệu? | MariaDB / MySQL (XAMPP). | — | ☐ Theo đề xuất · ☐ Khác: |
 | Q-14 | Lưu ảnh ở đâu? | Thư mục máy chủ, ngoài Git; Cloudinary là tuỳ chọn. | UC-5.1, 6.6 | ☐ Theo đề xuất · ☐ Khác: |
-| Q-15 | Cấu trúc lựa chọn của món? | Nhóm lựa chọn có số chọn tối thiểu / tối đa và phụ thu. | UC-2.9, 5.1 | ☐ Theo đề xuất · ☐ Khác: |
 | Q-16 | Cách nhóm làm việc? | Mỗi lát cắt một nhánh, review trước khi gộp; xem `../planner/ke-hoach.md`. | Kế hoạch | ☐ Theo đề xuất · ☐ Khác: |
-| Q-17 | "Nút bấm chọn giá trên website" nghĩa là gì? | Chọn size / topping làm đổi giá, giá hiện ngay; máy chủ tính lại giá khi thêm giỏ. | UC-2.9 | ☐ Theo đề xuất · ☐ Khác: |
-| Q-18 | "Còn 1 món mà 2 người cùng đặt": tính theo đâu? | Thêm "số suất còn lại" cho món (để trống = không giới hạn); trừ suất bằng lệnh có điều kiện, ai trước người đó được; huỷ / quá hạn thì trả suất. Flash sale dùng chung cơ chế. | UC-2.3, 6.4 | ☐ Theo đề xuất · ☐ Khác: |
-| Q-19 | Đánh giá theo đơn hay theo món? | Một form trong đơn: chấm sao từng món + một nhận xét chung; chỉ trong 7 ngày sau khi hoàn tất; mỗi đơn một lần. | UC-3.4, 3.5, 7.4 | ☐ Theo đề xuất · ☐ Khác: |
-| Q-20 | "Tag sản phẩm" là gì? | Danh sách nhãn cố định (Bán chạy, Mới, Cay, Chay, Combo…), tối đa 3 nhãn / món, khách lọc được; nhãn tự động ("Tạm hết", "-20%") giữ nguyên. | UC-5.2 | ☐ Theo đề xuất · ☐ Khác: |
-| Q-21 | "Cân kho" là gì? | Chính là kiểm kho: đếm thực tế, điều chỉnh tồn, ghi chênh lệch kèm lý do; gộp vào UC-5.6. | UC-5.6 | ☐ Theo đề xuất · ☐ Khác: |
-| Q-22 | "Xử lý sự cố" gồm những gì? | Sổ sự cố gắn với đơn: giao thất bại, sai / thiếu món, món lỗi, khách bom hàng, tiền về cho đơn đã huỷ; trạng thái Mở → Đang xử lý → Đóng; xử lý bằng hoàn tiền, giao bù, tặng mã. | UC-7.5, 4.8 | ☐ Theo đề xuất · ☐ Khác: |
-| Q-23 | Các con số của người giao hàng? | Tối đa 3 đơn / người cùng lúc; nhắc nộp khi giữ quá 2.000.000đ; giao lại tối đa 2 lần; bom hàng từ 2 lần thì bắt trả trước. | UC-4.6–4.9 | ☐ Theo đề xuất · ☐ Khác: |
 
 Chi tiết các phương án của Q-05 → Q-16 (ưu / nhược): `../old/de-xuat-ban-dau/05-cau-hoi-can-chot.md`.
+
+## 3. Bảng đổi mã use case (D-08)
+
+Dùng để đọc commit, issue, tin nhắn và tài liệu `../old/` còn mã cũ. Mã không có trong bảng thì không đổi (QT-1, QT-5, QT-6, UC-2.1 → 2.11).
+
+| QT | Mã cũ → mã mới |
+|---|---|
+| QT-2 | 3.1 → 2.12 · 3.2 → 2.13 · 3.3 → 2.14 · 4.1 → 2.15 · 4.2 → 2.16 · 4.3 → 2.17 · 4.6 → 2.18 · 4.7 → 2.19 · 4.8 → 2.20 · 4.9 → 2.21 |
+| QT-3 | 4.4 → 3.1 · 4.5 → 3.2 · 4.10 → 3.3 |
+| QT-4 | 3.4 → 4.1 · 3.5 → 4.2 · 3.6 → 4.3 · 3.7 → 4.4 · 3.8 → 4.5 · 7.1 → 4.6 · 7.2 → 4.7 · 7.3 → 4.8 · 7.4 → 4.9 · 7.5 → 4.10 |
+| QT-7 | 8.1 → 7.1 · 8.2 → 7.2 · … · 8.11 → 7.11 (bỏ số 8, giữ số sau) |
+
+Ví dụ: UC-7.2 cũ (Gửi email CSKH) nay là UC-4.7; US-7.2.1 → US-4.7.1; KT-7.2.1-1 → KT-4.7.1-1.

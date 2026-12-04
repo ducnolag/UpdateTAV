@@ -45,17 +45,17 @@ Tổng: 67 đặc tả · 7 + 7 sơ đồ cấp quy trình · 15 sơ đồ hoạ
 | UC-2.5 Thanh toán chuyển khoản VietQR (gồm hết hạn thanh toán) | ☐ | ☐ HĐ-2.5 | ☐ TT-2.5 | |
 | UC-2.7 Thanh toán qua cổng VNPAY | ☐ | — | ☐ TT-2.7 | |
 | UC-2.8 Nhận mail xác nhận đã thanh toán | ☐ | — | — | |
-| UC-4.2 Nhân viên xác nhận giao dịch | ☐ | — | ☐ TT-4.2 | |
-| UC-4.1 Xử lý đơn hàng | ☐ | ☐ HĐ-4.1 | ☐ TT-4.1 (hoàn tất đơn: trừ kho, cộng điểm) | |
-| UC-4.6 Phân công người giao | ☐ | — | — | |
-| UC-4.7 Nhận và giao đơn | ☐ | ☐ HĐ-4.7 (làn bơi Quầy · Người giao · Hệ thống, có nhánh giao thất bại) | — | |
-| UC-4.8 Xử lý đơn giao thất bại | ☐ | — | — | |
-| UC-4.9 Bàn giao tiền COD | ☐ | — | ☐ TT-4.9 (chặn bàn giao hai lần cho cùng một đơn) | |
-| UC-3.2 Theo dõi trạng thái đơn | ☐ | — | — | |
+| UC-2.16 Nhân viên xác nhận giao dịch | ☐ | — | ☐ TT-2.16 | |
+| UC-2.15 Xử lý đơn hàng | ☐ | ☐ HĐ-2.15 | ☐ TT-2.15 (hoàn tất đơn: trừ kho, mời đánh giá) | |
+| UC-2.18 Phân công người giao | ☐ | — | — | |
+| UC-2.19 Nhận và giao đơn | ☐ | ☐ HĐ-2.19 (làn bơi Quầy · Người giao · Hệ thống, có nhánh giao thất bại) | — | |
+| UC-2.20 Xử lý đơn giao thất bại | ☐ | — | — | |
+| UC-2.21 Bàn giao tiền COD | ☐ | — | ☐ TT-2.21 (chặn bàn giao hai lần cho cùng một đơn) | |
+| UC-2.13 Theo dõi trạng thái đơn | ☐ | — | — | |
 | UC-2.11 Nhận thông báo trạng thái đơn | ☐ | — | — | |
-| UC-3.1 Xem đơn hàng đã mua | ☐ | — | — | |
-| UC-3.3 Huỷ đơn, đặt lại đơn cũ | ☐ | — | — | |
-| UC-4.3 Hoàn tiền, in hoá đơn | ☐ | — | — | |
+| UC-2.12 Xem đơn hàng đã mua | ☐ | — | — | |
+| UC-2.14 Huỷ đơn, đặt lại đơn cũ | ☐ | — | — | |
+| UC-2.17 Hoàn tiền, in hoá đơn | ☐ | — | — | |
 
 ### QT-3 Bán tại quầy và kênh sàn
 
@@ -66,9 +66,9 @@ Tổng: 67 đặc tả · 7 + 7 sơ đồ cấp quy trình · 15 sơ đồ hoạ
 
 | Use case | Đặc tả | Sơ đồ hoạt động | Sơ đồ tuần tự | Người làm |
 |---|:-:|---|---|---|
-| UC-4.4 Bán tại quầy | ☐ | ☐ HĐ-4.4 | — | |
-| UC-4.5 Nhập tổng kết doanh thu sàn | ☐ | — | — | |
-| UC-4.10 Nhận đơn từ sàn tự động | ☐ | — | ☐ TT-4.10 (sàn gửi đơn → kiểm chữ ký → tạo đơn → báo lại sàn) | |
+| UC-3.1 Bán tại quầy | ☐ | ☐ HĐ-3.1 | — | |
+| UC-3.2 Nhập tổng kết doanh thu sàn | ☐ | — | — | |
+| UC-3.3 Nhận đơn từ sàn tự động | ☐ | — | ☐ TT-3.3 (sàn gửi đơn → kiểm chữ ký → tạo đơn → báo lại sàn) | |
 
 ### QT-4 Sau bán và chăm sóc khách hàng
 
@@ -79,16 +79,16 @@ Tổng: 67 đặc tả · 7 + 7 sơ đồ cấp quy trình · 15 sơ đồ hoạ
 
 | Use case | Đặc tả | Sơ đồ hoạt động | Sơ đồ tuần tự | Người làm |
 |---|:-:|---|---|---|
-| UC-3.4 Đánh giá món đã mua | ☐ | ☐ HĐ-3.4 | — | |
-| UC-3.5 Xoá đánh giá (khách tự xoá) | ☐ | — | — | |
-| UC-3.6 Đổi điểm lấy mã giảm giá | ☐ | ☐ HĐ-3.6 | ☐ TT-3.6 | |
-| UC-3.7 Gửi liên hệ | ☐ | — | — | |
-| UC-3.8 Xem tin tức, bình luận | ☐ | — | — | |
-| UC-7.1 Xử lý liên hệ | ☐ | — | — | |
-| UC-7.2 Gửi email CSKH | ☐ | — | — | |
-| UC-7.3 Xử lý khách không hài lòng (tặng mã giảm giá) | ☐ | — | — | |
-| UC-7.4 Xử lý đánh giá | ☐ | ☐ HĐ-7.4 | — | |
-| UC-7.5 Xử lý sự cố | ☐ | ☐ HĐ-7.5 | — | |
+| UC-4.1 Đánh giá món đã mua | ☐ | ☐ HĐ-4.1 | — | |
+| UC-4.2 Sửa, xoá đánh giá (khách tự làm) | ☐ | — | — | |
+| UC-4.3 Đổi điểm lấy mã giảm giá | ☐ | ☐ HĐ-4.3 | ☐ TT-4.3 | |
+| UC-4.4 Gửi liên hệ | ☐ | — | — | |
+| UC-4.5 Xem tin tức, bình luận | ☐ | — | — | |
+| UC-4.6 Xử lý liên hệ | ☐ | — | — | |
+| UC-4.7 Gửi email CSKH | ☐ | — | — | |
+| UC-4.8 Xử lý khách không hài lòng (tặng, nâng cấp mã giảm giá) | ☐ | — | — | |
+| UC-4.9 Xử lý đánh giá | ☐ | ☐ HĐ-4.9 | — | |
+| UC-4.10 Xử lý sự cố | ☐ | ☐ HĐ-4.10 | — | |
 
 ### QT-5 Vận hành kho và sản phẩm
 
@@ -134,17 +134,17 @@ Tổng: 67 đặc tả · 7 + 7 sơ đồ cấp quy trình · 15 sơ đồ hoạ
 
 | Use case | Đặc tả | Sơ đồ hoạt động | Sơ đồ tuần tự | Người làm |
 |---|:-:|---|---|---|
-| UC-8.1 Quản lý nhân viên | ☐ | dùng HĐ-MAU | dùng TT-MAU | |
-| UC-8.2 Thêm role | ☐ | — | — | |
-| UC-8.3 Quản lý khách hàng | ☐ | dùng HĐ-MAU | dùng TT-MAU | |
-| UC-8.4 Cấu hình tiệm | ☐ | dùng HĐ-MAU | dùng TT-MAU | |
-| UC-8.5 Thống kê doanh thu | ☐ | — | — | |
-| UC-8.6 Xem nhật ký thao tác | ☐ | — | — | |
-| UC-8.7 Sao lưu, khôi phục CSDL | ☐ | — | — | |
-| UC-8.8 Cấp và thu hồi khoá API | ☐ | — | — | |
-| UC-8.9 Tra cứu dữ liệu qua Web API | ☐ | — | ☐ TT-8.9 (ứng dụng → kiểm tra Bearer token → trả JSON) | |
-| UC-8.10 Xuất dữ liệu ra file CSV | ☐ | — | — | |
-| UC-8.11 Xem trang tổng quan quản trị | ☐ | — | — | |
+| UC-7.1 Quản lý nhân viên | ☐ | dùng HĐ-MAU | dùng TT-MAU | |
+| UC-7.2 Thêm role | ☐ | — | — | |
+| UC-7.3 Quản lý khách hàng | ☐ | dùng HĐ-MAU | dùng TT-MAU | |
+| UC-7.4 Cấu hình tiệm | ☐ | dùng HĐ-MAU | dùng TT-MAU | |
+| UC-7.5 Thống kê doanh thu | ☐ | — | — | |
+| UC-7.6 Xem nhật ký thao tác | ☐ | — | — | |
+| UC-7.7 Sao lưu, khôi phục CSDL | ☐ | — | — | |
+| UC-7.8 Cấp và thu hồi khoá API | ☐ | — | — | |
+| UC-7.9 Tra cứu dữ liệu qua Web API | ☐ | — | ☐ TT-7.9 (ứng dụng → kiểm tra Bearer token → trả JSON) | |
+| UC-7.10 Xuất dữ liệu ra file CSV | ☐ | — | — | |
+| UC-7.11 Xem trang tổng quan quản trị | ☐ | — | — | |
 
 ### Sơ đồ chung
 
@@ -163,7 +163,7 @@ Story đã có trong code không liệt kê ở đây; chúng chỉ cần chạy
 
 | Story | Người làm | Code | Kiểm thử |
 |---|---|:-:|:-:|
-| [US-2.9.2] <chức năng "chọn giá" theo cách hiểu nhóm chốt> | | ☐ | ☐ |
+| [US-2.9.2] Lọc món theo khoảng giá (tuỳ chọn, D-13) | | ☐ | ☐ |
 | [US-2.2.3] Giỏ còn nguyên khi đóng trình duyệt mở lại | | ☐ | ☐ |
 | [US-2.4.1] Chỉ đặt một số món trong giỏ | | ☐ | ☐ |
 | [US-2.3.3] Khi hai khách cùng đặt món chỉ còn 1 phần thì chỉ một người đặt được | | ☐ | ☐ |
@@ -171,36 +171,37 @@ Story đã có trong code không liệt kê ở đây; chúng chỉ cần chạy
 | [US-2.7.1] Trả bằng thẻ qua VNPAY | | ☐ | ☐ |
 | [US-2.7.2] Thử lại khi thanh toán VNPAY thất bại | | ☐ | ☐ |
 | [US-2.8.1] Nhận thư biên nhận kèm hoá đơn khi thanh toán xong | | ☐ | ☐ |
-| [US-4.6.1] Phân công đơn giao tận nơi cho một người giao | | ☐ | ☐ |
-| [US-4.6.2] Xem đơn của mình và báo đã giao hoặc giao thất bại | | ☐ | ☐ |
-| [US-4.6.3] Xác nhận đã nhận tiền COD người giao nộp về | | ☐ | ☐ |
+| [US-2.18.1] Phân công đơn giao tận nơi cho một người giao | | ☐ | ☐ |
+| [US-2.18.2] Xem đơn của mình và báo đã giao hoặc giao thất bại | | ☐ | ☐ |
+| [US-2.18.3] Xác nhận đã nhận tiền COD người giao nộp về | | ☐ | ☐ |
 
 ### QT-3 Bán tại quầy và kênh sàn
 
 | Story | Người làm | Code | Kiểm thử |
 |---|---|:-:|:-:|
-| [US-4.4.3] Tìm khách theo số điện thoại | | ☐ | ☐ |
-| [US-4.4.4] Mở nhiều đơn cùng lúc | | ☐ | ☐ |
+| [US-3.1.3] Tìm khách theo số điện thoại | | ☐ | ☐ |
+| [US-3.1.4] Mở nhiều đơn cùng lúc | | ☐ | ☐ |
 
 ### QT-4 Sau bán và chăm sóc khách hàng
 
 | Story | Người làm | Code | Kiểm thử |
 |---|---|:-:|:-:|
-| [US-3.4.2] Đánh giá một lần cho cả đơn ngay trong trang đơn | | ☐ | ☐ |
-| [US-3.4.3] Dữ liệu đánh giá cũ (từng món) được chuyển sang cấu trúc mới | | ☐ | ☐ |
-| [US-3.4.4] Trang món chỉ dẫn tôi sang trang đơn | | ☐ | ☐ |
-| [US-3.5.1] Tự xoá đánh giá của mình | | ☐ | ☐ |
-| [US-3.5.2] Biết đánh giá nào do khách tự xoá | | ☐ | ☐ |
-| [US-3.8.3] Xoá bình luận của mình | | ☐ | ☐ |
-| [US-7.2.1] Trả lời khách bằng email ngay trong trang liên hệ | | ☐ | ☐ |
-| [US-7.2.2] Xem lịch sử thư đã gửi cho một khách | | ☐ | ☐ |
-| [US-7.3.1] Tặng riêng một khách mã giảm giá vào ví | | ☐ | ☐ |
-| [US-7.3.2] Nhận email báo có mã quà | | ☐ | ☐ |
-| [US-7.4.2] Ghi lại kết quả liên hệ khách về một đánh giá xấu | | ☐ | ☐ |
-| [US-7.4.3] Xoá đánh giá khi khách đã đồng ý | | ☐ | ☐ |
-| [US-7.5.1] Ghi nhận sự cố gắn với một đơn | | ☐ | ☐ |
-| [US-7.5.2] Thấy ngay tiền khách chuyển cho đơn đã huỷ | | ☐ | ☐ |
-| [US-7.5.3] Chặn COD với khách bom hàng nhiều lần | | ☐ | ☐ |
+| [US-4.1.2] Đánh giá một lần cho cả đơn ngay trong trang đơn | | ☐ | ☐ |
+| [US-4.1.3] Dữ liệu đánh giá cũ (từng món) được chuyển sang cấu trúc mới | | ☐ | ☐ |
+| [US-4.1.4] Trang món chỉ dẫn tôi sang trang đơn | | ☐ | ☐ |
+| [US-4.1.5] Hệ thống tự duyệt đánh giá theo số sao và từ cấm (D-23) | | ☐ | ☐ |
+| [US-4.2.1] Tự xoá đánh giá của mình | | ☐ | ☐ |
+| [US-4.2.2] Biết đánh giá nào do khách tự xoá | | ☐ | ☐ |
+| [US-4.5.3] Xoá bình luận của mình | | ☐ | ☐ |
+| [US-4.7.1] Trả lời khách bằng email ngay trong trang liên hệ | | ☐ | ☐ |
+| [US-4.7.2] Xem lịch sử thư đã gửi cho một khách | | ☐ | ☐ |
+| [US-4.8.1] Tặng riêng một khách mã giảm giá vào ví | | ☐ | ☐ |
+| [US-4.8.2] Nhận email báo có mã quà | | ☐ | ☐ |
+| [US-4.9.2] Ghi lại kết quả liên hệ khách về một đánh giá xấu | | ☐ | ☐ |
+| [US-4.9.3] Xoá đánh giá khi khách đã đồng ý | | ☐ | ☐ |
+| [US-4.10.1] Ghi nhận sự cố gắn với một đơn | | ☐ | ☐ |
+| [US-4.10.2] Thấy ngay tiền khách chuyển cho đơn đã huỷ | | ☐ | ☐ |
+| [US-4.10.3] Chặn COD với khách bom hàng nhiều lần | | ☐ | ☐ |
 
 ### QT-5 Vận hành kho và sản phẩm
 
@@ -225,8 +226,8 @@ Story đã có trong code không liệt kê ở đây; chúng chỉ cần chạy
 
 | Story | Người làm | Code | Kiểm thử |
 |---|---|:-:|:-:|
-| [US-8.1.5] Nâng một khách đã có tài khoản thành nhân viên | | ☐ | ☐ |
-| [US-8.2.2] Có vai trò "Nhân viên giao hàng" chỉ thấy đơn được giao cho mình | | ☐ | ☐ |
-| [US-8.5.3] Thấy số khách mới đăng ký trong kỳ | | ☐ | ☐ |
-| [US-8.7.3] Bấm nút sao lưu và tải file về trong trang quản trị | | ☐ | ☐ |
-| [US-8.7.4] Bản sao lưu có cả ảnh món và banner | | ☐ | ☐ |
+| [US-7.1.5] Nâng một khách đã có tài khoản thành nhân viên | | ☐ | ☐ |
+| [US-7.2.2] Có vai trò "Người giao hàng" chỉ thấy đơn được giao cho mình | | ☐ | ☐ |
+| [US-7.5.3] Thấy số khách mới đăng ký trong kỳ | | ☐ | ☐ |
+| [US-7.7.3] Bấm nút sao lưu và tải file về trong trang quản trị | | ☐ | ☐ |
+| [US-7.7.4] Bản sao lưu có cả ảnh món và banner | | ☐ | ☐ |

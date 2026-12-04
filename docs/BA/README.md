@@ -49,7 +49,7 @@ Thứ tự đọc gợi ý: `decision/quyet-dinh.md` → `output/1-tai-lieu.md` 
 | D-xx | Quyết định đã chốt | D-05 Người giao hàng của quán |
 | Q-xx | Câu hỏi mở cần chốt | Q-18 Còn 1 món mà 2 người cùng đặt |
 | QT-n | Quy trình nghiệp vụ | QT-2 Bán hàng online |
-| UC-x.y | Use case | UC-2.3 Đặt hàng |
+| UC-x.y | Use case; x = số quy trình QT-x (D-08) | UC-2.3 Đặt hàng |
 | HĐ-x.y / TT-x.y | Sơ đồ hoạt động / tuần tự của use case | HĐ-2.3, TT-2.3 |
 | US-x.y.n | User story | US-2.3.1 |
 | KT-x.y.n-k | Ca kiểm thử | KT-2.3.1-1 |
