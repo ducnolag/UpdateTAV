@@ -14,8 +14,7 @@
 /public/uploads/*
 !/public/uploads/.htaccess
 
-# Tài liệu nặng: file Word/PDF
-*.docx
+# File khoá tạm của Word khi đang mở tài liệu; PDF ở gốc docs/
 ~$*
 /docs/*.pdf
 
