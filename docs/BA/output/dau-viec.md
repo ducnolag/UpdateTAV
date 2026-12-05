@@ -179,7 +179,7 @@ Story đã có trong code không liệt kê ở đây; chúng chỉ cần chạy
 
 | Story | Người làm | Code | Kiểm thử |
 |---|---|:-:|:-:|
-| [US-3.1.3] Tìm khách theo số điện thoại | | ☐ | ☐ |
+| [US-3.1.3] Gắn tài khoản khách để tích điểm | | ☐ | ☐ |
 | [US-3.1.4] Mở nhiều đơn cùng lúc | | ☐ | ☐ |
 
 ### QT-4 Sau bán và chăm sóc khách hàng
@@ -190,7 +190,7 @@ Story đã có trong code không liệt kê ở đây; chúng chỉ cần chạy
 | [US-4.1.3] Dữ liệu đánh giá cũ (từng món) được chuyển sang cấu trúc mới | | ☐ | ☐ |
 | [US-4.1.4] Trang món chỉ dẫn tôi sang trang đơn | | ☐ | ☐ |
 | [US-4.1.5] Hệ thống tự duyệt đánh giá theo số sao và từ cấm (D-23) | | ☐ | ☐ |
-| [US-4.2.1] Tự xoá đánh giá của mình | | ☐ | ☐ |
+| [US-4.2.1] Tự xoá đánh giá 1–2 sao trong 7 ngày | | ☐ | ☐ |
 | [US-4.2.2] Biết đánh giá nào do khách tự xoá | | ☐ | ☐ |
 | [US-4.5.3] Xoá bình luận của mình | | ☐ | ☐ |
 | [US-4.7.1] Trả lời khách bằng email ngay trong trang liên hệ | | ☐ | ☐ |
@@ -199,6 +199,7 @@ Story đã có trong code không liệt kê ở đây; chúng chỉ cần chạy
 | [US-4.8.2] Nhận email báo có mã quà | | ☐ | ☐ |
 | [US-4.9.2] Ghi lại kết quả liên hệ khách về một đánh giá xấu | | ☐ | ☐ |
 | [US-4.9.3] Xoá đánh giá khi khách đã đồng ý | | ☐ | ☐ |
+| [US-4.9.4] Nhận quà khi đánh giá lại đạt từ 3 sao sau khi tiệm xử lý | | ☐ | ☐ |
 | [US-4.10.1] Ghi nhận sự cố gắn với một đơn | | ☐ | ☐ |
 | [US-4.10.2] Thấy ngay tiền khách chuyển cho đơn đã huỷ | | ☐ | ☐ |
 | [US-4.10.3] Chặn COD với khách bom hàng nhiều lần | | ☐ | ☐ |
@@ -228,6 +229,7 @@ Story đã có trong code không liệt kê ở đây; chúng chỉ cần chạy
 |---|---|:-:|:-:|
 | [US-7.1.5] Nâng một khách đã có tài khoản thành nhân viên | | ☐ | ☐ |
 | [US-7.2.2] Có vai trò "Người giao hàng" chỉ thấy đơn được giao cho mình | | ☐ | ☐ |
+| [US-7.4.5] Chọn cách tính quà đánh giá lại | | ☐ | ☐ |
 | [US-7.5.3] Thấy số khách mới đăng ký trong kỳ | | ☐ | ☐ |
 | [US-7.7.3] Bấm nút sao lưu và tải file về trong trang quản trị | | ☐ | ☐ |
 | [US-7.7.4] Bản sao lưu có cả ảnh món và banner | | ☐ | ☐ |
