@@ -51,7 +51,7 @@ if ($shop['phone'] !== '') {
 page_meta([
     'title'       => $shop['name'],
     'description' => 'Mì cay 8 cấp độ, mì trộn, đồ ăn vặt và đồ uống. Đặt món trên web, giao ' . implode(', ', $zoneNames) . ', mở ' . $hours . ' hằng ngày.',
-    'css'         => ['/css/home.css'],
+    'css'         => ['/css/slider.css', '/css/home.css'],
     'js'          => ['/js/home.js'],
     'jsonld'      => [$restaurant],
 ]);
@@ -59,41 +59,50 @@ page_meta([
 <section class="hero" aria-labelledby="heroTitle">
   <?php if ($slides): ?>
     <div class="slider" data-slider aria-roledescription="băng chuyền" aria-label="Chương trình của tiệm">
-      <div class="slider__track" data-track>
-        <?php foreach ($slides as $i => $slide): ?>
-          <div class="slider__slide" role="group" aria-roledescription="trang chiếu" aria-label="<?= e(($i + 1) . ' / ' . count($slides) . ': ' . $slide->title) ?>">
-            <?php $pic = img($slide->imageUrl, $slide->title, ['sizes' => $heroSizes, 'priority' => $i === 0, 'class' => 'slider__img']); ?>
-            <?php if ($slide->link !== ''): ?>
-              <a href="<?= e($slide->link) ?>"<?= $slide->isExternal() ? ' target="_blank" rel="noopener"' : '' ?>><?= $pic ?></a>
-            <?php else: ?>
-              <?= $pic ?>
-            <?php endif ?>
-          </div>
-        <?php endforeach ?>
-      </div>
-      <?php if (count($slides) > 1): ?>
-        <div class="slider__controls">
-          <button type="button" class="slider__btn" data-prev aria-label="Trang chiếu trước"><?= icon('chevron-left') ?></button>
-          <div class="slider__dots" role="group" aria-label="Chọn trang chiếu">
-            <?php foreach ($slides as $i => $slide): ?>
-              <button type="button" class="slider__dot" data-dot="<?= $i ?>" aria-label="Trang chiếu <?= $i + 1 ?>"<?= $i === 0 ? ' aria-current="true"' : '' ?>></button>
-            <?php endforeach ?>
-          </div>
-          <button type="button" class="slider__btn" data-next aria-label="Trang chiếu sau"><?= icon('chevron-right') ?></button>
-          <button type="button" class="slider__btn" data-pause aria-label="Tạm dừng tự chuyển"><?= icon('pause') ?></button>
+      <div class="slider__frame">
+        <div class="slider__track" data-track>
+          <?php foreach ($slides as $i => $slide): ?>
+            <div class="slider__slide" role="group" aria-roledescription="trang chiếu" aria-label="<?= e(($i + 1) . ' / ' . count($slides) . ': ' . $slide->title) ?>">
+              <?php $pic = img($slide->imageUrl, $slide->title, ['sizes' => $heroSizes, 'priority' => $i === 0, 'class' => 'slider__img']); ?>
+              <?php if ($slide->link !== ''): ?>
+                <a href="<?= e($slide->link) ?>"<?= $slide->isExternal() ? ' target="_blank" rel="noopener"' : '' ?>><?= $pic ?></a>
+              <?php else: ?>
+                <?= $pic ?>
+              <?php endif ?>
+            </div>
+          <?php endforeach ?>
         </div>
-      <?php endif ?>
+        <?php if (count($slides) > 1): ?>
+          <button type="button" class="slider__btn slider__btn--prev" data-prev aria-label="Trang chiếu trước"><?= icon('chevron-left') ?></button>
+          <button type="button" class="slider__btn slider__btn--next" data-next aria-label="Trang chiếu sau"><?= icon('chevron-right') ?></button>
+          <div class="slider__controls">
+            <div class="slider__dots" role="group" aria-label="Chọn trang chiếu">
+              <?php foreach ($slides as $i => $slide): ?>
+                <button type="button" class="slider__dot" data-dot="<?= $i ?>" aria-label="Trang chiếu <?= $i + 1 ?>"<?= $i === 0 ? ' aria-current="true"' : '' ?>></button>
+              <?php endforeach ?>
+            </div>
+            <button type="button" class="slider__pause" data-pause aria-label="Tạm dừng tự chuyển"><?= icon('pause') ?></button>
+          </div>
+        <?php endif ?>
+      </div>
     </div>
   <?php endif ?>
 
+  <?php
+  $orderFacts = array_filter([
+      ($shop['isOpen'] ? 'Đang nhận đơn' : 'Đang đóng cửa') . ', mở ' . $hours,
+      $zoneNames ? 'Giao ' . implode(', ', $zoneNames) : '',
+      $deliveryTime,
+  ], static function (string $v): bool { return $v !== ''; });
+  ?>
   <div class="order-band">
     <div class="wrap order-band__inner">
-      <h1 class="order-band__title" id="heroTitle"><?= e(theme('home.order_band.title')) ?></h1>
-      <ul class="order-band__facts">
-        <li><?= $shop['isOpen'] ? 'Đang nhận đơn' : 'Đang đóng cửa' ?>, mở <?= e($hours) ?></li>
-        <?php if ($zoneNames): ?><li>Giao <?= e(implode(', ', $zoneNames)) ?></li><?php endif ?>
-        <?php if ($deliveryTime !== ''): ?><li><?= e($deliveryTime) ?></li><?php endif ?>
-      </ul>
+      <div class="order-band__copy">
+        <h1 class="order-band__title" id="heroTitle"><?= e(theme('home.order_band.title')) ?></h1>
+        <?php if ($orderFacts): ?>
+          <p class="order-band__meta"><?= e(implode(' · ', $orderFacts)) ?></p>
+        <?php endif ?>
+      </div>
       <a class="btn btn--dark btn--lg order-band__cta" href="/san-pham"><?= e(theme('home.order_band.cta')) ?></a>
     </div>
   </div>

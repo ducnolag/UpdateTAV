@@ -6,20 +6,6 @@
    ===================================================================== */
 
 @font-face {
-  font-family: "Be Vietnam Pro";
-  font-style: normal;
-  font-weight: 400;
-  font-display: swap;
-  src: url("/assets/fonts/be-vietnam-pro-400.woff2") format("woff2");
-}
-@font-face {
-  font-family: "Be Vietnam Pro";
-  font-style: normal;
-  font-weight: 600;
-  font-display: swap;
-  src: url("/assets/fonts/be-vietnam-pro-600.woff2") format("woff2");
-}
-@font-face {
   font-family: "Oswald";
   font-style: normal;
   font-weight: 700;
@@ -27,7 +13,6 @@
   src: url("/assets/fonts/oswald-700.woff2") format("woff2");
 }
 /* Phông thay thế có số đo gần phông thật để chữ không xô lệch khi phông tải xong */
-@font-face { font-family: "BVP Fallback"; src: local("Arial"); size-adjust: 104%; ascent-override: 92%; descent-override: 24%; }
 @font-face { font-family: "Oswald Fallback"; src: local("Arial Narrow"), local("Arial"); size-adjust: 82%; ascent-override: 128%; descent-override: 30%; }
 
 :root {
@@ -57,7 +42,7 @@
   --warn-bg: #fff4d6;
   --info-bg: #eef4ff;
 
-  --f-body: "Be Vietnam Pro", "BVP Fallback", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  --f-body: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
   --f-display: "Oswald", "Oswald Fallback", "Arial Narrow", sans-serif;
 
   --t-xs: 13px;
@@ -95,7 +80,7 @@
 /* ---------- Đặt lại ---------- */
 *, *::before, *::after { box-sizing: border-box; }
 html { -webkit-text-size-adjust: 100%; scroll-padding-top: calc(var(--header-h) + 16px); }
-body { margin: 0; font: 400 var(--t-base)/1.6 var(--f-body); color: var(--ink-2); background: var(--paper); -webkit-font-smoothing: antialiased; }
+body { margin: 0; font: 400 var(--t-base)/1.6 var(--f-body); color: var(--ink-2); background: var(--paper); }
 img, svg, video { display: block; max-width: 100%; }
 img { height: auto; }
 a { color: inherit; text-decoration: none; }
@@ -121,10 +106,10 @@ table { border-collapse: collapse; width: 100%; }
 .wrap--narrow { width: min(100% - 2 * var(--gut), 820px); margin-inline: auto; }
 
 /* ---------- Chữ ---------- */
-.h1, .h2, .h3 { font-family: var(--f-display); font-weight: 700; text-transform: uppercase; letter-spacing: .005em; }
-.h1 { font-size: var(--t-4xl); line-height: 1.02; color: var(--ink); }
-.h2 { font-size: var(--t-3xl); line-height: 1.05; color: var(--red); }
-.h3 { font-size: var(--t-2xl); line-height: 1.1; color: var(--ink); }
+.h1, .h2, .h3 { font-family: var(--f-display); font-weight: 700; text-transform: uppercase; letter-spacing: .015em; }
+.h1 { font-size: var(--t-4xl); line-height: 1.1; color: var(--ink); }
+.h2 { font-size: var(--t-3xl); line-height: 1.12; color: var(--red); }
+.h3 { font-size: var(--t-2xl); line-height: 1.15; color: var(--ink); }
 .lead { font-size: var(--t-lg); line-height: 1.6; color: var(--ink-2); max-width: 62ch; }
 .muted { color: var(--muted); }
 .small { font-size: var(--t-sm); }
@@ -232,13 +217,15 @@ table { border-collapse: collapse; width: 100%; }
 .price { font-weight: 600; color: var(--ink); font-variant-numeric: tabular-nums; white-space: nowrap; }
 .price-old { color: var(--muted); text-decoration: line-through; font-size: var(--t-sm); font-variant-numeric: tabular-nums; white-space: nowrap; }
 
-/* ---------- Thanh trên cùng (cam, như tiệm vẫn dùng) + header ---------- */
-.topbar { background: var(--orange); color: var(--ink); font-size: var(--t-sm); display: none; }
+/* ---------- Thanh trên cùng (cam, gọn gàng) + header ---------- */
+.topbar { background: var(--orange); color: #fff; font-size: var(--t-sm); font-weight: 500; display: none; }
 @media (min-width: 1024px) { .topbar { display: block; } }
-.topbar__inner { display: flex; align-items: center; gap: 28px; min-height: 36px; }
-.topbar strong { font-weight: 600; }
-.topbar a:hover { text-decoration: underline; text-underline-offset: 3px; }
-.topbar__end { margin-left: auto; display: flex; gap: 24px; }
+.topbar__inner { display: flex; align-items: center; justify-content: space-between; gap: 24px; min-height: 36px; }
+.topbar__contact, .topbar__end { display: flex; align-items: center; gap: 20px; }
+.topbar__link { display: inline-flex; align-items: center; gap: 6px; min-height: 32px; color: #fff; opacity: .96; transition: opacity var(--d-1) var(--ease); }
+.topbar__link:hover { opacity: 1; text-decoration: underline; text-underline-offset: 3px; }
+.topbar__link .ico { width: 15px; height: 15px; }
+.topbar :focus-visible { box-shadow: 0 0 0 2px var(--orange), 0 0 0 4px #fff; border-radius: 4px; }
 
 .site-header { position: sticky; top: 0; z-index: 60; background: var(--paper); border-bottom: 1px solid var(--line); }
 .site-header__inner { display: flex; align-items: center; gap: 8px; height: var(--header-h); }

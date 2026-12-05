@@ -37,16 +37,24 @@ $menuCurrent = $isCurrent('/san-pham');
 ?>
 <div class="topbar">
   <div class="wrap topbar__inner">
-    <span><strong><?= $shop['isOpen'] ? 'Đang nhận đơn' : 'Đang đóng cửa' ?></strong>, mở <?= e($hours) ?> hằng ngày</span>
-    <?php if ($zones): ?>
-      <span>Giao <?= e(implode(', ', $zones)) ?></span>
-    <?php endif ?>
-    <div class="topbar__end">
+    <div class="topbar__contact">
       <?php if ($shop['phone'] !== ''): ?>
-        <a href="tel:<?= e($shop['phone']) ?>">Hotline <strong><?= e($shop['phone']) ?></strong></a>
+        <a class="topbar__link" href="tel:<?= e($shop['phone']) ?>"><?= icon('phone', 'ico--sm') ?><span><?= e($shop['phone']) ?></span></a>
       <?php endif ?>
-      <?php if ($isStaff): ?>
-        <a href="/admin">Quản trị</a>
+      <?php if ($shop['email'] !== ''): ?>
+        <a class="topbar__link" href="mailto:<?= e($shop['email']) ?>"><?= icon('mail', 'ico--sm') ?><span><?= e($shop['email']) ?></span></a>
+      <?php endif ?>
+    </div>
+    <div class="topbar__end">
+      <?php if ($user !== null): ?>
+        <a class="topbar__link" href="/tai-khoan"><?= icon('user-round', 'ico--sm') ?><span><?= e($user->fullName) ?></span></a>
+        <?php if ($isStaff): ?>
+          <a class="topbar__link" href="/admin">Quản trị</a>
+        <?php endif ?>
+        <button type="submit" form="logoutForm" class="topbar__link"><?= icon('log-out', 'ico--sm') ?><span>Đăng xuất</span></button>
+      <?php else: ?>
+        <a class="topbar__link" href="/dang-nhap"><?= icon('log-in', 'ico--sm') ?><span>Đăng nhập</span></a>
+        <a class="topbar__link" href="/dang-ky"><?= icon('user-plus', 'ico--sm') ?><span>Đăng ký</span></a>
       <?php endif ?>
     </div>
   </div>
@@ -100,7 +108,7 @@ $menuCurrent = $isCurrent('/san-pham');
       </button>
 
       <?php if ($user !== null): ?>
-        <div class="account-menu" data-menu>
+        <div class="account-menu only-mobile" data-menu>
           <button type="button" class="icon-btn" aria-haspopup="true" aria-expanded="false" aria-controls="accountPanel" aria-label="Tài khoản của tôi">
             <?= icon('user-round') ?>
           </button>
@@ -116,7 +124,7 @@ $menuCurrent = $isCurrent('/san-pham');
           </div>
         </div>
       <?php else: ?>
-        <a class="icon-btn" href="/dang-nhap" aria-label="Đăng nhập"><?= icon('user-round') ?></a>
+        <a class="icon-btn only-mobile" href="/dang-nhap" aria-label="Đăng nhập"><?= icon('user-round') ?></a>
       <?php endif ?>
 
       <a class="cart-btn" href="/gio-hang" data-open="miniCart" aria-label="Giỏ hàng, <?= e($cartCount) ?> món">

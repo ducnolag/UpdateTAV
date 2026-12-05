@@ -17,7 +17,7 @@ class Settings
         'store_address' => '68 Ngõ Trung Tiền, P. Khâm Thiên, Q. Đống Đa, Hà Nội, Việt Nam',
         // Liên hệ và mạng xã hội (trang Liên hệ, chân trang, trợ lý trả lời tự động); để trống thì không hiện
         'store_phone_2'        => '19001533',
-        'store_map_embed_url'  => 'https://www.google.com/maps?q=68%20Ng%C3%B5%20Trung%20Ti%E1%BB%81n%20H%C3%A0%20N%E1%BB%99i&t=k&z=17&output=embed',
+        'store_map_embed_url'  => 'https://www.google.com/maps?q=68%20Ng%C3%B5%20Trung%20Ti%E1%BB%81n%20H%C3%A0%20N%E1%BB%99i&z=17&output=embed',
         'social_facebook'      => 'https://www.facebook.com/profile.php?id=61584098903755',
         'social_instagram'     => 'https://www.instagram.com/tiem_an_vat_ngon_nhat_the_gioi/',
         'social_tiktok'        => 'https://www.tiktok.com/@tiemanvatntg?lang=en',

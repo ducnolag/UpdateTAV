@@ -66,9 +66,9 @@ page_meta([
     <div class="card">
       <h2 class="card__title" id="infoTitle">Thông tin tiệm</h2>
       <ul class="info-list">
-        <?php if ($shop['phone'] !== ''): ?>
-          <li><span><a class="link" href="tel:<?= e($shop['phone']) ?>"><?= e($shop['phone']) ?></a>
-            <?php if ($info['phone2'] !== ''): ?> · tổng đài <a class="link" href="tel:<?= e($info['phone2']) ?>"><?= e($phone2Label) ?></a><?php endif ?></span></li>
+        <?php if ($shop['phone'] !== '' || $info['phone2'] !== ''): ?>
+          <li><span><?php if ($shop['phone'] !== ''): ?><a class="link" href="tel:<?= e(preg_replace('/[^+0-9]/', '', $shop['phone'])) ?>"><?= e($shop['phone']) ?></a><?php endif ?>
+            <?php if ($info['phone2'] !== ''): ?><?= $shop['phone'] !== '' ? ' · ' : '' ?>Tổng đài <a class="link" href="tel:<?= e(preg_replace('/[^+0-9]/', '', $info['phone2'])) ?>"><?= e($phone2Label) ?></a><?php endif ?></span></li>
         <?php endif ?>
         <?php if ($shop['email'] !== ''): ?>
           <li><span><a class="link" href="mailto:<?= e($shop['email']) ?>"><?= e($shop['email']) ?></a></span></li>
@@ -78,11 +78,21 @@ page_meta([
         <?php endif ?>
         <li><span>Thứ Hai – Chủ nhật: <?= e($shop['open']) ?> – <?= e($shop['close']) ?><?= $shop['overnight'] ? ' (sáng hôm sau)' : '' ?></span></li>
       </ul>
-      <?php if ($info['facebook'] !== '' || $info['instagram'] !== '' || $info['tiktok'] !== ''): ?>
+      <?php
+      $socials = array_filter([
+          ['facebook', 'Facebook', $info['facebook']],
+          ['instagram', 'Instagram', $info['instagram']],
+          ['tiktok', 'TikTok', $info['tiktok']],
+      ], static function (array $item): bool { return $item[2] !== ''; });
+      ?>
+      <?php if ($socials): ?>
         <div class="contact-socials">
-          <?php if ($info['facebook'] !== ''): ?><a class="btn btn--ghost btn--sm" href="<?= e($info['facebook']) ?>" target="_blank" rel="noopener"><?= icon('facebook', 'ico--sm') ?> Facebook</a><?php endif ?>
-          <?php if ($info['instagram'] !== ''): ?><a class="btn btn--ghost btn--sm" href="<?= e($info['instagram']) ?>" target="_blank" rel="noopener"><?= icon('instagram', 'ico--sm') ?> Instagram</a><?php endif ?>
-          <?php if ($info['tiktok'] !== ''): ?><a class="btn btn--ghost btn--sm" href="<?= e($info['tiktok']) ?>" target="_blank" rel="noopener"><?= icon('tiktok', 'ico--sm') ?> TikTok</a><?php endif ?>
+          <?php foreach ($socials as [$ico, $label, $url]): ?>
+            <a class="contact-social" href="<?= e($url) ?>" target="_blank" rel="noopener">
+              <span class="contact-social__ico"><?= icon($ico, 'ico--sm') ?></span>
+              <span><?= e($label) ?></span>
+            </a>
+          <?php endforeach ?>
         </div>
       <?php endif ?>
     </div>
@@ -91,6 +101,9 @@ page_meta([
         <iframe src="<?= e($info['map']) ?>" title="Bản đồ đường tới <?= e($shop['address']) ?>" loading="lazy"
                 referrerpolicy="no-referrer-when-downgrade" width="600" height="360"></iframe>
       </div>
+    <?php endif ?>
+    <?php if ($shop['address'] !== ''): ?>
+      <a class="link-arrow" href="https://www.google.com/maps/search/?api=1&amp;query=<?= e(rawurlencode($shop['address'])) ?>" target="_blank" rel="noopener">Mở đường đi trên Google Maps</a>
     <?php endif ?>
   </aside>
 </div>

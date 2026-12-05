@@ -163,7 +163,7 @@ final class ThemeRegistry
                     'default' => 'Ưu đãi',
                 ],
                 'home.shop_band.photo' => [
-                    'label' => 'Khối giới thiệu tiệm: ảnh nền', 'type' => 'image', 'rules' => 'photo', 'default' => '/uploads/home/feature/feature2.png',
+                    'label' => 'Khối giới thiệu tiệm: ảnh nền', 'type' => 'image', 'rules' => 'photo', 'default' => '/uploads/home/feature/feature3.png',
                     'where' => 'Ảnh nền rộng toàn màn hình phía sau khối giới thiệu tiệm; cũng là ảnh của tiệm gửi cho Google',
                     'size'  => 'Ảnh ngang, rộng từ 1600 px', 'minWidth' => 800,
                 ],
@@ -258,7 +258,7 @@ final class ThemeRegistry
                     'default' => 'Tiệm Ăn Vặt Ngon Nhất Thế Giới: bốn người bạn mê ẩm thực đường phố, bán mì cay, mì trộn và đồ ăn vặt ở Đống Đa, Hà Nội.',
                 ],
                 'about.place.photo' => [
-                    'label' => 'Khối "Ghé tiệm": ảnh', 'type' => 'image', 'rules' => 'photo', 'default' => '/uploads/home/feature/feature1.png',
+                    'label' => 'Khối "Ghé tiệm": ảnh', 'type' => 'image', 'rules' => 'photo', 'default' => '/uploads/home/feature/feature3.png',
                     'where' => 'Ảnh bên trong tiệm; cũng là ảnh khi chia sẻ link trang Giới thiệu',
                     'size'  => 'Ảnh ngang, rộng từ 1200 px', 'minWidth' => 600,
                 ],
