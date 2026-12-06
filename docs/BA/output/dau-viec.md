@@ -19,8 +19,8 @@ Tổng: 67 đặc tả · 7 + 7 sơ đồ cấp quy trình · 15 sơ đồ hoạ
 | Use case | Đặc tả | Sơ đồ hoạt động | Sơ đồ tuần tự | Người làm |
 |---|:-:|---|---|---|
 | UC-1.1 Đăng ký tài khoản | ☐ | ☐ HĐ-1.1 | — | |
-| UC-1.2 Đăng nhập bằng mật khẩu | ☐ | — | ☐ TT-1.2 | |
-| UC-1.3 Đăng nhập và đăng ký bằng Google | ☐ | — | ☐ TT-1.3 | |
+| UC-1.2 Đăng nhập bằng mật khẩu | ☐ | ☐ HĐ-1.2 | ☐ TT-1.2 | |
+| UC-1.3 Đăng nhập và đăng ký bằng Google | ☐ | ☐ HĐ-1.3 (2 nhánh) | ☐ TT-1.3 | |
 | UC-1.4 Quên mật khẩu | ☐ | ☐ HĐ-1.4 | — | |
 | UC-1.6 Quản lý hồ sơ, đổi mật khẩu | ☐ | dùng HĐ-MAU | dùng TT-MAU | |
 | UC-1.5 Quản lý sổ địa chỉ | ☐ | dùng HĐ-MAU | dùng TT-MAU | |
@@ -49,10 +49,10 @@ Tổng: 67 đặc tả · 7 + 7 sơ đồ cấp quy trình · 15 sơ đồ hoạ
 | UC-2.15 Xử lý đơn hàng | ☐ | ☐ HĐ-2.15 | ☐ TT-2.15 (hoàn tất đơn: trừ kho, mời đánh giá) | |
 | UC-2.18 Phân công người giao | ☐ | — | — | |
 | UC-2.19 Nhận và giao đơn | ☐ | ☐ HĐ-2.19 (làn bơi Quầy · Người giao · Hệ thống, có nhánh giao thất bại) | — | |
-| UC-2.20 Xử lý đơn giao thất bại | ☐ | — | — | |
+| UC-2.20 Xử lý đơn giao thất bại | ☐ | ☐ HĐ-2.20 | — | |
 | UC-2.21 Bàn giao tiền COD | ☐ | — | ☐ TT-2.21 (chặn bàn giao hai lần cho cùng một đơn) | |
 | UC-2.13 Theo dõi trạng thái đơn | ☐ | — | — | |
-| UC-2.11 Nhận thông báo trạng thái đơn | ☐ | — | — | |
+| UC-2.11 Nhận thông báo trạng thái đơn (đã gộp vào UC-2.13, D-37) | — | — | — | |
 | UC-2.12 Xem đơn hàng đã mua | ☐ | — | — | |
 | UC-2.14 Huỷ đơn, đặt lại đơn cũ | ☐ | — | — | |
 | UC-2.17 Hoàn tiền, in hoá đơn | ☐ | — | — | |
@@ -106,6 +106,8 @@ Tổng: 67 đặc tả · 7 + 7 sơ đồ cấp quy trình · 15 sơ đồ hoạ
 | UC-5.4 Quản lý nhà cung cấp, nguyên liệu, định mức món | ☐ | dùng HĐ-MAU | dùng TT-MAU | |
 | UC-5.5 Lập phiếu nhập hàng | ☐ | ☐ HĐ-5.5 | — | |
 | UC-5.6 Lập phiếu kiểm kho (cân kho) | ☐ | ☐ HĐ-5.6 | — | |
+| UC-5.8 Tạo yêu cầu nhập hàng | ☐ | — | — | |
+| UC-5.9 Duyệt yêu cầu thay đổi kho | ☐ | — | — | |
 
 ### QT-6 Khuyến mãi và nội dung
 
@@ -142,7 +144,7 @@ Tổng: 67 đặc tả · 7 + 7 sơ đồ cấp quy trình · 15 sơ đồ hoạ
 | UC-7.6 Xem nhật ký thao tác | ☐ | — | — | |
 | UC-7.7 Sao lưu, khôi phục CSDL | ☐ | — | — | |
 | UC-7.8 Cấp và thu hồi khoá API | ☐ | — | — | |
-| UC-7.9 Tra cứu dữ liệu qua Web API | ☐ | — | ☐ TT-7.9 (ứng dụng → kiểm tra Bearer token → trả JSON) | |
+| UC-7.9 Phản hồi dữ liệu qua API | ☐ | — | ☐ TT-7.9 (ứng dụng → kiểm tra Bearer token → phản hồi JSON) | |
 | UC-7.10 Xuất dữ liệu ra file CSV | ☐ | — | — | |
 | UC-7.11 Xem trang tổng quan quản trị | ☐ | — | — | |
 
@@ -198,7 +200,7 @@ Story đã có trong code không liệt kê ở đây; chúng chỉ cần chạy
 | [US-4.8.1] Tặng riêng một khách mã giảm giá vào ví | | ☐ | ☐ |
 | [US-4.8.2] Nhận email báo có mã quà | | ☐ | ☐ |
 | [US-4.9.2] Ghi lại kết quả liên hệ khách về một đánh giá xấu | | ☐ | ☐ |
-| [US-4.9.3] Xoá đánh giá khi khách đã đồng ý | | ☐ | ☐ |
+| ~~[US-4.9.3] Xoá đánh giá khi khách đã đồng ý~~ (bỏ, D-39) | | — | — |
 | [US-4.9.4] Nhận quà khi đánh giá lại đạt từ 3 sao sau khi tiệm xử lý | | ☐ | ☐ |
 | [US-4.10.1] Ghi nhận sự cố gắn với một đơn | | ☐ | ☐ |
 | [US-4.10.2] Thấy ngay tiền khách chuyển cho đơn đã huỷ | | ☐ | ☐ |

@@ -1,0 +1,85 @@
+# Quy tắc: từ MD tổng ra sơ đồ và báo cáo
+
+File `luong-nghiep-vu.md` là **nguồn duy nhất** của mọi luồng nghiệp vụ và sơ đồ. Sơ đồ `.drawio` và báo cáo PDF đều **sinh ra** từ file này. Cú pháp từng loại khối: xem mục 0.4 trong `luong-nghiep-vu.md`.
+
+## 1. Quy trình sửa
+
+```
+Sửa luong-nghiep-vu.md
+  → python docs/md/cong-cu/kiem_tra.py            (0 lỗi mới đi tiếp)
+  → python docs/md/cong-cu/ve_so_do.py            (vẽ lại .drawio)
+  → python docs/md/cong-cu/kiem_tra.py --de       (không còn đường cắt qua hình / nhãn bị đè mới đi tiếp)
+  → python docs/md/cong-cu/bao_cao_pdf.py         (báo cáo PDF)
+```
+
+- Chạy ở thư mục gốc repo. Cần Python 3.10+, `pip install grandalf pymupdf`, draw.io bản cài máy (đường dẫn khác mặc định thì đặt biến môi trường `DRAWIO`).
+- Chỉ vẽ lại vài sơ đồ: `ve_so_do.py HĐ-1.2 UC-2.3`; chỉ kiểm tra đè vài sơ đồ: `kiem_tra.py --de HĐ-1.2`.
+- Bỏ một sơ đồ khỏi MD thì chạy `ve_so_do.py --xoa-thua` để xoá file `.drawio` thừa.
+- **Không sửa tay file `.drawio`**: lần vẽ sau sẽ ghi đè. Riêng sơ đồ trạng thái `TTH-*` là bản vẽ tay, công cụ không đụng tới; khối `trang-thai` trong MD chỉ để đọc.
+- Đổi luồng thì sửa **cùng lúc** ba nơi trong MD: sơ đồ hoạt động, đặc tả và sơ đồ tuần tự của use case đó, để ba thứ không lệch nhau. Quyết định mới ghi vào `docs/BA/decision/quyet-dinh.md` và dẫn mã D-xx trong MD.
+
+## 2. Quy tắc nội dung
+
+### Sơ đồ hoạt động
+
+- Mỗi hình thoi là một **câu hỏi** ("Mật khẩu đúng?"), các nhánh là **câu trả lời** ("Đúng" / "Sai"). Câu hỏi bắt buộc ghi trong MD nhưng **không vẽ** lên sơ đồ: trên hình chỉ có nhãn từng nhánh, nên nhãn phải đủ nghĩa khi đứng một mình ("Mật khẩu sai", không chỉ "Sai" nếu dễ nhầm). Không để nhánh trống nhãn.
+- Tối đa **3 nhánh** mỗi cổng; nhiều hơn thì tách thành hai cổng nối tiếp.
+- Ô hành động ghi rõ **ai làm**: "Khách…", "Nhân viên…", "Hệ thống…". Một ô một việc.
+- Lỗi người dùng sửa được (sai mật khẩu, thiếu dữ liệu) thì **quay lại** bước nhập, không kết thúc luồng.
+- Mỗi nhánh cuối đều đi tới `KẾT THÚC`; mọi ô phải đi tới được từ `BẮT ĐẦU` (công cụ kiểm tra).
+- Sơ đồ cấp quy trình (HĐQT) chỉ ghi bước lớn kèm mã use case trong ngoặc; chi tiết để ở HĐ-x.y.
+
+### Sơ đồ use case
+
+- Tác nhân chỉ là **người** hoặc **hệ thống bên ngoài** (Google, Gmail, SePay, VNPAY, sàn, ứng dụng ngoài). Không dùng "Hệ thống", "Bộ lập lịch" làm tác nhân. Việc chạy theo giờ vẽ thành use case «extend» của use case chính (D-36).
+- Vai trò được gán (Người giao hàng, Nhân viên kho) chỉ là tác nhân ở use case **họ trực tiếp dùng**.
+- Tác nhân chính bên trái, tác nhân phụ / hệ thống ngoài bên phải.
+- «include»: bước **luôn** xảy ra, mũi tên từ use case gốc tới use case con (`m include u1`).
+  «extend»: bước **chỉ xảy ra khi có điều kiện**, mũi tên từ use case mở rộng về use case gốc (`u2 extend m`).
+- Chủ tiệm làm được mọi việc của Nhân viên: `cta kế thừa nv`, không nối Chủ tiệm lặp lại vào từng use case.
+- Không viết tắt khó hiểu (không "BCC", "NCC" trong câu chữ dài); tên use case là cụm động từ.
+- Gộp hay bỏ use case thì **giữ mã cũ** trong danh sách kèm ghi chú "đã gộp vào UC-…", không đánh số lại.
+
+### Đặc tả use case
+
+- Luồng chính đánh số, câu bắt đầu bằng "Tác nhân…" hoặc "Hệ thống…".
+- Luồng phụ ghi "Tại bước n, điều kiện: xử lý; quay lại bước m" để khớp với nhánh trong sơ đồ hoạt động.
+- Thông báo cho người dùng để trong ngoặc kép, đúng câu chữ sẽ hiện trên màn hình.
+- Con số (giới hạn, thời hạn, phí) là tham số cấu hình có giá trị mặc định (D-27).
+- Chỗ chưa chốt dẫn mã Q-xx; không tự quyết thay nhóm.
+
+### Sơ đồ tuần tự
+
+- Thứ tự đối tượng: tác nhân → màn hình (`frmXxx`, boundary) → điều khiển (`XxxController`, `XxxService`, control) → bảng (`tblXxx`, entity).
+- Thông điệp gọi `->`, trả về `-->`; đánh số liên tục từ 1.
+- Nhánh dùng khung `alt` (có `else`), `opt`, `break`, `loop`; khung được lồng nhau.
+- Lỗi ghi CSDL chung không vẽ lại ở từng sơ đồ; ghi chú "xem TT-MAU".
+
+## 3. Khi kiểm tra đè báo lỗi
+
+`kiem_tra.py --de` báo đường cắt qua ô, hai đường cắt nhau, ô chồng ô, nhãn bị đè. Cách sửa, theo thứ tự nên thử:
+
+1. Đổi **thứ tự khai báo** trong khối (thứ tự dòng `uc:`, thứ tự nút `A…`): bộ vẽ xếp theo thứ tự này.
+2. Rút gọn chữ trong ô / nhãn quá dài.
+3. Tách cổng nhiều nhánh, hoặc tách sơ đồ quá lớn thành hai sơ đồ.
+4. Đổi bên của tác nhân (trái / phải) trong sơ đồ use case.
+
+"Hai đường cắt nhau" đôi khi không tránh được (vòng lặp quay lui phải vượt qua nhánh khác); chấp nhận được nếu chỉ 1–2 chỗ và hình vẫn dễ đọc. Đường cắt qua hình, ô chồng ô, nhãn bị đè thì phải sửa.
+
+Cảnh báo "không tìm được đường vòng không cắt hình" khi vẽ là mũi tên quay lui bị buộc đi sát mép phải; xem bằng `kiem_tra.py --de` rồi sửa như trên nếu có chỗ đè.
+
+## 4. Báo cáo
+
+- `bao_cao_pdf.py` ghép báo cáo theo đúng thứ tự mục trong MD: mỗi quy trình gồm HĐQT, SĐUC, rồi từng use case (sơ đồ use case + đặc tả, sơ đồ hoạt động, sơ đồ tuần tự); cuối là phần dùng chung. Ra: `docs/BA/report/Bao-cao-phan-tich-QT1-QT7.pdf`.
+- `--png <thư mục>` xuất thêm ảnh PNG từng trang (`<tên file>__<trang>.png`) để chèn vào báo cáo Word.
+
+## 5. Các file
+
+| File | Việc |
+|---|---|
+| `luong-nghiep-vu.md` | Nguồn: toàn bộ luồng, sơ đồ, đặc tả; phụ lục quyết định và câu hỏi mở |
+| `cong-cu/docmd.py` | Đọc MD, kiểm tra cú pháp và logic từng khối |
+| `cong-cu/drawkit.py` | Vẽ trang draw.io (bố cục tự động), đặt cổng mũi tên cho sơ đồ hoạt động |
+| `cong-cu/ve_so_do.py` | MD → các file `.drawio` trong `docs/business/process/` |
+| `cong-cu/kiem_tra.py` | Kiểm tra MD; `--de`: kiểm tra chỗ đè trên sơ đồ đã vẽ |
+| `cong-cu/bao_cao_pdf.py` | Xuất PDF / PNG và ghép báo cáo PDF |
