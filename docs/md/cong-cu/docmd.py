@@ -299,6 +299,12 @@ def plan(blocks, errors):
     for ma, (b, _) in specs.items():
         if ma not in used_specs:
             errors.append(f"{b.where()}: đặc tả {ma} không có khối use case đi kèm")
+    # Có sơ đồ tuần tự thì bắt buộc có sơ đồ hoạt động của cùng use case (QUY-TAC mục 2).
+    hd = {b.ma for b in blocks if b.kind == "hoat-dong"}
+    for b in blocks:
+        m = re.match(r"TT-(\d+\.\d+|MAU)", b.ma or "") if b.kind == "tuan-tu" else None
+        if m and f"HĐ-{m.group(1)}" not in hd:
+            errors.append(f"{b.where()}: {b.ma} có sơ đồ tuần tự nhưng thiếu sơ đồ hoạt động HĐ-{m.group(1)}")
     for tep, pages in files.items():
         nums = [p[0] for p in pages]
         if sorted(nums) != list(range(1, len(nums) + 1)):

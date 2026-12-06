@@ -1,7 +1,7 @@
 """Hàm vẽ sơ đồ draw.io (hoạt động, use case, đặc tả, tuần tự) và hàm chỉnh cổng mũi tên cho sơ đồ hoạt động.
 Được gọi từ ve_so_do.py; không chạy riêng. Cần: pip install grandalf.
 """
-import html, re, textwrap, uuid
+import html, os, re, textwrap, uuid
 from pathlib import Path
 from xml.sax.saxutils import quoteattr
 import xml.etree.ElementTree as ET
@@ -27,14 +27,16 @@ class Page:
             f'<mxGeometry x="{x:.0f}" y="{y:.0f}" width="{w:.0f}" height="{h:.0f}" as="geometry"/></mxCell>')
         return cid
 
-    def edge(self, src, tgt, style, label="", points=None):
+    def edge(self, src, tgt, style, label="", points=None, label_x=None):
+        """label_x: vị trí nhãn dọc theo đường, -1 = đầu nguồn, 0 = giữa, 1 = đầu đích."""
         cid = self.nid()
         pts = ""
         if points:
             pts = '<Array as="points">' + "".join(f'<mxPoint x="{px:.0f}" y="{py:.0f}"/>' for px, py in points) + "</Array>"
+        gx = f' x="{label_x:.2f}"' if label_x is not None else ""
         self.cells.append(
             f'<mxCell id="{cid}" value={quoteattr(label)} style={quoteattr(style)} edge="1" parent="1" source="{src}" target="{tgt}">'
-            f'<mxGeometry relative="1" as="geometry">{pts}</mxGeometry></mxCell>')
+            f'<mxGeometry{gx} relative="1" as="geometry">{pts}</mxGeometry></mxCell>')
         return cid
 
     def free_edge(self, x1, y1, x2, y2, style, label="", points=None):
@@ -66,10 +68,27 @@ def esc(s):
     return html.escape(str(s), quote=False)
 
 
+try:                     # đo bề rộng chữ thật để tính chiều cao bảng đặc tả (không bắt buộc)
+    from PIL import ImageFont
+    TIMES = ImageFont.truetype("times.ttf", 12)
+except Exception:
+    TIMES = None
+
+
 def wrap_lines(text, width):
+    """Ngắt dòng; tránh dòng cuối chỉ còn một chữ lẻ (thu hẹp bề rộng dần cho các dòng cân hơn)."""
     out = []
     for part in str(text).split("\n"):
-        out += textwrap.wrap(part, width) or [""]
+        best = textwrap.wrap(part, width) or [""]
+        if len(best) > 1 and len(best[-1]) < width * 0.35:
+            for w in range(width - 1, int(width * 0.6), -1):
+                cand = textwrap.wrap(part, w)
+                if len(cand) > len(best):
+                    break
+                if len(cand[-1]) >= width * 0.35:
+                    best = cand
+                    break
+        out += best
     return out
 
 
@@ -124,6 +143,66 @@ def act_size(n):
     return (150, max(40, 14 * len(lines) + 14))
 
 
+def untangle(pos, sizes, edges):
+    """Sau bố cục lớp: đổi chỗ hai hình cùng hàng, cùng cỡ nếu nhờ đó các mũi tên đi xuống bớt cắt nhau."""
+    pos = dict(pos)
+
+    def cut(p, q, r, s):
+        def o(a, b, c):
+            v = (b[0] - a[0]) * (c[1] - a[1]) - (b[1] - a[1]) * (c[0] - a[0])
+            return (v > 1e-6) - (v < -1e-6)
+        if len({p, q, r, s}) < 4:
+            return False
+        return o(p, q, r) * o(p, q, s) < 0 and o(r, s, p) * o(r, s, q) < 0
+
+    def score():
+        segs = [(pos[a], pos[b]) for a, b in edges if a in pos and b in pos and pos[b][1] > pos[a][1] + 1]
+        return sum(cut(*segs[i], *segs[j]) for i in range(len(segs)) for j in range(i + 1, len(segs)))
+
+    rows = {}
+    for k, (x, y) in pos.items():
+        rows.setdefault(round(y), []).append(k)
+    best = score()
+    for _ in range(4):
+        better = False
+        for row in rows.values():
+            for i in range(len(row)):
+                for j in range(i + 1, len(row)):
+                    a, b = row[i], row[j]
+                    if (sizes[a][0] <= 36) != (sizes[b][0] <= 36):      # chỉ đổi ô với ô, hình nhỏ với hình nhỏ
+                        continue
+                    pos[a], pos[b] = (pos[b][0], pos[a][1]), (pos[a][0], pos[b][1])
+                    n = score()
+                    if n < best:
+                        best, better = n, True
+                    else:
+                        pos[a], pos[b] = (pos[b][0], pos[a][1]), (pos[a][0], pos[b][1])
+        if not better:
+            break
+    # nút nhỏ (kết thúc) chỉ có một đường vào: dời về thẳng dưới hình trước nó nếu chỗ đó còn trống
+    for k in pos:
+        ins = [a for a, b in edges if b == k]
+        if max(sizes[k]) > 30 or len(ins) != 1 or any(a == k for a, b in edges):
+            continue
+        src = ins[0]
+        x, y = pos[src][0], pos[k][1]
+        if y <= pos[src][1]:
+            continue
+        w = sizes[k][0]
+        free = all(abs(pos[o][0] - x) > (sizes[o][0] + w) / 2 + 30 or abs(pos[o][1] - y) > (sizes[o][1] + sizes[k][1]) / 2 + 20
+                   for o in pos if o != k)
+        # đường thẳng từ hình trước xuống không được đi qua hình khác
+        clear = all(not (abs(pos[o][0] - x) < sizes[o][0] / 2 + 12 and pos[src][1] < pos[o][1] < y)
+                    for o in pos if o not in (k, src))
+        before = score()
+        old = pos[k]
+        if free and clear:
+            pos[k] = (x, y)
+            if score() > before:
+                pos[k] = old
+    return pos
+
+
 def render_activity(spec, title):
     p = Page(title)
     nodes = spec["nodes"]
@@ -134,6 +213,7 @@ def render_activity(spec, title):
                 raise ValueError(f"{title}: cạnh tham chiếu nút không có: {e[k]}")
     sizes = {n["id"]: act_size(n) for n in nodes}
     pos = layered_layout(sizes, [(e["from"], e["to"]) for e in spec["edges"]], xspace=50, yspace=60)
+    pos = untangle(pos, sizes, [(e["from"], e["to"]) for e in spec["edges"]])
     minx = min(pos[k][0] - sizes[k][0] / 2 for k in pos)
     miny = min(pos[k][1] - sizes[k][1] / 2 for k in pos)
     maxx = max(pos[k][0] + sizes[k][0] / 2 for k in pos)
@@ -235,7 +315,8 @@ def render_usecase(spec, title):
 
     def place(cells, want, c):
         # hàng có đường từ tác nhân bên phải đi vào use case ở cột trước: chừa trống
-        blocked = [ypos[q] for q in right_uc if q in ypos and col[q] < c]
+        y0s = [ypos[v] for v in ypos if col[v] == 0]
+        blocked = [ypos[q] for q in right_uc if q in ypos and col[q] < c and not (col[q] == 0 and ypos[q] == min(y0s))]
         last = None
         # ô có đường từ tác nhân bên phải (không ở cột cuối): đứng dưới phần chỗ dành cho use case con
         # của các ô phía trên, để đường từ tác nhân không cắt ngang các use case con đó
@@ -281,8 +362,21 @@ def render_usecase(spec, title):
             if not ys:           # chưa có use case cha / con đã đặt: đứng gần use case khác cùng tác nhân
                 mine = {l["actor"] for l in links if l["uc"] == u}
                 ys = [ypos[l["uc"]] for l in links if l["actor"] in mine and l["uc"] in ypos]
-            want[u] = sum(ys) / len(ys) if ys else bottom + i * STEP
+            want[u] = sum(ys) / len(ys) if ys else i * STEP
         place(cells, want, c)
+    # cột đầu: dời mỗi use case về giữa nhóm use case nó nối tới ở cột khác (giữ thứ tự, giữ khoảng cách),
+    # để các đường «include» / «extend» toả đều lên và xuống, không chụm thành hình quạt dốc
+    # (bỏ qua khi tác nhân bên phải nối vào use case cột đầu: đường của nó phải đi theo hàng đã chừa trống)
+    blocked0 = [q for q in right_uc if col[q] == 0 and ypos[q] > min(ypos[v] for v in ypos if col[v] == 0)]
+    if ncol > 1 and not blocked0:
+        last = None
+        for u in seq:
+            ys = [ypos[q] for q in neighbours(u) if q in ypos and col[q] != 0]
+            want_y = (min(ys) + max(ys)) / 2 if ys else ypos[u]
+            want_y = round(want_y / 2) * 2
+            y = want_y if last is None else max(want_y, last + STEP)
+            ypos[u] = y
+            last = y
     top = min(ypos.values())
     for u in ypos:
         ypos[u] -= top
@@ -296,13 +390,18 @@ def render_usecase(spec, title):
     box_h = max(height + 2 * pad + 20, n_side * 110 + 40)
     # đường vòng của quan hệ cùng cột chiếm thêm chỗ bên phải cột
     same = [r for r in rels if col[r["from"]] == col[r["to"]]]
-    extra = 30 if any(col[r["from"]] == ncol - 1 for r in same) else 0
+    has_right = any(side[a["id"]] == "right" for a in actors)
+
+    def loop_left(c):        # cột sát tác nhân bên phải: vòng phía trái cột, không chen vào đường của tác nhân
+        return c == ncol - 1 and ncol > 1 and has_right
+    extra = 30 if any(col[r["from"]] == ncol - 1 and not loop_left(ncol - 1) for r in same) else 0
     p.vertex(esc(sysname), bx, by, width + 2 * pad + extra, box_h,
              FONT + "rounded=0;whiteSpace=wrap;html=1;fillColor=none;verticalAlign=top;fontStyle=1;fontSize=11;strokeColor=#666666;strokeWidth=2;")
     ucid, ux, uy = {}, {}, {}
+    yoff = max(0, (box_h - (height + 2 * pad + 20)) / 2)   # khung cao hơn nội dung (nhiều tác nhân): đặt use case ở giữa
     for u in ucs:
         x = bx + pad + colx[col[u["id"]]]
-        y = by + pad + 20 + ypos[u["id"]]
+        y = by + pad + 20 + ypos[u["id"]] + yoff
         ux[u["id"]], uy[u["id"]] = x, y
         st = FONT + "ellipse;whiteSpace=wrap;html=1;fontSize=10;"
         if u.get("main"):
@@ -326,47 +425,103 @@ def render_usecase(spec, title):
             mates = [k for k, x in enumerate(want) if x[2]["id"] in t[3]]
             t[0] = want[mates[0]][0] + 1 if mates else ((max(known) + 110) if known else by + 40)
             want.insert(mates[0] + 1 if mates else len(want), t)
+        wished = [t[0] for t in want]
         last = None
         for t in want:
             if last is not None and t[0] < last + 110:
                 t[0] = last + 110
             last = t[0]
+        if want:             # cả nhóm bị đẩy xuống: kéo lên cho cân quanh chỗ muốn đứng, không vượt mép trên khung
+            shift = min(sum(t[0] for t in want) / len(want) - sum(wished) / len(wished), want[0][0] - (by + 20))
+            if shift > 0:
+                for t in want:
+                    t[0] -= shift
         for y, i, a, _ in want:
             ay[a["id"]] = y
             axr[a["id"]] = x
             acid[a["id"]] = p.vertex(esc(a["name"]), x, y, 30, 60,
                                      FONT + "shape=umlActor;verticalLabelPosition=bottom;verticalAlign=top;html=1;outlineConnect=0;fontSize=10;labelBackgroundColor=#ffffff;")
+    # ---- gom mọi đường trước, rồi rải điểm bám: nhiều đường vào cùng một mép thì mỗi đường một điểm riêng,
+    #      xếp theo độ cao đầu bên kia, để các đường không chụm lại thành hình quạt
+    E = []   # [nguồn, đích, kiểu, nhãn, điểm gấp, mép nguồn, mép đích]
     for l in links:
-        if side[l["actor"]] == "left":
-            port = "exitX=1;exitY=0.5;exitDx=0;exitDy=0;entryX=0;entryY=0.5;"
-        else:
-            port = "exitX=0;exitY=0.5;exitDx=0;exitDy=0;entryX=1;entryY=0.5;"
         pts = None
-        if side[l["actor"]] == "right" and col[l["uc"]] < ncol - 1:
-            # use case ở cột trước: tới mép phải khung rồi chạy ngang theo hàng đã chừa trống
-            # đi vuông góc: ra trái tác nhân, dọc ngoài khung, rồi ngang vào use case
+        if side[l["actor"]] == "left":
+            ps, pt = "R", "L"
+        else:
+            ps, pt = "L", "R"
+        st = FONT + "html=1;endArrow=classic;endFill=1;rounded=0;"
+        top0 = min(uy[v] for v in uy if col[v] == 0)
+        if side[l["actor"]] == "right" and col[l["uc"]] == 0 and ncol > 1 and uy[l["uc"]] == top0:
+            # use case cột đầu: dọc ngoài khung lên trên, ngang dưới tên khung, rồi đâm xuống đỉnh elip
+            X = axr[l["actor"]] - 22
+            Ytop = by + pad + 4
+            pts = [(X, ay[l["actor"]] + 30), (X, Ytop), (ux[l["uc"]] + UW / 2, Ytop)]
+            st += "exitX=0;exitY=0.5;exitDx=0;exitDy=0;exitPerimeter=0;entryX=0.5;entryY=0;"
+            ps = pt = None
+        elif side[l["actor"]] == "right" and col[l["uc"]] < ncol - 1 and ay[l["actor"]] + 30 > uy[l["uc"]] + UH / 2                 and uy[l["uc"]] == max(uy[v] for v in uy if col[v] == col[l["uc"]]):
+            # use case thấp nhất trong cột, tác nhân đứng thấp hơn: dọc ngoài khung xuống dưới mọi use case,
+            # ngang dưới đáy, rồi đi lên vào đáy elip (không cắt các đường toả từ tác nhân khác)
+            X = axr[l["actor"]] - 22
+            Ybot = max(uy.values()) + UH + 14
+            pts = [(X, ay[l["actor"]] + 30), (X, Ybot), (ux[l["uc"]] + UW / 2, Ybot)]
+            st += "exitX=0;exitY=0.5;exitDx=0;exitDy=0;exitPerimeter=0;entryX=0.5;entryY=1;"
+            ps = pt = None
+        elif side[l["actor"]] == "right" and col[l["uc"]] < ncol - 1:
+            # use case ở cột giữa: đi vuông góc, ra trái tác nhân, dọc ngoài khung, rồi ngang vào use case
             X = axr[l["actor"]] - 22
             pts = [(X, ay[l["actor"]] + 30), (X, uy[l["uc"]] + UH / 2)]
-        p.edge(acid[l["actor"]], ucid[l["uc"]], FONT + "html=1;endArrow=classic;endFill=1;rounded=0;" + port, points=pts)
+        E.append([("a", l["actor"]), ("u", l["uc"]), st, "", pts, ps, pt])
     k_same = {}
     for r in rels:
         lab = "&lt;&lt;include&gt;&gt;" if r["type"] == "include" else "&lt;&lt;extend&gt;&gt;"
         st = FONT + "html=1;endArrow=open;endFill=0;dashed=1;rounded=0;fontSize=9;labelBackgroundColor=#ffffff;"
         a, b = r["from"], r["to"]
-        pts = None
+        pts, ps, pt = None, None, None
         if col[a] < col[b]:
-            st += "exitX=1;exitY=0.5;entryX=0;entryY=0.5;"
+            ps, pt = "R", "L"
         elif col[a] > col[b]:
-            st += "exitX=0;exitY=0.5;entryX=1;entryY=0.5;"
+            ps, pt = "L", "R"
         elif abs(uy[a] - uy[b]) <= STEP + 1:   # cùng cột, liền kề: nối thẳng đứng
             st += ("exitX=0.5;exitY=1;entryX=0.5;entryY=0;" if uy[a] < uy[b] else "exitX=0.5;exitY=0;entryX=0.5;entryY=1;")
-        else:                    # cùng cột, không liền kề: vòng ra bên phải cột
+        else:                    # cùng cột, không liền kề: vòng ra bên cạnh cột
             c = col[a]
             k = k_same.get(c, 0); k_same[c] = k + 1
-            xr = bx + pad + colx[c] + UW + 14 + 10 * k
-            st += "exitX=1;exitY=0.5;entryX=1;entryY=0.5;"
+            if loop_left(c):
+                xr = bx + pad + colx[c] - 14 - 10 * k
+                st += "exitX=0;exitY=0.5;entryX=0;entryY=0.5;"
+            else:
+                xr = bx + pad + colx[c] + UW + 14 + 10 * k
+                st += "exitX=1;exitY=0.5;entryX=1;entryY=0.5;"
             pts = [(xr, uy[a] + UH / 2), (xr, uy[b] + UH / 2)]
-        p.edge(ucid[a], ucid[b], st, lab, points=pts)
+        E.append([("u", a), ("u", b), st, lab, pts, ps, pt])
+
+    def cy(n):
+        return (ay[n[1]] + 30) if n[0] == "a" else uy[n[1]] + UH / 2
+    slot = {}                # (nút, mép) -> các đường bám vào mép đó
+    for i, e in enumerate(E):
+        if e[5]:
+            slot.setdefault((e[0], e[5]), []).append((cy(e[1]) if not e[4] else e[4][-1][1], i, "exit"))
+            slot.setdefault((e[1], e[6]), []).append((cy(e[0]) if not e[4] else e[4][0][1], i, "entry"))
+    port = {}
+    for (n, sd), lst in slot.items():
+        lst.sort()
+        k = len(lst)
+        for j, (_, i, end) in enumerate(lst):
+            fy = 0.5 if k == 1 or n[0] == "a" else 0.5 + (j - (k - 1) / 2) * min(0.5 / (k - 1), 0.17)
+            port[(i, end)] = fy
+    for i, (s_, t_, st, lab, pts, ps, pt) in enumerate(E):
+        lx = None
+        if ps:
+            fx = {"L": 0, "R": 1}
+            st += ("exitPerimeter=0;" if s_[0] == "a" else "") + (f"exitX={fx[ps]};exitY={port[(i, 'exit')]:.2f};exitDx=0;exitDy=0;"
+                   f"entryX={fx[pt]};entryY={port[(i, 'entry')]:.2f};")
+            if lab:          # nhãn lệch về đầu có ít đường hơn, nơi các đường đã tách xa nhau
+                ns, nt = len(slot[(s_, ps)]), len(slot[(t_, pt)])
+                lx = 0.45 if ns > nt else (-0.45 if nt > ns else None)
+        src = acid[s_[1]] if s_[0] == "a" else ucid[s_[1]]
+        tgt = acid[t_[1]] if t_[0] == "a" else ucid[t_[1]]
+        p.edge(src, tgt, st, lab, points=pts, label_x=lx)
     ax = {}
     for a in actors:
         ax[a["id"]] = bx - 120 if side[a["id"]] == "left" else bx + width + 2 * pad + extra + 90
@@ -375,16 +530,18 @@ def render_usecase(spec, title):
         between = [a for a in ay if a not in (c, q) and side[a] == side[c] and min(ay[c], ay[q]) < ay[a] < max(ay[c], ay[q])]
         if between:              # có tác nhân nằm giữa: đi theo trục dọc phía ngoài, không xuyên qua hình
             out = -1 if side[c] == "left" else 1
-            xs = ax[c] + 15 + out * 30
+            names = {a_["id"]: a_["name"] for a_ in actors}
+            half = max(len(names[k]) for k in between + [c, q]) * 5.2 / 2 + 12   # đi ngoài tên tác nhân, không cắt chữ
+            xs = ax[c] + 15 + out * max(30, half)
             ex = 0 if out < 0 else 1
             p.edge(acid[c], acid[q], FONT + "html=1;endArrow=block;endFill=0;rounded=0;"
                    + f"exitX={ex};exitY=0.25;exitPerimeter=0;entryX={ex};entryY=0.25;entryPerimeter=0;",
                    points=[(xs, ay[c] + 15), (xs, ay[q] + 15)])
             continue
-        if ay[g["child"]] > ay[g["parent"]]:
-            port = "exitX=0.5;exitY=0;entryX=0.5;entryY=1;entryDy=20;entryPerimeter=0;"
+        if ay[g["child"]] > ay[g["parent"]]:     # đầu dưới tác nhân: chừa chỗ cho dòng tên
+            port = "exitX=0.5;exitY=0;entryX=0.5;entryY=1;entryDy=26;entryPerimeter=0;"
         else:
-            port = "exitX=0.5;exitY=1;exitDy=20;exitPerimeter=0;entryX=0.5;entryY=0;"
+            port = "exitX=0.5;exitY=1;exitDy=26;exitPerimeter=0;entryX=0.5;entryY=0;"
         p.edge(acid[g["child"]], acid[g["parent"]], FONT + "html=1;endArrow=block;endFill=0;rounded=0;" + port)
     return p
 
@@ -394,31 +551,66 @@ def render_spec(spec, title):
     th = 'style="border:1px solid #000;padding:4px 6px;vertical-align:top;text-align:left;"'
     def cell(v):
         return f'<td {th}>{v}</td>'
+    def fmt(t):
+        """Chữ trong bảng: không ngắt dòng giữa mã (D-36, UC-7.4) hay giữa "bước" và số."""
+        t = str(t).replace("₫", "đ")
+        # dòng cuối không còn một chữ lẻ: nối hai chữ cuối (kể cả mã trong ngoặc) bằng khoảng trắng không ngắt
+        head, _, last = t.rstrip().rpartition(" ")
+        if head and len(last) <= 14:
+            t = head + "\u00a0" + last
+        # số đi liền đơn vị, biểu thức "a = b" không bị ngắt giữa chừng
+        t = re.sub(r"(\d[\d.,]*) (điểm|ngày|phút|giờ|lần|ký|món|đơn|dòng|sao|%)", "\\1\u00a0\\2", t)
+        t = t.replace(" = ", "\u00a0=\u00a0")
+        s = esc(t).replace("\u00a0", "&nbsp;")
+        s = re.sub(r"(?<![\w-])((?:SĐUC|HĐQT|UC|HĐ|TT|TTH|D|Q)-[\w.]*\w)", r'<span style="white-space:nowrap">\1</span>', s)
+        s = re.sub(r"(\d{1,2}:\d{2}[–-]\d{1,2}:\d{2})", r'<span style="white-space:nowrap">\1</span>', s)
+        return re.sub(r"\b(bước|lần|Luồng|UC) (\d)", r"\1&nbsp;\2", s)
+
+    def hang(head, text, left, width):
+        """Một mục có thụt treo: dòng xuống dòng thẳng hàng với chữ của mục, không lùi về lề."""
+        return (f'<div style="padding-left:{left + width}px;text-indent:-{width}px;">'
+                f"{head}{fmt(text)}</div>")
     main = spec.get("main", [])
     items = []
     for i, step in enumerate(main, 1):
         if isinstance(step, dict):
-            sub = "".join(f"<br>&nbsp;&nbsp;&nbsp;&nbsp;{chr(96 + j)}. {esc(s)}" for j, s in enumerate(step.get("sub", []), 1))
-            items.append(f"{i}) {esc(step['text'])}{sub}")
+            items.append(hang(f"{i}) ", step["text"], 0, 16))
+            items += [hang(f"{chr(96 + j)}. ", s, 16, 14) for j, s in enumerate(step.get("sub", []), 1)]
         else:
-            items.append(f"{i}) {esc(step)}")
-    flows = "<b>Luồng sự kiện chính:</b><br>" + "<br>".join(items)
+            items.append(hang(f"{i}) ", step, 0, 16))
+    flows = "<b>Luồng sự kiện chính:</b>" + "".join(items)
     alts = spec.get("alt", [])
     if alts:
-        flows += "<br><b>Luồng sự kiện phụ:</b>"
-        for j, a in enumerate(alts, 1):
-            flows += f"<br>&nbsp;&nbsp;Luồng {j}: {esc(a)}"
-    rows = [("Tên ca sử dụng", esc(spec["name"])), ("Tác nhân", esc(spec["actor"])),
-            ("Điều kiện đầu vào", esc(spec.get("pre", "Không"))), ("Các luồng sự kiện", flows),
-            ("Kết quả trả về", esc(spec.get("result", "")))]
+        flows += "<b>Luồng sự kiện phụ:</b>"
+        flows += "".join(hang(f"Luồng&nbsp;{j}: ", a, 6, 46) for j, a in enumerate(alts, 1))
+    rows = [("Tên ca sử dụng", fmt(spec["name"])), ("Tác nhân", fmt(spec["actor"])),
+            ("Điều kiện đầu vào", fmt(spec.get("pre", "Không"))), ("Các luồng sự kiện", flows),
+            ("Kết quả trả về", fmt(spec.get("result", "")))]
     for k in ("rules",):
         if spec.get(k):
-            rows.insert(4, ("Quy tắc nghiệp vụ", "<br>".join("- " + esc(r) for r in spec[k])))
+            rows.insert(4, ("Quy tắc nghiệp vụ", "".join(hang("- ", r, 0, 10) for r in spec[k])))
     table = ('<table style="width:100%;border-collapse:collapse;font-size:12px;font-family:Times New Roman;">'
              + "".join(f"<tr><td {th} width=\"22%\">{esc(k)}</td>{cell(v)}</tr>" for k, v in rows) + "</table>")
-    lines = len(main) + sum(len(s.get("sub", [])) if isinstance(s, dict) else 0 for s in main) + len(alts) + 8 + len(spec.get("rules", []))
-    chars = sum(len(str(s)) for s in main) + sum(len(a) for a in alts)
-    h = max(300, lines * 18 + chars // 95 * 16 + 80)
+    # chiều cao: ngắt dòng từng mục theo bề rộng chữ thật (phông Times 12px, cột nội dung ~575px) để bảng vừa khít;
+    # không có Pillow thì ước lượng theo số ký tự (dư hơn, không bao giờ cắt chữ)
+    def nl(t, indent=0):
+        t = re.sub(r"\*\*|<[^>]+>", "", str(t))
+        if TIMES is None:
+            return -(-(len(t) + indent // 5) // 95)
+        n, cur, W = 1, 0.0, 575 - indent
+        for w in t.split():
+            lw = TIMES.getlength(w)
+            if cur and cur + TIMES.getlength(" ") + lw > W:
+                n, cur = n + 1, lw
+            else:
+                cur += (TIMES.getlength(" ") if cur else 0) + lw
+        return n
+    texts = [nl(st["text"] if isinstance(st, dict) else st, 16) for st in main]
+    texts += [nl(x, 30) for st in main if isinstance(st, dict) for x in st.get("sub", [])]
+    texts += [nl(a, 52) for a in alts] + [nl(r, 10) for r in spec.get("rules", [])]
+    texts += [nl(spec.get(k, "") or "") for k in ("name", "actor", "pre", "result")] + [2]
+    per = 14.5 if TIMES else 15.5 * 1.15
+    h = max(160, int(sum(texts) * per + len(rows) * 11 + 24))
     p.vertex(table, 40, 40, 760, h, "text;html=1;whiteSpace=wrap;overflow=fill;verticalAlign=top;align=left;")
     return p
 
@@ -436,7 +628,8 @@ def render_sequence(spec, title):
     p = Page(title)
     parts = spec["participants"]
     pid = {q["id"]: q for q in parts}
-    msgs = spec["messages"]
+    # in số thứ tự trước nhãn thông điệp (QUY-TAC: đánh số liên tục từ 1)
+    msgs = [{**m, "text": f"{i}. {m['text']}"} for i, m in enumerate(spec["messages"], 1)]
     for m in msgs:
         for k in ("from", "to"):
             if m[k] not in pid:
@@ -450,17 +643,20 @@ def render_sequence(spec, title):
         if a == b:
             continue
         lo, hi = min(a, b), max(a, b)
-        need = len(m["text"]) * 5.2 + 30
+        need = min(len(m["text"]), 60) * 5.4 + 40      # nhãn tối đa 60 ký tự một dòng, chừa hai đầu mũi tên
         per = need / (hi - lo)
         for k in range(lo, hi):
-            gap[k] = max(gap[k], min(per, 260))
+            gap[k] = max(gap[k], min(per, 300))
+    for m in msgs:           # chữ của thông điệp tự gọi nằm bên phải cột: cột kế bên phải lùi ra
+        if m["from"] == m["to"] and idx[m["from"]] < len(order) - 1:
+            gap[idx[m["from"]]] = max(gap[idx[m["from"]]], 250)
     xs, x = {}, 80
     for i, k in enumerate(order):
         xs[k] = x
         x += gap[i]
     top = 40
     head_h = 50
-    y0 = top + head_h + 40
+    y0 = top + head_h + 56
     y = y0
     rows = []
     frames = spec.get("frames", [])
@@ -473,7 +669,7 @@ def render_sequence(spec, title):
         ends[fr["to"]] = ends.get(fr["to"], 0) + 1
     ys_top, ys_bot = {}, {}
     for i, m in enumerate(msgs):
-        y += 34 * starts.get(i, 0) + (26 if i in elses else 0)
+        y += 42 * starts.get(i, 0) + (30 if i in elses else 0)
         self_msg = m["from"] == m["to"]
         lines = wrap_lines(m["text"], 34 if self_msg else 60)
         rows.append((m, y, lines))
@@ -490,8 +686,8 @@ def render_sequence(spec, title):
         p.vertex(f"<b>{esc(q['name'])}</b>", cx - w / 2, top + (head_h - h), w, h, FONT + PART_STYLE[q["type"]] + "fontSize=9;")
         p.free_edge(cx, top + head_h + 22, cx, bottom, "html=1;endArrow=none;dashed=1;strokeColor=#555555;")
     ACT = "html=1;whiteSpace=wrap;fillColor=#ffffff;strokeColor=#000000;"
-    MSG = FONT + "html=1;verticalAlign=bottom;endArrow=block;endFill=1;fontSize=9;rounded=0;align=center;"
-    RET = FONT + "html=1;verticalAlign=bottom;endArrow=open;endFill=0;dashed=1;fontSize=9;rounded=0;align=center;"
+    MSG = FONT + "html=1;verticalAlign=bottom;endArrow=block;endFill=1;fontSize=9;rounded=0;align=center;labelBackgroundColor=#ffffff;"
+    RET = FONT + "html=1;verticalAlign=bottom;endArrow=open;endFill=0;dashed=1;fontSize=9;rounded=0;align=center;labelBackgroundColor=#ffffff;"
     for m, yy, lines in rows:
         a, b = xs[m["from"]], xs[m["to"]]
         label = "<br>".join(esc(l) for l in lines)
@@ -520,15 +716,20 @@ def render_sequence(spec, title):
         for i in range(fr["from"], fr["to"] + 1):
             if msgs[i]["from"] == msgs[i]["to"]:
                 xr = max(xr, xs[msgs[i]["from"]] + 245 - 8 * d)
-        yt = ys_top[fr["from"]] - 30 - 34 * (starts.get(fr["from"], 1) - 1 - d)
-        yb = ys_bot[fr["to"]] + 4 + 10 * (ends.get(fr["to"], 1) - 1 - d)
+        # khung lồng nhau bắt đầu / kết thúc ở cùng thông điệp: khung ngoài nhô lên / xuống thêm một bậc
+        d_top = sum(1 for g in frames if g is not fr and g["from"] == fr["from"] and g["to"] >= fr["to"]
+                    and (g["from"], -g["to"]) < (fr["from"], -fr["to"]))
+        d_bot = sum(1 for g in frames if g is not fr and g["to"] == fr["to"] and g["from"] <= fr["from"]
+                    and (g["from"], -g["to"]) < (fr["from"], -fr["to"]))
+        yt = ys_top[fr["from"]] - 34 - 42 * (starts.get(fr["from"], 1) - 1 - d_top)
+        yb = ys_bot[fr["to"]] + 4 + 10 * (ends.get(fr["to"], 1) - 1 - d_bot)
         p.vertex("", xl, yt, xr - xl, yb - yt, "rounded=0;whiteSpace=wrap;html=1;fillColor=none;strokeColor=#333333;")
         p.vertex(f"<b>{fr['type']}</b>", xl, yt, 44, 18, FONT + "shape=mxgraph.sysml.package2;html=1;fontSize=9;align=left;spacingLeft=4;fillColor=#ffffff;strokeColor=#333333;labelX=40;")
-        p.vertex(f"[{esc(fr['cond'])}]", xl + 48, yt, max(140, 6 * len(fr['cond'])), 18, FONT + "text;html=1;fontSize=9;align=left;verticalAlign=middle;")
+        p.vertex(f"[{esc(fr['cond'])}]", xl + 48, yt + 1, 5.2 * len(fr['cond']) + 14, 16, FONT + "text;html=1;fontSize=9;align=left;verticalAlign=middle;labelBackgroundColor=#ffffff;spacingLeft=2;")
         if "else" in fr:
-            ye = ys_top[fr["else"]] - 30
+            ye = ys_top[fr["else"]] - 32
             p.free_edge(xl, ye, xr, ye, "html=1;endArrow=none;dashed=1;strokeColor=#333333;")
-            p.vertex(f"[{esc(fr.get('else_cond', 'else'))}]", xl + 6, ye + 1, max(140, 6 * len(fr.get('else_cond', 'else'))), 18, FONT + "text;html=1;fontSize=9;align=left;verticalAlign=middle;")
+            p.vertex(f"[{esc(fr.get('else_cond', 'else'))}]", xl + 6, ye + 2, 5.2 * len(fr.get('else_cond', 'else')) + 14, 16, FONT + "text;html=1;fontSize=9;align=left;verticalAlign=middle;labelBackgroundColor=#ffffff;spacingLeft=2;")
     return p
 
 
@@ -561,11 +762,13 @@ def fix_page(root, name):
         return 0
     used = {k: set() for k in V}          # cổng đã dùng của từng hình
 
+    M = 10                                # đường cách mép hình ít nhất ngần này
+
     def hits(seg, others):
         (x1, y1), (x2, y2) = seg
         for v in others:
-            if max(x1, x2) > v["x"] - 6 and min(x1, x2) < v["x"] + v["w"] + 6 and \
-               max(y1, y2) > v["y"] - 6 and min(y1, y2) < v["y"] + v["h"] + 6:
+            if max(x1, x2) > v["x"] - M and min(x1, x2) < v["x"] + v["w"] + M and \
+               max(y1, y2) > v["y"] - M and min(y1, y2) < v["y"] + v["h"] + M:
                 return True
         return False
 
@@ -582,34 +785,58 @@ def fix_page(root, name):
                 (hx1, hx2, hy), (vy1, vy2, vx) = ((a[0], b[0], a[1]), (c[1], d[1], c[0])) if h1 else ((c[0], d[0], c[1]), (a[1], b[1], a[0]))
                 if min(hx1, hx2) + 1 < vx < max(hx1, hx2) - 1 and min(vy1, vy2) + 1 < hy < max(vy1, vy2) - 1:
                     n += 1
-        return n
+        return n + overlap(segs) * OVL / CROSS
 
-    def back(e, s, t):
+    OVL = 20                               # điểm phạt mỗi px chạy chồng lên đường đã vẽ (khó nhìn hướng đi)
+
+    def overlap(segs):
+        tot = 0
+        for (a, b) in segs:
+            for (c, d) in drawn:
+                if a[1] == b[1] == c[1] == d[1] or (abs(a[1] - b[1]) < .5 and abs(c[1] - d[1]) < .5 and abs(a[1] - c[1]) < 6):
+                    tot += max(0, min(max(a[0], b[0]), max(c[0], d[0])) - max(min(a[0], b[0]), min(c[0], d[0])))
+                elif abs(a[0] - b[0]) < .5 and abs(c[0] - d[0]) < .5 and abs(a[0] - c[0]) < 6:
+                    tot += max(0, min(max(a[1], b[1]), max(c[1], d[1])) - max(min(a[1], b[1]), min(c[1], d[1])))
+        return tot
+
+    entered, ent_off = {}, {}            # số đường quay lui đã vào mỗi cạnh; độ lệch điểm vào của từng đường
+
+    def ent_dy(tid, en):
+        k = entered.get((tid, en), 0)
+        if not k or V[tid]["k"] == "dec":
+            return 0
+        return (-0.25, 0.25, -0.4, 0.4)[min(k, 4) - 1] * V[tid]["h"]
+
+    def ent_pen(tid, en):                 # cạnh đã có đường vào: ưu tiên cạnh khác
+        return 300 * entered.get((tid, en), 0)
+
+    def back(e, s, t, strict=True):
         """Thử mọi đường vòng X (ra cạnh bên nguồn → dọc → vào cạnh bên đích), lấy đường ngắn nhất không cắt hình."""
         others = [v for v in V.values() if v is not s and v is not t]
         need = len(e.get("value") or "") * 5.2 + 22 if s["k"] == "dec" and e.get("value") else 0
 
         def cramped(X, p0):               # nhãn nhánh dài hơn đoạn ngang: đường dọc sẽ cắt qua nhãn
             return 0                      # nhãn nhánh quay lui đặt dưới đoạn ngang, đường dọc đi lên không cắt
-        cands = {s["x"] - 20, s["x"] + s["w"] + 20, t["x"] - 20, t["x"] + t["w"] + 20}
-        for v in others:
-            cands |= {v["x"] - 20, v["x"] + v["w"] + 20}
+        cands = set()
+        for v in [s, t] + others:          # hai làn mỗi bên ô: đường vòng thứ hai đi làn ngoài, không chồng làn trong
+            cands |= {v["x"] - 20, v["x"] - 36, v["x"] + v["w"] + 20, v["x"] + v["w"] + 36}
         best = None
         for X in cands:
             if s["x"] <= X <= s["x"] + s["w"] or t["x"] <= X <= t["x"] + t["w"]:
                 continue
             ex = "L" if X < s["x"] else "R"
             en = "L" if X < t["x"] else "R"
-            if ex in used[e.get("source")]:
+            if ex in used[e.get("source")] or (strict and en in used[e.get("target")]):
                 continue
+            tc = t["cy"] + ent_dy(e.get("target"), en)
             p0 = (s["x"] if ex == "L" else s["x"] + s["w"], s["cy"])
-            p3 = (t["x"] if en == "L" else t["x"] + t["w"], t["cy"])
-            segs = [(p0, (X, s["cy"])), ((X, s["cy"]), (X, t["cy"])), ((X, t["cy"]), p3)]
+            p3 = (t["x"] if en == "L" else t["x"] + t["w"], tc)
+            segs = [(p0, (X, s["cy"])), ((X, s["cy"]), (X, tc)), ((X, tc), p3)]
             if any(hits(sg, others) for sg in segs):
                 continue
-            ln = abs(X - p0[0]) + abs(s["cy"] - t["cy"]) + abs(X - p3[0]) + CROSS * crossings(segs) + cramped(X, p0)
+            ln = abs(X - p0[0]) + abs(s["cy"] - tc) + abs(X - p3[0]) + CROSS * crossings(segs) + cramped(X, p0) + ent_pen(e.get("target"), en)
             if best is None or ln < best[0]:
-                best = (ln, ex, en, [(X, s["cy"]), (X, t["cy"])])
+                best = (ln, ex, en, [(X, s["cy"]), (X, tc)])
         if True:   # thêm đường hai cột rồi lấy đường tốt nhất
             # thử đường hai cột: ra cạnh bên → dọc tới khe giữa hai hàng → ngang → dọc → vào cạnh bên đích
             ys = {v["y"] - 18 for v in V.values()} | {v["y"] + v["h"] + 18 for v in V.values()}
@@ -625,20 +852,25 @@ def fix_page(root, name):
                     if t["x"] <= X2 <= t["x"] + t["w"]:
                         continue
                     en = "L" if X2 < t["x"] else "R"
-                    p3 = (t["x"] if en == "L" else t["x"] + t["w"], t["cy"])
+                    if strict and en in used[e.get("target")]:
+                        continue
+                    tc = t["cy"] + ent_dy(e.get("target"), en)
+                    p3 = (t["x"] if en == "L" else t["x"] + t["w"], tc)
                     for Y in ys:
-                        if not t["cy"] < Y < s["cy"]:
+                        if not tc < Y < s["cy"]:
                             continue
-                        pts = [(X1, s["cy"]), (X1, Y), (X2, Y), (X2, t["cy"])]
+                        pts = [(X1, s["cy"]), (X1, Y), (X2, Y), (X2, tc)]
                         path = [p0] + pts + [p3]
                         segs = list(zip(path, path[1:]))
                         if any(hits(sg, others) for sg in segs):
                             continue
-                        ln = sum(abs(a[0] - b[0]) + abs(a[1] - b[1]) for a, b in segs) + 40 + CROSS * crossings(segs) + cramped(X1, p0)
+                        ln = sum(abs(a[0] - b[0]) + abs(a[1] - b[1]) for a, b in segs) + 40 + CROSS * crossings(segs) + cramped(X1, p0) + ent_pen(e.get("target"), en)
                         if best is None or ln < best[0]:
                             best = (ln, ex, en, pts)
             if best is not None:
                 return best[1], best[2], best[3]
+            if strict:                    # hết đường: cho phép vào cạnh mà nhánh khác đang đi ra
+                return back(e, s, t, False)
             print(f"  ! {name}: không tìm được đường vòng không cắt hình")
             X = max(v["x"] + v["w"] for v in V.values()) + 30
             return "R", "R", [(X, s["cy"]), (X, t["cy"])]
@@ -735,6 +967,8 @@ def fix_page(root, name):
     def polyline(e, ex, en, pts):
         s, t = V[e.get("source")], V[e.get("target")]
         p0, p3 = port(s, ex), port(t, en)
+        if en in "LR" and ent_off.get(e):
+            p3 = (p3[0], p3[1] + ent_off[e])
         if not pts:
             if ex == "B" and en == "T":
                 my = (p0[1] + p3[1]) / 2
@@ -792,12 +1026,22 @@ def fix_page(root, name):
         s, t = V[e.get("source")], V[e.get("target")]
         plan[e] = back(e, s, t)
         used[e.get("source")].add(plan[e][0])
+        tid, en_ = e.get("target"), plan[e][1]
+        ent_off[e] = ent_dy(tid, en_)
+        if ent_off[e] and plan[e][2]:
+            plan[e] = (plan[e][0], en_, plan[e][2][:-1] + [(plan[e][2][-1][0], t["cy"] + ent_off[e])])
+        entered[(tid, en_)] = entered.get((tid, en_), 0) + 1
         pl = polyline(e, *plan[e])
         drawn.extend(zip(pl, pl[1:]))
 
+    labels_put = []
+    segs_of = {}
+    for e, (ex, en, pts) in plan.items():
+        pl = polyline(e, ex, en, pts)
+        segs_of[e] = list(zip(pl, pl[1:]))
     for e, (ex, en, pts) in plan.items():
         st = STRIP.sub("", e.get("style", ""))
-        st += "exitX=%g;exitY=%g;entryX=%g;entryY=%g;" % (*PORT[ex], *PORT[en])
+        st += "exitX=%g;exitY=%g;entryX=%g;entryY=%g;" % (*PORT[ex], PORT[en][0], PORT[en][1] + (ent_off.get(e, 0) / V[e.get("target")]["h"] if en in "LR" else 0))
         e.set("style", st)
         g = e.find("mxGeometry")
         for a in g.findall("Array"):
@@ -811,30 +1055,57 @@ def fix_page(root, name):
             for px, py in pts:
                 ET.SubElement(arr, "mxPoint", {"x": "%.0f" % px, "y": "%.0f" % py})
         if V[e.get("source")]["k"] == "dec" and e.get("value") and ex == "B":
-            # nhãn nhánh đi thẳng xuống: đặt ngay dưới hình thoi, không để giữa đường dài
+            # nhãn nhánh đi thẳng xuống: ngay dưới hình thoi (trên đường, nền trắng), vướng thì dời sang cạnh đường
+            sv = V[e.get("source")]
+            half = len(e.get("value")) * 2.6 + 6
+            own = set(segs_of[e])
+            tipx, tipy = sv["cx"], sv["y"] + sv["h"]
+            cands = [(0, 24), (half + 2, 22), (-half - 2, 22), (0, 40)]
+            pick = min(cands, key=lambda d: (label_cost(tipx + d[0], tipy + d[1], 2 * half - 10, 13, V, drawn, labels_put, own), cands.index(d)))
+            labels_put.append((tipx + pick[0], tipy + pick[1], 2 * half - 10, 13))
             g.set("x", "-1")
-            ET.SubElement(g, "mxPoint", {"x": "0", "y": "24", "as": "offset"})
+            ET.SubElement(g, "mxPoint", {"x": "%.0f" % pick[0], "y": "%.0f" % pick[1], "as": "offset"})
+            if pick[0]:
+                e.set("style", e.get("style") + "labelBackgroundColor=none;")
         if V[e.get("source")]["k"] == "dec" and e.get("value") and ex in "LR":
-            # nhãn nằm trên đoạn ngang, mép gần sát đỉnh hình thoi
+            # nhãn cạnh đỉnh hình thoi: thử vài chỗ, lấy chỗ đầu tiên không chạm ô, đường hay nhãn khác
             half = len(e.get("value")) * 2.6 + 6
             sv, tv = V[e.get("source")], V[e.get("target")]
+            sgn = 1 if ex == "R" else -1
+            tipx, tipy = (sv["x"] + sv["w"]) if ex == "R" else sv["x"], sv["cy"]
             bend = pts[0][0] if pts else tv["cx"]
-            run = abs(bend - (sv["x"] if ex == "L" else sv["x"] + sv["w"]))
-            if tv["cy"] < sv["cy"]:
-                # nhánh quay lui: đường dọc đi lên, nhãn nằm dưới đoạn ngang
-                g.set("x", "-1")
-                ET.SubElement(g, "mxPoint", {"x": "%.0f" % (half if ex == "R" else -half), "y": "9", "as": "offset"})
-                e.set("style", e.get("style") + "labelBackgroundColor=none;")
-            elif 2 * half + 10 > run:
-                # đoạn ngang ngắn hơn nhãn: đặt nhãn trên đoạn dọc, ngay trên hình đích
-                g.set("x", "1")
-                ET.SubElement(g, "mxPoint", {"x": "0", "y": "-16", "as": "offset"})
-            else:
-                g.set("x", "-1")
-                ET.SubElement(g, "mxPoint", {"x": "%.0f" % (half if ex == "R" else -half), "y": "-9", "as": "offset"})
-                e.set("style", e.get("style") + "labelBackgroundColor=none;")
+            run = abs(bend - tipx)
+            back = tv["cy"] < sv["cy"]
+            cands = [(sgn * half, 9), (sgn * half, -9)] if back else                     [(sgn * half, -9), (sgn * (run + half + 4), 22), (sgn * (run - half - 4), 22), (sgn * half, 9),
+                     (sgn * (run + half + 4), 40), (sgn * (run - half - 4), 40), (sgn * (run + half + 4), 58)]
+            own = set(segs_of[e])
+            pick = min(cands, key=lambda d: (label_cost(tipx + d[0], tipy + d[1], 2 * half - 10, 13, V, drawn, labels_put, own), cands.index(d)))
+            labels_put.append((tipx + pick[0], tipy + pick[1], 2 * half - 10, 13))
+            g.set("x", "-1")
+            ET.SubElement(g, "mxPoint", {"x": "%.0f" % pick[0], "y": "%.0f" % pick[1], "as": "offset"})
+            if not label_cost(tipx + pick[0], tipy + pick[1], 2 * half - 10, 13, V, drawn, [], own):
+                e.set("style", e.get("style") + "labelBackgroundColor=none;")   # chỗ trống: bỏ nền; có đường đi qua thì giữ nền trắng che đường
     return len(plan)
 
+
+
+def label_cost(cx, cy, w, h, V, drawn, put, skip=()):
+    """Mức vướng của nhãn tâm (cx, cy) cỡ w×h: chạm ô nặng nhất, rồi chạm nhãn khác, rồi bị đường cắt."""
+    x0, y0, x1, y1 = cx - w / 2 - 3, cy - h / 2 - 2, cx + w / 2 + 3, cy + h / 2 + 2
+    c = 0
+    for v in V.values():
+        if x0 < v["x"] + v["w"] and x1 > v["x"] and y0 < v["y"] + v["h"] and y1 > v["y"]:
+            c += 100
+    for sg in drawn:
+        if sg in skip:
+            continue
+        (ax, ay), (bx, by) = sg
+        if min(ax, bx) < x1 and max(ax, bx) > x0 and min(ay, by) < y1 and max(ay, by) > y0:
+            c += 10
+    for (qx, qy, qw, qh) in put:
+        if abs(qx - cx) < (qw + w) / 2 + 2 and abs(qy - cy) < (qh + h) / 2 + 2:
+            c += 50
+    return c
 
 
 def fix_arrows(path):

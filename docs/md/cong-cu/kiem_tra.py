@@ -115,8 +115,14 @@ def check(path):
             a_, b_ = B[i], B[j]
             if a_[1] < b_[3] - 1 and a_[3] > b_[1] + 1 and a_[2] < b_[4] - 1 and a_[4] > b_[2] + 1:
                 out.append(f"{a_[0]} chồng lên {b_[0]} tại ~({(a_[1]+a_[3])/2:.0f},{(a_[2]+a_[4])/2:.0f})")
+    # hai nhãn đè lên nhau
+    L = labels_of(s)
+    for k, (t, x0, y0, x1, y1, _) in enumerate(L):
+        for (t2, a0, b0, a1, b1, _) in L[k + 1:]:
+            if x0 < a1 - 1 and x1 > a0 + 1 and y0 < b1 - 1 and y1 > b0 + 1:
+                out.append(f"nhãn \"{t}\" đè lên nhãn \"{t2}\"")
     # nhãn của đường nối: đè lên ô, hoặc bị đường khác cắt qua
-    for t, x0, y0, x1, y1, bg in labels_of(s):
+    for t, x0, y0, x1, y1, bg in L:
         for bx in B:
             if x0 < bx[3] - 1 and x1 > bx[1] + 1 and y0 < bx[4] - 1 and y1 > bx[2] + 1:
                 out.append(f"nhãn \"{t}\" đè lên {bx[0]} tại ~({(bx[1]+bx[3])/2:.0f},{(bx[2]+bx[4])/2:.0f})"); break

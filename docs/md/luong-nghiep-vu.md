@@ -211,7 +211,7 @@ uc: u2 = UC-1.5 Quản lý sổ địa chỉ
 uc: u4 = UC-1.6 Quản lý hồ sơ, đổi mật khẩu
 uc: u6 = UC-1.7 Đăng xuất
 kvl -- u1
-kh -- u3
+nctk -- u3
 kh -- u2
 nctk -- u5
 nctk -- u4
@@ -274,8 +274,9 @@ Luồng phụ:
 Quy tắc:
 - Captcha chữ ngẫu nhiên, dùng một lần, hết hạn 5 phút
 - Họ tên 2–100 ký tự; email đúng dạng, tối đa 150 ký tự, mỗi email một tài khoản
-- Số điện thoại bắt buộc, 10 số, bắt đầu bằng 0; mật khẩu 8–72 ký tự, có cả chữ và số
+- Số điện thoại bắt buộc, 10 số, bắt đầu bằng 0 (D-47); mật khẩu 8–72 ký tự, có cả chữ và số
 - Không bắt xác minh email (D-21)
+- Báo "Email này đã được đăng ký" là ngoại lệ có chủ ý của quy tắc không lộ email (trang đăng ký buộc phải báo); đăng nhập và quên mật khẩu vẫn không lộ (D-47)
 Kết quả: Tài khoản khách hàng được tạo, khách ở trạng thái đã đăng nhập và giữ nguyên giỏ hàng
 ```
 
@@ -297,6 +298,35 @@ A7: Hệ thống đăng nhập luôn, gộp giỏ hàng => A8
 A8: Hệ thống đưa khách về trang đang xem dở => KẾT THÚC
 ```
 
+```tuan-tu
+ma: TT-1.1
+tieu-de: TT-1.1 Đăng ký tài khoản
+tep: QT-1-tai-khoan-va-truy-cap/so-do-tuan-tu/TT-1.1-dang-ky-tai-khoan.drawio
+---
+kvl = actor: Khách vãng lai
+frmDangKy = boundary: frmDangKy
+AuthController = control: AuthController
+AuthService = control: AuthService
+tblUsers = entity: tblUsers
+tblCartItems = entity: tblCartItems
+1. kvl -> frmDangKy: Nhập họ tên, email, điện thoại, mật khẩu, captcha, bấm Đăng ký
+2. frmDangKy -> AuthController: Gửi form đăng ký
+3. AuthController -> AuthController: Kiểm tra captcha và từng trường dữ liệu
+4. AuthController --> frmDangKy: Báo lỗi đầu tiên, giữ các ô đã nhập (trừ mật khẩu)
+5. AuthController -> AuthService: register(duLieu)
+6. AuthService -> tblUsers: Tìm tài khoản theo email
+7. AuthService --> AuthController: Email đã có tài khoản
+8. AuthController --> frmDangKy: "Email này đã được đăng ký. Bạn hãy đăng nhập hoặc dùng Quên mật khẩu."
+9. AuthService -> tblUsers: Băm mật khẩu, tạo tài khoản khách hàng hạng thấp nhất
+10. AuthService --> AuthController: Tài khoản mới
+11. AuthController -> AuthController: Tạo phiên đăng nhập
+12. AuthController -> tblCartItems: Gộp giỏ hàng của khách vào tài khoản
+13. AuthController --> frmDangKy: Chuyển về trang đang xem dở
+khung break 4-4: Dữ liệu sai hoặc captcha sai
+khung alt 7-10: Email đã có tài khoản | else 9: Email chưa có tài khoản
+ghi chú: Báo "email đã đăng ký" là ngoại lệ có chủ ý (D-47). Không bắt xác minh email (D-21). Lỗi ghi CSDL giữa chừng: huỷ toàn bộ giao dịch và báo lỗi chung (xem TT-MAU), không vẽ lại ở đây.
+```
+
 ### UC-1.2 Đăng nhập bằng mật khẩu
 
 ```use-case
@@ -314,7 +344,7 @@ uc chính: m = Đăng nhập bằng mật khẩu
 uc: u1 = Kiểm tra khoá đăng nhập, khoá tạm theo IP
 uc: u2 = Kiểm tra mật khẩu, tài khoản không bị khoá
 uc: u3 = Gộp giỏ hàng
-uc: u4 = Nhập captcha sau 3 lần sai
+uc: u4 = Nhập captcha từ lần sai thứ 3
 uc: u5 = Khoá đăng nhập, gửi email cảnh báo (sai 5 lần)
 uc: u6 = Mở khoá qua liên kết trong email
 kh -- m
@@ -340,7 +370,7 @@ Tác nhân: Khách hàng, Nhân viên, Nhân viên kho, Người giao hàng, Ch�
 Luồng chính:
 1. Tác nhân mở trang /dang-nhap, nhập email và mật khẩu, bấm "Đăng nhập"
 2. Hệ thống kiểm tra tài khoản có đang bị khoá đăng nhập bằng mật khẩu (do sai nhiều lần) và máy này có đang bị khoá tạm theo IP không
-3. Hệ thống so mật khẩu với bản băm và kiểm tra tài khoản không bị chủ tiệm khoá
+3. Hệ thống kiểm tra captcha (chỉ khi form đang hiện captcha), so mật khẩu với bản băm và kiểm tra tài khoản không bị chủ tiệm khoá
 4. Hệ thống xoá các lần nhập sai cũ của email, tạo phiên đăng nhập mới
 5. Hệ thống gộp giỏ hàng lúc chưa đăng nhập vào giỏ tài khoản
 6. Hệ thống đưa tác nhân tới trang phù hợp:
@@ -349,7 +379,8 @@ Luồng chính:
    c. Người giao hàng: trang Giao hàng (/giao-hang)
 Luồng phụ:
 - Tại bước 2, tài khoản đang bị khoá do sai nhiều lần: hệ thống không kiểm tra mật khẩu, báo "Bạn đã nhập sai quá nhiều lần. Chúng tôi đã gửi email để bạn xác nhận mở khoá, hoặc bạn có thể dùng Quên mật khẩu.", quay lại bước 1
-- Tại bước 2, máy đang bị khoá tạm theo IP: hệ thống báo "Vui lòng thử lại sau 15 phút."
+- Tại bước 2, máy đang bị khoá tạm theo IP: hệ thống báo "Vui lòng thử lại sau 15 phút.", kết thúc
+- Tại bước 3, captcha sai: hệ thống báo "Mã captcha không đúng.", không tính là một lần sai mật khẩu, đổi captcha mới, quay lại bước 1 (D-47)
 - Tại bước 3, sai email hoặc mật khẩu: hệ thống ghi một lần sai, báo chung "Email hoặc mật khẩu không đúng.", quay lại bước 1; từ lần sai thứ 3 form hiện thêm captcha
 - Tại bước 3, sai lần thứ 5 liên tiếp: hệ thống khoá đăng nhập bằng mật khẩu của tài khoản, gửi email cảnh báo qua Gmail tới chủ tài khoản kèm liên kết "Đây là tôi, mở khoá", báo như luồng tài khoản đang bị khoá
 - Chủ tài khoản bấm liên kết mở khoá trong email: hệ thống kiểm tra liên kết còn hạn và chưa dùng, mở khoá, xoá bộ đếm sai, báo "Đã mở khoá. Bạn hãy đăng nhập lại."; liên kết hết hạn thì báo "Liên kết đã hết hạn" và cho gửi lại email
@@ -373,20 +404,36 @@ tep: QT-1-tai-khoan-va-truy-cap/so-do-hoat-dong/HD-1.2-dang-nhap-bang-mat-khau.d
 BẮT ĐẦU => A1
 A1: Người dùng mở trang Đăng nhập => A2
 A2: Người dùng nhập email, mật khẩu (từ lần sai thứ 3 nhập thêm captcha), bấm Đăng nhập => R1
-R1? Máy hoặc tài khoản có đang bị khoá không? => [Máy bị khoá tạm theo IP] A3 ; [Tài khoản đang khoá do sai 5 lần] A4 ; [Không bị khoá] R2
+R1? Máy hoặc tài khoản có đang bị khoá không? => [Máy bị khoá tạm theo IP] A3 ; [Tài khoản đang khoá do sai 5 lần] A4 ; [Không bị khoá] R6
 A3: Hệ thống báo "Vui lòng thử lại sau 15 phút" => KẾT THÚC
-A4: Hệ thống báo đã gửi email xác nhận mở khoá, gợi ý Quên mật khẩu => R4
+A4: Hệ thống báo đã gửi email xác nhận mở khoá, gợi ý Quên mật khẩu (mở khoá: HĐ-1.2b) => KẾT THÚC
+R6? Captcha có đúng không (khi form đang hiện captcha)? => [Captcha sai] A12 ; [Captcha đúng / chưa cần] R2
+A12: Hệ thống báo "Mã captcha không đúng", đổi captcha mới => A2
 R2? Email và mật khẩu có đúng không? => [Sai email / mật khẩu] R3 ; [Đúng email, mật khẩu] R5
 R3? Đã sai đủ 5 lần liên tiếp chưa? => [Chưa đủ 5 lần] A5 ; [Đủ 5 lần] A6
 A5: Hệ thống ghi một lần sai, báo "Email hoặc mật khẩu không đúng" => A2
-A6: Hệ thống khoá đăng nhập bằng mật khẩu, gửi email cảnh báo có liên kết mở khoá => A4
-R4? Chủ tài khoản mở khoá bằng cách nào? => [Bấm liên kết còn hạn] A7 ; [Đặt lại mật khẩu (UC-1.4)] A8 ; [Chưa mở khoá] KẾT THÚC
-A7: Hệ thống mở khoá, xoá đếm lần sai => A2
-A8: Hệ thống lưu mật khẩu mới, mở khoá => A2
+A6: Hệ thống khoá đăng nhập bằng mật khẩu, gửi email cảnh báo có liên kết mở khoá (HĐ-1.2b) => A4
 R5? Tài khoản có bị chủ tiệm khoá không? => [Tài khoản bị khoá] A9 ; [Tài khoản hoạt động] A10
 A9: Hệ thống báo "Tài khoản đã bị khoá. Vui lòng liên hệ cửa hàng." => KẾT THÚC
 A10: Hệ thống xoá đếm lần sai, tạo phiên, gộp giỏ hàng => A11
 A11: Hệ thống đưa người dùng về trang phù hợp vai trò => KẾT THÚC
+```
+
+```hoat-dong
+ma: HĐ-1.2b
+tieu-de: HĐ-1.2b Khoá và mở khoá đăng nhập bằng mật khẩu (D-33)
+tep: QT-1-tai-khoan-va-truy-cap/so-do-hoat-dong/HD-1.2b-khoa-va-mo-khoa-dang-nhap.drawio
+---
+BẮT ĐẦU => A1
+A1: Hệ thống khoá đăng nhập bằng mật khẩu sau lần sai thứ 5 liên tiếp => A2
+A2: Hệ thống gửi email cảnh báo qua Gmail, kèm liên kết "Đây là tôi, mở khoá" => R1
+R1? Chủ tài khoản mở khoá bằng cách nào? => [Bấm liên kết trong email] R2 ; [Đặt lại mật khẩu (UC-1.4)] A5 ; [Chưa mở khoá] KẾT THÚC
+R2? Liên kết còn hạn và chưa dùng không? => [Liên kết còn hạn] A3 ; [Hết hạn / đã dùng] A4
+A3: Hệ thống mở khoá, xoá đếm lần sai, báo "Đã mở khoá. Bạn hãy đăng nhập lại." => A6
+A4: Hệ thống báo "Liên kết đã hết hạn", cho gửi lại email => R3
+R3? Chủ tài khoản có gửi lại email không? => [Gửi lại email] A2 ; [Không gửi lại] KẾT THÚC
+A5: Hệ thống lưu mật khẩu mới, mở khoá => A6
+A6: Người dùng đăng nhập lại (HĐ-1.2) => KẾT THÚC
 ```
 
 ```tuan-tu
@@ -402,27 +449,31 @@ MailService = control: MailService
 tblLoginAttempts = entity: tblLoginAttempts
 tblUsers = entity: tblUsers
 tblCartItems = entity: tblCartItems
-1. nctk -> frmDangNhap: Nhập email, mật khẩu, bấm Đăng nhập
+1. nctk -> frmDangNhap: Nhập email, mật khẩu (captcha nếu có), bấm Đăng nhập
 2. frmDangNhap -> AuthController: Gửi form đăng nhập
-3. AuthController -> AuthService: loginWithPassword(email, matKhau)
+3. AuthController -> AuthService: loginWithPassword(email, matKhau, captcha)
 4. AuthService -> tblUsers: Tìm tài khoản, xem cờ khoá đăng nhập bằng mật khẩu
 5. AuthService -> tblLoginAttempts: Đếm lần sai theo IP trong 15 phút
 6. AuthService --> AuthController: Đang bị khoá
-7. AuthController --> frmDangNhap: "Bạn đã nhập sai quá nhiều lần…"
-8. AuthService -> AuthService: So mật khẩu với bản băm, kiểm tra không bị chủ tiệm khoá
-9. AuthService -> tblLoginAttempts: Ghi một lần sai
-10. AuthService -> tblUsers: Khoá đăng nhập bằng mật khẩu
-11. AuthService -> MailService: Gửi email cảnh báo kèm liên kết mở khoá
-12. AuthService --> AuthController: Sai thông tin / tài khoản bị khoá
-13. AuthController --> frmDangNhap: "Email hoặc mật khẩu không đúng."
-14. AuthService -> tblLoginAttempts: Xoá các lần sai cũ của email
-15. AuthService --> AuthController: Tài khoản, vai trò
-16. AuthController -> AuthController: Tạo phiên mới
-17. AuthController -> tblCartItems: Gộp giỏ hàng của khách vào tài khoản
-18. AuthController --> frmDangNhap: Chuyển tới trang phù hợp vai trò
+7. AuthController --> frmDangNhap: "Bạn đã nhập sai quá nhiều lần…" / "Vui lòng thử lại sau 15 phút."
+8. AuthService -> AuthService: Kiểm tra captcha (khi form đang hiện captcha)
+9. AuthService --> AuthController: Captcha sai
+10. AuthController --> frmDangNhap: "Mã captcha không đúng.", đổi captcha mới
+11. AuthService -> AuthService: So mật khẩu với bản băm, kiểm tra không bị chủ tiệm khoá
+12. AuthService -> tblLoginAttempts: Ghi một lần sai
+13. AuthService -> tblUsers: Khoá đăng nhập bằng mật khẩu
+14. AuthService -> MailService: Gửi email cảnh báo kèm liên kết mở khoá
+15. AuthService --> AuthController: Sai thông tin / tài khoản bị khoá
+16. AuthController --> frmDangNhap: "Email hoặc mật khẩu không đúng." / "Tài khoản đã bị khoá…"
+17. AuthService -> tblLoginAttempts: Xoá các lần sai cũ của email
+18. AuthService --> AuthController: Tài khoản, vai trò
+19. AuthController -> AuthController: Tạo phiên mới
+20. AuthController -> tblCartItems: Gộp giỏ hàng của khách vào tài khoản
+21. AuthController --> frmDangNhap: Chuyển tới trang phù hợp vai trò
 khung break 6-7: Tài khoản đang bị khoá đăng nhập hoặc IP đang bị khoá tạm
-khung alt 9-18: Sai mật khẩu hoặc tài khoản bị khoá | else 14: Đúng mật khẩu, tài khoản mở
-khung opt 10-11: Sai lần thứ 5 liên tiếp
+khung break 9-10: Captcha sai (không tính là một lần sai mật khẩu)
+khung alt 12-21: Sai mật khẩu hoặc tài khoản bị khoá | else 17: Đúng mật khẩu, tài khoản mở
+khung opt 13-14: Sai lần thứ 5 liên tiếp
 ghi chú: Từ lần sai thứ 3 form hiện thêm captcha. Liên kết mở khoá hạn 30 phút, dùng một lần; bấm liên kết hoặc đặt lại mật khẩu (UC-1.4) thì mở khoá (D-33). Khách về trang đang xem; nhân viên, chủ tiệm vào trang quản trị; người giao hàng vào /giao-hang. Lỗi ghi CSDL giữa chừng: huỷ toàn bộ giao dịch và báo lỗi chung (xem TT-MAU), không vẽ lại ở đây.
 ```
 
@@ -436,25 +487,29 @@ tep: QT-1-tai-khoan-va-truy-cap/so-do-use-case/UC-1.3-dang-nhap-va-dang-ky-bang-
 tác nhân trái: kvl = Khách vãng lai
 tác nhân trái: kh = Khách hàng
 tác nhân phải: g = Google
+tác nhân phải: g2 = Gmail
 uc chính: m = Đăng nhập / đăng ký bằng Google
 uc: u1 = Gộp giỏ hàng
 uc: u2 = Liên kết Google vào tài khoản đã có
 uc: u3 = Xác thực với Google
 uc: u4 = Tạo tài khoản mới từ Google
+uc: u5 = Gửi email báo đã liên kết Google
 kvl -- m
 kh -- m
 g -- u3
+g2 -- u5
 m include u3
 m include u1
 u2 extend m
 u4 extend m
+u2 include u5
 ```
 
 ```dac-ta
 ma: UC-1.3
 ---
 Tên: Đăng nhập và đăng ký bằng Google
-Tác nhân: Khách vãng lai, Khách hàng (chính); Google (phụ)
+Tác nhân: Khách vãng lai, Khách hàng (chính); Google, Gmail (phụ)
 Điều kiện đầu vào: Tiệm đã cấu hình đăng nhập Google; tác nhân chưa đăng nhập
 Luồng chính:
 1. Tác nhân bấm "Đăng nhập với Google" hoặc "Đăng ký với Google"
@@ -462,7 +517,7 @@ Luồng chính:
 3. Tác nhân chọn tài khoản Google và đồng ý
 4. Google trả kết quả về; hệ thống kiểm tra kết quả hợp lệ và email Google đã xác minh
 5. Hệ thống tìm tài khoản theo email Google:
-   a. Đã có tài khoản: dùng tài khoản đó; chưa liên kết Google thì liên kết
+   a. Đã có tài khoản: dùng tài khoản đó; chưa liên kết Google thì liên kết, giữ nguyên mật khẩu, gửi email báo "Tài khoản của bạn vừa được liên kết với Google" qua Gmail
    b. Chưa có tài khoản: tạo tài khoản khách hàng mới, lấy tên và ảnh từ Google
 6. Hệ thống kiểm tra tài khoản không bị chủ tiệm khoá, tạo phiên đăng nhập, gộp giỏ hàng
 7. Hệ thống đưa tác nhân về trang đang xem dở
@@ -475,7 +530,7 @@ Quy tắc:
 - Một use case có 2 nhánh: email đã có tài khoản thì đăng nhập (liên kết nếu chưa), chưa có thì tạo tài khoản mới (D-34)
 - Mỗi tài khoản Google chỉ gắn một tài khoản của tiệm
 - Tài khoản mới tạo từ Google chưa có mật khẩu và số điện thoại (tạo mật khẩu ở UC-1.6)
-- Email đã đăng ký thủ công mà chưa xác minh: xoá mật khẩu cũ khi liên kết, chặn chiếm email
+- Liên kết Google vào tài khoản đăng ký tay: giữ nguyên mật khẩu, gửi email báo cho chủ tài khoản; nếu không phải họ, chủ tài khoản đổi mật khẩu và liên hệ cửa hàng (D-45)
 - Đăng nhập Google vẫn dùng được khi đăng nhập bằng mật khẩu đang bị khoá do sai nhiều lần (D-33)
 Kết quả: Tác nhân đăng nhập bằng tài khoản Google; tài khoản được liên kết hoặc tạo mới
 ```
@@ -498,7 +553,7 @@ R4? Email Google đã có tài khoản chưa? => [Đã có tài khoản] R5 ; [C
 R5? Tài khoản có bị chủ tiệm khoá không? => [Tài khoản bị khoá] A6 ; [Tài khoản hoạt động] A8
 A6: Hệ thống báo tài khoản bị khoá, mời liên hệ cửa hàng => KẾT THÚC
 A7: Hệ thống tạo tài khoản mới (lấy tên, ảnh từ Google) => A9
-A8: Hệ thống liên kết Google vào tài khoản (nếu chưa liên kết) => A9
+A8: Hệ thống liên kết Google vào tài khoản (nếu chưa liên kết), giữ mật khẩu, gửi email báo đã liên kết => A9
 A9: Hệ thống đăng nhập, gộp giỏ, về trang đang xem dở => KẾT THÚC
 ```
 
@@ -512,6 +567,7 @@ frmDangNhap = boundary: frmDangNhap
 AuthController = control: AuthController
 GoogleOAuthService = control: GoogleOAuthService
 AuthService = control: AuthService
+MailService = control: MailService
 tblUserIdentities = entity: tblUserIdentities
 tblUsers = entity: tblUsers
 g = actor: Google
@@ -528,15 +584,16 @@ g = actor: Google
 11. AuthController -> AuthService: loginWithGoogle(hoSo)
 12. AuthService -> tblUserIdentities: Tìm liên kết Google
 13. AuthService -> tblUsers: Tìm tài khoản theo email
-14. AuthService -> tblUserIdentities: Tạo liên kết vào tài khoản có sẵn
-15. AuthService -> tblUsers: Tạo tài khoản khách hàng mới
-16. AuthService -> tblUserIdentities: Tạo liên kết cho tài khoản mới
-17. AuthService --> AuthController: Tài khoản
-18. AuthController -> AuthController: Tạo phiên, gộp giỏ hàng
-19. AuthController --> frmDangNhap: Về trang đang xem dở
+14. AuthService -> tblUserIdentities: Tạo liên kết vào tài khoản có sẵn (giữ mật khẩu)
+15. AuthService -> MailService: Gửi email báo "Tài khoản vừa được liên kết với Google"
+16. AuthService -> tblUsers: Tạo tài khoản khách hàng mới
+17. AuthService -> tblUserIdentities: Tạo liên kết cho tài khoản mới
+18. AuthService --> AuthController: Tài khoản
+19. AuthController -> AuthController: Tạo phiên, gộp giỏ hàng
+20. AuthController --> frmDangNhap: Về trang đang xem dở
 khung break 10-10: Khách huỷ / email Google chưa xác minh
-khung alt 14-16: Chưa liên kết, email đã có tài khoản | else 15: Email chưa có tài khoản
-ghi chú: Đã có liên kết thì bỏ qua khung alt. Tài khoản bị khoá: báo như TT-1.2. Lỗi ghi CSDL giữa chừng: huỷ toàn bộ giao dịch và báo lỗi chung (xem TT-MAU), không vẽ lại ở đây.
+khung alt 14-17: Chưa liên kết, email đã có tài khoản | else 16: Email chưa có tài khoản
+ghi chú: Đã có liên kết thì bỏ qua khung alt. Tài khoản bị khoá: báo như TT-1.2. Liên kết giữ nguyên mật khẩu, chỉ gửi email báo (D-45). Lỗi ghi CSDL giữa chừng: huỷ toàn bộ giao dịch và báo lỗi chung (xem TT-MAU), không vẽ lại ở đây.
 ```
 
 ### UC-1.4 Quên mật khẩu
@@ -546,15 +603,17 @@ ma: UC-1.4
 tieu-de: UC-1.4 Quên mật khẩu
 tep: QT-1-tai-khoan-va-truy-cap/so-do-use-case/UC-1.4-quen-mat-khau.drawio
 ---
-tác nhân trái: kh = Khách hàng
+tác nhân trái: nctk = Người có tài khoản
 tác nhân phải: g = Gmail
 uc chính: m = Quên mật khẩu
+uc: u5 = Kiểm tra captcha, giới hạn gửi mã
+uc: u3 = Gửi mã 6 số qua email
 uc: u1 = Kiểm tra mã và đặt mật khẩu mới
 uc: u2 = Gửi lại mã (nhập lại captcha)
-uc: u3 = Gửi mã 6 số qua email
 uc: u4 = Mở khoá đăng nhập bằng mật khẩu
-kh -- m
+nctk -- m
 g -- u3
+m include u5
 m include u3
 m include u1
 u2 extend m
@@ -565,31 +624,36 @@ u4 extend u1
 ma: UC-1.4
 ---
 Tên: Quên mật khẩu
-Tác nhân: Khách hàng (mọi tài khoản có email); Gmail (phụ)
+Tác nhân: Người có tài khoản (Khách hàng, Nhân viên, Nhân viên kho, Người giao hàng, Chủ tiệm) (chính); Gmail (phụ)
 Điều kiện đầu vào: Tác nhân chưa đăng nhập và có quyền dùng email của tài khoản
 Luồng chính:
 1. Tác nhân bấm "Quên mật khẩu", nhập email và captcha, bấm "Gửi mã"
-2. Hệ thống kiểm tra email có tài khoản đang hoạt động thì tạo mã 6 số, lưu bản mã hoá, gửi thư qua Gmail
-3. Hệ thống luôn báo "Nếu email này đã đăng ký, mã đặt lại mật khẩu đã được gửi…"
-4. Tác nhân nhập mã 6 số
-5. Hệ thống kiểm tra mã đúng, còn hạn, còn lượt
-6. Tác nhân nhập mật khẩu mới và nhập lại mật khẩu mới
-7. Hệ thống kiểm tra hai mật khẩu khớp, băm và lưu mật khẩu mới, huỷ mã, coi email là đã xác minh
-8. Hệ thống mở khoá đăng nhập bằng mật khẩu nếu tài khoản đang bị khoá do sai nhiều lần (D-33)
-9. Hệ thống chuyển về trang đăng nhập để tác nhân đăng nhập lại
+2. Hệ thống kiểm tra captcha và giới hạn gửi mã
+3. Hệ thống kiểm tra email có tài khoản đang hoạt động thì tạo mã 6 số, lưu bản mã hoá, gửi thư qua Gmail
+4. Hệ thống báo "Nếu email này đã đăng ký, mã đặt lại mật khẩu đã được gửi…"
+5. Tác nhân nhập mã 6 số
+6. Hệ thống kiểm tra mã đúng và còn hạn
+7. Tác nhân nhập mật khẩu mới và nhập lại mật khẩu mới
+8. Hệ thống kiểm tra mật khẩu mới hợp lệ và hai lần nhập khớp, băm và lưu mật khẩu mới, huỷ mã, coi email là đã xác minh
+9. Hệ thống mở khoá đăng nhập bằng mật khẩu nếu tài khoản đang bị khoá do sai nhiều lần (D-33)
+10. Hệ thống chuyển về trang đăng nhập để tác nhân đăng nhập lại
 Luồng phụ:
-- Tại bước 2, email không có tài khoản: không gửi thư, màn hình vẫn báo như bước 3
-- Tại bước 2, tài khoản bị chủ tiệm khoá: không gửi mã, gửi thư báo "Tài khoản của bạn đang bị khoá, vui lòng liên hệ cửa hàng"; màn hình vẫn báo như bước 3
-- Tại bước 4, tác nhân bấm "Gửi lại mã": quay lại bước 1
-- Tại bước 5, mã sai: hệ thống báo "Mã không đúng. Bạn còn n lần thử.", quay lại bước 4; sai đủ 5 lần thì mã hết hiệu lực, quay lại bước 1
-- Tại bước 5, mã hết hạn: hệ thống báo "Mã đã hết hạn. Vui lòng bấm Gửi lại mã.", quay lại bước 1 (nhập lại captcha)
-- Tại bước 7, hai mật khẩu không khớp: hệ thống báo "Hai mật khẩu nhập không khớp.", quay lại bước 6
+- Tại bước 2, captcha sai: hệ thống báo "Mã captcha không đúng.", đổi captcha mới, quay lại bước 1
+- Tại bước 2, đã gửi 5 mã trong một giờ hoặc chưa đủ 60 giây từ lần gửi trước: hệ thống báo "Bạn đã yêu cầu mã quá nhiều lần. Vui lòng thử lại sau.", kết thúc
+- Tại bước 3, email không có tài khoản: không gửi thư, màn hình vẫn báo như bước 4; luồng kết thúc (D-46)
+- Tại bước 3, tài khoản bị chủ tiệm khoá: không gửi mã, gửi thư báo "Tài khoản của bạn đang bị khoá, vui lòng liên hệ cửa hàng"; màn hình vẫn báo như bước 4; luồng kết thúc (D-46)
+- Tại bước 5, tác nhân bấm "Gửi lại mã": nhập lại captcha (email giữ nguyên), quay lại bước 2
+- Tại bước 6, mã sai và còn lượt: hệ thống báo "Mã không đúng. Bạn còn n lần thử.", quay lại bước 5
+- Tại bước 6, sai đủ 5 lần: hệ thống huỷ mã, báo "Bạn đã nhập sai 5 lần. Vui lòng bấm Gửi lại mã."; tác nhân bấm "Gửi lại mã", nhập lại captcha, quay lại bước 2
+- Tại bước 6, mã hết hạn: hệ thống báo "Mã đã hết hạn. Vui lòng bấm Gửi lại mã."; tác nhân bấm "Gửi lại mã", nhập lại captcha, quay lại bước 2
+- Tại bước 8, mật khẩu mới không đủ mạnh hoặc hai lần nhập không khớp: hệ thống báo "Mật khẩu cần 8–72 ký tự, có cả chữ và số." hoặc "Hai mật khẩu nhập không khớp.", quay lại bước 7
 Quy tắc:
 - Mã hạn 10 phút, dùng một lần, sai tối đa 5 lần; có mã mới thì mã cũ hết hiệu lực
-- Gửi lại cách nhau ít nhất 60 giây, tối đa 5 mã mỗi giờ
+- Gửi lại cách nhau ít nhất 60 giây, tối đa 5 mã mỗi giờ; mỗi lần gửi (kể cả gửi lại) đều nhập captcha
 - Mật khẩu mới 8–72 ký tự, có cả chữ và số
 - Chỉ lưu bản mã hoá của mã; gửi thư qua Gmail (theo đề xuất Q-10)
-- Không lộ email nào có tài khoản
+- Không lộ email nào có tài khoản: mọi trường hợp ở bước 3 đều hiện cùng một câu báo
+- Mọi người có tài khoản đều dùng được, kể cả nhân viên và người giao hàng (D-46)
 Kết quả: Mật khẩu được đổi, khoá đăng nhập do sai nhiều lần (nếu có) được mở; tác nhân đăng nhập lại bằng mật khẩu mới
 ```
 
@@ -599,23 +663,63 @@ tieu-de: HĐ-1.4 Quên mật khẩu
 tep: QT-1-tai-khoan-va-truy-cap/so-do-hoat-dong/HD-1.4-quen-mat-khau.drawio
 ---
 BẮT ĐẦU => A1
-A1: Người dùng bấm "Quên mật khẩu", nhập email, captcha => R1
-R1? Còn được gửi mã không? => [Quá 5 mã / giờ hoặc chưa đủ 60 giây] A2 ; [Được gửi] R2
-A2: Hệ thống báo vượt giới hạn gửi mã => KẾT THÚC
-R2? Email thuộc tài khoản nào? => [Không có tài khoản] A3 ; [Tài khoản bị chủ tiệm khoá] A4 ; [Tài khoản đang hoạt động] A5
-A3: Hệ thống không gửi thư => A6
-A4: Hệ thống gửi thư báo tài khoản đang bị khoá (không gửi mã) => A6
-A5: Hệ thống tạo mã 6 số hạn 10 phút, gửi thư qua Gmail => A6
-A6: Hệ thống báo "Nếu email đã đăng ký, mã đã được gửi" => A7
-A7: Người dùng nhập mã 6 số => R3
-R3? Mã nhập vào thế nào? => [Sai, còn lượt thử] A8 ; [Hết hạn / sai đủ 5 lần] A9 ; [Mã đúng] A10
+A1: Người dùng bấm "Quên mật khẩu", nhập email, captcha, bấm "Gửi mã" => R1
+R1? Captcha có đúng không? => [Captcha sai] A2 ; [Captcha đúng] R2
+A2: Hệ thống báo "Mã captcha không đúng", đổi captcha mới => A1
+R2? Còn được gửi mã không? => [Quá 5 mã / giờ hoặc chưa đủ 60 giây] A3 ; [Được gửi] R3
+A3: Hệ thống báo "Bạn đã yêu cầu mã quá nhiều lần. Vui lòng thử lại sau." => KẾT THÚC
+R3? Email thuộc tài khoản nào? => [Không có tài khoản] A4 ; [Tài khoản bị chủ tiệm khoá] A5 ; [Tài khoản đang hoạt động] A6
+A4: Hệ thống không gửi thư, vẫn báo "Nếu email đã đăng ký, mã đã được gửi" => KẾT THÚC
+A5: Hệ thống gửi thư báo tài khoản đang bị khoá (không gửi mã), vẫn báo "Nếu email đã đăng ký, mã đã được gửi" => KẾT THÚC
+A6: Hệ thống tạo mã 6 số hạn 10 phút, gửi thư qua Gmail, báo "Nếu email đã đăng ký, mã đã được gửi" => A7
+A7: Người dùng nhập mã 6 số => R4
+R4? Mã nhập vào thế nào? => [Mã sai] R5 ; [Mã hết hạn] A10 ; [Mã đúng, còn hạn] A11
+R5? Còn lượt thử không? => [Còn lượt thử] A8 ; [Sai đủ 5 lần] A9
 A8: Hệ thống báo "Mã không đúng. Bạn còn n lần thử." => A7
-A9: Hệ thống báo mã đã hết hạn, mời bấm "Gửi lại mã" => A1
-A10: Người dùng nhập mật khẩu mới và nhập lại mật khẩu mới => R4
-R4? Hai mật khẩu có khớp và hợp lệ không? => [Mật khẩu không khớp / yếu] A11 ; [Mật khẩu hợp lệ] A12
-A11: Hệ thống báo lỗi mật khẩu => A10
-A12: Hệ thống lưu mật khẩu mới, huỷ mã, mở khoá đăng nhập nếu đang khoá (D-33) => A13
-A13: Hệ thống chuyển về trang đăng nhập => KẾT THÚC
+A9: Hệ thống huỷ mã, báo "Bạn đã nhập sai 5 lần. Vui lòng bấm Gửi lại mã." => A12
+A10: Hệ thống báo "Mã đã hết hạn. Vui lòng bấm Gửi lại mã." => A12
+A12: Người dùng bấm "Gửi lại mã", nhập lại captcha (email giữ nguyên) => R1
+A11: Người dùng nhập mật khẩu mới và nhập lại mật khẩu mới => R6
+R6? Mật khẩu mới có hợp lệ và khớp không? => [Mật khẩu không khớp / yếu] A13 ; [Mật khẩu hợp lệ] A14
+A13: Hệ thống báo lỗi mật khẩu mới => A11
+A14: Hệ thống lưu mật khẩu mới, huỷ mã, mở khoá đăng nhập nếu đang khoá (D-33) => A15
+A15: Hệ thống chuyển về trang đăng nhập => KẾT THÚC
+```
+
+```tuan-tu
+ma: TT-1.4
+tieu-de: TT-1.4 Quên mật khẩu
+tep: QT-1-tai-khoan-va-truy-cap/so-do-tuan-tu/TT-1.4-quen-mat-khau.drawio
+---
+nctk = actor: Người có tài khoản
+frmQuenMatKhau = boundary: frmQuenMatKhau
+AuthController = control: AuthController
+PasswordResetService = control: PasswordResetService
+MailService = control: MailService
+tblPasswordResets = entity: tblPasswordResets
+tblUsers = entity: tblUsers
+1. nctk -> frmQuenMatKhau: Nhập email, captcha, bấm Gửi mã
+2. frmQuenMatKhau -> AuthController: Gửi yêu cầu mã
+3. AuthController -> AuthController: Kiểm tra captcha
+4. AuthController -> PasswordResetService: requestCode(email)
+5. PasswordResetService -> tblPasswordResets: Đếm mã đã gửi trong 1 giờ, lần gửi gần nhất
+6. PasswordResetService -> tblUsers: Tìm tài khoản theo email
+7. PasswordResetService -> tblPasswordResets: Huỷ mã cũ, lưu bản mã hoá của mã 6 số mới
+8. PasswordResetService -> MailService: Gửi thư chứa mã 6 số
+9. PasswordResetService -> MailService: Gửi thư báo tài khoản đang bị khoá
+10. AuthController --> frmQuenMatKhau: "Nếu email này đã đăng ký, mã đặt lại mật khẩu đã được gửi…"
+11. nctk -> frmQuenMatKhau: Nhập mã 6 số, mật khẩu mới, nhập lại
+12. frmQuenMatKhau -> AuthController: Gửi mã và mật khẩu mới
+13. AuthController -> PasswordResetService: resetPassword(email, ma, matKhauMoi)
+14. PasswordResetService -> tblPasswordResets: Kiểm tra mã đúng, còn hạn; sai thì tăng số lần sai
+15. PasswordResetService --> AuthController: Mã sai (còn n lần) / sai đủ 5 lần / hết hạn
+16. AuthController --> frmQuenMatKhau: Báo lỗi mã, mời nhập lại hoặc bấm Gửi lại mã
+17. PasswordResetService -> tblUsers: Băm, lưu mật khẩu mới, mở khoá đăng nhập bằng mật khẩu
+18. PasswordResetService -> tblPasswordResets: Huỷ mã đã dùng
+19. AuthController --> frmQuenMatKhau: Chuyển về trang đăng nhập
+khung alt 7-9: Tài khoản đang hoạt động | else 9: Tài khoản bị chủ tiệm khoá
+khung alt 15-18: Mã sai hoặc hết hạn | else 17: Mã đúng, còn hạn
+ghi chú: Captcha sai: báo "Mã captcha không đúng." (dừng ở bước 3). Vượt giới hạn gửi (5 mã / giờ, cách nhau 60 giây): báo "Bạn đã yêu cầu mã quá nhiều lần…" (dừng ở bước 5). Email không có tài khoản: không gửi thư, vẫn báo như bước 10 và kết thúc (D-46). Mật khẩu mới yếu hoặc không khớp: kiểm tra ngay ở form, báo lỗi, không gửi đi. Gửi lại mã: lặp lại từ bước 1 với email giữ nguyên. Lỗi ghi CSDL: xem TT-MAU.
 ```
 
 ### UC-1.5 Quản lý sổ địa chỉ
@@ -637,7 +741,8 @@ u1 extend m
 u2 extend m
 u4 extend m
 u5 extend m
-m include u3
+u1 include u3
+u2 include u3
 ```
 
 ```dac-ta
@@ -666,6 +771,8 @@ Quy tắc:
 Kết quả: Sổ địa chỉ được cập nhật, dùng lại khi đặt hàng
 ```
 
+Sơ đồ hoạt động và tuần tự: theo mẫu dùng chung HĐ-MAU, TT-MAU (thêm / sửa / xoá) ở phần Dùng chung; khác mẫu ở chỗ thêm "Đặt làm mặc định", kiểm tra khu vực còn giao và giới hạn 10 địa chỉ như đặc tả trên.
+
 ### UC-1.6 Quản lý hồ sơ, đổi mật khẩu
 
 ```use-case
@@ -682,7 +789,7 @@ uc chính: m = Quản lý hồ sơ, đổi mật khẩu
 uc: u1 = Sửa họ tên, số điện thoại
 uc: u2 = Đổi mật khẩu
 uc: u3 = Tạo mật khẩu (tài khoản Google)
-uc: u4 = Xem hạng thành viên
+uc: u4 = Xem hạng thành viên (chỉ khách hàng)
 kh -- m
 nv -- m
 nvk -- m
@@ -702,22 +809,45 @@ Tác nhân: Khách hàng; Nhân viên, Nhân viên kho, Người giao hàng, Ch�
 Điều kiện đầu vào: Tác nhân đã đăng nhập
 Luồng chính:
 1. Tác nhân mở "Tài khoản" (/tai-khoan)
-2. Hệ thống hiển thị các thẻ Hồ sơ, Đổi mật khẩu, Thành viên
+2. Hệ thống hiển thị thẻ Hồ sơ và Đổi mật khẩu; riêng khách hàng có thêm thẻ Thành viên (hạng, điểm)
 3. Tác nhân sửa họ tên, số điện thoại và bấm Lưu
 4. Hệ thống kiểm tra dữ liệu, lưu và báo "Đã cập nhật hồ sơ."
 5. Tác nhân mở thẻ Đổi mật khẩu, nhập mật khẩu hiện tại, mật khẩu mới, nhập lại
-6. Hệ thống kiểm tra mật khẩu hiện tại và mật khẩu mới
+6. Hệ thống kiểm tra mật khẩu hiện tại đúng, mật khẩu mới hợp lệ và hai lần nhập khớp
 7. Hệ thống băm, lưu mật khẩu mới và báo "Đã đổi mật khẩu."
 Luồng phụ:
-- Tại bước 4, dữ liệu sai: hệ thống báo lỗi, giữ nội dung đã nhập
+- Tại bước 4, dữ liệu sai: hệ thống báo lỗi, giữ nội dung đã nhập, quay lại bước 3
 - Tại bước 5, tài khoản tạo bằng Google chưa có mật khẩu: hiện mục "Tạo mật khẩu", không hỏi mật khẩu hiện tại
-- Tại bước 6, sai mật khẩu hiện tại: "Mật khẩu hiện tại không đúng."
-- Tại bước 6, hai mật khẩu mới khác nhau: "Hai mật khẩu mới nhập không khớp."
+- Tại bước 6, sai mật khẩu hiện tại: "Mật khẩu hiện tại không đúng.", quay lại bước 5
+- Tại bước 6, mật khẩu mới yếu: "Mật khẩu cần 8–72 ký tự, có cả chữ và số.", quay lại bước 5
+- Tại bước 6, hai mật khẩu mới khác nhau: "Hai mật khẩu mới nhập không khớp.", quay lại bước 5
 Quy tắc:
 - Email chỉ xem, không đổi được
-- Họ tên 2–100 ký tự; số điện thoại được để trống, nếu nhập thì 10 số, bắt đầu bằng 0
+- Họ tên 2–100 ký tự; số điện thoại bắt buộc, 10 số, bắt đầu bằng 0; riêng tài khoản tạo từ Google được để trống cho đến khi tự thêm, đã có thì không xoá trống được (D-47)
 - Mật khẩu mới 8–72 ký tự, có chữ và số
+- Thẻ Thành viên chỉ hiện cho khách hàng; nhân viên, nhân viên kho, người giao hàng, chủ tiệm không có hạng thành viên (D-47)
 Kết quả: Hồ sơ hoặc mật khẩu được cập nhật
+```
+
+```hoat-dong
+ma: HĐ-1.6
+tieu-de: HĐ-1.6 Quản lý hồ sơ, đổi mật khẩu
+tep: QT-1-tai-khoan-va-truy-cap/so-do-hoat-dong/HD-1.6-quan-ly-ho-so-doi-mat-khau.drawio
+---
+BẮT ĐẦU => A1
+A1: Người dùng mở trang Tài khoản => R1
+R1? Người dùng muốn làm gì? => [Sửa hồ sơ] A2 ; [Đổi / tạo mật khẩu] R3 ; [Xem hạng (khách hàng)] A9
+A2: Người dùng sửa họ tên, số điện thoại, bấm Lưu => R2
+R2? Dữ liệu hồ sơ có hợp lệ không? => [Hồ sơ sai dữ liệu] A3 ; [Hồ sơ hợp lệ] A4
+A3: Hệ thống báo lỗi, giữ nội dung đã nhập => A2
+A4: Hệ thống lưu, báo "Đã cập nhật hồ sơ." => KẾT THÚC
+R3? Tài khoản đã có mật khẩu chưa? => [Đã có mật khẩu] A5 ; [Tài khoản Google chưa có] A6
+A5: Người dùng nhập mật khẩu hiện tại, mật khẩu mới, nhập lại => R4
+A6: Người dùng nhập mật khẩu mới, nhập lại (tạo mật khẩu) => R4
+R4? Mật khẩu có hợp lệ không? => [Sai mật khẩu hiện tại / yếu / không khớp] A7 ; [Mật khẩu hợp lệ] A8
+A7: Hệ thống báo lỗi cụ thể => R3
+A8: Hệ thống băm, lưu mật khẩu mới, báo "Đã đổi mật khẩu." => KẾT THÚC
+A9: Hệ thống hiện hạng thành viên, điểm => KẾT THÚC
 ```
 
 ### UC-1.7 Đăng xuất
@@ -1420,6 +1550,30 @@ Quy tắc:
 Kết quả: Đơn được ghi Đã thanh toán và Đã xác nhận khi VNPAY báo thành công
 ```
 
+```hoat-dong
+ma: HĐ-2.7
+tieu-de: HĐ-2.7 Thanh toán qua cổng VNPAY
+tep: QT-2-ban-hang-online/so-do-hoat-dong/HD-2.7-thanh-toan-qua-cong-vnpay.drawio
+---
+BẮT ĐẦU => A1
+A1: Khách chọn "Thanh toán online qua VNPAY" và đặt hàng (UC-2.3) => A2
+A2: Hệ thống tạo yêu cầu thanh toán có hạn, ký số, chuyển khách sang trang VNPAY => R1
+R1? Khách làm gì trên trang VNPAY trong hạn? => [Trả bằng thẻ / QR ngân hàng] A3 ; [Huỷ hoặc thẻ lỗi] A8 ; [Quá hạn chưa trả] A9
+A9: Hệ thống tự huỷ đơn khi quá hạn như UC-2.5 => KẾT THÚC
+A3: VNPAY báo kết quả về máy chủ của tiệm => R2
+R2? Chữ ký kết quả có đúng không? => [Chữ ký sai] A4 ; [Chữ ký đúng] R3
+A4: Hệ thống từ chối kết quả, ghi nhật ký => KẾT THÚC
+R3? Kết quả này đã ghi nhận lần nào chưa? => [Đã ghi nhận (báo lần 2)] A5 ; [Kết quả mới] R4
+A5: Hệ thống bỏ qua, không ghi lần hai => KẾT THÚC
+R4? Số tiền có khớp tổng đơn không? => [Số tiền không khớp] A6 ; [Số tiền khớp] A7
+A6: Hệ thống báo "Số tiền thanh toán không khớp với đơn hàng. Vui lòng liên hệ tiệm." => KẾT THÚC
+A7: Hệ thống ghi "Đã thanh toán", chuyển đơn "Đã xác nhận", gửi biên nhận (UC-2.8) => A10
+A10: Khách về trang đơn, thấy "Thanh toán VNPAY thành công. Cảm ơn bạn!" => KẾT THÚC
+A8: Hệ thống báo "Thanh toán chưa thành công: …", hiện nút Thử lại => R5
+R5? Khách có thử lại không? => [Bấm Thử lại] A2 ; [Không thử lại] A11
+A11: Đơn tiếp tục chờ thanh toán tới hết hạn => A9
+```
+
 ```tuan-tu
 ma: TT-2.7
 tieu-de: TT-2.7 Thanh toán qua cổng VNPAY
@@ -1915,6 +2069,28 @@ Quy tắc:
 Kết quả: Đơn được ghi đã thanh toán và sang "Đã xác nhận"; giao dịch gắn đúng một đơn
 ```
 
+```hoat-dong
+ma: HĐ-2.16
+tieu-de: HĐ-2.16 Nhân viên xác nhận giao dịch
+tep: QT-2-ban-hang-online/so-do-hoat-dong/HD-2.16-nhan-vien-xac-nhan-giao-dich.drawio
+---
+BẮT ĐẦU => R1
+R1? Việc xác nhận bắt đầu từ đâu? => [Khách báo đã chuyển khoản] A1 ; [Giao dịch ngân hàng chưa khớp] A6
+A1: Khách bấm "Tôi đã chuyển khoản" trên trang đơn => A2
+A2: Hệ thống đánh dấu đơn "chờ kiểm tra tiền", dừng tự huỷ, báo nhân viên => A3
+A3: Nhân viên lọc đơn "chờ kiểm tra tiền" hoặc mở từ thanh báo => A4
+A4: Hệ thống hiện số tiền cần nhận, nội dung chuyển khoản, giờ khách báo => A5
+A5: Nhân viên đối chiếu app ngân hàng / MoMo, bấm "Xác nhận đã nhận tiền" => R3
+A6: Nhân viên mở trang Giao dịch chưa khớp, chọn mã đơn, bấm "Gắn" => R2
+R2? Giao dịch có gắn được vào đơn không? => [Giao dịch đã gắn đơn khác] A7 ; [Giao dịch ít hơn tiền đơn] A8 ; [Chưa gắn, đủ tiền] R3
+A7: Hệ thống báo "đã được gắn với một đơn khác" => A6
+A8: Hệ thống báo "Giao dịch chỉ có x, ít hơn số tiền của đơn" => A6
+R3? Đơn còn chờ thanh toán không? => [Đơn đã huỷ / đã thanh toán] A9 ; [Đơn đang chờ thanh toán] A10
+A9: Hệ thống báo "không xác nhận thanh toán được"; tiền về cho đơn đã huỷ thì mở sự cố (UC-4.10) => KẾT THÚC
+A10: Hệ thống ghi đã thanh toán, tên người xác nhận, chuyển đơn "Đã xác nhận" => A11
+A11: Hệ thống gửi thư biên nhận (UC-2.8) => KẾT THÚC
+```
+
 ```tuan-tu
 ma: TT-2.16
 tieu-de: TT-2.16 Nhân viên xác nhận giao dịch
@@ -2240,6 +2416,27 @@ Quy tắc:
 Kết quả: Tiền COD được nhận về quầy, mỗi đơn bàn giao đúng một lần, chênh lệch có lý do
 ```
 
+```hoat-dong
+ma: HĐ-2.21
+tieu-de: HĐ-2.21 Bàn giao tiền COD
+tep: QT-2-ban-hang-online/so-do-hoat-dong/HD-2.21-ban-giao-tien-cod.drawio
+---
+BẮT ĐẦU => A1
+A1: Người giao mang tiền COD về quầy cuối ca => A2
+A2: Nhân viên mở trang Tiền COD, chọn người giao => A3
+A3: Hệ thống liệt kê đơn COD đã giao xong chưa bàn giao và tổng tiền => A4
+A4: Nhân viên đếm tiền, nhập số tiền thực nhận => R1
+R1? Tiền thực nhận có bằng tổng phải nộp không? => [Thiếu hoặc thừa tiền] A5 ; [Đủ tiền] A6
+A5: Nhân viên ghi số chênh lệch và lý do => A6
+A6: Nhân viên bấm "Đã nhận" => R2
+R2? Các đơn còn chưa bàn giao không? => [Có đơn vừa được bàn giao] A7 ; [Mọi đơn chưa bàn giao] A8
+A7: Hệ thống báo "Các đơn này đã được bàn giao." => KẾT THÚC
+A8: Hệ thống ghi phiếu bàn giao (người nhận, thời điểm, chênh lệch); các đơn sang "Đã bàn giao" => A9
+A9: Hệ thống báo "Đã nhận tiền COD", in phiếu => R3
+R3? Phiếu có thiếu tiền không? => [Phiếu thiếu tiền] A10 ; [Không thiếu] KẾT THÚC
+A10: Chủ tiệm xem tiền còn treo ở trang Thống kê (UC-7.5), xử lý sau => KẾT THÚC
+```
+
 ```tuan-tu
 ma: TT-2.21
 tieu-de: TT-2.21 Bàn giao tiền COD
@@ -2539,6 +2736,27 @@ Quy tắc:
 Kết quả: Đơn sàn được tạo một lần trong hệ thống với đúng kênh và mã đơn sàn; sàn nhận được trạng thái từ tiệm
 ```
 
+```hoat-dong
+ma: HĐ-3.3
+tieu-de: HĐ-3.3 Nhận đơn từ sàn tự động
+tep: QT-3-ban-tai-quay-va-kenh-san/so-do-hoat-dong/HD-3.3-nhan-don-tu-san-tu-dong.drawio
+---
+BẮT ĐẦU => A1
+A1: Sàn gửi đơn mới tới địa chỉ nhận đơn của tiệm kèm chữ ký => A2
+A2: Hệ thống tính lại chữ ký bằng khoá bí mật dùng chung với sàn => R1
+R1? Chữ ký có khớp không? => [Chữ ký sai] A3 ; [Chữ ký khớp] R2
+A3: Hệ thống từ chối đơn, ghi nhật ký, báo lỗi chữ ký cho sàn => KẾT THÚC
+R2? Mã đơn sàn đã có trong hệ thống chưa? => [Mã đơn sàn đã có] A4 ; [Đơn mới] A5
+A4: Hệ thống bỏ qua đơn lặp, trả "đã nhận" cho sàn => KẾT THÚC
+A5: Hệ thống đối chiếu món theo mã món trên sàn => A6
+A6: Hệ thống tạo đơn: kênh = sàn, mã đơn sàn, giá và phí sàn => R3
+R3? Mọi món đã gắn với món của tiệm chưa? => [Có món chưa gắn] A7 ; [Mọi món đã gắn] A8
+A7: Hệ thống gắn cảnh báo để nhân viên ghép tay món chưa gắn => A8
+A8: Hệ thống trả "đã nhận" cho sàn; trang quản trị báo đơn mới => A9
+A9: Nhân viên bấm nhận đơn, làm món; tài xế sàn tự đến lấy (D-05) => A10
+A10: Hệ thống báo lại trạng thái cho sàn (đã nhận, đã sẵn sàng) => KẾT THÚC
+```
+
 ```tuan-tu
 ma: TT-3.3
 tieu-de: TT-3.3 Nhận đơn từ sàn tự động
@@ -2805,6 +3023,35 @@ Quy tắc:
 - Chỉ đánh giá 1–2 sao được sửa, xoá, đánh giá lại, trong 7 ngày kể từ khi gửi đánh giá (tham số cấu hình); đánh giá từ 3 sao không sửa, xoá, đánh giá lại được (D-31); mỗi đơn chỉ nhận thưởng một lần
 - Giữ dấu vết sửa, xoá để quán tra cứu
 Kết quả: Đánh giá được sửa (tự duyệt lại) hoặc gỡ khỏi các món; dấu vết được lưu
+```
+
+```hoat-dong
+ma: HĐ-4.2
+tieu-de: HĐ-4.2 Sửa, xoá đánh giá (khách tự làm)
+tep: QT-4-sau-ban-va-cham-soc-khach-hang/so-do-hoat-dong/HD-4.2-sua-xoa-danh-gia.drawio
+---
+BẮT ĐẦU => A1
+A1: Khách mở chi tiết đơn đã đánh giá => R1
+R1? Đánh giá còn sửa / xoá được không? => [Đánh giá từ 3 sao] A2 ; [1–2 sao, quá 7 ngày] A3 ; [1–2 sao, còn hạn] A4
+A2: Hệ thống ẩn nút, báo "Đánh giá từ 3 sao không sửa, xoá được." => KẾT THÚC
+A3: Hệ thống ẩn nút, báo "Đã hết hạn sửa đánh giá (7 ngày)." => KẾT THÚC
+A4: Hệ thống hiện số sao, nhận xét, hạn còn lại, nút "Sửa", "Xoá" => R2
+R2? Khách muốn sửa hay xoá? => [Bấm "Xoá"] A5 ; [Bấm "Sửa"] A7
+A5: Hệ thống hỏi "Xoá đánh giá này? Bạn có thể đánh giá lại đơn này trong hạn 7 ngày." => R3
+R3? Khách có đồng ý xoá không? => [Không xoá] A14 ; [Đồng ý xoá] A6
+A14: Hệ thống đóng hộp hỏi, giữ nguyên đánh giá => KẾT THÚC
+A6: Hệ thống gỡ đánh giá khỏi mọi món, tính lại điểm, ghi ai xoá và lúc nào => KẾT THÚC
+A7: Khách đổi số sao hoặc nhận xét, bấm "Lưu" => R4
+R4? Nhận xét mới có từ cấm không? => [Có từ cấm] A8 ; [Không có từ cấm] A9
+A8: Hệ thống tô sáng từ bị vướng, cho chọn "Sửa lại" hoặc "Vẫn lưu" (D-30) => R5
+R5? Khách chọn gì? => [Sửa lại] A7 ; [Vẫn lưu] A13
+A9: Hệ thống lưu bản mới, gỡ bản cũ, tự duyệt lại như UC-4.1, tính lại điểm món => R6
+R6? Nhân viên đã ghi "Khách đồng ý đánh giá lại" chưa (UC-4.9)? => [Chưa ghi] A10 ; [Đã ghi đồng ý] R7
+R7? Bản mới được mấy sao? => [Từ 3 sao] A11 ; [Vẫn 1–2 sao] A12
+A10: Hệ thống báo "Đã cập nhật đánh giá."; việc tiệm đang liên hệ (nếu có) tự chuyển "xong", không có quà => KẾT THÚC
+A11: Hệ thống hiện đánh giá, trao quà đánh giá lại, đóng việc xử lý, báo "Cảm ơn bạn! Bạn nhận được <quà>." => KẾT THÚC
+A12: Hệ thống hiện bản mới thay bản cũ, không quà, đóng việc xử lý => KẾT THÚC
+A13: Hệ thống lưu bản mới nhưng chưa hiện, đưa vào danh sách cần xử lý, báo tiệm sẽ xem lại (D-30) => KẾT THÚC
 ```
 
 ### UC-4.3 Đổi điểm lấy mã giảm giá
@@ -3175,6 +3422,28 @@ Quy tắc:
 Kết quả: Khách có mã tặng hoặc mã được nâng cấp trong ví (hoặc mã chờ đánh giá lại), có ghi lý do và người làm
 ```
 
+```hoat-dong
+ma: HĐ-4.8
+tieu-de: HĐ-4.8 Xử lý khách không hài lòng
+tep: QT-4-sau-ban-va-cham-soc-khach-hang/so-do-hoat-dong/HD-4.8-xu-ly-khach-khong-hai-long.drawio
+---
+BẮT ĐẦU => A1
+A1: Nhân viên bấm "Tặng mã" từ đánh giá xấu, tin liên hệ, sự cố hoặc chi tiết khách => R1
+R1? Khách có tài khoản không? => [Khách không có tài khoản] A2 ; [Có tài khoản] R2
+A2: Hệ thống không tặng vào ví được, gợi ý đọc mã công khai qua điện thoại => KẾT THÚC
+R2? Tặng mã mới hay nâng cấp mã khách đang có? => [Tặng mã mới] A3 ; [Nâng cấp mã trong ví] A4
+A3: Nhân viên chọn mẫu mã hoặc tạo nhanh mã mới, nhập lý do, bấm "Tặng" => R3
+A4: Nhân viên chọn mã trong ví, tăng giá trị hoặc gia hạn, nhập lý do => R3
+R3? Mã, lý do và mức có hợp lệ không? => [Mã hết hạn / thiếu lý do] A5 ; [Vượt mức của nhân viên] A6 ; [Hợp lệ] R4
+A5: Hệ thống báo "Mã <CODE> hiện không còn hiệu lực." / "Vui lòng nhập lý do." => R2
+A6: Hệ thống báo "Giá trị vượt mức cho phép, cần chủ tiệm thực hiện." => KẾT THÚC
+R4? Đây có phải quà đánh giá lại không (mở từ đánh giá xấu, UC-7.4 chọn mã nhân viên tặng)? => [Quà đánh giá lại (D-29)] A7 ; [Tặng thường] A8
+A7: Hệ thống giữ mã / mức nâng cấp ở "Chờ đánh giá lại", báo khách quà nhận khi đánh giá lại từ 3 sao => KẾT THÚC
+A8: Hệ thống thêm mã vào ví (hoặc lưu mức nâng cấp) kèm lý do và người làm => A9
+A9: Hệ thống gửi thư "Tiệm gửi bạn mã <CODE>…" nếu được chọn (gửi lỗi thì mã vẫn được tặng) => A10
+A10: Hệ thống báo "Đã tặng mã <CODE> cho <tên khách>." => KẾT THÚC
+```
+
 ### UC-4.9 Xử lý đánh giá
 
 ```use-case
@@ -3494,6 +3763,8 @@ Quy tắc:
 Kết quả: Thực đơn được cập nhật đúng; đơn cũ giữ tên và giá lúc đặt
 ```
 
+Sơ đồ hoạt động và tuần tự: theo mẫu dùng chung HĐ-MAU, TT-MAU (thêm / sửa / xoá) ở phần Dùng chung; khác mẫu ở chỗ thêm đổi giá hàng loạt có xem trước giá cũ / giá mới; xoá món đã có trong đơn thì chuyển "Đang ẩn"; nhân viên chỉ bật / tắt "Tạm hết".
+
 ### UC-5.2 Sửa tag gắn trên mỗi sản phẩm
 
 ```use-case
@@ -3532,6 +3803,8 @@ Quy tắc:
 - Danh sách nhãn cố định, tối đa 3 nhãn / món, khách lọc được (D-16)
 Kết quả: Món hiện đúng nhãn trên trang khách
 ```
+
+Sơ đồ hoạt động và tuần tự: theo mẫu dùng chung HĐ-MAU, TT-MAU (thêm / sửa / xoá) ở phần Dùng chung; khác mẫu ở chỗ chỉ chọn / bỏ nhãn có sẵn, kiểm tra nhãn hợp lệ và trùng tên.
 
 ### UC-5.3 Quản lý danh mục
 
@@ -3578,6 +3851,8 @@ Quy tắc:
 - Khuyến mãi đặt ở danh mục cha áp cho danh mục con trực tiếp
 Kết quả: Danh mục được lưu và hiện đúng vị trí trong cây
 ```
+
+Sơ đồ hoạt động và tuần tự: theo mẫu dùng chung HĐ-MAU, TT-MAU (thêm / sửa / xoá) ở phần Dùng chung; khác mẫu ở chỗ kiểm tra danh mục cha không phải chính nó hoặc con cháu; không xoá danh mục còn món, còn danh mục con hoặc đang dùng trong khuyến mãi.
 
 ### UC-5.4 Quản lý nhà cung cấp, nguyên liệu, định mức món
 
@@ -3630,6 +3905,8 @@ Quy tắc:
 - Sửa định mức do nhân viên kho lập phải chờ chủ tiệm duyệt (D-43)
 Kết quả: Có nhà cung cấp, nguyên liệu và định mức để tự trừ kho, tính giá vốn
 ```
+
+Sơ đồ hoạt động và tuần tự: theo mẫu dùng chung HĐ-MAU, TT-MAU (thêm / sửa / xoá) ở phần Dùng chung; khác mẫu ở chỗ định mức món do nhân viên kho sửa phải "Gửi duyệt" (UC-5.9), chủ tiệm sửa thì lưu ngay (D-43); không xoá nguyên liệu / nhà cung cấp đã có lịch sử.
 
 ### UC-5.5 Lập phiếu nhập hàng
 
@@ -3886,6 +4163,27 @@ Quy tắc:
 Kết quả: Yêu cầu nhập hàng chờ chủ tiệm duyệt; được duyệt thì làm căn cứ lập phiếu nhập
 ```
 
+```hoat-dong
+ma: HĐ-5.8
+tieu-de: HĐ-5.8 Tạo yêu cầu nhập hàng
+tep: QT-5-van-hanh-kho-va-san-pham/so-do-hoat-dong/HD-5.8-tao-yeu-cau-nhap-hang.drawio
+---
+BẮT ĐẦU => A1
+A1: Hệ thống cảnh báo nguyên liệu âm kho hoặc dưới ngưỡng => A2
+A2: Nhân viên kho bấm "Tạo yêu cầu nhập hàng" => A3
+A3: Hệ thống điền sẵn các nguyên liệu dưới ngưỡng => A4
+A4: Nhân viên kho chọn nhà cung cấp, nhập số lượng, đơn giá dự kiến, bấm "Gửi duyệt" => R1
+R1? Yêu cầu có hợp lệ không? => [Thiếu nhà cung cấp / không có dòng] A5 ; [Hợp lệ] R2
+A5: Hệ thống báo lỗi => A4
+R2? Ai lập yêu cầu? => [Chủ tiệm tự lập] A9 ; [Nhân viên kho lập] A6
+A6: Hệ thống lưu yêu cầu "Chờ duyệt", báo chủ tiệm => A7
+A7: Chủ tiệm duyệt hoặc từ chối (UC-5.9) => R3
+R3? Kết quả duyệt? => [Bị từ chối] A8 ; [Được duyệt] A9
+A8: Nhân viên kho xem lý do, sửa yêu cầu => A4
+A9: Yêu cầu "Đã duyệt"; nhân viên kho đặt hàng với nhà cung cấp => A10
+A10: Hàng về, nhân viên kho lập phiếu nhập theo yêu cầu, ghi số thực nhận (UC-5.5) => KẾT THÚC
+```
+
 ### UC-5.9 Duyệt yêu cầu thay đổi kho
 
 ```use-case
@@ -3936,6 +4234,25 @@ Quy tắc:
 - Chỉ khi duyệt hệ thống mới đổi số liệu kho (D-43)
 - Đổi giá món do chủ tiệm tự làm (UC-5.1, UC-5.7) nên không qua duyệt
 Kết quả: Yêu cầu được duyệt (số liệu kho đổi, có sổ kho và nhật ký) hoặc bị từ chối kèm lý do; người lập được báo
+```
+
+```hoat-dong
+ma: HĐ-5.9
+tieu-de: HĐ-5.9 Duyệt yêu cầu thay đổi kho
+tep: QT-5-van-hanh-kho-va-san-pham/so-do-hoat-dong/HD-5.9-duyet-yeu-cau-thay-doi-kho.drawio
+---
+BẮT ĐẦU => A1
+A1: Chủ tiệm mở "Yêu cầu chờ duyệt" => A2
+A2: Hệ thống liệt kê theo loại (nhập hàng, phiếu nhập, định mức, kiểm kho lệch), so sánh trước / sau => A3
+A3: Chủ tiệm bấm "Duyệt" hoặc "Từ chối" (kèm lý do 3–200 ký tự) => R1
+R1? Yêu cầu còn "Chờ duyệt" không? => [Đã có người xử lý] A4 ; [Còn chờ duyệt] R2
+A4: Hệ thống báo "Yêu cầu này đã được xử lý." => KẾT THÚC
+R2? Chủ tiệm chọn gì? => [Từ chối] A5 ; [Duyệt] R3
+A5: Hệ thống ghi từ chối kèm lý do, không đổi số liệu kho => A8
+R3? Món / nguyên liệu trong yêu cầu còn không? => [Có món / nguyên liệu đã bị xoá] A6 ; [Còn đủ] A7
+A6: Hệ thống báo không áp dụng được, để chủ tiệm từ chối => A3
+A7: Hệ thống áp thay đổi (cộng tồn, giá vốn, định mức hoặc chênh lệch kiểm kho), ghi sổ kho, nhật ký => A8
+A8: Hệ thống báo người lập kết quả (kèm lý do nếu từ chối) => KẾT THÚC
 ```
 
 ## QT-6 Khuyến mãi và nội dung
@@ -4056,6 +4373,8 @@ Quy tắc:
 Kết quả: Chương trình được lưu và tự áp đúng khi khách tính tiền
 ```
 
+Sơ đồ hoạt động và tuần tự: theo mẫu dùng chung HĐ-MAU, TT-MAU (thêm / sửa / xoá) ở phần Dùng chung; khác mẫu ở chỗ kiểm tra danh mục phải mua kèm, khung giờ nhập đủ hai đầu, ngày kết thúc sau ngày bắt đầu.
+
 ### UC-6.2 Quản lý mã giảm giá
 
 ```use-case
@@ -4102,6 +4421,8 @@ Quy tắc:
 Kết quả: Mã được phát hành; khách dùng đúng điều kiện và số lượt
 ```
 
+Sơ đồ hoạt động và tuần tự: theo mẫu dùng chung HĐ-MAU, TT-MAU (thêm / sửa / xoá) ở phần Dùng chung; khác mẫu ở chỗ mã đổi sang chữ hoa, kiểm tra trùng mã; mã đã có người dùng thì chỉ tắt, không xoá.
+
 ### UC-6.3 Quản lý hạng thành viên
 
 ```use-case
@@ -4141,6 +4462,8 @@ Quy tắc:
 - Đơn tại quầy không áp ưu đãi hạng, kể cả khi gắn tài khoản (D-28)
 Kết quả: Bảng hạng được cập nhật, mọi khách được xếp đúng hạng
 ```
+
+Sơ đồ hoạt động và tuần tự: theo mẫu dùng chung HĐ-MAU, TT-MAU (thêm / sửa / xoá) ở phần Dùng chung; khác mẫu ở chỗ sau khi lưu, hệ thống xếp lại hạng cho mọi khách; hạng nền giữ mức 0đ, không xoá được.
 
 ### UC-6.4 Module flash sale
 
@@ -4301,6 +4624,8 @@ Quy tắc:
 Kết quả: Bài viết hiện đúng giờ; bình luận được kiểm soát
 ```
 
+Sơ đồ hoạt động và tuần tự: theo mẫu dùng chung HĐ-MAU, TT-MAU (thêm / sửa / xoá) ở phần Dùng chung; khác mẫu ở chỗ kiểm tra trùng đường dẫn; bài có thời điểm đăng, tới giờ mới hiện; thêm phần ẩn / hiện / xoá bình luận.
+
 ### UC-6.6 Quản lý banner và giao diện
 
 ```use-case
@@ -4345,6 +4670,8 @@ Quy tắc:
 - Logo PNG/WebP rộng 100–3000 px; favicon vuông 32–512 px; không nhận SVG
 Kết quả: Trang khách hiện banner, popup, chữ và ảnh mới
 ```
+
+Sơ đồ hoạt động và tuần tự: theo mẫu dùng chung HĐ-MAU, TT-MAU (thêm / sửa / xoá) ở phần Dùng chung; khác mẫu ở chỗ mục Giao diện chỉ lưu ô đã đổi, có "Khôi phục mặc định" từng mục; favicon phải là ảnh vuông.
 
 ### UC-6.7 Chia sẻ món lên Facebook
 
@@ -4561,6 +4888,8 @@ Quy tắc:
 Kết quả: Tài khoản nhân viên được tạo / cập nhật đúng vai trò, có nhật ký
 ```
 
+Sơ đồ hoạt động và tuần tự: theo mẫu dùng chung HĐ-MAU, TT-MAU (thêm / sửa / xoá) ở phần Dùng chung; khác mẫu ở chỗ kiểm tra email trùng; không tự khoá, tự hạ quyền, tự xoá mình; người đã có đơn hoặc thao tác thì khoá thay vì xoá.
+
 ### UC-7.2 Thêm role
 
 ```use-case
@@ -4598,6 +4927,8 @@ Quy tắc:
 - Chỉ chủ tiệm gán vai trò (D-38)
 Kết quả: Tài khoản có vai trò Người giao hàng và chỉ thấy đơn được phân công
 ```
+
+Sơ đồ hoạt động và tuần tự: theo mẫu dùng chung HĐ-MAU, TT-MAU (thêm / sửa / xoá) ở phần Dùng chung; khác mẫu ở chỗ chỉ là thêm lựa chọn vai trò "Người giao hàng" trong form của UC-7.1; chủ tiệm không tự hạ quyền mình.
 
 ### UC-7.3 Quản lý khách hàng
 
@@ -4698,6 +5029,8 @@ Quy tắc:
 - Mọi con số chính sách là tham số cấu hình; giá trị mặc định đề xuất, nhóm chỉnh sau (D-27): giờ nhận đơn 10:30–04:00; phí giao 15.000đ mỗi khu vực; thưởng đánh giá theo giá trị đơn 10.000đ = 1 điểm, cố định 10 điểm, không tặng mã kèm; hạn sửa, xoá, đánh giá lại đánh giá 1–2 sao 7 ngày (D-31); điểm hoàn sự cố 1 điểm = 1.000đ; nhân viên tặng mã tối đa 50.000đ mỗi lần, 5 lần mỗi tháng; người giao tối đa 3 đơn cùng lúc, nhắc nộp COD từ 2.000.000đ, giao lại tối đa 2 lần, bom hàng 2 lần thì bắt trả trước
 Kết quả: Cấu hình mới áp dụng cho giao dịch mới; đơn cũ giữ nguyên
 ```
+
+Sơ đồ hoạt động và tuần tự: theo mẫu dùng chung HĐ-MAU, TT-MAU (thêm / sửa / xoá) ở phần Dùng chung; khác mẫu ở chỗ chỉ lưu ô thật sự đổi; xoá khu vực đang dùng thì chuyển sang ngừng giao; đổi cách tính điểm hoặc từ cấm chỉ áp dụng cho đánh giá gửi sau.
 
 ### UC-7.5 Thống kê doanh thu
 
@@ -4830,6 +5163,31 @@ Quy tắc:
 Kết quả: Có bản sao CSDL; khôi phục được khi có sự cố mà không mất hiện trạng
 ```
 
+```hoat-dong
+ma: HĐ-7.7
+tieu-de: HĐ-7.7 Sao lưu, khôi phục CSDL
+tep: QT-7-quan-tri-he-thong/so-do-hoat-dong/HD-7.7-sao-luu-khoi-phuc-csdl.drawio
+---
+BẮT ĐẦU => R1
+R1? Việc gì cần làm? => [Sao lưu bằng tay] A1 ; [Đến giờ sao lưu theo lịch] A2 ; [Khôi phục] A3
+A1: Người vận hành chạy lệnh sao lưu => A2
+A2: Hệ thống ghi toàn bộ CSDL ra file nén có ngày giờ, giữ 10 bản mới nhất, ghi nhật ký => KẾT THÚC
+A3: Người vận hành chạy lệnh khôi phục => R2
+R2? Đã có bản sao nào chưa? => [Chưa có bản sao] A4 ; [Có bản sao] A5
+A4: Hệ thống hướng dẫn chạy lệnh sao lưu => KẾT THÚC
+A5: Hệ thống liệt kê các bản sao => A6
+A6: Người vận hành chạy thử với tên file => R3
+R3? File có đọc được không? => [File sai / bị cắt cụt] A7 ; [File hợp lệ] A8
+A7: Hệ thống báo lỗi, không khôi phục => KẾT THÚC
+A8: Hệ thống liệt kê bảng nào sẽ bị thay (chưa đổi gì) => R4
+R4? Người vận hành có áp dụng không? => [Chạy lại kèm xác nhận] A9 ; [Không áp dụng] KẾT THÚC
+A9: Hệ thống tự sao lưu hiện trạng trước => A10
+A10: Hệ thống nạp bản sao cũ => R5
+R5? Nạp có thành công không? => [Lỗi giữa chừng] A11 ; [Thành công] A12
+A11: Hệ thống báo thất bại kèm cách quay lại bản an toàn => KẾT THÚC
+A12: Hệ thống báo khôi phục thành công => KẾT THÚC
+```
+
 ### UC-7.8 Cấp và thu hồi khoá API
 
 ```use-case
@@ -4916,6 +5274,27 @@ Quy tắc:
 - Lỗi trả JSON có mã lỗi rõ ràng; có tài liệu API mô tả từng địa chỉ
 - Đổi tên từ "Tra cứu dữ liệu qua Web API" (D-38)
 Kết quả: Ứng dụng ngoài nhận dữ liệu JSON của tiệm
+```
+
+```hoat-dong
+ma: HĐ-7.9
+tieu-de: HĐ-7.9 Phản hồi dữ liệu qua API
+tep: QT-7-quan-tri-he-thong/so-do-hoat-dong/HD-7.9-phan-hoi-du-lieu-qua-api.drawio
+---
+BẮT ĐẦU => A1
+A1: Ứng dụng ngoài gửi yêu cầu /api/v1/... kèm Bearer <khoá> => A2
+A2: Hệ thống tìm khoá theo mã băm => R1
+R1? Khoá có hợp lệ không (có, chưa hết hạn, chưa thu hồi)? => [Thiếu / sai / hết hạn / đã thu hồi] A3 ; [Khoá hợp lệ] R2
+A3: Hệ thống trả 401 kèm mã lỗi JSON => KẾT THÚC
+R2? Khoá có đủ quyền với địa chỉ này không? => [Khoá không đủ quyền] A4 ; [Đủ quyền] R3
+A4: Hệ thống trả 403 kèm mã lỗi JSON => KẾT THÚC
+R3? Khoá đã gửi quá 60 yêu cầu trong phút chưa? => [Quá 60 yêu cầu / phút] A5 ; [Trong giới hạn] R4
+A5: Hệ thống trả 429 kèm mã lỗi JSON => KẾT THÚC
+R4? Ứng dụng tra dữ liệu gì? => [Tra thực đơn] A6 ; [Tra đơn hàng] A7
+A6: Hệ thống lấy món đang bán, chi tiết món (phân trang) => A8
+A7: Hệ thống lấy đơn theo ngày / trạng thái (phân trang) => A8
+A8: Hệ thống ghi lần dùng gần nhất của khoá => A9
+A9: Hệ thống trả 200 kèm dữ liệu JSON => KẾT THÚC
 ```
 
 ```tuan-tu
@@ -5306,6 +5685,9 @@ Chép nguyên từ `docs/BA/decision/quyet-dinh.md` mục 1.
 | D-42 | Xử lý sự cố (UC-4.10) **chia theo loại**, mỗi loại một cách xử lý: (1) **Giao thất bại / khách bom hàng**: nhân viên liên hệ khách; khách vẫn nhận thì giao lại (UC-2.20, tối đa 2 lần); không liên lạc được hoặc khách từ chối thì huỷ đơn và **ghi 1 lần bom hàng** vào tài khoản; từ 2 lần trở lên thì lần sau khách phải trả trước (D-25); đơn đã trả tiền thì hoàn. (2) **Sai / thiếu món**: giao bù hoặc hoàn phần thiếu. (3) **Món lỗi / khách trả hàng (hoàn trả)**: kiểm tra (ảnh khách gửi), hoàn tiền hoặc giao bù. (4) **Tiền về cho đơn đã huỷ**: hoàn tiền. Mọi loại đều qua bước kiểm tra đúng / sai trước. | 06/12/2026 | Nhận xét nhóm (Dat.pdf, Bao-cao-phan-tich-QT1-QT7-1.pdf); người dùng chốt (cách xử lý bom hàng do BA đề xuất) | Bổ sung D-24 |
 | D-43 | Kho theo kiểu **yêu cầu – chủ tiệm duyệt**: nhân viên kho tạo yêu cầu cho mỗi thay đổi gồm **yêu cầu nhập hàng**, **phiếu nhập**, **sửa định mức nguyên liệu của món**, **điều chỉnh tồn khi kiểm kho có lệch**; chủ tiệm duyệt hoặc từ chối (kèm lý do); **chỉ khi duyệt** hệ thống mới đổi số liệu (cộng tồn, giá vốn, định mức, tồn). Chủ tiệm tự lập thì không cần duyệt. Đổi giá món do chủ tiệm tự làm (UC-5.1, UC-5.7) nên không qua duyệt. Thêm UC-5.8 Tạo yêu cầu nhập hàng, UC-5.9 Duyệt yêu cầu thay đổi kho. HĐQT-5: gộp bước khai báo dữ liệu, thêm bước yêu cầu nhập hàng, thêm cổng "có đơn hoàn tất" trước bước trừ nguyên liệu, cảnh báo tồn thấp quay về yêu cầu nhập hàng. | 06/12/2026 | Nhận xét nhóm (Dat.pdf, Bao-cao-phan-tich-QT1-QT7-1.pdf); người dùng chốt | D-26 |
 | D-44 | Xử lý đơn (UC-2.15): đơn chuyển khoản **chưa nhận được tiền** thì nhân viên **gọi khách xác nhận**; khách nói đã chuyển thì đối chiếu và xác nhận giao dịch (UC-2.16) rồi xử lý tiếp; khách không chuyển hoặc không liên lạc được thì huỷ đơn. **Giao thất bại** luôn sang xử lý đơn giao thất bại (UC-2.20) và mở sự cố (UC-4.10). | 06/12/2026 | Nhận xét nhóm (Dat.pdf, Bao-cao-phan-tich-QT1-QT7-1.pdf); người dùng chốt | — |
+| D-45 | Liên kết Google vào tài khoản đã đăng ký tay (UC-1.3): **giữ nguyên mật khẩu**, gửi email báo "Tài khoản của bạn vừa được liên kết với Google" cho chủ tài khoản (bỏ quy tắc xoá mật khẩu cũ vì D-21 không xác minh email). | 06/12/2026 | Đề xuất rà QT-1; người dùng chốt | — |
+| D-46 | Quên mật khẩu (UC-1.4) dùng cho **mọi người có tài khoản**. HĐ-1.4 tách **mã sai còn lượt / sai đủ 5 lần / mã hết hạn**; sai đủ 5 lần hoặc hết hạn thì bấm **"Gửi lại mã" và nhập lại captcha**. Email không có tài khoản hoặc tài khoản bị chủ tiệm khoá thì **luồng kết thúc** sau câu báo chung (không lộ email). | 06/12/2026 | Nhận xét nhóm (Dat.pdf trang 17); người dùng chốt | — |
+| D-47 | QT-1: có nhánh **captcha sai** (UC-1.2, UC-1.4) quay lại bước nhập, không tính là lần sai mật khẩu. **Số điện thoại bắt buộc** (UC-1.1, UC-1.6), trừ tài khoản tạo từ Google chưa thêm số. Thẻ **Thành viên** chỉ cho khách hàng. Báo "email đã đăng ký" ở trang đăng ký là **ngoại lệ có chủ ý** của quy tắc không lộ email. Bổ sung TT-1.1, TT-1.4, HĐ-1.6; UC-1.5 theo mẫu HĐ-MAU / TT-MAU. | 06/12/2026 | Đề xuất rà QT-1; người dùng chốt | — |
 
 ## Phụ lục B. Câu hỏi còn mở
 

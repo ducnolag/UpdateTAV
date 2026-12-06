@@ -20,6 +20,18 @@ Sửa luong-nghiep-vu.md
 
 ## 2. Quy tắc nội dung
 
+### Use case nào cần sơ đồ nào
+
+| Use case | Cần có |
+|---|---|
+| Mọi use case | Sơ đồ use case + đặc tả |
+| Có rẽ nhánh hoặc vòng lặp (sai thì nhập lại, nhiều kết quả khác nhau) | Thêm sơ đồ hoạt động `HĐ-x.y` |
+| Gọi hệ thống ngoài (Google, Gmail, SePay, VNPAY, sàn, ứng dụng ngoài) hoặc ghi nhiều bảng trong một lần | Thêm sơ đồ tuần tự `TT-x.y` — **đã có tuần tự thì bắt buộc có hoạt động** |
+| Chỉ thêm / sửa / xoá đơn giản | Không vẽ riêng; ghi chú dẫn tới mẫu chung `HĐ-MAU`, `TT-MAU` |
+| Thao tác một bước, không rẽ nhánh (đăng xuất, xem trang) | Không cần thêm sơ đồ |
+
+`kiem_tra.py` báo lỗi khi có `TT-x.y` mà thiếu `HĐ-x.y`.
+
 ### Sơ đồ hoạt động
 
 - Mỗi hình thoi là một **câu hỏi** ("Mật khẩu đúng?"), các nhánh là **câu trả lời** ("Đúng" / "Sai"). Câu hỏi bắt buộc ghi trong MD nhưng **không vẽ** lên sơ đồ: trên hình chỉ có nhãn từng nhánh, nên nhãn phải đủ nghĩa khi đứng một mình ("Mật khẩu sai", không chỉ "Sai" nếu dễ nhầm). Không để nhánh trống nhãn.
