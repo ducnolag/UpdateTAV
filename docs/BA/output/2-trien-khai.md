@@ -94,23 +94,27 @@ Story ghi "chờ chốt" chỉ làm sau khi nhóm trả lời câu hỏi ở m�
 
 #### UC-1.1 Đăng ký tài khoản
 
-**US-1.1.1** · S · Đã có  
+**US-1.1.1** · S · Cần sửa (D-48: bắt buộc xác minh email)  
 Là khách vãng lai, tôi muốn tạo tài khoản bằng email để đặt hàng và tích điểm.
 
 | Ca kiểm thử | Tiêu chí (Cho / Khi / Thì) | Kết quả |
 |---|---|:-:|
-| KT-1.1.1-1 | Cho khách chưa đăng nhập, khi gửi họ tên "Lan Anh", email mới, số "0912345678", mật khẩu "matkhau123", thì hệ thống tạo `users` vai trò `customer`, đăng nhập luôn và chuyển về `/`. | ☐ |
+| KT-1.1.1-1 | Cho khách chưa đăng nhập, khi gửi họ tên "Lan Anh", email mới, số "0912345678", mật khẩu "matkhau123", thì hệ thống **chưa** tạo `users`, lưu một yêu cầu chờ kích hoạt, gửi một thư có liên kết kích hoạt và báo "Chúng tôi đã gửi thư kích hoạt tới email của bạn…". | ☐ |
+| KT-1.1.1-5 | Cho yêu cầu đăng ký còn hạn, khi bấm liên kết kích hoạt, thì hệ thống tạo `users` vai trò `customer` (email đã xác minh), đăng nhập luôn và chuyển về `/`; bấm lại liên kết đó thì báo "Email này đã có tài khoản. Bạn hãy đăng nhập." | ☐ |
+| KT-1.1.1-6 | Cho liên kết kích hoạt đã quá 24 giờ, khi bấm, thì hệ thống không tạo `users`, báo "Liên kết kích hoạt đã hết hạn. Bạn hãy bấm Gửi lại thư." và hiện nút "Gửi lại thư". | ☐ |
+| KT-1.1.1-7 | Cho đã gửi thư kích hoạt cho một email 30 giây trước, khi bấm "Gửi lại thư", thì hệ thống không gửi thư và báo "Bạn đã yêu cầu quá nhiều lần. Vui lòng thử lại sau." | ☐ |
+| KT-1.1.1-8 | Cho email đã đăng ký nhưng chưa kích hoạt, khi đăng nhập bằng email và mật khẩu đó, thì hệ thống báo "Email hoặc mật khẩu không đúng." | ☐ |
 | KT-1.1.1-2 | Cho email đã có tài khoản, khi đăng ký, thì hệ thống báo "Email này đã được đăng ký. …" và giữ lại họ tên, email, số điện thoại đã nhập. | ☐ |
 | KT-1.1.1-3 | Cho mật khẩu "12345678" (không có chữ), khi đăng ký, thì hệ thống báo "Mật khẩu phải có cả chữ và số." | ☐ |
 | KT-1.1.1-4 | Cho số điện thoại "912345678" (9 số), khi đăng ký, thì hệ thống báo "Số điện thoại phải gồm 10 chữ số và bắt đầu bằng số 0." | ☐ |
 
-**US-1.1.2** · S · Đã có  
+**US-1.1.2** · S · Cần sửa (D-48)  
 Là khách vãng lai đã bỏ món vào giỏ, tôi muốn giỏ vẫn còn sau khi đăng ký để không phải chọn lại.
 
 | Ca kiểm thử | Tiêu chí (Cho / Khi / Thì) | Kết quả |
 |---|---|:-:|
-| KT-1.1.2-1 | Cho giỏ session có 2 món, khi đăng ký thành công, thì giỏ thành viên (`cart_items`) có đủ 2 món. | ☐ |
-| KT-1.1.2-2 | Cho khách bị chuyển tới đăng nhập từ `/thanh-toan`, khi đăng ký xong, thì hệ thống đưa khách về `/thanh-toan`. | ☐ |
+| KT-1.1.2-1 | Cho giỏ session có 2 món, khi đăng ký rồi bấm liên kết kích hoạt trên cùng trình duyệt, thì giỏ thành viên (`cart_items`) có đủ 2 món. | ☐ |
+| KT-1.1.2-2 | Cho khách bị chuyển tới đăng nhập từ `/thanh-toan`, khi đăng ký và bấm liên kết kích hoạt, thì hệ thống đưa khách về `/thanh-toan`. | ☐ |
 
 #### UC-1.2 Đăng nhập bằng mật khẩu
 
