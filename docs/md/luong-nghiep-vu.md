@@ -145,6 +145,8 @@ Hệ thống có **4 vai trò nội bộ** (D-12): Chủ tiệm (Admin), Nhân v
 
 ## QT-1 Tài khoản và truy cập
 
+> **QT-1 Tài khoản và truy cập đã CHỐT (D-50, 07/12/2026).** Không sửa nội dung QT-1: luồng, nhánh, nhãn, câu chữ, đặc tả, quy tắc, tác nhân, use case. Chỉ được **nối dây cho gọn**: đổi thứ tự khai báo dòng / thứ tự nhánh trong khối sơ đồ (không đổi đích, nhãn hay câu chữ) để bớt đường cắt, nhãn đè, rồi vẽ lại. Muốn đổi nội dung phải được người chốt đồng ý và ghi quyết định D-xx mới mở khoá trước. Xem `QUY-TAC.md` mục 0.
+
 **Mục đích:** Mọi người dùng vào hệ thống qua cùng một cửa: tạo tài khoản, đăng nhập, lấy lại mật khẩu, giữ thông tin cá nhân.  
 **Tác nhân:** Khách vãng lai, Khách hàng, Nhân viên, Nhân viên kho, Người giao hàng, Chủ tiệm (Admin) · Google, Gmail
 
@@ -168,8 +170,8 @@ tep: QT-1-tai-khoan-va-truy-cap/HDQT-1-tai-khoan-va-truy-cap.drawio
 BẮT ĐẦU => A1
 A1: Người dùng mở trang tiệm => R1
 R1? Đã có tài khoản chưa? => [Chưa có tài khoản] A2 ; [Đã có tài khoản] R2
-A2: Khách vãng lai đăng ký, bấm liên kết kích hoạt trong thư (UC-1.1) => A8
-R2? Đăng nhập bằng cách nào? => [Đăng nhập bằng mật khẩu] R3 ; [Đăng nhập bằng Google] A4
+A2: Khách vãng lai đăng ký, bấm liên kết kích hoạt trong thư (UC-1.1) => A3
+R2? Đăng nhập bằng cách nào? => [Đăng nhập bằng Google] A4 ; [Đăng nhập bằng mật khẩu] R3
 R3? Còn nhớ mật khẩu không? => [Nhớ mật khẩu] A3 ; [Quên mật khẩu] A5
 A3: Người dùng đăng nhập bằng mật khẩu (UC-1.2) => R4
 A4: Người dùng đăng nhập bằng Google (UC-1.3) => A8
@@ -274,21 +276,21 @@ Luồng chính:
 4. Hệ thống kiểm tra captcha và từng trường dữ liệu
 5. Hệ thống kiểm tra email chưa có tài khoản
 6. Hệ thống kiểm tra giới hạn gửi thư kích hoạt cho email này
-7. Hệ thống băm mật khẩu, lưu yêu cầu đăng ký chờ kích hoạt (chưa tạo tài khoản) kèm trang đang xem dở, tạo liên kết kích hoạt (chỉ lưu bản băm của mã)
+7. Hệ thống băm mật khẩu, lưu yêu cầu đăng ký chờ kích hoạt (chưa tạo tài khoản), tạo liên kết kích hoạt (chỉ lưu bản băm của mã)
 8. Hệ thống gửi thư có liên kết kích hoạt qua Gmail, báo "Chúng tôi đã gửi thư kích hoạt tới email của bạn. Hãy mở thư và bấm liên kết để hoàn tất đăng ký."
 9. Tác nhân mở thư, bấm liên kết kích hoạt
 10. Hệ thống kiểm tra liên kết còn hạn, chưa dùng và email vẫn chưa có tài khoản
-11. Hệ thống tạo tài khoản vai trò khách hàng ở hạng thành viên thấp nhất (email đã xác minh), huỷ liên kết đã dùng và các yêu cầu đăng ký khác của email này
-12. Hệ thống đăng nhập luôn, gộp giỏ hàng lúc chưa đăng nhập (nếu trình duyệt còn giỏ) vào giỏ tài khoản
-13. Hệ thống đưa khách về trang đang xem dở (mặc định trang chủ)
+11. Hệ thống tạo tài khoản vai trò khách hàng ở hạng thành viên thấp nhất (email đã xác minh), huỷ liên kết đã dùng và các yêu cầu đăng ký khác của email này, xoá các lần đăng nhập sai và khoá đăng nhập cũ của email này nếu có (D-49)
+12. Hệ thống chuyển tới trang Đăng nhập (điền sẵn email), báo "Đã kích hoạt tài khoản. Bạn hãy đăng nhập."; khách đăng nhập ở UC-1.2 (D-49)
 Luồng phụ:
+- Tại bước 1, tác nhân đang đăng nhập: hệ thống không hiện form, báo "Bạn đang đăng nhập. Hãy đăng xuất nếu muốn đăng ký tài khoản khác." (kèm email đang dùng), có nút "Đăng xuất" và "Về trang chủ"; bấm "Đăng xuất" thì đăng xuất (UC-1.7) và mở lại trang Đăng ký, quay lại bước 2; bấm "Về trang chủ" thì kết thúc (D-49)
 - Tại bước 4, dữ liệu sai hoặc captcha sai: hệ thống báo lỗi đầu tiên gặp, giữ các ô đã nhập (trừ mật khẩu), quay lại bước 3
 - Tại bước 5, email đã có: hệ thống báo "Email này đã được đăng ký. Bạn hãy đăng nhập hoặc dùng Quên mật khẩu.", giữ các ô đã nhập (trừ mật khẩu), quay lại bước 3 để nhập email khác
 - Tại bước 6, đã gửi 5 thư trong một giờ hoặc chưa đủ 60 giây từ lần gửi trước: hệ thống báo "Bạn đã yêu cầu quá nhiều lần. Vui lòng thử lại sau.", kết thúc
 - Tại bước 9, tác nhân bấm "Gửi lại thư" trên trang báo đã gửi thư: hệ thống dùng lại thông tin đã nhập, tạo liên kết mới (liên kết cũ hết hiệu lực), quay lại bước 6
 - Tại bước 9, tác nhân không bấm liên kết: chưa có tài khoản; yêu cầu đăng ký hết hạn sau 24 giờ, kết thúc
 - Tại bước 10, liên kết hết hạn hoặc đã được thay bằng liên kết mới: hệ thống báo "Liên kết kích hoạt đã hết hạn. Bạn hãy bấm Gửi lại thư.", hiện nút "Gửi lại thư", quay lại bước 9
-- Tại bước 10, email đã có tài khoản (đã kích hoạt trước đó hoặc đã đăng ký bằng Google): hệ thống báo "Email này đã có tài khoản. Bạn hãy đăng nhập.", kết thúc
+- Tại bước 10, email đã có tài khoản trong lúc chờ kích hoạt (đã kích hoạt bằng liên kết trước đó hoặc đã đăng ký bằng Google): kiểm tra lại để không tạo hai tài khoản trùng email; hệ thống báo "Email này đã có tài khoản. Bạn hãy đăng nhập.", kết thúc
 - Tại bước 3, khách chọn "Đăng ký với Google": chuyển sang UC-1.3 (không cần thư kích hoạt)
 Quy tắc:
 - Captcha chữ ngẫu nhiên, dùng một lần, hết hạn 5 phút
@@ -299,7 +301,9 @@ Quy tắc:
 - Gửi thư kích hoạt (kể cả gửi lại) cách nhau ít nhất 60 giây, tối đa 5 thư mỗi giờ cho mỗi email; các con số là tham số cấu hình (D-27)
 - Chưa kích hoạt thì email chưa có tài khoản: đăng ký lại được; đăng nhập (UC-1.2) và quên mật khẩu (UC-1.4) xử lý như email chưa đăng ký
 - Báo "Email này đã được đăng ký" là ngoại lệ có chủ ý của quy tắc không lộ email (trang đăng ký buộc phải báo); đăng nhập và quên mật khẩu vẫn không lộ (D-47)
-Kết quả: Khách bấm liên kết kích hoạt thì tài khoản khách hàng được tạo với email đã xác minh, khách ở trạng thái đã đăng nhập và giữ nguyên giỏ hàng
+- Trang Đăng ký, Đăng nhập, Quên mật khẩu chỉ hiện form cho người chưa đăng nhập; khi đã đăng nhập, menu không có nút Đăng ký / Đăng nhập. Muốn tạo tài khoản khác thì đăng xuất trước (D-49)
+- Kích hoạt xong không tự đăng nhập; giỏ hàng lúc chưa đăng nhập được gộp khi khách đăng nhập (UC-1.2) (D-49)
+Kết quả: Khách bấm liên kết kích hoạt thì tài khoản khách hàng được tạo với email đã xác minh, khách được chuyển tới trang Đăng nhập để đăng nhập bằng tài khoản mới
 ```
 
 ```hoat-dong
@@ -308,7 +312,11 @@ tieu-de: HĐ-1.1 Đăng ký tài khoản
 tep: QT-1-tai-khoan-va-truy-cap/so-do-hoat-dong/HD-1.1-dang-ky-tai-khoan.drawio
 ---
 BẮT ĐẦU => A1
-A1: Khách vãng lai mở trang Đăng ký => A2
+A1: Người dùng mở trang Đăng ký => R6
+R6? Người dùng có đang đăng nhập không? => [Chưa đăng nhập] A2 ; [Đang đăng nhập] A15
+A15: Hệ thống không hiện form, báo đang đăng nhập, mời đăng xuất => R7
+R7? Người dùng chọn gì? => [Bấm "Đăng xuất"] A16 ; [Bấm "Về trang chủ"] KẾT THÚC
+A16: Hệ thống đăng xuất (UC-1.7), mở lại trang Đăng ký => A2
 A2: Khách nhập họ tên, email, điện thoại, mật khẩu, captcha => A3
 A3: Khách bấm "Đăng ký" => R1
 R1? Dữ liệu và captcha có hợp lệ không? => [Dữ liệu / captcha sai] A4 ; [Dữ liệu hợp lệ] R2
@@ -320,13 +328,12 @@ A13: Hệ thống báo "Bạn đã yêu cầu quá nhiều lần. Vui lòng th�
 A6: Hệ thống băm mật khẩu, lưu yêu cầu đăng ký chờ kích hoạt => A7
 A7: Hệ thống gửi thư có liên kết kích hoạt qua Gmail, báo "Hãy kiểm tra hộp thư" => R4
 R4? Khách làm gì với thư kích hoạt? => [Bấm liên kết trong thư] R5 ; [Chưa nhận được thư] A14 ; [Không kích hoạt] KẾT THÚC
-R5? Liên kết kích hoạt có dùng được không? => [Liên kết hết hạn] A8 ; [Email đã có tài khoản] A9 ; [Liên kết hợp lệ] A10
+R5? Liên kết kích hoạt có dùng được không? => [Liên kết hết hạn] A8 ; [Email đã có tài khoản trong lúc chờ] A9 ; [Liên kết hợp lệ] A10
 A8: Hệ thống báo liên kết kích hoạt đã hết hạn => A14
 A14: Khách bấm "Gửi lại thư" => R3
 A9: Hệ thống báo "Email này đã có tài khoản. Bạn hãy đăng nhập." => KẾT THÚC
-A10: Hệ thống tạo tài khoản khách hàng (email đã xác minh), huỷ liên kết => A11
-A11: Hệ thống đăng nhập luôn, gộp giỏ hàng => A12
-A12: Hệ thống đưa khách về trang đang xem dở => KẾT THÚC
+A10: Hệ thống tạo tài khoản khách hàng (email đã xác minh), huỷ liên kết, xoá khoá đăng nhập cũ của email => A11
+A11: Hệ thống chuyển tới trang Đăng nhập, báo "Đã kích hoạt tài khoản. Bạn hãy đăng nhập." => KẾT THÚC
 ```
 
 ```tuan-tu
@@ -342,7 +349,6 @@ AuthService = control: AuthService
 MailService = control: MailService
 tblPendingRegistrations = entity: tblPendingRegistrations
 tblUsers = entity: tblUsers
-tblCartItems = entity: tblCartItems
 1. kvl -> frmDangKy: Nhập họ tên, email, điện thoại, mật khẩu, captcha, bấm Đăng ký
 2. frmDangKy -> AuthController: Gửi form đăng ký
 3. AuthController -> AuthController: Kiểm tra captcha và từng trường dữ liệu
@@ -361,20 +367,18 @@ tblCartItems = entity: tblCartItems
 16. frmKichHoat -> AuthController: Gửi mã kích hoạt
 17. AuthController -> AuthService: activate(ma)
 18. AuthService -> tblPendingRegistrations: Tìm yêu cầu theo bản băm của mã, kiểm tra còn hạn, chưa dùng
-19. AuthService -> tblUsers: Kiểm tra email chưa có tài khoản
+19. AuthService -> tblUsers: Kiểm tra lại email chưa có tài khoản (có thể vừa đăng ký bằng Google)
 20. AuthService --> AuthController: Liên kết hết hạn / email đã có tài khoản
 21. AuthController --> frmKichHoat: "Liên kết kích hoạt đã hết hạn…" (nút Gửi lại thư) / "Email này đã có tài khoản…"
-22. AuthService -> tblUsers: Tạo tài khoản khách hàng hạng thấp nhất (email đã xác minh)
+22. AuthService -> tblUsers: Tạo tài khoản khách hàng hạng thấp nhất (email đã xác minh); xoá lần đăng nhập sai cũ của email
 23. AuthService -> tblPendingRegistrations: Đánh dấu đã dùng, huỷ các yêu cầu khác của email
 24. AuthService --> AuthController: Tài khoản mới
-25. AuthController -> AuthController: Tạo phiên đăng nhập
-26. AuthController -> tblCartItems: Gộp giỏ hàng của khách vào tài khoản
-27. AuthController --> frmKichHoat: Chuyển về trang đang xem dở
+25. AuthController --> frmKichHoat: Chuyển tới trang Đăng nhập, "Đã kích hoạt tài khoản. Bạn hãy đăng nhập."
 khung break 4-4: Dữ liệu sai hoặc captcha sai
 khung alt 7-14: Email đã có tài khoản | else 9: Email chưa có tài khoản
 khung break 10-11: Quá 5 thư / giờ hoặc chưa đủ 60 giây
-khung alt 20-27: Liên kết hết hạn hoặc email đã có tài khoản | else 22: Liên kết hợp lệ
-ghi chú: Bắt buộc xác minh email, tài khoản chỉ tạo khi bấm liên kết (D-48). "Gửi lại thư" dùng lại thông tin đã lưu, chạy lại từ bước 9; liên kết cũ hết hiệu lực. Báo "email đã đăng ký" là ngoại lệ có chủ ý (D-47). Lỗi ghi CSDL giữa chừng: huỷ toàn bộ giao dịch và báo lỗi chung (xem TT-MAU), không vẽ lại ở đây.
+khung alt 20-25: Liên kết hết hạn hoặc email đã có tài khoản trong lúc chờ | else 22: Liên kết hợp lệ
+ghi chú: Bắt buộc xác minh email, tài khoản chỉ tạo khi bấm liên kết (D-48). Đang đăng nhập mà mở trang Đăng ký: không hiện form, mời đăng xuất. Kích hoạt xong không tự đăng nhập, giỏ hàng gộp khi đăng nhập ở UC-1.2 (D-49). "Gửi lại thư" dùng lại thông tin đã lưu, chạy lại từ bước 9; liên kết cũ hết hiệu lực. Báo "email đã đăng ký" là ngoại lệ có chủ ý (D-47). Lỗi ghi CSDL giữa chừng: huỷ toàn bộ giao dịch và báo lỗi chung (xem TT-MAU), không vẽ lại ở đây.
 ```
 
 ### UC-1.2 Đăng nhập bằng mật khẩu
@@ -419,20 +423,22 @@ Tác nhân: Khách hàng, Nhân viên, Nhân viên kho, Người giao hàng, Ch�
 Điều kiện đầu vào: Tác nhân đã có tài khoản có mật khẩu và chưa đăng nhập
 Luồng chính:
 1. Tác nhân mở trang /dang-nhap, nhập email và mật khẩu, bấm "Đăng nhập"
-2. Hệ thống kiểm tra tài khoản có đang bị khoá đăng nhập bằng mật khẩu (do sai nhiều lần) và máy này có đang bị khoá tạm theo IP không
+2. Hệ thống kiểm tra email có đang bị khoá đăng nhập bằng mật khẩu (do sai nhiều lần) và máy này có đang bị khoá tạm theo IP không
 3. Hệ thống kiểm tra captcha (chỉ khi form đang hiện captcha), so mật khẩu với bản băm và kiểm tra tài khoản không bị chủ tiệm khoá
 4. Hệ thống xoá các lần nhập sai cũ của email, tạo phiên đăng nhập mới
 5. Hệ thống gộp giỏ hàng lúc chưa đăng nhập vào giỏ tài khoản
 6. Hệ thống đưa tác nhân tới trang phù hợp:
    a. Khách hàng: trang đang định vào (mặc định trang chủ)
-   b. Nhân viên, nhân viên kho, chủ tiệm: trang quản trị
+   b. Nhân viên, nhân viên kho, chủ tiệm: trang quản trị, chỉ hiện các mục theo quyền được cấp
    c. Người giao hàng: trang Giao hàng (/giao-hang)
 Luồng phụ:
-- Tại bước 2, tài khoản đang bị khoá do sai nhiều lần: hệ thống không kiểm tra mật khẩu, báo "Bạn đã nhập sai quá nhiều lần. Chúng tôi đã gửi email để bạn xác nhận mở khoá, hoặc bạn có thể dùng Quên mật khẩu.", quay lại bước 1
+- Tại bước 1, tác nhân đang đăng nhập: hệ thống không hiện form, báo "Bạn đang đăng nhập. Hãy đăng xuất nếu muốn đăng nhập bằng tài khoản khác." (kèm email đang dùng), có nút "Đăng xuất" và "Về trang chủ"; bấm "Đăng xuất" thì đăng xuất (UC-1.7) và mở lại trang Đăng nhập, quay lại bước 1; bấm "Về trang chủ" thì kết thúc (D-49)
+- Tại bước 2, email đang bị khoá do sai nhiều lần (kể cả email chưa có tài khoản): hệ thống không kiểm tra mật khẩu, báo "Bạn đã nhập sai quá nhiều lần. Chúng tôi đã gửi email để bạn xác nhận mở khoá, hoặc bạn có thể dùng Quên mật khẩu.", quay lại bước 1
 - Tại bước 2, máy đang bị khoá tạm theo IP: hệ thống báo "Vui lòng thử lại sau 15 phút.", kết thúc
 - Tại bước 3, captcha sai: hệ thống báo "Mã captcha không đúng.", không tính là một lần sai mật khẩu, đổi captcha mới, quay lại bước 1 (D-47)
 - Tại bước 3, sai email hoặc mật khẩu: hệ thống ghi một lần sai, báo chung "Email hoặc mật khẩu không đúng.", quay lại bước 1; từ lần sai thứ 3 form hiện thêm captcha
 - Tại bước 3, sai lần thứ 5 liên tiếp: hệ thống khoá đăng nhập bằng mật khẩu của tài khoản, gửi email cảnh báo qua Gmail tới chủ tài khoản kèm liên kết "Đây là tôi, mở khoá", báo như luồng tài khoản đang bị khoá
+- Tại bước 3, sai lần thứ 5 liên tiếp với email chưa có tài khoản: hệ thống khoá email đó và báo y như trên, chỉ không gửi thư (D-49)
 - Chủ tài khoản bấm liên kết mở khoá trong email: hệ thống kiểm tra liên kết còn hạn và chưa dùng, mở khoá, xoá bộ đếm sai, báo "Đã mở khoá. Bạn hãy đăng nhập lại."; liên kết hết hạn thì báo "Liên kết đã hết hạn" và cho gửi lại email
 - Tại bước 3, tài khoản bị chủ tiệm khoá: hệ thống báo "Tài khoản đã bị khoá. Vui lòng liên hệ cửa hàng."
 - Tài khoản tạo bằng Google chưa có mật khẩu: không đăng nhập kiểu này được, dùng UC-1.3
@@ -442,6 +448,7 @@ Quy tắc:
 - Sai 20 lần theo IP trong 15 phút: khoá tạm máy đó 15 phút (chống dò mật khẩu)
 - Đăng nhập Google không tính vào bộ đếm sai và vẫn dùng được khi đang bị khoá
 - Thông báo lỗi không lộ email nào đã có tài khoản; các con số là tham số cấu hình (D-27)
+- Email chưa có tài khoản cũng được đếm lần sai và bị khoá như email có tài khoản (không gửi thư); khoá này chỉ chặn đăng nhập bằng mật khẩu, không chặn đăng ký; không tự hết, và được xoá khi email đó được tạo tài khoản (UC-1.1, UC-1.3), nên đăng ký xong đăng nhập được ngay, không cần thư mở khoá (D-49)
 - Người giao hàng chỉ vào được trang Giao hàng, không vào trang quản trị (D-05)
 Kết quả: Tác nhân đăng nhập thành công và vào đúng khu vực theo vai trò; sai quá 5 lần thì tài khoản bị khoá đăng nhập bằng mật khẩu và chủ tài khoản nhận email cảnh báo
 ```
@@ -452,15 +459,21 @@ tieu-de: HĐ-1.2 Đăng nhập bằng mật khẩu
 tep: QT-1-tai-khoan-va-truy-cap/so-do-hoat-dong/HD-1.2-dang-nhap-bang-mat-khau.drawio
 ---
 BẮT ĐẦU => A1
-A1: Người dùng mở trang Đăng nhập => A2
+A1: Người dùng mở trang Đăng nhập => R7
+R7? Người dùng có đang đăng nhập không? => [Chưa đăng nhập] A2 ; [Đang đăng nhập] A13
+A13: Hệ thống không hiện form, báo đang đăng nhập, mời đăng xuất => R8
+R8? Người dùng chọn gì? => [Bấm "Đăng xuất"] A14 ; [Bấm "Về trang chủ"] KẾT THÚC
+A14: Hệ thống đăng xuất (UC-1.7), mở lại trang Đăng nhập => A2
 A2: Người dùng nhập email, mật khẩu (từ lần sai thứ 3 nhập thêm captcha), bấm Đăng nhập => R1
-R1? Máy hoặc tài khoản có đang bị khoá không? => [Máy bị khoá tạm theo IP] A3 ; [Tài khoản đang khoá do sai 5 lần] A4 ; [Không bị khoá] R6
+R1? Máy hoặc tài khoản có đang bị khoá không? => [Máy bị khoá tạm theo IP] A3 ; [Email đang khoá do sai 5 lần] A4 ; [Không bị khoá] R6
 A3: Hệ thống báo "Vui lòng thử lại sau 15 phút" => KẾT THÚC
 A4: Hệ thống báo đã gửi email xác nhận mở khoá, gợi ý Quên mật khẩu (mở khoá: HĐ-1.2b) => KẾT THÚC
 R6? Captcha có đúng không (khi form đang hiện captcha)? => [Captcha sai] A12 ; [Captcha đúng / chưa cần] R2
 A12: Hệ thống báo "Mã captcha không đúng", đổi captcha mới => A2
 R2? Email và mật khẩu có đúng không? => [Sai email / mật khẩu] R3 ; [Đúng email, mật khẩu] R5
-R3? Đã sai đủ 5 lần liên tiếp chưa? => [Chưa đủ 5 lần] A5 ; [Đủ 5 lần] A6
+R3? Đã sai đủ 5 lần liên tiếp chưa? => [Chưa đủ 5 lần] A5 ; [Đủ 5 lần] R9
+R9? Email có tài khoản không? => [Email có tài khoản] A6 ; [Email chưa có tài khoản] A15
+A15: Hệ thống khoá email này, không gửi thư, báo y như email đang khoá => KẾT THÚC
 A5: Hệ thống ghi một lần sai, báo "Email hoặc mật khẩu không đúng" => A2
 A6: Hệ thống khoá đăng nhập bằng mật khẩu, gửi email cảnh báo có liên kết mở khoá (HĐ-1.2b) => A4
 R5? Tài khoản có bị chủ tiệm khoá không? => [Tài khoản bị khoá] A9 ; [Tài khoản hoạt động] A10
@@ -503,7 +516,7 @@ tblCartItems = entity: tblCartItems
 2. frmDangNhap -> AuthController: Gửi form đăng nhập
 3. AuthController -> AuthService: loginWithPassword(email, matKhau, captcha)
 4. AuthService -> tblUsers: Tìm tài khoản, xem cờ khoá đăng nhập bằng mật khẩu
-5. AuthService -> tblLoginAttempts: Đếm lần sai theo IP trong 15 phút
+5. AuthService -> tblLoginAttempts: Đếm lần sai theo IP trong 15 phút; email chưa có tài khoản thì xem đã sai 5 lần liên tiếp chưa
 6. AuthService --> AuthController: Đang bị khoá
 7. AuthController --> frmDangNhap: "Bạn đã nhập sai quá nhiều lần…" / "Vui lòng thử lại sau 15 phút."
 8. AuthService -> AuthService: Kiểm tra captcha (khi form đang hiện captcha)
@@ -523,8 +536,8 @@ tblCartItems = entity: tblCartItems
 khung break 6-7: Tài khoản đang bị khoá đăng nhập hoặc IP đang bị khoá tạm
 khung break 9-10: Captcha sai (không tính là một lần sai mật khẩu)
 khung alt 12-21: Sai mật khẩu hoặc tài khoản bị khoá | else 17: Đúng mật khẩu, tài khoản mở
-khung opt 13-14: Sai lần thứ 5 liên tiếp
-ghi chú: Từ lần sai thứ 3 form hiện thêm captcha. Liên kết mở khoá hạn 30 phút, dùng một lần; bấm liên kết hoặc đặt lại mật khẩu (UC-1.4) thì mở khoá (D-33). Khách về trang đang xem; nhân viên, chủ tiệm vào trang quản trị; người giao hàng vào /giao-hang. Lỗi ghi CSDL giữa chừng: huỷ toàn bộ giao dịch và báo lỗi chung (xem TT-MAU), không vẽ lại ở đây.
+khung opt 13-14: Sai lần thứ 5 liên tiếp, email có tài khoản
+ghi chú: Từ lần sai thứ 3 form hiện thêm captcha. Liên kết mở khoá hạn 30 phút, dùng một lần; bấm liên kết hoặc đặt lại mật khẩu (UC-1.4) thì mở khoá (D-33). Email chưa có tài khoản: vẫn ghi lần sai ở bước 12, đủ 5 lần thì bước 5 tính là đang khoá và báo như email có tài khoản, không gửi thư (D-49). Đang đăng nhập mà mở trang Đăng nhập: không hiện form, mời đăng xuất (D-49). Khách về trang đang xem; nhân viên, nhân viên kho, chủ tiệm vào trang quản trị (chỉ các mục theo quyền); người giao hàng vào /giao-hang. Lỗi ghi CSDL giữa chừng: huỷ toàn bộ giao dịch và báo lỗi chung (xem TT-MAU), không vẽ lại ở đây.
 ```
 
 ### UC-1.3 Đăng nhập và đăng ký bằng Google
@@ -568,7 +581,7 @@ Luồng chính:
 4. Google trả kết quả về; hệ thống kiểm tra kết quả hợp lệ và email Google đã xác minh
 5. Hệ thống tìm tài khoản theo email Google:
    a. Đã có tài khoản: dùng tài khoản đó; chưa liên kết Google thì liên kết, giữ nguyên mật khẩu, gửi email báo "Tài khoản của bạn vừa được liên kết với Google" qua Gmail
-   b. Chưa có tài khoản: tạo tài khoản khách hàng mới, lấy tên và ảnh từ Google
+   b. Chưa có tài khoản: tạo tài khoản khách hàng mới, lấy tên và ảnh từ Google; xoá các lần đăng nhập sai và khoá đăng nhập cũ của email này nếu có (D-49)
 6. Hệ thống kiểm tra tài khoản không bị chủ tiệm khoá, tạo phiên đăng nhập, gộp giỏ hàng
 7. Hệ thống đưa tác nhân về trang đang xem dở
 Luồng phụ:
@@ -602,7 +615,7 @@ A5: Hệ thống báo "Tài khoản Google chưa xác minh email." => KẾT THÚ
 R4? Email Google đã có tài khoản chưa? => [Đã có tài khoản] R5 ; [Chưa có tài khoản] A7
 R5? Tài khoản có bị chủ tiệm khoá không? => [Tài khoản bị khoá] A6 ; [Tài khoản hoạt động] A8
 A6: Hệ thống báo tài khoản bị khoá, mời liên hệ cửa hàng => KẾT THÚC
-A7: Hệ thống tạo tài khoản mới (lấy tên, ảnh từ Google) => A9
+A7: Hệ thống tạo tài khoản mới (lấy tên, ảnh từ Google), xoá khoá đăng nhập cũ của email => A9
 A8: Hệ thống liên kết Google vào tài khoản (nếu chưa liên kết), giữ mật khẩu, gửi email báo đã liên kết => A9
 A9: Hệ thống đăng nhập, gộp giỏ, về trang đang xem dở => KẾT THÚC
 ```
@@ -636,7 +649,7 @@ g = actor: Google
 13. AuthService -> tblUsers: Tìm tài khoản theo email
 14. AuthService -> tblUserIdentities: Tạo liên kết vào tài khoản có sẵn (giữ mật khẩu)
 15. AuthService -> MailService: Gửi email báo "Tài khoản vừa được liên kết với Google"
-16. AuthService -> tblUsers: Tạo tài khoản khách hàng mới
+16. AuthService -> tblUsers: Tạo tài khoản khách hàng mới; xoá lần đăng nhập sai cũ của email
 17. AuthService -> tblUserIdentities: Tạo liên kết cho tài khoản mới
 18. AuthService --> AuthController: Tài khoản
 19. AuthController -> AuthController: Tạo phiên, gộp giỏ hàng
@@ -688,6 +701,7 @@ Luồng chính:
 9. Hệ thống mở khoá đăng nhập bằng mật khẩu nếu tài khoản đang bị khoá do sai nhiều lần (D-33)
 10. Hệ thống chuyển về trang đăng nhập để tác nhân đăng nhập lại
 Luồng phụ:
+- Tại bước 1, tác nhân đang đăng nhập: hệ thống không hiện form, báo "Bạn đang đăng nhập. Nếu quên mật khẩu, hãy đăng xuất rồi dùng Quên mật khẩu." (kèm email đang dùng), có nút "Đăng xuất" và "Về trang chủ"; bấm "Đăng xuất" thì đăng xuất (UC-1.7) và mở lại trang Quên mật khẩu, quay lại bước 1; bấm "Về trang chủ" thì kết thúc (D-49)
 - Tại bước 2, captcha sai: hệ thống báo "Mã captcha không đúng.", đổi captcha mới, quay lại bước 1
 - Tại bước 2, đã gửi 5 mã trong một giờ hoặc chưa đủ 60 giây từ lần gửi trước: hệ thống báo "Bạn đã yêu cầu mã quá nhiều lần. Vui lòng thử lại sau.", kết thúc
 - Tại bước 3, email không có tài khoản: không gửi thư, màn hình vẫn báo như bước 4; luồng kết thúc (D-46)
@@ -712,8 +726,13 @@ ma: HĐ-1.4
 tieu-de: HĐ-1.4 Quên mật khẩu
 tep: QT-1-tai-khoan-va-truy-cap/so-do-hoat-dong/HD-1.4-quen-mat-khau.drawio
 ---
-BẮT ĐẦU => A1
-A1: Người dùng bấm "Quên mật khẩu", nhập email, captcha, bấm "Gửi mã" => R1
+BẮT ĐẦU => A16
+A16: Người dùng bấm "Quên mật khẩu" => R7
+R7? Người dùng có đang đăng nhập không? => [Chưa đăng nhập] A1 ; [Đang đăng nhập] A17
+A17: Hệ thống không hiện form, báo đang đăng nhập, mời đăng xuất => R8
+R8? Người dùng chọn gì? => [Bấm "Đăng xuất"] A18 ; [Bấm "Về trang chủ"] KẾT THÚC
+A18: Hệ thống đăng xuất (UC-1.7), mở lại trang Quên mật khẩu => A1
+A1: Người dùng nhập email, captcha, bấm "Gửi mã" => R1
 R1? Captcha có đúng không? => [Captcha sai] A2 ; [Captcha đúng] R2
 A2: Hệ thống báo "Mã captcha không đúng", đổi captcha mới => A1
 R2? Còn được gửi mã không? => [Quá 5 mã / giờ hoặc chưa đủ 60 giây] A3 ; [Được gửi] R3
@@ -769,7 +788,7 @@ tblUsers = entity: tblUsers
 19. AuthController --> frmQuenMatKhau: Chuyển về trang đăng nhập
 khung alt 7-9: Tài khoản đang hoạt động | else 9: Tài khoản bị chủ tiệm khoá
 khung alt 15-18: Mã sai hoặc hết hạn | else 17: Mã đúng, còn hạn
-ghi chú: Captcha sai: báo "Mã captcha không đúng." (dừng ở bước 3). Vượt giới hạn gửi (5 mã / giờ, cách nhau 60 giây): báo "Bạn đã yêu cầu mã quá nhiều lần…" (dừng ở bước 5). Email không có tài khoản: không gửi thư, vẫn báo như bước 10 và kết thúc (D-46). Mật khẩu mới yếu hoặc không khớp: kiểm tra ngay ở form, báo lỗi, không gửi đi. Gửi lại mã: lặp lại từ bước 1 với email giữ nguyên. Lỗi ghi CSDL: xem TT-MAU.
+ghi chú: Đang đăng nhập mà mở trang Quên mật khẩu: không hiện form, mời đăng xuất (D-49). Captcha sai: báo "Mã captcha không đúng." (dừng ở bước 3). Vượt giới hạn gửi (5 mã / giờ, cách nhau 60 giây): báo "Bạn đã yêu cầu mã quá nhiều lần…" (dừng ở bước 5). Email không có tài khoản: không gửi thư, vẫn báo như bước 10 và kết thúc (D-46). Mật khẩu mới yếu hoặc không khớp: kiểm tra ngay ở form, báo lỗi, không gửi đi. Gửi lại mã: lặp lại từ bước 1 với email giữ nguyên. Lỗi ghi CSDL: xem TT-MAU.
 ```
 
 ### UC-1.5 Quản lý sổ địa chỉ
@@ -937,6 +956,7 @@ Luồng chính:
 4. Hệ thống đưa tác nhân về trang chủ với tư cách khách vãng lai
 Luồng phụ:
 - Tại bước 2, trang mở quá lâu (phiên hết hạn): hệ thống báo "Phiên làm việc đã hết hạn, vui lòng tải lại trang."
+- Tại bước 4, tác nhân bấm "Đăng xuất" ở câu báo của trang Đăng ký, Đăng nhập hoặc Quên mật khẩu: hệ thống mở lại trang đó thay vì trang chủ (D-49)
 Quy tắc:
 - Chỉ đăng xuất thiết bị hiện tại; trang ngoài không đăng xuất hộ được
 - Giỏ hàng của thành viên vẫn giữ trong tài khoản; mã giảm giá đang áp thì mất
@@ -5738,7 +5758,9 @@ Chép nguyên từ `docs/BA/decision/quyet-dinh.md` mục 1.
 | D-45 | Liên kết Google vào tài khoản đã đăng ký tay (UC-1.3): **giữ nguyên mật khẩu**, gửi email báo "Tài khoản của bạn vừa được liên kết với Google" cho chủ tài khoản (bỏ quy tắc xoá mật khẩu cũ vì D-21 không xác minh email). | 06/12/2026 | Đề xuất rà QT-1; người dùng chốt | — |
 | D-46 | Quên mật khẩu (UC-1.4) dùng cho **mọi người có tài khoản**. HĐ-1.4 tách **mã sai còn lượt / sai đủ 5 lần / mã hết hạn**; sai đủ 5 lần hoặc hết hạn thì bấm **"Gửi lại mã" và nhập lại captcha**. Email không có tài khoản hoặc tài khoản bị chủ tiệm khoá thì **luồng kết thúc** sau câu báo chung (không lộ email). | 06/12/2026 | Nhận xét nhóm (Dat.pdf trang 17); người dùng chốt | — |
 | D-47 | QT-1: có nhánh **captcha sai** (UC-1.2, UC-1.4) quay lại bước nhập, không tính là lần sai mật khẩu. **Số điện thoại bắt buộc** (UC-1.1, UC-1.6), trừ tài khoản tạo từ Google chưa thêm số. Thẻ **Thành viên** chỉ cho khách hàng. Báo "email đã đăng ký" ở trang đăng ký là **ngoại lệ có chủ ý** của quy tắc không lộ email. Bổ sung TT-1.1, TT-1.4, HĐ-1.6; UC-1.5 theo mẫu HĐ-MAU / TT-MAU. | 06/12/2026 | Đề xuất rà QT-1; người dùng chốt | — |
-| D-48 | Đăng ký bằng email và mật khẩu (UC-1.1) **bắt buộc xác minh email**, thay D-21. Khách gửi form đăng ký thì hệ thống chỉ lưu **yêu cầu đăng ký chờ kích hoạt** và gửi thư có liên kết kích hoạt qua Gmail; **tài khoản chỉ được tạo khi khách bấm liên kết**, rồi đăng nhập luôn, gộp giỏ hàng, về trang đang xem dở. Liên kết hạn **24 giờ**, dùng một lần; gửi lại thư cách nhau ít nhất **60 giây**, tối đa **5 thư mỗi giờ** cho mỗi email. Chưa kích hoạt thì email chưa có tài khoản: đăng ký lại được, đăng nhập bằng mật khẩu và quên mật khẩu xử lý như email chưa đăng ký. Email đã có tài khoản (kể cả tạo bằng Google) thì liên kết hết hiệu lực. Đăng ký bằng Google (UC-1.3) không cần thư kích hoạt vì Google đã xác minh email. Các con số là tham số cấu hình (D-27). | 06/12/2026 | Người dùng chốt (chọn cách bắt buộc xác minh); cách tạo tài khoản khi bấm liên kết và các con số do BA đề xuất | D-21 |
+| D-48 | Đăng ký bằng email và mật khẩu (UC-1.1) **bắt buộc xác minh email**, thay D-21. Khách gửi form đăng ký thì hệ thống chỉ lưu **yêu cầu đăng ký chờ kích hoạt** và gửi thư có liên kết kích hoạt qua Gmail; **tài khoản chỉ được tạo khi khách bấm liên kết**, rồi đăng nhập luôn, gộp giỏ hàng, về trang đang xem dở. Liên kết hạn **24 giờ**, dùng một lần; gửi lại thư cách nhau ít nhất **60 giây**, tối đa **5 thư mỗi giờ** cho mỗi email. Chưa kích hoạt thì email chưa có tài khoản: đăng ký lại được, đăng nhập bằng mật khẩu và quên mật khẩu xử lý như email chưa đăng ký. Email đã có tài khoản (kể cả tạo bằng Google) thì liên kết hết hiệu lực. Đăng ký bằng Google (UC-1.3) không cần thư kích hoạt vì Google đã xác minh email. Các con số là tham số cấu hình (D-27). (Phần "đăng nhập luôn, gộp giỏ hàng, về trang đang xem dở" sau khi bấm liên kết đã thay bằng D-49.) | 06/12/2026 | Người dùng chốt (chọn cách bắt buộc xác minh); cách tạo tài khoản khi bấm liên kết và các con số do BA đề xuất | D-21 |
+| D-49 | QT-1: trang **Đăng ký, Đăng nhập, Quên mật khẩu** chỉ hiện form cho người **chưa đăng nhập**. Đang đăng nhập mà mở các trang này thì không hiện form, báo đang đăng nhập (kèm email), có nút "Đăng xuất" (đăng xuất rồi mở lại đúng trang đó) và "Về trang chủ"; menu khi đã đăng nhập không có nút Đăng ký / Đăng nhập. Muốn tạo hoặc dùng tài khoản khác thì đăng xuất trước. **Bấm liên kết kích hoạt (UC-1.1) không tự đăng nhập** (sửa D-48): hệ thống tạo tài khoản rồi chuyển tới trang Đăng nhập (điền sẵn email), báo "Đã kích hoạt tài khoản. Bạn hãy đăng nhập."; giỏ hàng gộp khi đăng nhập (UC-1.2). Nhờ vậy không cần xử lý riêng trường hợp trình duyệt đang đăng nhập tài khoản khác lúc bấm liên kết (trang Đăng nhập tự mời đăng xuất). **Email chưa có tài khoản (UC-1.2)** cũng được đếm lần sai; sai 5 lần liên tiếp thì báo khoá y như email có tài khoản, chỉ không gửi thư; khoá này chỉ chặn đăng nhập bằng mật khẩu, **không chặn đăng ký**; không tự hết (giống D-33), và khi email đó được tạo tài khoản (UC-1.1, UC-1.3) thì bộ đếm và khoá được xoá, đăng nhập được ngay, không cần thư mở khoá. Đăng nhập vào trang quản trị chỉ hiện các mục theo quyền được cấp. | 07/12/2026 | Rà bản sửa QT-1 của thành viên nhóm; người dùng chốt | — |
+| D-50 | **QT-1 Tài khoản và truy cập đã chốt.** Không sửa nội dung QT-1 (luồng, nhánh, nhãn, câu chữ, đặc tả, quy tắc, tác nhân, use case; gồm UC-1.1 → UC-1.7, HĐQT-1, SĐUC-QT1, các HĐ / TT của QT-1). Chỉ được nối dây cho gọn: đổi thứ tự khai báo dòng / thứ tự nhánh để bớt đường cắt, nhãn đè, không đổi nội dung. Muốn đổi nội dung phải được người chốt đồng ý và ghi D-xx mới mở khoá. | 07/12/2026 | Người dùng chốt | — |
 
 ## Phụ lục B. Câu hỏi còn mở
 

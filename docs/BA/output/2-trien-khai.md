@@ -100,7 +100,7 @@ Là khách vãng lai, tôi muốn tạo tài khoản bằng email để đặt h
 | Ca kiểm thử | Tiêu chí (Cho / Khi / Thì) | Kết quả |
 |---|---|:-:|
 | KT-1.1.1-1 | Cho khách chưa đăng nhập, khi gửi họ tên "Lan Anh", email mới, số "0912345678", mật khẩu "matkhau123", thì hệ thống **chưa** tạo `users`, lưu một yêu cầu chờ kích hoạt, gửi một thư có liên kết kích hoạt và báo "Chúng tôi đã gửi thư kích hoạt tới email của bạn…". | ☐ |
-| KT-1.1.1-5 | Cho yêu cầu đăng ký còn hạn, khi bấm liên kết kích hoạt, thì hệ thống tạo `users` vai trò `customer` (email đã xác minh), đăng nhập luôn và chuyển về `/`; bấm lại liên kết đó thì báo "Email này đã có tài khoản. Bạn hãy đăng nhập." | ☐ |
+| KT-1.1.1-5 | Cho yêu cầu đăng ký còn hạn, khi bấm liên kết kích hoạt, thì hệ thống tạo `users` vai trò `customer` (email đã xác minh), không tự đăng nhập mà chuyển tới trang Đăng nhập, báo "Đã kích hoạt tài khoản. Bạn hãy đăng nhập."; bấm lại liên kết đó thì báo "Email này đã có tài khoản. Bạn hãy đăng nhập." | ☐ |
 | KT-1.1.1-6 | Cho liên kết kích hoạt đã quá 24 giờ, khi bấm, thì hệ thống không tạo `users`, báo "Liên kết kích hoạt đã hết hạn. Bạn hãy bấm Gửi lại thư." và hiện nút "Gửi lại thư". | ☐ |
 | KT-1.1.1-7 | Cho đã gửi thư kích hoạt cho một email 30 giây trước, khi bấm "Gửi lại thư", thì hệ thống không gửi thư và báo "Bạn đã yêu cầu quá nhiều lần. Vui lòng thử lại sau." | ☐ |
 | KT-1.1.1-8 | Cho email đã đăng ký nhưng chưa kích hoạt, khi đăng nhập bằng email và mật khẩu đó, thì hệ thống báo "Email hoặc mật khẩu không đúng." | ☐ |
