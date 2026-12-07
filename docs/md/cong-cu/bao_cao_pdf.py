@@ -189,7 +189,7 @@ def build(text, blocks, pdf_dir, out):
         "QT-n: quy trình · UC-x.y: use case · HĐ-x.y / TT-x.y: sơ đồ hoạt động / tuần tự của use case · D-xx: quyết định đã chốt · "
         "Q-xx: câu hỏi chờ nhóm chốt (xem docs/BA/decision/quyet-dinh.md).\n\n"
         "4. Ký hiệu\n"
-        "Sơ đồ hoạt động: không chia làn; hình thoi là cổng quyết định, câu hỏi ghi cạnh hình thoi, nhãn trên mũi tên là câu trả lời. "
+        "Sơ đồ hoạt động: không chia làn; hình thoi là cổng quyết định, câu hỏi ghi trong hình thoi, nhãn trên mũi tên là câu trả lời. "
         "Sơ đồ use case: use case chính in đậm; «include» là bước luôn xảy ra, «extend» là bước chỉ xảy ra khi có điều kiện; "
         "mũi tên tam giác rỗng giữa hai tác nhân là kế thừa (Chủ tiệm làm được mọi việc của Nhân viên). "
         "Tác nhân chỉ là người hoặc hệ thống bên ngoài; việc chạy theo giờ vẽ thành use case «extend». "

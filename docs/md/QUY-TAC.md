@@ -44,7 +44,8 @@ Sửa luong-nghiep-vu.md
 
 ### Sơ đồ hoạt động
 
-- Mỗi hình thoi là một **câu hỏi** ("Mật khẩu đúng?"), các nhánh là **câu trả lời** ("Đúng" / "Sai"). Câu hỏi bắt buộc ghi trong MD nhưng **không vẽ** lên sơ đồ: trên hình chỉ có nhãn từng nhánh, nên nhãn phải đủ nghĩa khi đứng một mình ("Mật khẩu sai", không chỉ "Sai" nếu dễ nhầm). Không để nhánh trống nhãn.
+- Mỗi hình thoi là một **câu hỏi** ("Mật khẩu đúng?"), các nhánh là **câu trả lời** ("Đúng" / "Sai"). Câu hỏi bắt buộc ghi trong MD (dòng `R…?`) và được **vẽ trong hình thoi** (D-55); nhãn nhánh vẫn phải đủ nghĩa khi đứng một mình ("Mật khẩu sai", không chỉ "Sai" nếu dễ nhầm). Câu hỏi ngắn gọn, khoảng 60 ký tự trở xuống, để hình thoi không quá to. Không để nhánh trống nhãn.
+- QT-1, QT-3 đã chốt nên các file `.drawio` của chúng chưa vẽ lại theo cách này; khi vẽ lại các QT đó phải có người chốt đồng ý (mục 0).
 - Tối đa **3 nhánh** mỗi cổng; nhiều hơn thì tách thành hai cổng nối tiếp.
 - Ô hành động ghi rõ **ai làm**: "Khách…", "Nhân viên…", "Hệ thống…". Một ô một việc.
 - Lỗi người dùng sửa được (sai mật khẩu, thiếu dữ liệu) thì **quay lại** bước nhập, không kết thúc luồng.
