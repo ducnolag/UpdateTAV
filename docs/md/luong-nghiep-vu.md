@@ -2544,17 +2544,19 @@ ghi chú: CodHandoverController / CodHandoverService là lớp mới (chưa có 
 
 ## QT-3 Bán tại quầy và kênh sàn
 
+> **QT-3 Bán tại quầy và kênh sàn đã CHỐT (D-53, 07/12/2026).** Không sửa nội dung QT-3: luồng, nhánh, nhãn, câu chữ, đặc tả, quy tắc, tác nhân, use case. Chỉ được **nối dây cho gọn**: đổi thứ tự khai báo dòng / thứ tự nhánh trong khối sơ đồ (không đổi đích, nhãn hay câu chữ) để bớt đường cắt, nhãn đè, rồi vẽ lại. Muốn đổi nội dung phải được người chốt đồng ý và ghi quyết định D-xx mới mở khoá trước. Xem `QUY-TAC.md` mục 0.
+
 **Mục đích:** Ghi nhận doanh thu ngoài website: khách mua trực tiếp và đơn từ các sàn giao đồ ăn.  
 **Tác nhân:** Nhân viên, Chủ tiệm (Admin) · Grab / ShopeeFood (gửi đơn qua API)
 
 **Các bước của quy trình** (sơ đồ HĐQT-3 bên dưới):
 
-1. Khách đến quầy: khách có tài khoản và muốn tích điểm thì nhân viên tìm theo số điện thoại và gắn vào đơn; không có thì bán như khách lẻ (UC-3.1). Tài khoản ở quầy chỉ dùng để tích điểm: ở quầy không áp khuyến mãi, ưu đãi hạng, mã giảm giá hay mã đổi điểm. Khách muốn dùng ưu đãi hoặc đổi điểm lấy quà thì quét mã QR ở quầy, tự đặt trên web, chọn "Tại quán" (UC-2.3) (D-28).
+1. Khách đến quầy: khách có tài khoản và muốn tích điểm thì nhân viên tìm theo số điện thoại và gắn vào đơn; không tìm thấy (kể cả tài khoản chưa nhập số điện thoại) thì bán như khách lẻ, không cộng điểm (UC-3.1, D-52). Tài khoản ở quầy chỉ dùng để tích điểm: ở quầy không áp khuyến mãi, ưu đãi hạng, mã giảm giá hay mã đổi điểm. Khách muốn dùng ưu đãi hoặc đổi điểm lấy quà thì quét mã QR ở quầy, tự đặt trên web, chọn "Tại quán" (UC-2.3) (D-28).
 2. Nhân viên chọn món, có thể mở nhiều đơn cùng lúc cho nhiều khách, thu tiền, in hoá đơn; đơn ghi nhận là hoàn tất ngay, trừ kho; đơn có gắn tài khoản thì cộng điểm theo cách tính chủ tiệm chọn (UC-7.4).
-3. Đơn từ Grab / ShopeeFood: tự về hệ thống qua API của sàn (UC-3.3; bản đồ án dùng sàn giả lập), hoặc nhân viên ghi tay kèm mã đơn sàn khi chưa kết nối. Tài xế sàn tự đến lấy.
-4. Cuối ngày chủ tiệm nhập tổng kết doanh thu từng sàn và phí sàn để đối chiếu (UC-3.2).
+3. Đơn từ Grab / ShopeeFood: tự về hệ thống qua API của sàn, hệ thống xác thực đơn rồi tạo đơn (UC-3.3; bản đồ án dùng sàn giả lập); nhân viên làm món. Sàn huỷ đơn trước khi tài xế lấy món thì hệ thống huỷ đơn; tài xế sàn đến lấy thì nhân viên bấm "Đã giao tài xế", đơn hoàn tất, trừ kho. Khi chưa kết nối API, nhân viên ghi tay đơn sàn kèm mã đơn sàn (UC-3.1), đơn lưu là hoàn tất ngay.
+4. Cuối ngày chủ tiệm nhập tổng kết doanh thu từng sàn và phí sàn; hệ thống so với các đơn sàn đã ghi và tiền sàn trả; lệch thì chủ tiệm kiểm tra, sửa số hoặc ghi tay đơn còn thiếu (UC-3.2).
 
-**Điểm rẽ nhánh cần thể hiện:** Khách muốn dùng ưu đãi / đổi quà → tự đặt trên web "Tại quán". · Khách chưa có tài khoản hoặc không tích điểm. · Mã đơn sàn bị nhập trùng. · Số tổng kết lệch với đơn đã ghi.
+**Điểm rẽ nhánh cần thể hiện:** Khách muốn dùng ưu đãi / đổi quà → tự đặt trên web "Tại quán". · Khách chưa có tài khoản, tài khoản chưa có số điện thoại, hoặc không tích điểm. · Mã đơn sàn bị nhập trùng. · Sàn huỷ đơn trước khi tài xế lấy món. · Số tổng kết lệch với đơn đã ghi.
 
 ### HĐQT-3 Sơ đồ hoạt động cấp quy trình
 
@@ -2569,20 +2571,23 @@ R1? Đơn đến từ đâu? => [Khách đến quầy] R2 ; [Đơn từ sàn] R4
 R2? Khách có muốn dùng ưu đãi / đổi quà không? => [Muốn dùng ưu đãi / đổi quà] A2 ; [Mua thường] A3
 A2: Khách quét mã QR, tự đặt trên website hình thức "Tại quán" (UC-2.3) => KẾT THÚC
 A3: Nhân viên mở tab đơn, nhập số điện thoại nếu khách muốn tích điểm => R3
-R3? Khách có tài khoản để tích điểm không? => [Có tài khoản] A4 ; [Không có / không tích điểm] A5
+R3? Có tìm thấy tài khoản khách theo số điện thoại không? => [Tìm thấy tài khoản] A4 ; [Không tìm thấy / không tích điểm] A5
 A4: Nhân viên gắn tài khoản để tích điểm (không áp ưu đãi) => A6
-A5: Nhân viên bán như khách lẻ => A6
+A5: Nhân viên bán như khách lẻ, không cộng điểm => A6
 A6: Nhân viên chọn món, thu tiền, bấm Lưu đơn (UC-3.1) => A11
-R4? Sàn đã kết nối API chưa? => [Đã kết nối API / sàn giả lập] A7 ; [Chưa kết nối] A9
-A7: Hệ thống nhận đơn qua API, kiểm tra chữ ký, tạo đơn (UC-3.3) => A8
-A8: Nhân viên làm món; tài xế sàn tự đến lấy => A11
+R4? Sàn đã kết nối API chưa? => [Chưa kết nối] A9 ; [Đã kết nối API / sàn giả lập] A7
+A7: Hệ thống nhận đơn qua API, xác thực đơn, tạo đơn (UC-3.3) => A8
+A8: Nhân viên làm món => R7
+R7? Sàn có huỷ đơn trước khi tài xế lấy món không? => [Sàn huỷ đơn] A14 ; [Tài xế đến lấy món] A15
+A14: Hệ thống huỷ đơn, nhân viên dừng làm món (UC-3.3) => KẾT THÚC
+A15: Nhân viên bấm "Đã giao tài xế" (UC-3.3) => A11
 A9: Nhân viên ghi tay đơn sàn kèm mã đơn sàn (UC-3.1) => R5
-R5? Mã đơn sàn đã được ghi chưa? => [Đã ghi (trùng)] A10 ; [Chưa ghi] A8
+R5? Mã đơn sàn đã được ghi chưa? => [Mã đơn sàn đã ghi] A10 ; [Mã đơn sàn chưa ghi] A11
 A10: Hệ thống báo mã đơn sàn đã được ghi => KẾT THÚC
 A11: Hệ thống ghi đơn Hoàn tất, trừ kho; đơn quầy gắn tài khoản thì cộng điểm => A12
 A12: Cuối ngày chủ tiệm nhập tổng kết từng sàn (UC-3.2) => R6
-R6? Số tổng kết có khớp đơn đã ghi không? => [Số tổng kết lệch] A13 ; [Số tổng kết khớp] KẾT THÚC
-A13: Hệ thống báo chênh lệch đối soát để chủ tiệm kiểm tra => KẾT THÚC
+R6? Số tổng kết có khớp đơn đã ghi và tiền sàn trả không? => [Số tổng kết lệch] A13 ; [Số tổng kết khớp] KẾT THÚC
+A13: Hệ thống báo chênh lệch; chủ tiệm kiểm tra, sửa số hoặc ghi tay đơn còn thiếu (UC-3.2) => KẾT THÚC
 ```
 
 ### SĐUC-QT3 Sơ đồ use case tổng
@@ -2600,7 +2605,7 @@ uc: u2 = UC-3.2 Nhập tổng kết doanh thu sàn
 uc: u4 = UC-3.3 Nhận đơn từ sàn tự động
 uc: u3 = Gắn tài khoản khách để tích điểm
 uc: u5 = Ghép tay món sàn chưa gắn
-uc: u6 = Tính tiền nhận, chênh lệch đối soát
+uc: u6 = Tính tiền nhận, đối chiếu đơn đã ghi
 nv -- u1
 cta -- u2
 nv -- u4
@@ -2644,9 +2649,10 @@ Tác nhân: Nhân viên, Chủ tiệm (Admin) (chính); khách mua trực tiếp
 Luồng chính:
 1. Tác nhân mở màn hình Bán hàng (/admin/ban-hang), chọn hoặc mở một tab đơn (Đơn 1, Bàn 3…)
 2. Khách có tài khoản và muốn tích điểm: tác nhân nhập số điện thoại khách
-3. Hệ thống tìm tài khoản và hiển thị:
+3. Hệ thống tìm tài khoản khách hàng theo số điện thoại và hiển thị:
    a. Tên khách
-   b. Số điểm hiện có
+   b. Email (che bớt)
+   c. Số điểm hiện có
 4. Tác nhân bấm "Gắn khách"; tài khoản chỉ dùng để tích điểm, không áp ưu đãi hạng, mã giảm giá hay mã đổi điểm
 5. Tác nhân chọn kênh bán (Tại quầy hoặc một sàn), bấm món, chọn tuỳ chọn và số lượng
 6. Hệ thống tính lại tiền ở máy chủ theo giá niêm yết sau mỗi thay đổi
@@ -2656,8 +2662,9 @@ Luồng chính:
 10. Hệ thống mời in hoá đơn; các tab đơn khác giữ nguyên
 Luồng phụ:
 - Tại bước 2, khách không có tài khoản hoặc không muốn tích điểm: bán như khách lẻ, bỏ qua bước 2–4, gợi ý khách đăng ký sau
-- Tại bước 3, không tìm thấy tài khoản hoặc tài khoản bị khoá: không gắn được, bán như khách lẻ
-- Khách muốn dùng ưu đãi hạng, mã giảm giá hoặc đổi điểm lấy quà: tác nhân mời khách quét mã QR ở quầy, tự đặt trên website với hình thức "Tại quán (lấy tại quầy)" (UC-2.3)
+- Tại bước 3, không tìm thấy tài khoản (kể cả tài khoản chưa nhập số điện thoại, vd tạo từ Google) hoặc tài khoản bị khoá: không gắn được, bán như khách lẻ, không cộng điểm; sang bước 5
+- Tại bước 3, nhiều tài khoản cùng số điện thoại: hệ thống hiện danh sách tên và email che bớt; khách chỉ đúng tài khoản của mình, tác nhân chọn rồi sang bước 4
+- Tại bước 1, khách muốn dùng ưu đãi hạng, mã giảm giá hoặc đổi điểm lấy quà: tác nhân mời khách quét mã QR ở quầy, tự đặt trên website với hình thức "Tại quán (lấy tại quầy)" (UC-2.3)
 - Tại bước 5, món tạm hết: hệ thống báo "Món … đang tạm hết hàng."
 - Tại bước 5, khách đổi món trước khi lưu: tác nhân sửa hoặc xoá dòng, hệ thống tính lại tiền
 - Tại bước 5, kênh là sàn và chưa kết nối API: tác nhân nhập mã đơn sàn; đơn tính theo giá sàn, không giảm giá, phí sàn = tổng × % phí của sàn
@@ -2668,9 +2675,12 @@ Quy tắc:
 - Tại quầy bán theo giá niêm yết: không áp khuyến mãi, ưu đãi hạng, mã giảm giá hay mã đổi điểm, tránh gian lận (D-28); đơn sàn không giảm giá
 - Tài khoản ở quầy chỉ dùng để tích điểm: đơn quầy gắn tài khoản được cộng điểm theo cách tính chủ tiệm chọn ở UC-7.4 (theo giá trị đơn hoặc số điểm cố định mỗi đơn) (D-28)
 - Khách tại quầy không bắt buộc có tài khoản
+- Số điện thoại chỉ để tìm tài khoản ở quầy; ưu đãi, điểm, hạng, lịch sử đi theo tài khoản email. Chỉ tìm tài khoản khách hàng (D-52)
+- Số điện thoại không được xác minh, không bắt buộc duy nhất (D-47); điểm có thể gắn nhầm tài khoản, chấp nhận vì ở quầy chỉ cộng điểm, không dùng điểm hay ưu đãi (D-52). Xác minh qua SMS và cấm trùng số làm sau (Q-30)
 - Đơn tại quầy không đánh giá; đơn sàn không tích điểm, không đánh giá (D-11, D-28)
 - Nhật ký ghi nhân viên nào gắn tài khoản nào vào đơn để tra soát (đề xuất)
 - Đơn đã lưu là Hoàn tất, không xoá; sai sót xử lý qua hoàn tiền / in hoá đơn (UC-2.17) (đề xuất)
+- Lưu đơn ghi nhiều bảng trong một giao dịch (đơn, dòng món, kho, sổ điểm): xem TT-3.1
 Kết quả: Đơn tại quầy hoặc đơn sàn ghi tay được lưu ở trạng thái Hoàn tất, kho được trừ; đơn quầy có gắn tài khoản được cộng điểm
 ```
 
@@ -2684,9 +2694,10 @@ A1: Nhân viên mở Bán hàng, chọn hoặc mở tab đơn => R1
 R1? Khách có muốn dùng ưu đãi / đổi quà không? => [Muốn dùng ưu đãi / đổi quà] A2 ; [Mua thường] R5
 A2: Mời khách quét mã QR, tự đặt trên website hình thức "Tại quán" (UC-2.3) => KẾT THÚC
 A3: Nhân viên nhập số điện thoại khách => R2
-R2? Có tìm thấy tài khoản không? => [Tìm thấy] A4 ; [Không tìm thấy / bị khoá] A5
+R2? Tìm thấy bao nhiêu tài khoản theo số điện thoại? => [Đúng một tài khoản] A4 ; [Nhiều tài khoản trùng số] A13 ; [Không tìm thấy / bị khoá] A5
 A4: Nhân viên bấm Gắn khách (chỉ để tích điểm) => A6
-A5: Nhân viên bán như khách lẻ => A6
+A5: Nhân viên bán như khách lẻ, không cộng điểm => A6
+A13: Khách chỉ đúng tài khoản trong danh sách (tên, email che bớt) => A4
 A6: Nhân viên chọn kênh, món, tuỳ chọn, số lượng => A7
 A7: Hệ thống tính lại tiền ở máy chủ => R3
 R3? Món còn bán không? => [Món tạm hết] A8 ; [Món còn bán] A9
@@ -2700,6 +2711,47 @@ R6? Có in hoá đơn không? => [In hoá đơn] A12 ; [Không in] KẾT THÚC
 A12: Hệ thống in hoá đơn => KẾT THÚC
 ```
 
+```tuan-tu
+ma: TT-3.1
+tieu-de: TT-3.1 Bán tại quầy: gắn khách và lưu đơn
+tep: QT-3-ban-tai-quay-va-kenh-san/so-do-tuan-tu/TT-3.1-ban-tai-quay.drawio
+---
+nv = actor: Nhân viên
+frmBanHang = boundary: frmBanHang
+PosController = control: PosController
+PosOrderService = control: PosOrderService
+InventoryService = control: InventoryService
+tblUsers = entity: tblUsers
+tblOrders = entity: tblOrders
+tblOrderItems = entity: tblOrderItems
+tblStockMovements = entity: tblStockMovements
+tblPointTransactions = entity: tblPointTransactions
+1. nv -> frmBanHang: Nhập số điện thoại khách
+2. frmBanHang -> PosController: Tìm tài khoản theo số điện thoại
+3. PosController -> tblUsers: Tìm tài khoản khách hàng đang hoạt động
+4. tblUsers --> PosController: Các tài khoản khớp
+5. PosController --> frmBanHang: Tên, email che bớt, số điểm (nhiều tài khoản thì hiện danh sách)
+6. nv -> frmBanHang: Gắn khách (nếu có), chọn kênh, món, số lượng; bấm Lưu đơn
+7. frmBanHang -> PosController: Gửi giỏ đang soạn
+8. PosController -> PosOrderService: Tạo đơn quầy
+9. PosOrderService -> PosOrderService: Tính lại tiền theo giá niêm yết, kiểm tra món và giới hạn
+10. PosOrderService -> tblOrders: Kiểm tra mã đơn sàn chưa ghi (đơn sàn ghi tay)
+11. PosOrderService --> PosController: Lỗi: món tạm hết, mã đơn sàn trùng, vượt giới hạn
+12. PosController --> frmBanHang: Báo lỗi, giữ nguyên giỏ đang soạn
+13. PosOrderService -> tblOrders: Lưu đơn Hoàn tất: kênh, mã đơn sàn, tài khoản gắn
+14. PosOrderService -> tblOrderItems: Lưu các dòng món
+15. PosOrderService -> InventoryService: Trừ kho theo định mức
+16. InventoryService -> tblStockMovements: Ghi phiếu xuất, trừ tồn
+17. PosOrderService -> tblUsers: Cộng điểm theo cách tính đang cấu hình
+18. PosOrderService -> tblPointTransactions: Ghi sổ điểm
+19. PosOrderService --> PosController: Đơn đã lưu
+20. PosController --> frmBanHang: Mời in hoá đơn; các tab khác giữ nguyên
+khung opt 1-5: Khách muốn tích điểm
+khung alt 11-20: Đơn không hợp lệ | else 13: Đơn hợp lệ
+khung opt 17-18: Đơn có gắn tài khoản
+ghi chú: Lưu đơn, trừ kho và cộng điểm nằm trong cùng một giao dịch. Lỗi ghi CSDL chung xem TT-MAU.
+```
+
 ### UC-3.2 Nhập tổng kết doanh thu sàn
 
 ```use-case
@@ -2711,10 +2763,9 @@ tác nhân trái: cta = Chủ tiệm (Admin)
 uc chính: m = Nhập tổng kết doanh thu sàn
 uc: u1 = Sửa, xoá tổng kết đã nhập
 uc: u2 = Xem bảng ngày × sàn, ô còn thiếu
-uc: u3 = Tính tiền nhận và chênh lệch đối soát
+uc: u3 = Tính tiền nhận, đối chiếu đơn đã ghi
 uc: u4 = Nhắc "chưa nhập tổng kết" ở Tổng quan
 cta -- m
-cta -- u1
 m include u2
 m include u3
 u4 extend m
@@ -2739,19 +2790,40 @@ Luồng chính:
    d. Số tiền sàn thực trả, ghi chú
 6. Hệ thống kiểm tra dữ liệu
 7. Hệ thống lưu (mỗi sàn mỗi ngày một dòng, nhập lại là ghi đè), ghi người nhập và thời điểm
-8. Hệ thống báo tiền tiệm thực nhận và chênh lệch đối soát nếu có
+8. Hệ thống so số đơn và doanh thu vừa nhập với các đơn của sàn đó đã ghi trong ngày (đơn nhận qua API ở UC-3.3 và đơn ghi tay ở UC-3.1)
+9. Hệ thống báo tiền tiệm thực nhận, chênh lệch đối soát và chênh lệch với đơn đã ghi nếu có
 Luồng phụ:
 - Tại bước 6, ngày ở tương lai: "Ngày tổng kết không được ở tương lai."
 - Tại bước 6, có doanh thu mà 0 đơn: "số đơn phải từ 1 trở lên"
 - Tại bước 6, phí lớn hơn doanh thu: báo lỗi, giữ số đã nhập
 - Sàn không có đơn trong ngày: tác nhân nhập 0 đơn, 0 doanh thu để phân biệt với ô chưa nhập (đề xuất)
 - Nhập nhầm: tác nhân xoá dòng tổng kết, ô trở lại "còn thiếu"
+- Tại bước 8, số đơn hoặc doanh thu lệch với đơn đã ghi: hệ thống đánh dấu ô "lệch" và hiện danh sách đơn đã ghi để chủ tiệm kiểm tra (có thể sót đơn ghi tay, nhập nhầm số); chủ tiệm sửa số thì quay lại bước 3, thiếu đơn thì ghi tay ở UC-3.1
 Quy tắc:
 - Tiền nhận = doanh thu − phí sàn − khấu trừ khác; chênh lệch = thực trả − tiền nhận (âm là sàn trả thiếu)
 - Doanh thu bán hàng và tiền sàn thực trả là hai số khác nhau, không gộp
+- Chênh lệch với đơn đã ghi = số đơn / doanh thu nhập − số đơn / doanh thu của các đơn sàn đã ghi trong ngày (không tính đơn đã huỷ); chỉ để cảnh báo, không chặn lưu
 - Số đơn 0–10.000. Tổng kết không tạo đơn, không trừ kho
 - Số liệu dùng cho thống kê doanh thu đa kênh ở UC-7.5
-Kết quả: Tổng kết của sàn trong ngày được lưu; tiền thực nhận và chênh lệch đối soát hiển thị cho chủ tiệm
+Kết quả: Tổng kết của sàn trong ngày được lưu; tiền thực nhận, chênh lệch đối soát và chênh lệch với đơn đã ghi hiển thị cho chủ tiệm
+```
+
+```hoat-dong
+ma: HĐ-3.2
+tieu-de: HĐ-3.2 Nhập tổng kết doanh thu sàn
+tep: QT-3-ban-tai-quay-va-kenh-san/so-do-hoat-dong/HD-3.2-nhap-tong-ket-doanh-thu-san.drawio
+---
+BẮT ĐẦU => A1
+A1: Chủ tiệm mở Tổng kết sàn (hoặc bấm lời nhắc ở Tổng quan) => A2
+A2: Hệ thống hiện bảng ngày × sàn, đánh dấu ô còn thiếu => A3
+A3: Chủ tiệm chọn một ô, nhập số liệu từ báo cáo sàn => R1
+R1? Số liệu nhập có hợp lệ không? => [Số liệu sai] A4 ; [Số liệu hợp lệ] A5
+A4: Hệ thống báo lỗi, giữ số đã nhập => A3
+A5: Hệ thống lưu tổng kết, tính tiền thực nhận => A6
+A6: Hệ thống so với các đơn sàn đã ghi trong ngày => R2
+R2? Số tổng kết có khớp đơn đã ghi và tiền sàn trả không? => [Có chênh lệch] A7 ; [Số tổng kết khớp] KẾT THÚC
+A7: Hệ thống đánh dấu ô lệch, hiện chênh lệch và các đơn đã ghi => R3
+R3? Chủ tiệm có sửa lại số tổng kết không? => [Sửa lại số tổng kết] A3 ; [Giữ nguyên để kiểm tra] KẾT THÚC
 ```
 
 ### UC-3.3 Nhận đơn từ sàn tự động
@@ -2761,15 +2833,18 @@ ma: UC-3.3
 tieu-de: UC-3.3 Nhận đơn từ sàn tự động
 tep: QT-3-ban-tai-quay-va-kenh-san/so-do-use-case/UC-3.3-nhan-don-tu-san-tu-dong.drawio
 ---
-tác nhân trái: htsg = Hệ thống sàn (GrabFood, ShopeeFood)
 tác nhân trái: nv = Nhân viên
+tác nhân phải: htsg = Hệ thống sàn (GrabFood, ShopeeFood)
 uc chính: m = Nhận đơn từ sàn tự động
 uc: u1 = Ghép tay món sàn chưa gắn
-uc: u2 = Kiểm tra chữ ký
+uc: u2 = Xác thực đơn từ sàn
 uc: u3 = Đối chiếu món theo mã món trên sàn
 uc: u4 = Báo lại trạng thái cho sàn
+uc: u5 = Huỷ đơn khi sàn huỷ
 htsg -- m
+nv -- m
 nv -- u1
+u5 extend m
 m include u2
 m include u3
 m include u4
@@ -2784,26 +2859,33 @@ Tác nhân: Hệ thống sàn GrabFood, ShopeeFood qua API (chính); Nhân viên
 Điều kiện đầu vào: Tiệm đã cấu hình kết nối với sàn (bản đồ án: "sàn giả lập", D-06); món của tiệm đã gắn mã món trên sàn
 Luồng chính:
 1. Khách đặt món trên ứng dụng của sàn
-2. Tác nhân (sàn) gửi đơn tới địa chỉ nhận đơn của tiệm (webhook) kèm chữ ký
-3. Hệ thống tính lại chữ ký từ nội dung đơn bằng khoá bí mật dùng chung với sàn, so khớp với chữ ký sàn gửi
+2. Tác nhân (sàn) gửi đơn tới địa chỉ nhận đơn của tiệm (webhook) kèm bằng chứng xác thực (chữ ký hoặc mã truy cập, tuỳ sàn)
+3. Hệ thống xác thực đơn theo cách của sàn đó (D-51)
 4. Hệ thống kiểm tra mã đơn sàn chưa có trong hệ thống
 5. Hệ thống đối chiếu món theo mã món trên sàn
 6. Hệ thống tạo đơn: kênh = sàn, mã đơn sàn, giá và phí sàn theo dữ liệu sàn gửi
 7. Trang quản trị báo đơn mới
-8. Nhân viên bấm nhận đơn, làm món; tài xế sàn tự đến lấy (D-05)
+8. Nhân viên bấm nhận đơn, làm món
 9. Hệ thống báo lại trạng thái cho sàn (đã nhận, đã sẵn sàng)
+10. Tài xế sàn đến lấy món (D-05); nhân viên bấm "Đã giao tài xế"
+11. Hệ thống chuyển đơn sang Hoàn tất, trừ kho theo định mức (dùng chung bước hoàn tất của UC-2.15; đơn sàn không cộng điểm, không mời đánh giá)
 Luồng phụ:
-- Tại bước 3, chữ ký không khớp (đơn giả mạo hoặc bị sửa): hệ thống từ chối và ghi nhật ký
+- Tại bước 3, xác thực thất bại (đơn giả mạo hoặc bị sửa): hệ thống từ chối, ghi nhật ký và báo lỗi cho sàn
 - Tại bước 4, sàn gửi lặp mã đơn đã có: hệ thống bỏ qua, không tạo đơn thứ hai
 - Tại bước 5, món trên sàn chưa gắn với món của tiệm: tạo đơn kèm cảnh báo để nhân viên ghép tay
-- Sàn huỷ đơn: hệ thống huỷ đơn tương ứng nếu chưa hoàn tất
+- Tại bước 8–10, sàn báo huỷ đơn: hệ thống huỷ đơn, báo nhân viên dừng làm món; đơn chưa trừ kho nên không phải trả kho; luồng kết thúc
+- Sàn báo huỷ khi đơn đã Hoàn tất: hệ thống không huỷ, ghi nhật ký để chủ tiệm đối soát ở UC-3.2 (đề xuất)
 - Chưa kết nối API: nhân viên ghi tay đơn sàn ở UC-3.1
 Quy tắc:
-- Kiểm tra chữ ký: sàn ký nội dung đơn bằng khoá bí mật dùng chung với tiệm; hệ thống tính lại và so khớp để chặn đơn giả mạo; cách ký cụ thể theo tài liệu đối tác của từng sàn (Q-28)
+- Xác thực đơn từ sàn: địa chỉ nhận đơn của tiệm để công khai trên mạng, nên mỗi đơn phải kèm bằng chứng do chính sàn gửi, để chặn đơn giả. Mỗi sàn một cách, nằm trong bộ kết nối của sàn đó (D-51)
+- Sàn giả lập (bản đồ án) xác thực bằng chữ ký HMAC-SHA256: sàn lấy nội dung đơn trộn với khoá bí mật dùng chung để ra chữ ký, gửi kèm đơn; tiệm tính lại theo cùng cách và so khớp. Đơn bị sửa giữa đường thì chữ ký không còn khớp
+- GrabFood xác thực bằng mã truy cập: tiệm cấp mã định danh và mật khẩu cho Grab; Grab xin mã truy cập (token) từ tiệm rồi gửi kèm mỗi đơn; tiệm kiểm tra mã
+- ShopeeFood: qua phần mềm trung gian (như Sapo), xác thực theo quy định của phần mềm đó
+- Cách xác thực thật của Grab / ShopeeFood lấy theo tài liệu đối tác khi được cấp quyền
 - Mỗi mã đơn sàn chỉ tạo một đơn
 - Mỗi sàn là một bộ kết nối riêng dùng chung một giao diện; thêm sàn không sửa phần xử lý đơn
 - Bản đồ án dùng sàn giả lập gửi đơn mẫu đúng định dạng; API thật khi tiệm được sàn cấp quyền (GrabFood: đăng ký đối tác; ShopeeFood: qua phần mềm trung gian như Sapo) (D-06)
-Kết quả: Đơn sàn được tạo một lần trong hệ thống với đúng kênh và mã đơn sàn; sàn nhận được trạng thái từ tiệm
+Kết quả: Đơn sàn được tạo một lần trong hệ thống với đúng kênh và mã đơn sàn; sàn nhận được trạng thái từ tiệm; đơn giao cho tài xế được ghi Hoàn tất và trừ kho, đơn bị sàn huỷ được huỷ
 ```
 
 ```hoat-dong
@@ -2812,10 +2894,10 @@ tieu-de: HĐ-3.3 Nhận đơn từ sàn tự động
 tep: QT-3-ban-tai-quay-va-kenh-san/so-do-hoat-dong/HD-3.3-nhan-don-tu-san-tu-dong.drawio
 ---
 BẮT ĐẦU => A1
-A1: Sàn gửi đơn mới tới địa chỉ nhận đơn của tiệm kèm chữ ký => A2
-A2: Hệ thống tính lại chữ ký bằng khoá bí mật dùng chung với sàn => R1
-R1? Chữ ký có khớp không? => [Chữ ký sai] A3 ; [Chữ ký khớp] R2
-A3: Hệ thống từ chối đơn, ghi nhật ký, báo lỗi chữ ký cho sàn => KẾT THÚC
+A1: Sàn gửi đơn mới tới địa chỉ nhận đơn của tiệm kèm bằng chứng xác thực => A2
+A2: Hệ thống xác thực đơn theo cách của sàn (chữ ký hoặc mã truy cập) => R1
+R1? Đơn có xác thực được là do sàn gửi không? => [Xác thực thất bại] A3 ; [Xác thực thành công] R2
+A3: Hệ thống từ chối đơn, ghi nhật ký, báo lỗi xác thực cho sàn => KẾT THÚC
 R2? Mã đơn sàn đã có trong hệ thống chưa? => [Mã đơn sàn đã có] A4 ; [Đơn mới] A5
 A4: Hệ thống bỏ qua đơn lặp, trả "đã nhận" cho sàn => KẾT THÚC
 A5: Hệ thống đối chiếu món theo mã món trên sàn => A6
@@ -2823,8 +2905,12 @@ A6: Hệ thống tạo đơn: kênh = sàn, mã đơn sàn, giá và phí sàn =
 R3? Mọi món đã gắn với món của tiệm chưa? => [Có món chưa gắn] A7 ; [Mọi món đã gắn] A8
 A7: Hệ thống gắn cảnh báo để nhân viên ghép tay món chưa gắn => A8
 A8: Hệ thống trả "đã nhận" cho sàn; trang quản trị báo đơn mới => A9
-A9: Nhân viên bấm nhận đơn, làm món; tài xế sàn tự đến lấy (D-05) => A10
-A10: Hệ thống báo lại trạng thái cho sàn (đã nhận, đã sẵn sàng) => KẾT THÚC
+A9: Nhân viên bấm nhận đơn, làm món => A10
+A10: Hệ thống báo lại trạng thái cho sàn (đã nhận, đã sẵn sàng) => R4
+R4? Sàn có huỷ đơn trước khi tài xế lấy món không? => [Sàn huỷ đơn] A11 ; [Tài xế đến lấy món] A12
+A11: Hệ thống huỷ đơn, báo nhân viên dừng làm món => KẾT THÚC
+A12: Nhân viên bấm "Đã giao tài xế" (D-05) => A13
+A13: Hệ thống chuyển đơn Hoàn tất, trừ kho theo định mức => KẾT THÚC
 ```
 
 ```tuan-tu
@@ -2838,14 +2924,17 @@ apiWebhookSan = boundary: apiWebhookSan
 frmQuanLyDonHang = boundary: frmQuanLyDonHang
 WebhookController = control: WebhookController
 PlatformOrderService = control: PlatformOrderService
+OrderService = control: OrderService
+InventoryService = control: InventoryService
 tblChannelProductMaps = entity: tblChannelProductMaps
 tblOrders = entity: tblOrders
 tblOrderItems = entity: tblOrderItems
-1. sgl -> apiWebhookSan: Gửi đơn mới kèm chữ ký
+tblStockMovements = entity: tblStockMovements
+1. sgl -> apiWebhookSan: Gửi đơn mới kèm chữ ký (sàn giả lập)
 2. apiWebhookSan -> WebhookController: Chuyển dữ liệu đơn
-3. WebhookController -> WebhookController: Kiểm tra chữ ký
+3. WebhookController -> WebhookController: Xác thực đơn (tính lại chữ ký, so khớp)
 4. WebhookController --> apiWebhookSan: Từ chối, ghi nhật ký
-5. apiWebhookSan --> sgl: Báo lỗi chữ ký
+5. apiWebhookSan --> sgl: Báo lỗi xác thực
 6. WebhookController -> tblOrders: Tìm đơn theo kênh + mã đơn sàn
 7. tblOrders --> WebhookController: Kết quả tìm
 8. WebhookController --> apiWebhookSan: Bỏ qua đơn lặp, trả "đã nhận"
@@ -2864,9 +2953,20 @@ tblOrderItems = entity: tblOrderItems
 21. frmQuanLyDonHang -> WebhookController: Cập nhật trạng thái đơn
 22. WebhookController -> tblOrders: Lưu trạng thái
 23. WebhookController -> sgl: Báo trạng thái (đã nhận, đã sẵn sàng)
-khung break 4-5: Chữ ký sai
+24. sgl -> apiWebhookSan: Báo huỷ đơn
+25. apiWebhookSan -> WebhookController: Chuyển yêu cầu huỷ
+26. WebhookController -> tblOrders: Huỷ đơn chưa hoàn tất
+27. WebhookController --> frmQuanLyDonHang: Báo đơn bị sàn huỷ, dừng làm món
+28. nv -> frmQuanLyDonHang: Bấm "Đã giao tài xế"
+29. frmQuanLyDonHang -> OrderService: Hoàn tất đơn
+30. OrderService -> InventoryService: Trừ kho theo định mức
+31. InventoryService -> tblStockMovements: Ghi phiếu xuất, trừ tồn
+32. OrderService -> tblOrders: Ghi trạng thái Hoàn tất
+khung break 4-5: Xác thực thất bại
 khung alt 8-17: Mã đơn sàn đã có | else 9: Đơn mới
-ghi chú: Bản đồ án: "Sàn" là sàn giả lập (D-06). Lỗi ghi CSDL chung xem TT-MAU.
+khung opt 14-14: Có món chưa gắn
+khung alt 24-32: Sàn huỷ đơn | else 28: Tài xế đến lấy món
+ghi chú: Bản đồ án: "Sàn" là sàn giả lập (D-06), xác thực bằng chữ ký HMAC; sàn thật xác thực theo cách riêng (D-51). Hoàn tất đơn dùng chung bước hoàn tất của TT-2.15 (đơn sàn không cộng điểm, không mời đánh giá); mỗi đơn chỉ trừ kho một lần. Lỗi ghi CSDL chung xem TT-MAU.
 ```
 
 ## QT-4 Sau bán và chăm sóc khách hàng
@@ -5761,6 +5861,9 @@ Chép nguyên từ `docs/BA/decision/quyet-dinh.md` mục 1.
 | D-48 | Đăng ký bằng email và mật khẩu (UC-1.1) **bắt buộc xác minh email**, thay D-21. Khách gửi form đăng ký thì hệ thống chỉ lưu **yêu cầu đăng ký chờ kích hoạt** và gửi thư có liên kết kích hoạt qua Gmail; **tài khoản chỉ được tạo khi khách bấm liên kết**, rồi đăng nhập luôn, gộp giỏ hàng, về trang đang xem dở. Liên kết hạn **24 giờ**, dùng một lần; gửi lại thư cách nhau ít nhất **60 giây**, tối đa **5 thư mỗi giờ** cho mỗi email. Chưa kích hoạt thì email chưa có tài khoản: đăng ký lại được, đăng nhập bằng mật khẩu và quên mật khẩu xử lý như email chưa đăng ký. Email đã có tài khoản (kể cả tạo bằng Google) thì liên kết hết hiệu lực. Đăng ký bằng Google (UC-1.3) không cần thư kích hoạt vì Google đã xác minh email. Các con số là tham số cấu hình (D-27). (Phần "đăng nhập luôn, gộp giỏ hàng, về trang đang xem dở" sau khi bấm liên kết đã thay bằng D-49.) | 06/12/2026 | Người dùng chốt (chọn cách bắt buộc xác minh); cách tạo tài khoản khi bấm liên kết và các con số do BA đề xuất | D-21 |
 | D-49 | QT-1: trang **Đăng ký, Đăng nhập, Quên mật khẩu** chỉ hiện form cho người **chưa đăng nhập**. Đang đăng nhập mà mở các trang này thì không hiện form, báo đang đăng nhập (kèm email), có nút "Đăng xuất" (đăng xuất rồi mở lại đúng trang đó) và "Về trang chủ"; menu khi đã đăng nhập không có nút Đăng ký / Đăng nhập. Muốn tạo hoặc dùng tài khoản khác thì đăng xuất trước. **Bấm liên kết kích hoạt (UC-1.1) không tự đăng nhập** (sửa D-48): hệ thống tạo tài khoản rồi chuyển tới trang Đăng nhập (điền sẵn email), báo "Đã kích hoạt tài khoản. Bạn hãy đăng nhập."; giỏ hàng gộp khi đăng nhập (UC-1.2). Nhờ vậy không cần xử lý riêng trường hợp trình duyệt đang đăng nhập tài khoản khác lúc bấm liên kết (trang Đăng nhập tự mời đăng xuất). **Email chưa có tài khoản (UC-1.2)** cũng được đếm lần sai; sai 5 lần liên tiếp thì báo khoá y như email có tài khoản, chỉ không gửi thư; khoá này chỉ chặn đăng nhập bằng mật khẩu, **không chặn đăng ký**; không tự hết (giống D-33), và khi email đó được tạo tài khoản (UC-1.1, UC-1.3) thì bộ đếm và khoá được xoá, đăng nhập được ngay, không cần thư mở khoá. Đăng nhập vào trang quản trị chỉ hiện các mục theo quyền được cấp. | 07/12/2026 | Rà bản sửa QT-1 của thành viên nhóm; người dùng chốt | — |
 | D-50 | **QT-1 Tài khoản và truy cập đã chốt.** Không sửa nội dung QT-1 (luồng, nhánh, nhãn, câu chữ, đặc tả, quy tắc, tác nhân, use case; gồm UC-1.1 → UC-1.7, HĐQT-1, SĐUC-QT1, các HĐ / TT của QT-1). Chỉ được nối dây cho gọn: đổi thứ tự khai báo dòng / thứ tự nhánh để bớt đường cắt, nhãn đè, không đổi nội dung. Muốn đổi nội dung phải được người chốt đồng ý và ghi D-xx mới mở khoá. | 07/12/2026 | Người dùng chốt | — |
+| D-51 | UC-3.3: bước "Kiểm tra chữ ký" đổi thành **"Xác thực đơn từ sàn"**: mỗi đơn sàn gửi tới phải kèm bằng chứng do chính sàn gửi, để chặn đơn giả gửi vào địa chỉ nhận đơn (webhook) của tiệm. Mỗi sàn xác thực theo cách riêng, nằm trong bộ kết nối của sàn đó: **sàn giả lập** (bản đồ án, D-06) ký nội dung đơn bằng HMAC-SHA256 với khoá bí mật dùng chung, gửi chữ ký trong header, tiệm tính lại và so khớp (đơn bị sửa giữa đường cũng không khớp); **GrabFood** dùng mã truy cập: tiệm cấp mã định danh và mật khẩu cho Grab, Grab xin mã truy cập (token) từ tiệm rồi gửi kèm mỗi đơn, tiệm kiểm tra mã; **ShopeeFood** qua phần mềm trung gian (như Sapo), xác thực theo quy định của phần mềm đó. Xác thực thất bại thì từ chối đơn, ghi nhật ký, báo lỗi cho sàn. Cách làm thật của Grab / ShopeeFood lấy theo tài liệu đối tác khi được cấp quyền. | 07/12/2026 | Nhận xét nhóm (Bao-cao-phan-tich-QT1-QT7-1.pdf trang 64: "tìm hiểu về chữ ký ở sàn"); người dùng chốt (BA đề xuất theo SDK GrabFood) | Q-28 |
+| D-52 | Bán tại quầy (UC-3.1): số điện thoại chỉ để **tiện tìm tài khoản ở quầy**; mọi ưu đãi, điểm, hạng, lịch sử vẫn theo tài khoản email. Nhân viên tìm tài khoản **khách hàng** theo số điện thoại: không tìm thấy, tài khoản chưa nhập số điện thoại (vd tạo từ Google) hoặc bị khoá thì **bán như khách lẻ, không cộng điểm**; nhiều tài khoản trùng số thì hệ thống hiện danh sách tên và email che bớt để khách chỉ đúng tài khoản của mình. Số điện thoại không được xác minh, không bắt buộc duy nhất (giữ QT-1 như đã chốt, D-47, D-50); điểm có thể gắn nhầm tài khoản, chấp nhận vì ở quầy chỉ cộng điểm, không dùng điểm hay ưu đãi (D-28). Xác minh số điện thoại qua SMS và cấm trùng số để làm sau (Q-30). | 07/12/2026 | Người dùng chốt | — |
+| D-53 | **QT-3 Bán tại quầy và kênh sàn đã chốt.** Không sửa nội dung QT-3 (luồng, nhánh, nhãn, câu chữ, đặc tả, quy tắc, tác nhân, use case; gồm UC-3.1 → UC-3.3, HĐQT-3, SĐUC-QT3, HĐ-3.1, HĐ-3.2, HĐ-3.3, TT-3.1, TT-3.3). Chỉ được nối dây cho gọn: đổi thứ tự khai báo dòng / thứ tự nhánh để bớt đường cắt, nhãn đè, không đổi nội dung. Muốn đổi nội dung phải được người chốt đồng ý và ghi D-xx mới mở khoá. Bản chốt gồm D-51 (xác thực đơn từ sàn), D-52 (số điện thoại ở quầy) và các chỗ sửa cho khớp: UC-3.2 đối chiếu với đơn đã ghi; UC-3.3 thêm "Đã giao tài xế" → Hoàn tất, trừ kho và nhánh sàn huỷ đơn. | 07/12/2026 | Người dùng chốt | — |
 
 ## Phụ lục B. Câu hỏi còn mở
 
@@ -5776,8 +5879,8 @@ Cột **Đề xuất** là gợi ý để nhóm có chỗ bắt đầu, không p
 | Q-10 | Gửi email bằng dịch vụ nào? | Gmail SMTP với mật khẩu ứng dụng (đang dùng). | UC-1.2, 1.4, 2.8, 2.13, 4.4, 4.7 | ☐ Theo đề xuất · ☐ Khác: |
 | Q-13 | Cơ sở dữ liệu? | MariaDB / MySQL (XAMPP). | — | ☐ Theo đề xuất · ☐ Khác: |
 | Q-14 | Lưu ảnh ở đâu? | Thư mục máy chủ, ngoài Git; Cloudinary là tuỳ chọn. | UC-5.1, 6.6 | ☐ Theo đề xuất · ☐ Khác: |
-| Q-28 | UC-3.3: sàn ký đơn gửi sang bằng cách nào để tiệm kiểm tra chữ ký? | Nguyên tắc: sàn ký nội dung đơn bằng khoá bí mật dùng chung, tiệm tính lại và so khớp để chặn đơn giả mạo. Cách ký cụ thể (thuật toán, tên header) phải lấy từ tài liệu đối tác của từng sàn khi được cấp quyền. Bản đồ án ("sàn giả lập", D-06): ký HMAC-SHA256 bằng khoá chung, gửi trong header. | UC-3.3, TT-3.3 | ☐ Theo đề xuất · ☐ Khác: |
 | Q-29 | UC-2.5: cách tích hợp SePay có giữ như hiện tại không? | Giữ như D-03, D-15; nhóm thống nhất lại kỹ thuật SePay trước khi code. | UC-2.5, HĐ-2.5, TT-2.5 | ☐ Theo đề xuất · ☐ Khác: |
+| Q-30 | Có xác minh số điện thoại qua SMS (OTP) và cấm hai tài khoản trùng số không? | Làm sau, khi nhóm phát triển tính năng SMS. Khi làm phải mở khoá QT-1 (UC-1.1, UC-1.6) và cân nhắc: kênh gửi SMS (có phí), đổi số, số bị nhà mạng cấp lại cho người khác. Hiện tại số điện thoại chỉ là ô nhập trong hồ sơ, dùng để tìm tài khoản ở quầy (D-52). | UC-1.1, UC-1.6, UC-3.1 | ☐ Theo đề xuất · ☐ Khác: |
 | Q-16 | Cách nhóm làm việc? | Mỗi lát cắt một nhánh, review trước khi gộp; xem `../planner/ke-hoach.md`. | Kế hoạch | ☐ Theo đề xuất · ☐ Khác: |
 
 Chi tiết các phương án của Q-05 → Q-16 (ưu / nhược): `../old/de-xuat-ban-dau/05-cau-hoi-can-chot.md`.

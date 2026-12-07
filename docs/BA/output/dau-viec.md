@@ -66,9 +66,9 @@ Tổng: 67 đặc tả · 7 + 7 sơ đồ cấp quy trình · 15 sơ đồ hoạ
 
 | Use case | Đặc tả | Sơ đồ hoạt động | Sơ đồ tuần tự | Người làm |
 |---|:-:|---|---|---|
-| UC-3.1 Bán tại quầy | ☐ | ☐ HĐ-3.1 | — | |
-| UC-3.2 Nhập tổng kết doanh thu sàn | ☐ | — | — | |
-| UC-3.3 Nhận đơn từ sàn tự động | ☐ | — | ☐ TT-3.3 (sàn gửi đơn → kiểm chữ ký → tạo đơn → báo lại sàn) | |
+| UC-3.1 Bán tại quầy | ☐ | ☐ HĐ-3.1 | ☐ TT-3.1 (gắn khách → lưu đơn → trừ kho → cộng điểm) | |
+| UC-3.2 Nhập tổng kết doanh thu sàn | ☐ | ☐ HĐ-3.2 | — | |
+| UC-3.3 Nhận đơn từ sàn tự động | ☐ | ☐ HĐ-3.3 | ☐ TT-3.3 (sàn gửi đơn → xác thực đơn → tạo đơn → báo lại sàn → huỷ / hoàn tất) | |
 
 ### QT-4 Sau bán và chăm sóc khách hàng
 

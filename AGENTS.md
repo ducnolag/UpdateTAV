@@ -10,5 +10,6 @@ Dự án này là **bản thử (prototype)** của nhóm sinh viên. Nhóm có 
 6. **Bí mật:** không đọc, in hay ghi nội dung `.env` vào chat, log hay tài liệu. `.env` không được đưa lên Git.
 7. Ảnh nội dung nằm ở `public/uploads/` và không thuộc Git (xem README mục "Ảnh và Cloudinary").
 8. **QT-1 (Tài khoản và truy cập) đã chốt (D-50).** Không sửa nội dung QT-1 trong `docs/md/luong-nghiep-vu.md`, sơ đồ hay báo cáo; chỉ được nối dây cho gọn (đổi thứ tự khai báo / thứ tự nhánh, không đổi nội dung). Xem `docs/md/QUY-TAC.md` mục 0.
+9. **QT-3 (Bán tại quầy và kênh sàn) đã chốt (D-53).** Áp dụng y như QT-1: không sửa nội dung QT-3 trong `docs/md/luong-nghiep-vu.md`, sơ đồ hay báo cáo; chỉ được nối dây cho gọn. Xem `docs/md/QUY-TAC.md` mục 0.
 
 Cách chạy dự án: xem `README.md`. Danh sách việc cần chốt: `docs/BA/decision/quyet-dinh.md`.
