@@ -124,8 +124,7 @@ Tổng: 67 đặc tả · 7 + 7 sơ đồ cấp quy trình · 15 sơ đồ hoạ
 | UC-6.4 Module flash sale | ☐ | ☐ HĐ-6.4 | ☐ TT-6.4 (giữ suất flash sale) | |
 | UC-6.5 Tạo tin tức và duyệt bình luận | ☐ | dùng HĐ-MAU | dùng TT-MAU | |
 | UC-6.6 Quản lý banner và giao diện | ☐ | dùng HĐ-MAU | dùng TT-MAU | |
-| UC-6.7 Chia sẻ món lên Facebook | ☐ | — | — | |
-| UC-6.8 Xem trang thông tin | ☐ | — | — | |
+| UC-6.7 Xem trang thông tin | ☐ | — | — | |
 
 ### QT-7 Quản trị hệ thống
 

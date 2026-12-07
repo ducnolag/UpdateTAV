@@ -33,7 +33,7 @@ User story → Code → Kiểm thử
 | QT-7 Quản trị hệ thống | 23 | 17 | 6 | 16 | 61 | |
 | **Tổng** | **148** | **102** | **46** | **124** | **424** | |
 
-**Use case chưa có user story (14):** UC-2.10 Hỏi trợ lý gợi ý món, UC-2.19 Nhận và giao đơn, UC-2.20 Xử lý đơn giao thất bại, UC-2.21 Bàn giao tiền COD, UC-3.3 Nhận đơn từ sàn tự động, UC-5.7 Nhập bảng giá từ file CSV, UC-5.8 Tạo yêu cầu nhập hàng, UC-5.9 Duyệt yêu cầu thay đổi kho, UC-6.7 Chia sẻ món lên Facebook, UC-6.8 Xem trang thông tin, UC-7.8 Cấp và thu hồi khoá API, UC-7.9 Phản hồi dữ liệu qua API, UC-7.10 Xuất dữ liệu ra file CSV, UC-7.11 Xem trang tổng quan quản trị. Cần viết story trước khi đưa vào sprint.
+**Use case chưa có user story (13):** UC-2.10 Hỏi trợ lý gợi ý món, UC-2.19 Nhận và giao đơn, UC-2.20 Xử lý đơn giao thất bại, UC-2.21 Bàn giao tiền COD, UC-3.3 Nhận đơn từ sàn tự động, UC-5.7 Nhập bảng giá từ file CSV, UC-5.8 Tạo yêu cầu nhập hàng, UC-5.9 Duyệt yêu cầu thay đổi kho, UC-6.7 Xem trang thông tin, UC-7.8 Cấp và thu hồi khoá API, UC-7.9 Phản hồi dữ liệu qua API, UC-7.10 Xuất dữ liệu ra file CSV, UC-7.11 Xem trang tổng quan quản trị. Cần viết story trước khi đưa vào sprint.
 
 ## 3. Story cần code
 

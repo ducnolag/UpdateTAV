@@ -129,7 +129,7 @@ Hệ thống có **4 vai trò nội bộ** (D-12): Chủ tiệm (Admin), Nhân v
 | Nhân viên kho | Việc kho: nhà cung cấp, nguyên liệu, định mức món (UC-5.4), phiếu nhập (UC-5.5), kiểm kho (UC-5.6). |
 | Chủ tiệm (Admin) | Mọi quyền của nhân viên và nhân viên kho, thêm quản lý sản phẩm, danh mục, nhãn, khuyến mãi, nhân viên, cấu hình, thống kê. |
 | Người giao hàng | Nhân viên giao của quán: nhận đơn web giao tận nơi, báo giao xong / thất bại, thu và nộp tiền COD (UC-2.18–2.21). Đơn sàn do tài xế sàn tự lấy. |
-| Hệ thống ngoài | Google (đăng nhập), ngân hàng / VietQR / SePay (báo tiền về), VNPAY (cổng thanh toán), Gmail (gửi thư), Grab / ShopeeFood (đơn sàn, UC-3.3), Facebook (chia sẻ), ứng dụng ngoài dùng Web API (UC-7.9). |
+| Hệ thống ngoài | Google (đăng nhập), ngân hàng / VietQR / SePay (báo tiền về), VNPAY (cổng thanh toán), Gmail (gửi thư), Grab / ShopeeFood (đơn sàn, UC-3.3), ứng dụng ngoài dùng Web API (UC-7.9). |
 
 ### 0.7. Bản đồ quy trình
 
@@ -140,7 +140,7 @@ Hệ thống có **4 vai trò nội bộ** (D-12): Chủ tiệm (Admin), Nhân v
 | **QT-3** Bán tại quầy và kênh sàn | Nhân viên, Chủ tiệm (Admin) · Grab / ShopeeFood | UC-3.1, UC-3.2, UC-3.3 (3) | HĐQT-3 · SĐUC-QT3 |
 | **QT-4** Sau bán và chăm sóc khách hàng | Khách hàng, Nhân viên, Chủ tiệm (Admin) · Gmail | UC-4.1, UC-4.2, UC-4.3, UC-4.4, UC-4.5, UC-4.6, UC-4.7, UC-4.8, UC-4.9, UC-4.10 (10) | HĐQT-4 · SĐUC-QT4 |
 | **QT-5** Vận hành kho và sản phẩm | Chủ tiệm (Admin), Nhân viên kho, Nhân viên | UC-5.3, UC-5.1, UC-5.7, UC-5.2, UC-5.4, UC-5.8, UC-5.5, UC-5.6, UC-5.9 (9) | HĐQT-5 · SĐUC-QT5 |
-| **QT-6** Khuyến mãi và nội dung | Chủ tiệm (Admin) · Khách hàng hưởng ưu đãi | UC-6.1, UC-6.2, UC-6.3, UC-6.4, UC-6.5, UC-6.6, UC-6.7, UC-6.8 (8) | HĐQT-6 · SĐUC-QT6 |
+| **QT-6** Khuyến mãi và nội dung | Chủ tiệm (Admin) · Khách hàng hưởng ưu đãi | UC-6.1, UC-6.2, UC-6.3, UC-6.4, UC-6.5, UC-6.6, UC-6.7 (7) | HĐQT-6 · SĐUC-QT6 |
 | **QT-7** Quản trị hệ thống | Chủ tiệm (Admin), Nhân viên · Ứng dụng ngoài (Web API) | UC-7.1, UC-7.2, UC-7.3, UC-7.4, UC-7.5, UC-7.6, UC-7.7, UC-7.8, UC-7.9, UC-7.10, UC-7.11 (11) | HĐQT-7 · SĐUC-QT7 |
 
 ## QT-1 Tài khoản và truy cập
@@ -3406,8 +3406,10 @@ uc chính: m = Xem tin tức
 uc: u1 = Bình luận dưới bài
 uc: u2 = Lọc theo chuyên mục
 uc: u3 = Đăng nhập
+uc: u4 = Sửa / xoá bình luận của mình
 kvl -- m
 kh -- u1
+kh -- u4
 u2 extend m
 u1 extend m
 u1 include u3
@@ -3418,7 +3420,7 @@ kh kế thừa kvl
 ma: UC-4.5
 ---
 Tên: Xem tin tức, bình luận
-Tác nhân: Khách vãng lai (xem), Khách hàng (bình luận)
+Tác nhân: Khách vãng lai (xem), Khách hàng (bình luận, sửa / xoá bình luận của mình)
 Điều kiện đầu vào: Không (bình luận cần đăng nhập)
 Luồng chính:
 1. Tác nhân mở trang Tin tức (/tin-tuc), lọc theo chuyên mục nếu muốn
@@ -3426,16 +3428,18 @@ Luồng chính:
 3. Tác nhân bấm một bài
 4. Hệ thống hiển thị nội dung, 3 bài cùng chuyên mục và các bình luận
 5. Tác nhân nhập bình luận và bấm Gửi
-6. Hệ thống lưu, hiển thị ngay và báo "Đã gửi bình luận. Cảm ơn bạn!"
+6. Hệ thống kiểm tra (HĐ-6.5), lưu, hiển thị ngay và báo "Đã gửi bình luận. Cảm ơn bạn!"
 Luồng phụ:
 - Tại bước 5, chưa đăng nhập: bấm "Đăng nhập để bình luận", đăng nhập xong quay lại đúng ô bình luận
 - Tại bước 4, bài không tồn tại hoặc chưa đăng: trang "Không tìm thấy bài viết"
 - Tại bước 6, gửi liên tiếp: "Bạn vừa gửi bình luận. Vui lòng đợi 30 giây rồi gửi tiếp."
+- Tại bước 6, bình luận có từ cấm, trùng hoặc có đường link: xử lý như HĐ-6.5
+- Tại bước 4, ở bình luận của mình, tác nhân bấm "Sửa" (còn lượt sửa) hoặc "Xoá": hệ thống kiểm tra, lưu như UC-6.5
 Quy tắc:
 - 6 bài mỗi trang; chỉ hiện bài đã đăng và tới giờ đăng
-- Bình luận 2–1000 ký tự; mỗi tài khoản cách nhau ít nhất 30 giây
-- Bình luận hiện ngay, chủ tiệm ẩn hoặc xoá sau (UC-6.5)
-Kết quả: Khách đọc được bài; bình luận mới hiện dưới bài
+- Bình luận 2–1.000 ký tự; chống spam, giới hạn sửa, xoá theo UC-6.5
+- Bình luận hiện ngay; chủ tiệm trả lời, ẩn hoặc xoá sau (UC-6.5)
+Kết quả: Khách đọc được bài; bình luận mới hiện dưới bài; khách tự sửa, xoá được bình luận của mình
 ```
 
 ### UC-4.6 Xử lý liên hệ
@@ -4432,9 +4436,9 @@ A8: Hệ thống báo người lập kết quả (kèm lý do nếu từ chối)
 
 **Các bước của quy trình** (sơ đồ HĐQT-6 bên dưới):
 
-1. Chủ tiệm lên kịch bản khuyến mãi tự động (UC-6.1), tạo mã giảm giá (UC-6.2), đặt hạng thành viên (UC-6.3).
-2. Chủ tiệm mở đợt flash sale có giới hạn suất và khung giờ (UC-6.4).
-3. Chủ tiệm đăng tin tức (UC-6.5), banner / giao diện (UC-6.6) và trang thông tin, khuyến mãi (UC-6.8) để quảng bá; khách chia sẻ món lên Facebook (UC-6.7).
+1. Chủ tiệm lên kịch bản khuyến mãi tự động (UC-6.1), tạo mã giảm giá (UC-6.2), đặt hạng thành viên (UC-6.3) và mở đợt flash sale có giới hạn suất, khung giờ (UC-6.4).
+2. Chủ tiệm đăng tin tức (UC-6.5), banner / giao diện (UC-6.6) và trang thông tin, khuyến mãi (UC-6.7) để quảng bá.
+3. Khách truy cập trang thông tin (UC-6.7), tin tức; muốn thì bình luận ngay tại trang, dưới bài viết (UC-4.5), không bắt buộc. Use case chia sẻ món lên Facebook đã bỏ.
 4. Khách mua hàng (quy trình 2) được áp ưu đãi tự động hoặc nhập mã.
 5. Hết hạn / hết lượt / hết suất → ưu đãi tự dừng. Chủ tiệm xem hiệu quả ở thống kê (UC-7.5).
 
@@ -4448,10 +4452,11 @@ tieu-de: HĐQT-6 Khuyến mãi và nội dung
 tep: QT-6-khuyen-mai-va-noi-dung/HDQT-6-khuyen-mai-va-noi-dung.drawio
 ---
 BẮT ĐẦU => A1
-A1: Chủ tiệm tạo khuyến mãi, mã giảm giá, hạng (UC-6.1–6.3) => A2
-A2: Chủ tiệm mở đợt flash sale (UC-6.4) => A3
-A3: Chủ tiệm đăng tin, banner, trang thông tin (UC-6.5, 6.6, 6.8) => A4
-A4: Khách xem, chia sẻ món lên Facebook (UC-6.7) => A5
+A1: Chủ tiệm tạo khuyến mãi, mã giảm giá, hạng thành viên, đợt flash sale (UC-6.1–6.4) => A3
+A3: Chủ tiệm đăng tin, banner, trang thông tin (UC-6.5, 6.6, 6.7) => A4
+A4: Khách truy cập trang thông tin, tin tức (UC-6.7, UC-4.5) => R0
+R0? Khách có muốn bình luận không? => [Muốn bình luận] A2 ; [Không bình luận] A5
+A2: Khách bình luận ngay tại trang, dưới bài viết (UC-4.5) => A5
 A5: Khách đặt hàng (QT-2) => R1
 R1? Món đặt có đang flash sale không? => [Món flash trong khung giờ] R2 ; [Món thường] A8
 R2? Còn suất flash không? => [Hết suất] A6 ; [Còn suất] A7
@@ -4474,27 +4479,24 @@ tieu-de: SĐUC-QT6 Khuyến mãi và nội dung
 tep: QT-6-khuyen-mai-va-noi-dung/so-do-use-case/SDUC-QT6-tong-khuyen-mai-va-noi-dung.drawio
 ---
 tác nhân trái: cta = Chủ tiệm (Admin)
-tác nhân trái: kh = Khách hàng
-tác nhân phải: f = Facebook
 tác nhân phải: kvl = Khách vãng lai
+tác nhân phải: kh = Khách hàng
 uc: u1 = UC-6.1 Kịch bản khuyến mãi
 uc: u2 = UC-6.2 Quản lý mã giảm giá
 uc: u3 = UC-6.3 Quản lý hạng thành viên
 uc: u4 = UC-6.4 Module flash sale
 uc: u5 = UC-6.5 Tạo tin tức, duyệt bình luận
 uc: u6 = UC-6.6 Quản lý banner và giao diện
-uc: u7 = UC-6.7 Chia sẻ món lên Facebook
-uc: u8 = UC-6.8 Xem trang thông tin
+uc: u8 = UC-6.7 Xem trang thông tin
 cta -- u1
 cta -- u2
 cta -- u3
 cta -- u4
 cta -- u5
 cta -- u6
-kvl -- u7
 kvl -- u8
 kh -- u4
-f -- u7
+kh kế thừa kvl
 ```
 
 ### UC-6.1 Kịch bản khuyến mãi
@@ -4652,8 +4654,8 @@ uc: u3 = Xem giá flash, "còn N suất"
 uc: u4 = Đặt mua giá flash
 cta -- m
 kh -- u4
-kh -- u3
 kvl -- u3
+kh kế thừa kvl
 u4 include u1
 u2 extend u1
 ```
@@ -4762,18 +4764,27 @@ uc chính: m = Quản lý tin tức
 uc: u1 = Ẩn / hiện / xoá bình luận
 uc: u2 = Thêm / sửa bài (nháp, hẹn giờ)
 uc: u3 = Bình luận dưới bài (UC-4.5)
+uc: u4 = Trả lời bình luận
+uc: u5 = Sửa / xoá bình luận của mình
+uc: u6 = Kiểm tra chống spam, giới hạn sửa
+uc: u7 = Khoá quyền bình luận của tài khoản
 cta -- m
+cta -- u4
 cta -- u1
 kh -- u3
+kh -- u5
 u2 extend m
+u3 include u6
+u5 include u6
+u7 extend u1
 ```
 
 ```dac-ta
 ma: UC-6.5
 ---
 Tên: Tạo tin tức và duyệt bình luận
-Tác nhân: Chủ tiệm (Admin) (khách đọc và bình luận)
-Điều kiện đầu vào: Chủ tiệm đã đăng nhập trang quản trị
+Tác nhân: Chủ tiệm (Admin) (chính); Khách hàng (bình luận, sửa / xoá bình luận của mình)
+Điều kiện đầu vào: Chủ tiệm đã đăng nhập trang quản trị; khách hàng đã đăng nhập khi bình luận
 Luồng chính:
 1. Tác nhân vào "Tin tức", bấm "Thêm"
 2. Tác nhân nhập:
@@ -4781,20 +4792,47 @@ Luồng chính:
    b. Nội dung, ảnh đại diện
    c. Thời điểm đăng; đăng ngay hoặc nháp
 3. Hệ thống kiểm tra, lưu, ghi nhật ký và báo "Đã thêm bài viết."
-4. Bài tới giờ thì hiện ở trang /tin-tuc
-5. Khách bình luận, bình luận hiện ngay (UC-4.5)
-6. Tác nhân vào "Bình luận" để ẩn, hiện lại hoặc xoá
+4. Hệ thống hiện bài ở trang /tin-tuc khi tới giờ đăng
+5. Khách hàng gửi, sửa hoặc xoá bình luận của mình (UC-4.5); hệ thống kiểm tra rồi mới lưu (HĐ-6.5)
+6. Tác nhân vào "Bình luận" để trả lời, ẩn, hiện lại hoặc xoá bình luận
 Luồng phụ:
-- Tại bước 3, trùng đường dẫn: "Đường dẫn "x" đã được bài viết khác dùng."
+- Tại bước 3, trùng đường dẫn: "Đường dẫn "x" đã được bài viết khác dùng."; quay lại bước 2
 - Tại bước 4, bài chưa đăng: khách mở thấy "Bài viết không tồn tại hoặc đã bị gỡ."
+- Tại bước 5, tài khoản bị khoá bình luận: không hiện ô nhập, báo "Bạn tạm thời không thể bình luận."
+- Tại bước 5, bình luận sai độ dài, lặp bình luận vừa gửi (trong 10 phút), có đường link, gửi quá nhanh hoặc đã đủ số bình luận cho phép: báo lý do, giữ nội dung; quay lại bước 5
+- Tại bước 5, bình luận có từ cấm: tô sáng từ bị vướng, khách chọn "Sửa lại" hoặc "Vẫn gửi" như đánh giá (D-30); vẫn gửi thì lưu nhưng chưa hiện, chờ chủ tiệm xem
+- Tại bước 5, bình luận hết lượt sửa: "Bình luận này không sửa được nữa. Bạn vẫn có thể xoá."
+- Tại bước 6, tài khoản spam nhiều lần: tác nhân bấm "Khoá bình luận"; khách vẫn mua hàng bình thường
 Quy tắc:
-- Tiêu đề 3–200 ký tự; nội dung 10–60.000 ký tự, chữ thuần
-- Khách chỉ thấy bài đã đăng và tới giờ
-- Bình luận 2–1.000 ký tự, cách nhau ít nhất 30 giây; xoá bài thì xoá luôn bình luận
-Kết quả: Bài viết hiện đúng giờ; bình luận được kiểm soát
+- Tiêu đề 3–200 ký tự; nội dung 10–60.000 ký tự, chữ thuần; khách chỉ thấy bài đã đăng và tới giờ
+- Bình luận 2–1.000 ký tự, không chứa đường link; mỗi tài khoản cách nhau ít nhất 30 giây, tối đa 5 bình luận mỗi bài và 20 mỗi ngày (bình luận đã xoá vẫn tính); không nhận bình luận trùng trong 10 phút; từ cấm dùng chung danh sách với đánh giá (UC-7.4)
+- Như đánh giá (UC-4.2): chỉ chủ bình luận tự sửa, xoá; sửa tối đa 3 lần trong 24 giờ, tiệm đã trả lời thì chỉ xoá được; bản sửa kiểm tra lại và gắn nhãn "(đã sửa)"; giữ dấu vết sửa, xoá
+- Chủ tiệm không sửa bình luận của khách; xoá bình luận thì xoá luôn câu trả lời của tiệm; xoá bài thì xoá luôn bình luận
+- Các con số trên là tham số cấu hình ở UC-7.4, có giá trị mặc định (D-27)
+Kết quả: Bài viết hiện đúng giờ; bình luận được chống spam, có trả lời của tiệm; khách tự sửa, xoá được bình luận của mình
 ```
 
-Sơ đồ hoạt động và tuần tự: theo mẫu dùng chung HĐ-MAU, TT-MAU (thêm / sửa / xoá) ở phần Dùng chung; khác mẫu ở chỗ kiểm tra trùng đường dẫn; bài có thời điểm đăng, tới giờ mới hiện; thêm phần ẩn / hiện / xoá bình luận.
+```hoat-dong
+ma: HĐ-6.5
+tieu-de: HĐ-6.5 Gửi, sửa, xoá bình luận
+tep: QT-6-khuyen-mai-va-noi-dung/so-do-hoat-dong/HD-6.5-tao-tin-tuc-va-duyet-binh-luan.drawio
+---
+BẮT ĐẦU => A1
+A1: Khách mở bài viết, xem bình luận => R1
+R1? Khách muốn làm gì? => [Xoá bình luận của mình] A2 ; [Sửa bình luận của mình] R2 ; [Gửi bình luận mới] A4
+A2: Hệ thống hỏi "Xoá bình luận này?"; khách đồng ý thì gỡ bình luận và câu trả lời của tiệm, ghi dấu vết => KẾT THÚC
+R2? Bình luận còn sửa được không? => [Đã sửa 3 lần / quá 24 giờ / tiệm đã trả lời] A3 ; [Còn sửa được] A4
+A3: Hệ thống ẩn nút "Sửa", báo "Bình luận này không sửa được nữa. Bạn vẫn có thể xoá." => KẾT THÚC
+A4: Khách nhập hoặc sửa nội dung, bấm "Gửi" => R3
+R3? Nội dung gửi lên thế nào? => [Sai độ dài / lặp bình luận vừa gửi / có link / gửi quá nhiều] A5 ; [Có từ cấm] A6 ; [Hợp lệ, không có từ cấm] A8
+A5: Hệ thống báo lý do, giữ nội dung => A4
+A6: Hệ thống tô sáng từ bị vướng, hỏi "Sửa lại" / "Vẫn gửi" (D-30) => R4
+R4? Khách chọn gì? => [Khách sửa lại] A4 ; [Khách vẫn gửi] A7
+A7: Hệ thống lưu nhưng chưa hiện, báo tiệm sẽ xem lại => KẾT THÚC
+A8: Hệ thống lưu, hiện ngay (bản sửa gắn nhãn "(đã sửa)") => KẾT THÚC
+```
+
+Sơ đồ HĐ-6.5 chỉ vẽ phần bình luận của khách (đã đăng nhập; chưa đăng nhập thì theo UC-4.5), làm theo khuôn đánh giá: gửi như HĐ-4.1, sửa / xoá như HĐ-4.2. Phần tạo tin tức theo mẫu dùng chung HĐ-MAU, TT-MAU (thêm / sửa / xoá); khác mẫu ở chỗ kiểm tra trùng đường dẫn và bài tới giờ đăng mới hiện. Trả lời, ẩn, xoá, khoá bình luận của chủ tiệm là thao tác thẳng, đặc tả đã đủ.
 
 ### UC-6.6 Quản lý banner và giao diện
 
@@ -4843,53 +4881,12 @@ Kết quả: Trang khách hiện banner, popup, chữ và ảnh mới
 
 Sơ đồ hoạt động và tuần tự: theo mẫu dùng chung HĐ-MAU, TT-MAU (thêm / sửa / xoá) ở phần Dùng chung; khác mẫu ở chỗ mục Giao diện chỉ lưu ô đã đổi, có "Khôi phục mặc định" từng mục; favicon phải là ảnh vuông.
 
-### UC-6.7 Chia sẻ món lên Facebook
+### UC-6.7 Xem trang thông tin
 
 ```use-case
 ma: UC-6.7
-tieu-de: UC-6.7 Chia sẻ món lên Facebook
-tep: QT-6-khuyen-mai-va-noi-dung/so-do-use-case/UC-6.7-chia-se-mon-len-facebook.drawio
----
-tác nhân trái: kvl = Khách vãng lai
-tác nhân trái: kh = Khách hàng
-tác nhân phải: f = Facebook
-uc chính: m = Chia sẻ món lên Facebook
-uc: u1 = Theo dõi Fanpage
-uc: u2 = Chép link món
-kvl -- m
-f -- m
-kvl -- u1
-u2 extend m
-kh kế thừa kvl
-```
-
-```dac-ta
-ma: UC-6.7
----
-Tên: Chia sẻ món lên Facebook
-Tác nhân: Khách vãng lai, Khách hàng (chính); Facebook (phụ)
-Điều kiện đầu vào: Không
-Luồng chính:
-1. Tác nhân mở trang món, bấm "Chia sẻ Facebook"
-2. Facebook mở hộp chia sẻ, tự lấy ảnh, tên, giá, mô tả món từ thẻ Open Graph
-3. Tác nhân đăng chia sẻ trên Facebook
-4. Chân trang có khung Fanpage của tiệm để tác nhân bấm theo dõi
-Luồng phụ:
-- Tại bước 1, bấm "Chép link": hệ thống chép link món vào bộ nhớ tạm
-- Tại bước 2, món không có ảnh: dùng ảnh mặc định của tiệm
-- Tại bước 2, trình duyệt chặn cửa sổ chia sẻ: vẫn dùng được nút "Chép link"
-Quy tắc:
-- Mọi trang món và tin tức có đủ thẻ Open Graph (tiêu đề, mô tả, ảnh)
-- Link chia sẻ là link gốc, không chứa thông tin đăng nhập
-Kết quả: Món được chia sẻ lên Facebook kèm ảnh, tên, giá
-```
-
-### UC-6.8 Xem trang thông tin
-
-```use-case
-ma: UC-6.8
-tieu-de: UC-6.8 Xem trang thông tin
-tep: QT-6-khuyen-mai-va-noi-dung/so-do-use-case/UC-6.8-xem-trang-thong-tin.drawio
+tieu-de: UC-6.7 Xem trang thông tin
+tep: QT-6-khuyen-mai-va-noi-dung/so-do-use-case/UC-6.7-xem-trang-thong-tin.drawio
 ---
 tác nhân trái: kvl = Khách vãng lai
 tác nhân trái: kh = Khách hàng
@@ -4904,7 +4901,7 @@ kh kế thừa kvl
 ```
 
 ```dac-ta
-ma: UC-6.8
+ma: UC-6.7
 ---
 Tên: Xem trang thông tin
 Tác nhân: Khách vãng lai, Khách hàng (quản lý nội dung: Chủ tiệm (Admin))
@@ -5177,7 +5174,7 @@ Luồng chính:
 2. Hệ thống hiển thị các mục:
    a. Thông tin tiệm, giờ nhận đơn, liên hệ, hoá đơn in
    b. Chuyển khoản VietQR, mã QR gọi món tại quán
-   c. Thưởng đánh giá, quà đánh giá lại, danh sách từ cấm lọc đánh giá
+   c. Thưởng đánh giá, quà đánh giá lại, danh sách từ cấm lọc đánh giá và bình luận, giới hạn bình luận
    d. Khu vực giao, phí giao, kênh bán
    e. Chính sách: điểm hoàn sự cố, mức trần tặng mã của nhân viên, các con số của người giao hàng
 3. Tác nhân sửa một mục rồi lưu
@@ -5187,7 +5184,7 @@ Luồng phụ:
 - Tại bước 3, xoá khu vực đang có đơn hoặc địa chỉ dùng: tự chuyển sang ngừng giao và báo lý do
 - Tại bước 4, trùng tên khu vực: "Đã có khu vực tên X."
 - Tại bước 4, nhập ngân hàng thiếu ô: báo nhập đủ 4 ô hoặc bỏ trống cả 4
-- Tại bước 3, đổi cách tính điểm thưởng hoặc danh sách từ cấm: chỉ áp dụng cho đánh giá gửi sau thời điểm đổi
+- Tại bước 3, đổi cách tính điểm thưởng hoặc danh sách từ cấm: chỉ áp dụng cho đánh giá, bình luận gửi sau thời điểm đổi
 Quy tắc:
 - Tên tiệm 2–100 ký tự; giờ đóng nhỏ hơn giờ mở là mở qua đêm
 - Ngân hàng đủ 4 ô hoặc trống cả 4 (tắt VietQR); mã BIN 6 số; số tài khoản 6–19 số
@@ -5196,11 +5193,11 @@ Quy tắc:
 - Mã QR gọi món in ở quầy / bàn, mở thực đơn với hình thức nhận "Tại quán" (UC-2.3)
 - Danh sách từ cấm: chủ tiệm thêm / xoá từ; so khớp theo nguyên từ, không phân biệt chữ hoa, chữ thường; danh sách không công khai cho khách (D-23, D-30)
 - Quà đánh giá lại (D-29): chọn "mã nhân viên tặng / nâng cấp khi xử lý" (mặc định) hoặc "thưởng riêng" (0–1.000 điểm, mã kèm tuỳ chọn; mặc định 10 điểm, không kèm mã)
-- Mọi con số chính sách là tham số cấu hình; giá trị mặc định đề xuất, nhóm chỉnh sau (D-27): giờ nhận đơn 10:30–04:00; phí giao 15.000đ mỗi khu vực; thưởng đánh giá theo giá trị đơn 10.000đ = 1 điểm, cố định 10 điểm, không tặng mã kèm; hạn sửa, xoá, đánh giá lại đánh giá 1–2 sao 7 ngày (D-31); điểm hoàn sự cố 1 điểm = 1.000đ; nhân viên tặng mã tối đa 50.000đ mỗi lần, 5 lần mỗi tháng; người giao tối đa 3 đơn cùng lúc, nhắc nộp COD từ 2.000.000đ, giao lại tối đa 2 lần, bom hàng 2 lần thì bắt trả trước
+- Mọi con số chính sách là tham số cấu hình; giá trị mặc định đề xuất, nhóm chỉnh sau (D-27): giờ nhận đơn 10:30–04:00; phí giao 15.000đ mỗi khu vực; thưởng đánh giá theo giá trị đơn 10.000đ = 1 điểm, cố định 10 điểm, không tặng mã kèm; hạn sửa, xoá, đánh giá lại đánh giá 1–2 sao 7 ngày (D-31); bình luận cách nhau 30 giây, tối đa 5 mỗi bài và 20 mỗi ngày, chặn trùng trong 10 phút, sửa tối đa 3 lần trong 24 giờ (UC-6.5); điểm hoàn sự cố 1 điểm = 1.000đ; nhân viên tặng mã tối đa 50.000đ mỗi lần, 5 lần mỗi tháng; người giao tối đa 3 đơn cùng lúc, nhắc nộp COD từ 2.000.000đ, giao lại tối đa 2 lần, bom hàng 2 lần thì bắt trả trước
 Kết quả: Cấu hình mới áp dụng cho giao dịch mới; đơn cũ giữ nguyên
 ```
 
-Sơ đồ hoạt động và tuần tự: theo mẫu dùng chung HĐ-MAU, TT-MAU (thêm / sửa / xoá) ở phần Dùng chung; khác mẫu ở chỗ chỉ lưu ô thật sự đổi; xoá khu vực đang dùng thì chuyển sang ngừng giao; đổi cách tính điểm hoặc từ cấm chỉ áp dụng cho đánh giá gửi sau.
+Sơ đồ hoạt động và tuần tự: theo mẫu dùng chung HĐ-MAU, TT-MAU (thêm / sửa / xoá) ở phần Dùng chung; khác mẫu ở chỗ chỉ lưu ô thật sự đổi; xoá khu vực đang dùng thì chuyển sang ngừng giao; đổi cách tính điểm hoặc từ cấm chỉ áp dụng cho đánh giá, bình luận gửi sau.
 
 ### UC-7.5 Thống kê doanh thu
 
