@@ -33,7 +33,7 @@ User story → Code → Kiểm thử
 | QT-7 Quản trị hệ thống | 23 | 17 | 6 | 16 | 61 | |
 | **Tổng** | **148** | **102** | **46** | **124** | **424** | |
 
-**Use case chưa có user story (14):** UC-2.10 Hỏi trợ lý gợi ý món, UC-2.19 Nhận và giao đơn, UC-2.20 Xử lý đơn giao thất bại, UC-2.21 Bàn giao tiền COD, UC-3.3 Nhận đơn từ sàn tự động, UC-5.7 Nhập bảng giá từ file CSV, UC-5.8 Tạo yêu cầu nhập hàng, UC-5.9 Duyệt yêu cầu thay đổi kho, UC-6.7 Chia sẻ món lên Facebook, UC-6.8 Xem trang thông tin, UC-7.8 Cấp và thu hồi khoá API, UC-7.9 Phản hồi dữ liệu qua API, UC-7.10 Xuất dữ liệu ra file CSV, UC-7.11 Xem trang tổng quan quản trị. Cần viết story trước khi đưa vào sprint.
+**Use case chưa có user story (13):** UC-2.10 Hỏi trợ lý gợi ý món, UC-2.18 Nhận và giao đơn, UC-2.19 Xử lý đơn giao thất bại, UC-2.20 Bàn giao tiền COD, UC-3.3 Nhận đơn từ sàn tự động, UC-5.7 Nhập bảng giá từ file CSV, UC-5.8 Tạo yêu cầu nhập hàng, UC-5.9 Duyệt yêu cầu thay đổi kho, UC-6.7 Xem trang thông tin, UC-7.8 Cấp và thu hồi khoá API, UC-7.9 Phản hồi dữ liệu qua API, UC-7.10 Xuất dữ liệu ra file CSV, UC-7.11 Xem trang tổng quan quản trị. Cần viết story trước khi đưa vào sprint.
 
 ## 3. Story cần code
 
@@ -48,9 +48,9 @@ User story → Code → Kiểm thử
 | US-2.7.1 | UC-2.7 Thanh toán qua cổng VNPAY | Là khách hàng, tôi muốn trả bằng thẻ qua VNPAY để có thêm cách thanh toán online. | L | có ở `btl/php-thuan` | | ☐ | ☐ |
 | US-2.7.2 | UC-2.7 Thanh toán qua cổng VNPAY | Là khách hàng, tôi muốn thử lại khi thanh toán VNPAY thất bại để không phải đặt đơn mới. | S | có ở `btl/php-thuan` | | ☐ | ☐ |
 | US-2.8.1 | UC-2.8 Nhận mail xác nhận đã thanh toán | Là khách hàng, tôi muốn nhận thư biên nhận kèm hoá đơn khi thanh toán xong để làm chứng từ. | M | có ở `btl/php-thuan` | | ☐ | ☐ |
-| US-2.18.1 | UC-2.18 Phân công người giao | Là nhân viên, tôi muốn phân công đơn giao tận nơi cho một người giao để biết ai đang cầm đơn. | M | có sẵn ở `btl/php-thuan`, chờ chốt phương án | | ☐ | ☐ |
-| US-2.18.2 | UC-2.18 Phân công người giao | Là người giao hàng, tôi muốn xem đơn của mình và báo đã giao hoặc giao thất bại để quầy cập nhật đơn. | M |  | | ☐ | ☐ |
-| US-2.18.3 | UC-2.18 Phân công người giao | Là nhân viên, tôi muốn xác nhận đã nhận tiền COD người giao nộp về để cuối ca tiền mặt khớp. | S |  | | ☐ | ☐ |
+| US-2.17.1 | UC-2.17 Phân công người giao | Là nhân viên, tôi muốn phân công đơn giao tận nơi cho một người giao để biết ai đang cầm đơn. | M | có sẵn ở `btl/php-thuan`, chờ chốt phương án | | ☐ | ☐ |
+| US-2.17.2 | UC-2.17 Phân công người giao | Là người giao hàng, tôi muốn xem đơn của mình và báo đã giao hoặc giao thất bại để quầy cập nhật đơn. | M |  | | ☐ | ☐ |
+| US-2.17.3 | UC-2.17 Phân công người giao | Là nhân viên, tôi muốn xác nhận đã nhận tiền COD người giao nộp về để cuối ca tiền mặt khớp. | S |  | | ☐ | ☐ |
 | US-3.1.3 | UC-3.1 Bán tại quầy | Là nhân viên, tôi muốn gắn tài khoản khách theo số điện thoại để đơn tại quầy được tích điểm (chỉ tích điểm, không áp ưu đãi, D-28). | M |  | | ☐ | ☐ |
 | US-3.1.4 | UC-3.1 Bán tại quầy | Là nhân viên, tôi muốn mở nhiều đơn cùng lúc để phục vụ nhiều khách xếp hàng mà không mất giỏ đang soạn. | M |  | | ☐ | ☐ |
 | US-4.1.2 | UC-4.1 Đánh giá món đã mua | Là khách hàng, tôi muốn đánh giá một lần cho cả đơn ngay trong trang đơn để không phải đánh giá từng món. | L |  | | ☐ | ☐ |
@@ -507,181 +507,181 @@ Là khách hàng, tôi muốn nhận thư biên nhận kèm hoá đơn khi thanh
 | KT-2.8.1-3 | Cho giao dịch bị rollback, Khi xử lý, Thì không có thư nào được gửi. | ☐ |
 | KT-2.8.1-4 | Cho máy chủ thư lỗi, Khi gửi, Thì thanh toán vẫn giữ `paid`, lỗi ghi log. | ☐ |
 
-#### UC-2.16 Nhân viên xác nhận giao dịch
+#### UC-2.15 Nhân viên xác nhận giao dịch
 
-**US-2.16.1** · S · Đã có  
+**US-2.15.1** · S · Đã có  
 Là nhân viên, tôi muốn xác nhận tay đã nhận tiền chuyển khoản để đơn MoMo/QR tĩnh được xử lý tiếp.
 
 | Ca kiểm thử | Tiêu chí (Cho / Khi / Thì) | Kết quả |
 |---|---|:-:|
-| KT-2.16.1-1 | Cho đơn `momo_qr` `pending` có yêu cầu thanh toán đang chờ, khi tôi bấm "Xác nhận đã nhận tiền", thì đơn thành "Đã thanh toán" và "Đã xác nhận", `payments.confirmed_by` là tôi. | ☐ |
-| KT-2.16.1-2 | Cho đơn chuyển khoản chưa có tiền, khi tôi mở chi tiết, thì không thấy nút chuyển trạng thái nào ngoài xác nhận tiền và huỷ. | ☐ |
-| KT-2.16.1-3 | Cho yêu cầu thanh toán đã hết hạn, khi tôi bấm xác nhận, thì hệ thống báo lỗi và đơn không đổi. | ☐ |
+| KT-2.15.1-1 | Cho đơn `momo_qr` `pending` có yêu cầu thanh toán đang chờ, khi tôi bấm "Xác nhận đã nhận tiền", thì đơn thành "Đã thanh toán" và "Đã xác nhận", `payments.confirmed_by` là tôi. | ☐ |
+| KT-2.15.1-2 | Cho đơn chuyển khoản chưa có tiền, khi tôi mở chi tiết, thì không thấy nút chuyển trạng thái nào ngoài xác nhận tiền và huỷ. | ☐ |
+| KT-2.15.1-3 | Cho yêu cầu thanh toán đã hết hạn, khi tôi bấm xác nhận, thì hệ thống báo lỗi và đơn không đổi. | ☐ |
 
-**US-2.16.2** · M · Đã có  
+**US-2.15.2** · M · Đã có  
 Là nhân viên, tôi muốn gắn giao dịch ngân hàng chưa khớp vào đúng đơn để khách ghi sai nội dung vẫn được xác nhận.
 
 | Ca kiểm thử | Tiêu chí (Cho / Khi / Thì) | Kết quả |
 |---|---|:-:|
-| KT-2.16.2-1 | Cho giao dịch 120.000₫ chưa khớp và đơn đang chờ 120.000₫, khi tôi gắn bằng mã đơn, thì đơn được xác nhận thanh toán và giao dịch biến khỏi danh sách chưa khớp. | ☐ |
-| KT-2.16.2-2 | Cho giao dịch 100.000₫ và đơn chờ 120.000₫, khi tôi gắn, thì hệ thống báo giao dịch ít tiền hơn và không gắn. | ☐ |
-| KT-2.16.2-3 | Cho giao dịch đã gắn với đơn khác, khi tôi gắn lại, thì báo `Giao dịch này đã được gắn với một đơn khác.` | ☐ |
+| KT-2.15.2-1 | Cho giao dịch 120.000₫ chưa khớp và đơn đang chờ 120.000₫, khi tôi gắn bằng mã đơn, thì đơn được xác nhận thanh toán và giao dịch biến khỏi danh sách chưa khớp. | ☐ |
+| KT-2.15.2-2 | Cho giao dịch 100.000₫ và đơn chờ 120.000₫, khi tôi gắn, thì hệ thống báo giao dịch ít tiền hơn và không gắn. | ☐ |
+| KT-2.15.2-3 | Cho giao dịch đã gắn với đơn khác, khi tôi gắn lại, thì báo `Giao dịch này đã được gắn với một đơn khác.` | ☐ |
 
-#### UC-2.15 Xử lý đơn hàng
+#### UC-2.14 Xử lý đơn hàng
 
-**US-2.15.1** · M · Đã có  
+**US-2.14.1** · M · Đã có  
 Là nhân viên, tôi muốn chuyển đơn qua từng bước xác nhận → chuẩn bị → giao → hoàn tất để khách biết đơn đang ở đâu.
 
 | Ca kiểm thử | Tiêu chí (Cho / Khi / Thì) | Kết quả |
 |---|---|:-:|
-| KT-2.15.1-1 | Cho đơn COD `pending`, khi tôi bấm "Xác nhận đơn", thì đơn thành "Đã xác nhận" và có thêm một dòng lịch sử ghi tên tôi. | ☐ |
-| KT-2.15.1-2 | Cho đơn ở "Đang chuẩn bị" loại giao tận nơi, khi tôi mở chi tiết, thì chỉ thấy nút "Giao hàng" và "Huỷ đơn". | ☐ |
-| KT-2.15.1-3 | Cho đơn đến lấy ở "Đang chuẩn bị", khi tôi mở chi tiết, thì thấy thêm nút "Hoàn tất đơn". | ☐ |
-| KT-2.15.1-4 | Cho hai nhân viên cùng bấm "Xác nhận đơn" trên một đơn, khi người thứ hai gửi, thì nhận lỗi `Không thể chuyển đơn từ "Đã xác nhận" sang "Đã xác nhận".` | ☐ |
+| KT-2.14.1-1 | Cho đơn COD `pending`, khi tôi bấm "Xác nhận đơn", thì đơn thành "Đã xác nhận" và có thêm một dòng lịch sử ghi tên tôi. | ☐ |
+| KT-2.14.1-2 | Cho đơn ở "Đang chuẩn bị" loại giao tận nơi, khi tôi mở chi tiết, thì chỉ thấy nút "Giao hàng" và "Huỷ đơn". | ☐ |
+| KT-2.14.1-3 | Cho đơn đến lấy ở "Đang chuẩn bị", khi tôi mở chi tiết, thì thấy thêm nút "Hoàn tất đơn". | ☐ |
+| KT-2.14.1-4 | Cho hai nhân viên cùng bấm "Xác nhận đơn" trên một đơn, khi người thứ hai gửi, thì nhận lỗi `Không thể chuyển đơn từ "Đã xác nhận" sang "Đã xác nhận".` | ☐ |
 
-**US-2.15.2** · S · Đã có  
+**US-2.14.2** · S · Đã có  
 Là nhân viên, tôi muốn huỷ đơn kèm lý do bắt buộc để khách hiểu vì sao đơn bị huỷ.
 
 | Ca kiểm thử | Tiêu chí (Cho / Khi / Thì) | Kết quả |
 |---|---|:-:|
-| KT-2.15.2-1 | Cho đơn chưa hoàn tất, khi tôi để trống lý do, thì hệ thống báo `Vui lòng nhập lý do huỷ đơn.` và đơn không đổi. | ☐ |
-| KT-2.15.2-2 | Cho lý do 3–200 ký tự, khi tôi bấm huỷ, thì đơn "Đã huỷ", `cancel_reason` bắt đầu bằng "Tiệm huỷ:" và lượt mã giảm giá được trả lại. | ☐ |
-| KT-2.15.2-3 | Cho đơn đã thanh toán, khi tôi huỷ, thì thông báo nhắc hoàn tiền và trạng thái thanh toán vẫn "Đã thanh toán". | ☐ |
+| KT-2.14.2-1 | Cho đơn chưa hoàn tất, khi tôi để trống lý do, thì hệ thống báo `Vui lòng nhập lý do huỷ đơn.` và đơn không đổi. | ☐ |
+| KT-2.14.2-2 | Cho lý do 3–200 ký tự, khi tôi bấm huỷ, thì đơn "Đã huỷ", `cancel_reason` bắt đầu bằng "Tiệm huỷ:" và lượt mã giảm giá được trả lại. | ☐ |
+| KT-2.14.2-3 | Cho đơn đã thanh toán, khi tôi huỷ, thì thông báo nhắc hoàn tiền và trạng thái thanh toán vẫn "Đã thanh toán". | ☐ |
 
-**US-2.15.3** · M · Đã có  
+**US-2.14.3** · M · Đã có  
 Là chủ tiệm, tôi muốn đơn hoàn tất tự trừ kho, cộng lượt bán và mời khách đánh giá để không phải nhập tay. *(Sửa theo D-09: không cộng điểm lúc hoàn tất; code hiện có cần sửa.)*
 
 | Ca kiểm thử | Tiêu chí (Cho / Khi / Thì) | Kết quả |
 |---|---|:-:|
-| KT-2.15.3-1 | Cho đơn có món có định mức, khi đơn chuyển "Hoàn tất", thì mỗi nguyên liệu có một dòng `stock_movements` loại `out` tham chiếu đơn. | ☐ |
-| KT-2.15.3-2 | Cho đơn đã trừ kho, khi việc hoàn tất bị gọi lại, thì kho không bị trừ lần hai. | ☐ |
-| KT-2.15.3-3 | Cho đơn của khách có tài khoản tổng 95.000₫, khi hoàn tất, thì số điểm của khách **không đổi** và khách nhận thư mời đánh giá. | ☐ |
-| KT-2.15.3-4 | Cho đơn COD chưa thanh toán, khi hoàn tất, thì trạng thái thanh toán thành "Đã thanh toán". | ☐ |
+| KT-2.14.3-1 | Cho đơn có món có định mức, khi đơn chuyển "Hoàn tất", thì mỗi nguyên liệu có một dòng `stock_movements` loại `out` tham chiếu đơn. | ☐ |
+| KT-2.14.3-2 | Cho đơn đã trừ kho, khi việc hoàn tất bị gọi lại, thì kho không bị trừ lần hai. | ☐ |
+| KT-2.14.3-3 | Cho đơn của khách có tài khoản tổng 95.000₫, khi hoàn tất, thì số điểm của khách **không đổi** và khách nhận thư mời đánh giá. | ☐ |
+| KT-2.14.3-4 | Cho đơn COD chưa thanh toán, khi hoàn tất, thì trạng thái thanh toán thành "Đã thanh toán". | ☐ |
 
-**US-2.15.4** · S · Đã có  
+**US-2.14.4** · S · Đã có  
 Là nhân viên, tôi muốn được báo khi có đơn mới hoặc khách báo đã chuyển khoản để xử lý kịp.
 
 | Ca kiểm thử | Tiêu chí (Cho / Khi / Thì) | Kết quả |
 |---|---|:-:|
-| KT-2.15.4-1 | Cho tôi đang mở trang quản trị, khi khách đặt đơn website mới, thì trong tối đa khoảng 20 giây hiện thanh "Đơn mới" và tiêu đề tab có "(Đơn mới)". | ☐ |
-| KT-2.15.4-2 | Cho tôi đã chạm vào trang ít nhất một lần, khi có đơn mới, thì máy phát tiếng báo. | ☐ |
-| KT-2.15.4-3 | Cho có khách bấm "Tôi đã chuyển khoản", khi lượt thăm dò tiếp theo chạy, thì huy hiệu số đơn chờ chuyển sang kiểu khẩn. | ☐ |
+| KT-2.14.4-1 | Cho tôi đang mở trang quản trị, khi khách đặt đơn website mới, thì trong tối đa khoảng 20 giây hiện thanh "Đơn mới" và tiêu đề tab có "(Đơn mới)". | ☐ |
+| KT-2.14.4-2 | Cho tôi đã chạm vào trang ít nhất một lần, khi có đơn mới, thì máy phát tiếng báo. | ☐ |
+| KT-2.14.4-3 | Cho có khách bấm "Tôi đã chuyển khoản", khi lượt thăm dò tiếp theo chạy, thì huy hiệu số đơn chờ chuyển sang kiểu khẩn. | ☐ |
 
-#### UC-2.18 Phân công người giao
+#### UC-2.17 Phân công người giao
 
-**US-2.18.1** · M · **Cần làm** · có sẵn ở `btl/php-thuan`, chờ chốt phương án  
+**US-2.17.1** · M · **Cần làm** · có sẵn ở `btl/php-thuan`, chờ chốt phương án  
 Là nhân viên, tôi muốn phân công đơn giao tận nơi cho một người giao để biết ai đang cầm đơn.
 
 | Ca kiểm thử | Tiêu chí (Cho / Khi / Thì) | Kết quả |
 |---|---|:-:|
-| KT-2.18.1-1 | Cho đơn giao tận nơi "Đã xác nhận", khi tôi chọn người giao và bấm phân công, thì đơn có người giao và lịch sử ghi "Phân công giao cho <tên>". | ☐ |
-| KT-2.18.1-2 | Cho đơn chưa phân công, khi tôi bấm "Giao hàng", thì hệ thống yêu cầu phân công trước. | ☐ |
-| KT-2.18.1-3 | Cho đơn đã "Đang giao", khi tôi đổi người giao, thì bị từ chối. | ☐ |
+| KT-2.17.1-1 | Cho đơn giao tận nơi "Đã xác nhận", khi tôi chọn người giao và bấm phân công, thì đơn có người giao và lịch sử ghi "Phân công giao cho <tên>". | ☐ |
+| KT-2.17.1-2 | Cho đơn chưa phân công, khi tôi bấm "Giao hàng", thì hệ thống yêu cầu phân công trước. | ☐ |
+| KT-2.17.1-3 | Cho đơn đã "Đang giao", khi tôi đổi người giao, thì bị từ chối. | ☐ |
 
-**US-2.18.2** · M · **Cần làm**  
+**US-2.17.2** · M · **Cần làm**  
 Là người giao hàng, tôi muốn xem đơn của mình và báo đã giao hoặc giao thất bại để quầy cập nhật đơn.
 
 | Ca kiểm thử | Tiêu chí (Cho / Khi / Thì) | Kết quả |
 |---|---|:-:|
-| KT-2.18.2-1 | Cho tôi đăng nhập role `shipper`, khi mở `/giao-hang`, thì chỉ thấy đơn được phân công cho tôi. | ☐ |
-| KT-2.18.2-2 | Cho đơn "Đang giao" của tôi, khi tôi bấm "Đã giao", thì đơn "Hoàn tất" và (nếu COD) tiền được ghi là tôi đang cầm. | ☐ |
-| KT-2.18.2-3 | Cho tôi bấm "Giao thất bại" không nhập lý do, thì bị từ chối; có lý do thì đơn sang "Giao thất bại". | ☐ |
-| KT-2.18.2-4 | Cho đơn của người giao khác, khi tôi gửi thao tác với id đó, thì báo không tìm thấy. | ☐ |
+| KT-2.17.2-1 | Cho tôi đăng nhập role `shipper`, khi mở `/giao-hang`, thì chỉ thấy đơn được phân công cho tôi. | ☐ |
+| KT-2.17.2-2 | Cho đơn "Đang giao" của tôi, khi tôi bấm "Đã giao", thì đơn "Hoàn tất" và (nếu COD) tiền được ghi là tôi đang cầm. | ☐ |
+| KT-2.17.2-3 | Cho tôi bấm "Giao thất bại" không nhập lý do, thì bị từ chối; có lý do thì đơn sang "Giao thất bại". | ☐ |
+| KT-2.17.2-4 | Cho đơn của người giao khác, khi tôi gửi thao tác với id đó, thì báo không tìm thấy. | ☐ |
 
-**US-2.18.3** · S · **Cần làm**  
+**US-2.17.3** · S · **Cần làm**  
 Là nhân viên, tôi muốn xác nhận đã nhận tiền COD người giao nộp về để cuối ca tiền mặt khớp.
 
 | Ca kiểm thử | Tiêu chí (Cho / Khi / Thì) | Kết quả |
 |---|---|:-:|
-| KT-2.18.3-1 | Cho có khoản COD chưa bàn giao, khi tôi bấm "Đã nhận", thì khoản đó có thời điểm bàn giao và tên tôi. | ☐ |
-| KT-2.18.3-2 | Cho khoản đã xác nhận, khi bấm lại, thì báo đã xác nhận trước đó. | ☐ |
-| KT-2.18.3-3 | Cho một người giao, khi xem màn hình đối soát, thì thấy tổng tiền người đó còn đang cầm. | ☐ |
+| KT-2.17.3-1 | Cho có khoản COD chưa bàn giao, khi tôi bấm "Đã nhận", thì khoản đó có thời điểm bàn giao và tên tôi. | ☐ |
+| KT-2.17.3-2 | Cho khoản đã xác nhận, khi bấm lại, thì báo đã xác nhận trước đó. | ☐ |
+| KT-2.17.3-3 | Cho một người giao, khi xem màn hình đối soát, thì thấy tổng tiền người đó còn đang cầm. | ☐ |
 
-#### UC-2.13 Theo dõi trạng thái đơn
+#### UC-2.12 Theo dõi trạng thái đơn
 
-**US-2.13.1** · S · Đã có  
+**US-2.12.1** · S · Đã có  
 Là khách hàng, tôi muốn xem tiến trình đơn kèm thời điểm và ghi chú để biết đơn đang ở đâu.
 
 | Ca kiểm thử | Tiêu chí (Cho / Khi / Thì) | Kết quả |
 |---|---|:-:|
-| KT-2.13.1-1 | Cho đơn đã qua "Chờ xác nhận" → "Đã xác nhận", khi mở chi tiết, thì dòng thời gian có hai mốc kèm giờ. | ☐ |
-| KT-2.13.1-2 | Cho đơn bị tiệm huỷ, khi mở chi tiết, thì thấy ghi chú "Tiệm huỷ: <lý do>". | ☐ |
+| KT-2.12.1-1 | Cho đơn đã qua "Chờ xác nhận" → "Đã xác nhận", khi mở chi tiết, thì dòng thời gian có hai mốc kèm giờ. | ☐ |
+| KT-2.12.1-2 | Cho đơn bị tiệm huỷ, khi mở chi tiết, thì thấy ghi chú "Tiệm huỷ: <lý do>". | ☐ |
 
-**US-2.13.2** · M · Đã có  
+**US-2.12.2** · M · Đã có  
 Là khách hàng chuyển khoản, tôi muốn trang tự báo khi tiệm nhận được tiền để không phải tải lại.
 
 | Ca kiểm thử | Tiêu chí (Cho / Khi / Thì) | Kết quả |
 |---|---|:-:|
-| KT-2.13.2-1 | Cho đơn VietQR đang chờ, khi SePay báo tiền đủ và đúng nội dung, thì trong ≤ 3 giây trang hiện "Đã nhận thanh toán". | ☐ |
-| KT-2.13.2-2 | Cho đơn quá 15 phút chưa có tiền và khách chưa bấm "Tôi đã chuyển khoản", khi trang hỏi trạng thái, thì đơn bị huỷ với lý do "Hết hạn thanh toán" và trang hiện "Hết thời gian thanh toán". | ☐ |
-| KT-2.13.2-3 | Cho đơn COD, khi mở chi tiết, thì trang không gọi `/trang-thai` định kỳ. | ☐ |
+| KT-2.12.2-1 | Cho đơn VietQR đang chờ, khi SePay báo tiền đủ và đúng nội dung, thì trong ≤ 3 giây trang hiện "Đã nhận thanh toán". | ☐ |
+| KT-2.12.2-2 | Cho đơn quá 15 phút chưa có tiền và khách chưa bấm "Tôi đã chuyển khoản", khi trang hỏi trạng thái, thì đơn bị huỷ với lý do "Hết hạn thanh toán" và trang hiện "Hết thời gian thanh toán". | ☐ |
+| KT-2.12.2-3 | Cho đơn COD, khi mở chi tiết, thì trang không gọi `/trang-thai` định kỳ. | ☐ |
 
-#### UC-2.12 Xem đơn hàng đã mua
+#### UC-2.11 Xem đơn hàng đã mua
 
-**US-2.12.1** · M · Đã có  
+**US-2.11.1** · M · Đã có  
 Là khách hàng, tôi muốn xem danh sách đơn đã đặt để biết mình đã mua gì và tốn bao nhiêu.
 
 | Ca kiểm thử | Tiêu chí (Cho / Khi / Thì) | Kết quả |
 |---|---|:-:|
-| KT-2.12.1-1 | Cho khách có 12 đơn, khi mở `/tai-khoan/don-hang`, thì trang 1 hiện 10 đơn mới nhất và có phân trang sang trang 2. | ☐ |
-| KT-2.12.1-2 | Cho mỗi đơn, khi hiển thị, thì có mã đơn, trạng thái đơn, trạng thái thanh toán, tên món, tổng số lượng, thời điểm và tổng tiền. | ☐ |
-| KT-2.12.1-3 | Cho khách chưa đăng nhập, khi mở trang, thì bị chuyển tới `/dang-nhap` và quay lại sau khi đăng nhập. | ☐ |
+| KT-2.11.1-1 | Cho khách có 12 đơn, khi mở `/tai-khoan/don-hang`, thì trang 1 hiện 10 đơn mới nhất và có phân trang sang trang 2. | ☐ |
+| KT-2.11.1-2 | Cho mỗi đơn, khi hiển thị, thì có mã đơn, trạng thái đơn, trạng thái thanh toán, tên món, tổng số lượng, thời điểm và tổng tiền. | ☐ |
+| KT-2.11.1-3 | Cho khách chưa đăng nhập, khi mở trang, thì bị chuyển tới `/dang-nhap` và quay lại sau khi đăng nhập. | ☐ |
 
-**US-2.12.2** · S · Đã có  
+**US-2.11.2** · S · Đã có  
 Là khách hàng, tôi muốn chỉ mình xem được đơn của mình để thông tin không bị lộ.
 
 | Ca kiểm thử | Tiêu chí (Cho / Khi / Thì) | Kết quả |
 |---|---|:-:|
-| KT-2.12.2-1 | Cho đơn của khách A, khi khách B mở `/don-hang/<mã>`, thì nhận 404. | ☐ |
-| KT-2.12.2-2 | Cho mã đơn sai dạng (có chữ thường hoặc ký tự lạ), khi mở, thì nhận 404 giống đơn không tồn tại. | ☐ |
+| KT-2.11.2-1 | Cho đơn của khách A, khi khách B mở `/don-hang/<mã>`, thì nhận 404. | ☐ |
+| KT-2.11.2-2 | Cho mã đơn sai dạng (có chữ thường hoặc ký tự lạ), khi mở, thì nhận 404 giống đơn không tồn tại. | ☐ |
 
-#### UC-2.14 Huỷ đơn, đặt lại đơn cũ
+#### UC-2.13 Huỷ đơn, đặt lại đơn cũ
 
-**US-2.14.1** · M · Đã có  
+**US-2.13.1** · M · Đã có  
 Là khách hàng, tôi muốn tự huỷ đơn khi tiệm chưa nhận để đổi ý mà không phải gọi điện.
 
 | Ca kiểm thử | Tiêu chí (Cho / Khi / Thì) | Kết quả |
 |---|---|:-:|
-| KT-2.14.1-1 | Cho đơn "Chờ xác nhận", khi khách nhập lý do và xác nhận, thì đơn thành "Đã huỷ", lịch sử có "Khách huỷ: <lý do>", lượt mã giảm giá được trả. | ☐ |
-| KT-2.14.1-2 | Cho lý do rỗng, khi gửi, thì báo "Vui lòng cho tiệm biết lý do huỷ đơn." và đơn không đổi. | ☐ |
-| KT-2.14.1-3 | Cho đơn "Đã xác nhận", khi mở chi tiết, thì không có nút huỷ và hiện hướng dẫn gọi tiệm. | ☐ |
-| KT-2.14.1-4 | Cho tiệm vừa xác nhận đơn trước khi khách bấm, khi khách gửi huỷ, thì báo "Đơn đã được tiệm tiếp nhận nên không thể tự huỷ…". | ☐ |
+| KT-2.13.1-1 | Cho đơn "Chờ xác nhận", khi khách nhập lý do và xác nhận, thì đơn thành "Đã huỷ", lịch sử có "Khách huỷ: <lý do>", lượt mã giảm giá được trả. | ☐ |
+| KT-2.13.1-2 | Cho lý do rỗng, khi gửi, thì báo "Vui lòng cho tiệm biết lý do huỷ đơn." và đơn không đổi. | ☐ |
+| KT-2.13.1-3 | Cho đơn "Đã xác nhận", khi mở chi tiết, thì không có nút huỷ và hiện hướng dẫn gọi tiệm. | ☐ |
+| KT-2.13.1-4 | Cho tiệm vừa xác nhận đơn trước khi khách bấm, khi khách gửi huỷ, thì báo "Đơn đã được tiệm tiếp nhận nên không thể tự huỷ…". | ☐ |
 
-**US-2.14.2** · S · Đã có  
+**US-2.13.2** · S · Đã có  
 Là khách hàng đã thanh toán, tôi muốn được báo rằng tiệm sẽ hoàn tiền khi tôi huỷ để yên tâm.
 
 | Ca kiểm thử | Tiêu chí (Cho / Khi / Thì) | Kết quả |
 |---|---|:-:|
-| KT-2.14.2-1 | Cho đơn "Chờ xác nhận" đã thanh toán, khi khách huỷ, thì thông báo có câu "Tiệm sẽ liên hệ để hoàn lại số tiền bạn đã thanh toán." và đơn vẫn "Đã thanh toán" tới khi nhân viên ghi hoàn tiền. | ☐ |
+| KT-2.13.2-1 | Cho đơn "Chờ xác nhận" đã thanh toán, khi khách huỷ, thì thông báo có câu "Tiệm sẽ liên hệ để hoàn lại số tiền bạn đã thanh toán." và đơn vẫn "Đã thanh toán" tới khi nhân viên ghi hoàn tiền. | ☐ |
 
-**US-2.14.3** · M · Đã có  
+**US-2.13.3** · M · Đã có  
 Là khách hàng, tôi muốn đặt lại một đơn cũ bằng một nút để không phải chọn lại từng món.
 
 | Ca kiểm thử | Tiêu chí (Cho / Khi / Thì) | Kết quả |
 |---|---|:-:|
-| KT-2.14.3-1 | Cho đơn có 3 món đều còn bán, khi bấm "Đặt lại đơn này", thì 3 món vào giỏ với đúng lựa chọn, ghi chú, giá hiện tại và chuyển sang `/gio-hang`. | ☐ |
-| KT-2.14.3-2 | Cho đơn có món đã ngừng bán, khi đặt lại, thì món đó bị bỏ qua và có thông báo "Chưa thêm lại được: <tên> (<lý do>)". | ☐ |
-| KT-2.14.3-3 | Cho mọi món đều không thêm được, khi đặt lại, thì ở lại trang đơn và báo "Chưa thêm lại được món nào vào giỏ: …". | ☐ |
+| KT-2.13.3-1 | Cho đơn có 3 món đều còn bán, khi bấm "Đặt lại đơn này", thì 3 món vào giỏ với đúng lựa chọn, ghi chú, giá hiện tại và chuyển sang `/gio-hang`. | ☐ |
+| KT-2.13.3-2 | Cho đơn có món đã ngừng bán, khi đặt lại, thì món đó bị bỏ qua và có thông báo "Chưa thêm lại được: <tên> (<lý do>)". | ☐ |
+| KT-2.13.3-3 | Cho mọi món đều không thêm được, khi đặt lại, thì ở lại trang đơn và báo "Chưa thêm lại được món nào vào giỏ: …". | ☐ |
 
-#### UC-2.17 Hoàn tiền, in hoá đơn
+#### UC-2.16 Hoàn tiền, in hoá đơn
 
-**US-2.17.1** · S · Đã có  
+**US-2.16.1** · S · Đã có  
 Là nhân viên, tôi muốn ghi nhận đã hoàn tiền cho đơn huỷ sau khi thu tiền để sổ sách khớp.
 
 | Ca kiểm thử | Tiêu chí (Cho / Khi / Thì) | Kết quả |
 |---|---|:-:|
-| KT-2.17.1-1 | Cho đơn đã huỷ và đã thanh toán, khi tôi bấm "Đã hoàn tiền" kèm ghi chú, thì trạng thái thanh toán thành "Đã hoàn tiền" và lịch sử ghi số tiền đã hoàn. | ☐ |
-| KT-2.17.1-2 | Cho đơn đã hoàn, khi tôi bấm lại, thì báo `Đơn này đã được ghi nhận hoàn tiền trước đó.` | ☐ |
-| KT-2.17.1-3 | Cho đơn chưa huỷ, khi tôi gửi yêu cầu hoàn, thì báo `Chỉ ghi nhận hoàn tiền cho đơn đã huỷ.` | ☐ |
+| KT-2.16.1-1 | Cho đơn đã huỷ và đã thanh toán, khi tôi bấm "Đã hoàn tiền" kèm ghi chú, thì trạng thái thanh toán thành "Đã hoàn tiền" và lịch sử ghi số tiền đã hoàn. | ☐ |
+| KT-2.16.1-2 | Cho đơn đã hoàn, khi tôi bấm lại, thì báo `Đơn này đã được ghi nhận hoàn tiền trước đó.` | ☐ |
+| KT-2.16.1-3 | Cho đơn chưa huỷ, khi tôi gửi yêu cầu hoàn, thì báo `Chỉ ghi nhận hoàn tiền cho đơn đã huỷ.` | ☐ |
 
-**US-2.17.2** · S · Đã có  
+**US-2.16.2** · S · Đã có  
 Là nhân viên, tôi muốn in hoá đơn khổ 80 mm để đưa khách và dán lên túi hàng.
 
 | Ca kiểm thử | Tiêu chí (Cho / Khi / Thì) | Kết quả |
 |---|---|:-:|
-| KT-2.17.2-1 | Cho một đơn bất kỳ, khi tôi bấm "In hoá đơn", thì tab mới mở trang hoá đơn và hộp thoại in tự hiện. | ☐ |
-| KT-2.17.2-2 | Cho chủ tiệm đã đổi tiêu đề hoá đơn trong cấu hình, khi in, thì hoá đơn dùng tiêu đề mới. | ☐ |
-| KT-2.17.2-3 | Cho đơn tổng 125.000₫, khi in, thì hoá đơn có dòng số tiền bằng chữ tương ứng. | ☐ |
+| KT-2.16.2-1 | Cho một đơn bất kỳ, khi tôi bấm "In hoá đơn", thì tab mới mở trang hoá đơn và hộp thoại in tự hiện. | ☐ |
+| KT-2.16.2-2 | Cho chủ tiệm đã đổi tiêu đề hoá đơn trong cấu hình, khi in, thì hoá đơn dùng tiêu đề mới. | ☐ |
+| KT-2.16.2-3 | Cho đơn tổng 125.000₫, khi in, thì hoá đơn có dòng số tiền bằng chữ tương ứng. | ☐ |
 
 ### QT-3 — Bán tại quầy và kênh sàn
 

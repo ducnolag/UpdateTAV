@@ -61,7 +61,7 @@ Sửa luong-nghiep-vu.md
   «extend»: bước **chỉ xảy ra khi có điều kiện**, mũi tên từ use case mở rộng về use case gốc (`u2 extend m`).
 - Chủ tiệm làm được mọi việc của Nhân viên: `cta kế thừa nv`, không nối Chủ tiệm lặp lại vào từng use case.
 - Không viết tắt khó hiểu (không "BCC", "NCC" trong câu chữ dài); tên use case là cụm động từ.
-- Gộp hay bỏ use case thì **giữ mã cũ** trong danh sách kèm ghi chú "đã gộp vào UC-…", không đánh số lại.
+- Gộp hay bỏ use case thì **đánh số lại cho liền** trong quy trình đó (HĐ, TT, US, KT và tên file sơ đồ đổi theo), rồi ghi mã cũ → mã mới vào bảng đổi mã ở `docs/BA/decision/quyet-dinh.md` mục 3 (D-61).
 
 ### Đặc tả use case
 

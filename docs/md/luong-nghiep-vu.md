@@ -29,7 +29,7 @@ Cuối file: mục `## Dùng chung` (mẫu thêm / sửa / xoá HĐ-MAU, TT-MAU;
 | Mã | Nghĩa |
 |---|---|
 | QT-n | Quy trình thứ n (1 → 7) |
-| UC-n.m | Use case thứ m của quy trình n. Số không đổi khi gộp hay bỏ (ví dụ UC-2.11 đã gộp vào UC-2.13 nhưng mã vẫn giữ) |
+| UC-n.m | Use case thứ m của quy trình n. Gộp hay bỏ use case thì đánh số lại cho liền; mã cũ tra ở bảng đổi mã, quyet-dinh.md mục 3 (D-61) |
 | HĐQT-n | Sơ đồ hoạt động cấp quy trình |
 | SĐUC-QTn | Sơ đồ use case tổng của quy trình |
 | HĐ-n.m | Sơ đồ hoạt động của UC-n.m |
@@ -45,7 +45,7 @@ Mỗi khối là một khối mã có nhãn loại. Phần đầu khối gồm c
 
 | Dòng đầu | Ý nghĩa |
 |---|---|
-| `ma:` | Mã sơ đồ (HĐ-1.2, UC-2.3, TT-2.15…) |
+| `ma:` | Mã sơ đồ (HĐ-1.2, UC-2.3, TT-2.14…) |
 | `tieu-de:` | Tiêu đề in trên sơ đồ |
 | `tep:` | Đường dẫn file `.drawio` sinh ra, tính từ `docs/business/process/` |
 | `trang:` | (tuỳ chọn) `số | tên trang` khi một file có nhiều trang |
@@ -128,7 +128,7 @@ Hệ thống có **4 vai trò nội bộ** (D-12): Chủ tiệm (Admin), Nhân v
 | Nhân viên | Xử lý đơn, bán tại quầy, xác nhận giao dịch, phân công giao, chăm sóc khách. |
 | Nhân viên kho | Việc kho: nhà cung cấp, nguyên liệu, định mức món (UC-5.4), phiếu nhập (UC-5.5), kiểm kho (UC-5.6). |
 | Chủ tiệm (Admin) | Mọi quyền của nhân viên và nhân viên kho, thêm quản lý sản phẩm, danh mục, nhãn, khuyến mãi, nhân viên, cấu hình, thống kê. |
-| Người giao hàng | Nhân viên giao của quán: nhận đơn web giao tận nơi, báo giao xong / thất bại, thu và nộp tiền COD (UC-2.18–2.21). Đơn sàn do tài xế sàn tự lấy. |
+| Người giao hàng | Nhân viên giao của quán: nhận đơn web giao tận nơi, báo giao xong / thất bại, thu và nộp tiền COD (UC-2.17–2.20). Đơn sàn do tài xế sàn tự lấy. |
 | Hệ thống ngoài | Google (đăng nhập), ngân hàng / VietQR / SePay (báo tiền về), VNPAY (cổng thanh toán), Gmail (gửi thư), Grab / ShopeeFood (đơn sàn, UC-3.3), ứng dụng ngoài dùng Web API (UC-7.9). |
 
 ### 0.7. Bản đồ quy trình
@@ -136,11 +136,11 @@ Hệ thống có **4 vai trò nội bộ** (D-12): Chủ tiệm (Admin), Nhân v
 | Quy trình | Tác nhân | Use case | Sơ đồ cấp quy trình |
 |---|---|---|---|
 | **QT-1** Tài khoản và truy cập | Khách vãng lai, Khách hàng, Nhân viên, Nhân viên kho, Người giao hàng, Chủ tiệm (Admin) · Google, Gmail | UC-1.1, UC-1.2, UC-1.3, UC-1.4, UC-1.6, UC-1.5, UC-1.7 (7) | HĐQT-1 · SĐUC-QT1 |
-| **QT-2** Bán hàng online | Khách hàng, Nhân viên, Người giao hàng · SePay / VietQR, VNPAY, Gmail | UC-2.1, UC-2.10, UC-2.9, UC-2.2, UC-2.4, UC-2.3, UC-2.6, UC-2.5, UC-2.7, UC-2.8, UC-2.16, UC-2.15, UC-2.18, UC-2.19, UC-2.20, UC-2.21, UC-2.13 (gộp UC-2.11), UC-2.12, UC-2.14, UC-2.17 (20) | HĐQT-2 · SĐUC-QT2 |
+| **QT-2** Bán hàng online | Khách hàng, Nhân viên, Người giao hàng · SePay / VietQR, VNPAY, Gmail | UC-2.1, UC-2.10, UC-2.9, UC-2.2, UC-2.4, UC-2.3, UC-2.6, UC-2.5, UC-2.7, UC-2.8, UC-2.15, UC-2.14, UC-2.17, UC-2.18, UC-2.19, UC-2.20, UC-2.12 (gộp nhận thông báo trạng thái đơn), UC-2.11, UC-2.13, UC-2.16 (20) | HĐQT-2 · SĐUC-QT2 |
 | **QT-3** Bán tại quầy và kênh sàn | Nhân viên, Chủ tiệm (Admin) · Grab / ShopeeFood | UC-3.1, UC-3.2, UC-3.3 (3) | HĐQT-3 · SĐUC-QT3 |
 | **QT-4** Sau bán và chăm sóc khách hàng | Khách hàng, Nhân viên, Chủ tiệm (Admin) · Gmail | UC-4.1, UC-4.2, UC-4.3, UC-4.4, UC-4.5, UC-4.6, UC-4.7, UC-4.8, UC-4.9, UC-4.10 (10) | HĐQT-4 · SĐUC-QT4 |
 | **QT-5** Vận hành kho và sản phẩm | Chủ tiệm (Admin), Nhân viên kho | UC-5.3, UC-5.1, UC-5.7, UC-5.2, UC-5.4, UC-5.8, UC-5.5, UC-5.6, UC-5.9 (9) | HĐQT-5 · SĐUC-QT5 |
-| **QT-6** Khuyến mãi và nội dung | Chủ tiệm (Admin) · Khách hàng hưởng ưu đãi | UC-6.1, UC-6.2, UC-6.3, UC-6.4, UC-6.5, UC-6.6, UC-6.8 (7; UC-6.7 đã bỏ, D-56) | HĐQT-6 · SĐUC-QT6 |
+| **QT-6** Khuyến mãi và nội dung | Chủ tiệm (Admin) · Nhân viên · Khách hàng hưởng ưu đãi | UC-6.1, UC-6.2, UC-6.3, UC-6.4, UC-6.5, UC-6.6, UC-6.7 (7) | HĐQT-6 · SĐUC-QT6 |
 | **QT-7** Quản trị hệ thống | Chủ tiệm (Admin), Nhân viên · Ứng dụng ngoài (Web API) | UC-7.1, UC-7.2, UC-7.3, UC-7.4, UC-7.5, UC-7.6, UC-7.7, UC-7.8, UC-7.9, UC-7.10, UC-7.11 (11) | HĐQT-7 · SĐUC-QT7 |
 
 ## QT-1 Tài khoản và truy cập
@@ -975,10 +975,10 @@ Kết quả: Phiên đăng nhập kết thúc, tác nhân trở thành khách v�
 2. Khách chưa đăng nhập thì đăng nhập; chưa có tài khoản thì đăng ký, bấm liên kết kích hoạt trong thư, đăng nhập rồi bấm Thanh toán lại (QT-1, D-54). Khách chọn các món muốn đặt trong giỏ (UC-2.4).
 3. Khách chọn địa chỉ từ sổ (sổ trống thì thêm địa chỉ mới ngay tại trang), đến lấy tại tiệm hoặc "Tại quán" (khách đang ở quán quét mã QR ở quầy / bàn để tự đặt), áp mã giảm giá (bước riêng, có kiểm tra mã), xem phí giao, chọn cách trả tiền và bấm đặt. Hệ thống kiểm tra lại món còn bán rồi tạo đơn (UC-2.3).
 4. Trả tiền: COD (UC-2.6), chuyển khoản VietQR (UC-2.5) hoặc VNPAY (UC-2.7). Tiền về đủ → gửi mail biên nhận (UC-2.8). Quá hạn chưa trả → đơn tự huỷ.
-5. Nhân viên xác nhận giao dịch khi cần (UC-2.16) và xử lý đơn (UC-2.15): xác nhận → chuẩn bị → phân công người giao (UC-2.18) → người giao lấy hàng và giao (UC-2.19) → hoàn tất; khách đến lấy thì hoàn tất tại quầy. Hoàn tất thì trừ kho và gửi thư mời đánh giá; điểm chỉ cộng khi đánh giá từ 3 sao được duyệt (QT-4). Mỗi lần đổi trạng thái khách nhận email (UC-2.13). Đơn chuyển khoản chưa nhận được tiền: nhân viên gọi khách xác nhận rồi xử lý tiếp hoặc huỷ (D-44).
-6. Giao thất bại → nhân viên xử lý đơn giao thất bại (UC-2.20): giao lại hoặc kết thúc đơn, đồng thời mở sự cố (UC-4.10) (D-44). Cuối ca người giao nộp tiền COD (UC-2.21).
-7. Khách theo dõi trạng thái trên trang đơn và qua email (UC-2.13, đã gộp UC-2.11), xem lại đơn (UC-2.12), huỷ khi tiệm chưa nhận hoặc đặt lại đơn cũ (UC-2.14).
-8. Đơn đã trả tiền mà bị huỷ → nhân viên hoàn tiền; in hoá đơn khi cần (UC-2.17).
+5. Nhân viên xác nhận giao dịch khi cần (UC-2.15) và xử lý đơn (UC-2.14): xác nhận → chuẩn bị → phân công người giao (UC-2.17) → người giao lấy hàng và giao (UC-2.18) → hoàn tất; khách đến lấy thì hoàn tất tại quầy. Hoàn tất thì trừ kho và gửi thư mời đánh giá; điểm chỉ cộng khi đánh giá từ 3 sao được duyệt (QT-4). Mỗi lần đổi trạng thái khách nhận email (UC-2.12). Đơn chuyển khoản chưa nhận được tiền: nhân viên gọi khách xác nhận rồi xử lý tiếp hoặc huỷ (D-44).
+6. Giao thất bại → nhân viên xử lý đơn giao thất bại (UC-2.19): giao lại hoặc kết thúc đơn, đồng thời mở sự cố (UC-4.10) (D-44). Cuối ca người giao nộp tiền COD (UC-2.20).
+7. Khách theo dõi trạng thái trên trang đơn và qua email (UC-2.12, gồm cả nhận thông báo trạng thái đơn, D-37), xem lại đơn (UC-2.11), huỷ khi tiệm chưa nhận hoặc đặt lại đơn cũ (UC-2.13).
+8. Đơn đã trả tiền mà bị huỷ → nhân viên hoàn tiền; in hoá đơn khi cần (UC-2.16).
 
 **Điểm rẽ nhánh cần thể hiện:** Chưa đăng nhập / chưa có tài khoản. · Sổ địa chỉ trống. · Mã giảm giá không hợp lệ. · Món vừa hết khi bấm đặt. · Hai khách cùng đặt món chỉ còn 1 phần. · Tiền về thiếu / sai nội dung / quá hạn. · Đơn chuyển khoản chưa nhận tiền → gọi khách xác nhận. · Khách huỷ, tiệm từ chối đơn (bắt buộc lý do). · Giao thất bại → giao lại / kết thúc, mở sự cố. · Người giao nộp thiếu tiền COD.
 
@@ -1004,16 +1004,16 @@ R3? Khách chọn cách trả tiền nào? => [Trả trước VietQR / VNPAY] A9
 A9: Khách trả tiền qua VietQR / VNPAY (UC-2.5, 2.7) => R4
 R4? Tiền đã về chưa? => [Đã thanh toán] A10 ; [Khách báo đã chuyển, chưa khớp] A11 ; [Quá hạn, khách chưa báo] A12
 A10: Hệ thống gửi biên nhận thanh toán (UC-2.8) => A13
-A11: Nhân viên gọi khách, đối chiếu giao dịch (UC-2.16) => R5
+A11: Nhân viên gọi khách, đối chiếu giao dịch (UC-2.15) => R5
 R5? Đã tìm thấy tiền chưa? => [Tìm thấy tiền] A10 ; [Không thấy tiền] A14
 A12: Hệ thống tự huỷ đơn quá hạn thanh toán => KẾT THÚC
 A14: Nhân viên huỷ đơn kèm lý do => KẾT THÚC
-A13: Nhân viên xác nhận, chuẩn bị đơn (UC-2.15) => R6
+A13: Nhân viên xác nhận, chuẩn bị đơn (UC-2.14) => R6
 R6? Khách nhận hàng theo cách nào? => [Giao tận nơi] A15 ; [Đến lấy / tại quán] A19
-A15: Nhân viên phân công người giao (UC-2.18) => A16
-A16: Người giao lấy hàng, giao tới khách (UC-2.19) => R7
+A15: Nhân viên phân công người giao (UC-2.17) => A16
+A16: Người giao lấy hàng, giao tới khách (UC-2.18) => R7
 R7? Giao có thành công không? => [Giao thành công] A19 ; [Giao thất bại] A17
-A17: Nhân viên xử lý đơn giao thất bại, mở sự cố (UC-2.20, 4.10) => R8
+A17: Nhân viên xử lý đơn giao thất bại, mở sự cố (UC-2.19, 4.10) => R8
 R8? Khách còn nhận đơn không? => [Giao lại] A15 ; [Kết thúc đơn] A18
 A18: Hệ thống huỷ đơn; sự cố xử lý tiếp ở QT-4 (UC-4.10) => KẾT THÚC
 A19: Hệ thống hoàn tất đơn: trừ kho, mời khách đánh giá => KẾT THÚC
@@ -1035,25 +1035,25 @@ tác nhân phải: nhs = Ngân hàng / SePay
 tác nhân phải: cv = Cổng VNPAY
 tác nhân phải: g = Gmail
 uc: u22 = Tự huỷ đơn quá hạn thanh toán
-uc: u16 = UC-2.19 Nhận và giao đơn
-uc: u15 = UC-2.21 Bàn giao tiền COD
-uc: u7 = UC-2.13 Theo dõi trạng thái đơn
+uc: u16 = UC-2.18 Nhận và giao đơn
+uc: u15 = UC-2.20 Bàn giao tiền COD
+uc: u7 = UC-2.12 Theo dõi trạng thái đơn
 uc: u17 = UC-2.6 Thanh toán COD
 uc: u4 = UC-2.10 Hỏi trợ lý gợi ý món
 uc: u3 = UC-2.1 Xem và tìm món
-uc: u12 = UC-2.16 Nhân viên xác nhận giao dịch
+uc: u12 = UC-2.15 Nhân viên xác nhận giao dịch
 uc: u5 = UC-2.2 Quản lý giỏ hàng
-uc: u11 = UC-2.18 Phân công người giao
+uc: u11 = UC-2.17 Phân công người giao
 uc: u20 = UC-2.7 Thanh toán qua cổng VNPAY
-uc: u6 = UC-2.12 Xem đơn hàng đã mua
-uc: u10 = UC-2.15 Xử lý đơn hàng
+uc: u6 = UC-2.11 Xem đơn hàng đã mua
+uc: u10 = UC-2.14 Xử lý đơn hàng
 uc: u21 = UC-2.8 Nhận mail xác nhận đã thanh toán
-uc: u8 = UC-2.14 Huỷ đơn, đặt lại đơn cũ
-uc: u13 = UC-2.17 Hoàn tiền, in hoá đơn
+uc: u8 = UC-2.13 Huỷ đơn, đặt lại đơn cũ
+uc: u13 = UC-2.16 Hoàn tiền, in hoá đơn
 uc: u2 = UC-2.4 Đặt một phần giỏ hàng
 uc: u18 = UC-2.9 Chọn tuỳ chọn / giá trên món
 uc: u1 = UC-2.3 Đặt hàng
-uc: u14 = UC-2.20 Xử lý đơn giao thất bại
+uc: u14 = UC-2.19 Xử lý đơn giao thất bại
 uc: u19 = UC-2.5 Thanh toán chuyển khoản VietQR
 kh -- u6
 ngh -- u16
@@ -1307,7 +1307,7 @@ A12: Hệ thống tạo đơn "Chờ xác nhận", xoá các dòng đã đặt =
 A13: Hệ thống gửi thư xác nhận, mở trang đơn => R7
 R7? Khách chọn cách trả tiền nào? => [Trả trước] A14 ; [COD / trả tại quầy] A15
 A14: Chuyển sang trả tiền VietQR / VNPAY (UC-2.5, 2.7) => KẾT THÚC
-A15: Đơn chờ nhân viên xử lý (UC-2.15) => KẾT THÚC
+A15: Đơn chờ nhân viên xử lý (UC-2.14) => KẾT THÚC
 ```
 
 ```tuan-tu
@@ -1459,7 +1459,7 @@ Luồng chính:
 6. Hệ thống đánh dấu đơn "Đã thanh toán", chuyển đơn sang "Đã xác nhận" và gửi biên nhận (UC-2.8)
 7. Trang đơn (hỏi lại mỗi 3 giây) ẩn QR, hiện "Đã nhận thanh toán"
 Luồng phụ:
-- Tại bước 5, tiền về thiếu, sai nội dung hoặc sau hạn: không tự xác nhận, lưu giao dịch "chưa khớp" chờ nhân viên (UC-2.16)
+- Tại bước 5, tiền về thiếu, sai nội dung hoặc sau hạn: không tự xác nhận, lưu giao dịch "chưa khớp" chờ nhân viên (UC-2.15)
 - Tại bước 5, báo giao dịch gửi trùng: bỏ qua, không ghi nhận hai lần
 - Quá hạn chưa trả: đơn tự huỷ, lý do "Hết hạn thanh toán", trả lượt mã; trang đơn báo "Đơn đã tự huỷ. Nếu bạn đã chuyển khoản, hãy gọi tiệm."
 - Tiệm dùng ảnh QR tĩnh: khách bấm "Tôi đã chuyển khoản", đơn không tự huỷ, chờ nhân viên xác nhận
@@ -1486,11 +1486,11 @@ A4: Hệ thống từ chối báo giao dịch => KẾT THÚC
 R3? Giao dịch đã xử lý trước đó chưa? => [Đã xử lý (trùng)] A5 ; [Giao dịch mới] R4
 A5: Hệ thống bỏ qua => KẾT THÚC
 R4? Giao dịch có khớp đơn không? => [Không khớp / thiếu tiền] A6 ; [Khớp, đủ tiền] A7
-A6: Hệ thống lưu giao dịch "chưa khớp" chờ nhân viên (UC-2.16) => KẾT THÚC
+A6: Hệ thống lưu giao dịch "chưa khớp" chờ nhân viên (UC-2.15) => KẾT THÚC
 A7: Hệ thống ghi "Đã thanh toán", chuyển đơn "Đã xác nhận", gửi biên nhận (UC-2.8) => A8
 A8: Trang đơn tự cập nhật "Đã nhận thanh toán", ẩn mã QR => KẾT THÚC
 A9: Hệ thống tự huỷ đơn "Hết hạn thanh toán", trả lượt mã => KẾT THÚC
-A10: Hệ thống ghi nhận lời báo, dừng tự huỷ, báo nhân viên đối chiếu (UC-2.16) => KẾT THÚC
+A10: Hệ thống ghi nhận lời báo, dừng tự huỷ, báo nhân viên đối chiếu (UC-2.15) => KẾT THÚC
 ```
 
 ```tuan-tu
@@ -1541,7 +1541,7 @@ tác nhân phải: ngh = Người giao hàng
 uc chính: m = Thanh toán COD
 uc: u1 = Đặt hàng (UC-2.3)
 uc: u2 = Ghi đơn đã thanh toán khi hoàn tất
-uc: u3 = Thu tiền khi giao (UC-2.19)
+uc: u3 = Thu tiền khi giao (UC-2.18)
 kh -- m
 ngh -- u3
 m include u1
@@ -1560,15 +1560,15 @@ Luồng chính:
 2. Tác nhân đặt hàng như UC-2.3
 3. Hệ thống tạo đơn "Chờ xác nhận", trạng thái tiền "Chưa thanh toán", không tạo mã QR
 4. Hệ thống mở trang đơn, không có khối thanh toán
-5. Nhân viên xử lý đơn (UC-2.15); người giao giao món và thu tiền (UC-2.19)
+5. Nhân viên xử lý đơn (UC-2.14); người giao giao món và thu tiền (UC-2.18)
 6. Khi đơn hoàn tất, hệ thống ghi đơn đã thanh toán, cộng lượt bán, trừ kho; tiền COD ghi vào phần người giao đang giữ; không cộng điểm (điểm trao khi đánh giá được duyệt, D-09)
 Luồng phụ:
 - Đơn đến lấy tại tiệm hoặc tại quán: khách trả tại quầy ("Trả tại quầy"), đơn hoàn tất ngay sau bước chuẩn bị
-- Khách huỷ khi đơn còn "Chờ xác nhận" (UC-2.14)
+- Khách huỷ khi đơn còn "Chờ xác nhận" (UC-2.13)
 - Lỗi lúc đặt (món vừa hết, ngoài giờ, khu vực ngừng giao): như UC-2.3
 Quy tắc:
 - Luôn có sẵn, không cần cấu hình; đơn COD được xử lý ngay, không chờ tiền
-- Tiền coi như đã thu khi đơn hoàn tất; người giao nộp tiền về quầy ở UC-2.21
+- Tiền coi như đã thu khi đơn hoàn tất; người giao nộp tiền về quầy ở UC-2.20
 - Khách bom hàng nhiều lần thì bắt trả trước (D-25)
 Kết quả: Đơn COD đi tiếp quy trình xử lý; tiền được ghi nhận khi đơn hoàn tất
 ```
@@ -1817,16 +1817,12 @@ Quy tắc:
 Kết quả: Tác nhân nhận gợi ý món và có thể thêm ngay vào giỏ
 ```
 
-### UC-2.11 Nhận thông báo trạng thái đơn (đã gộp vào UC-2.13)
-
-Đã gộp vào UC-2.13 Theo dõi trạng thái đơn (D-37). Mã giữ lại để các tham chiếu cũ không lệch số; không có sơ đồ riêng.
-
-### UC-2.12 Xem đơn hàng đã mua
+### UC-2.11 Xem đơn hàng đã mua
 
 ```use-case
-ma: UC-2.12
-tieu-de: UC-2.12 Xem đơn hàng đã mua
-tep: QT-2-ban-hang-online/so-do-use-case/UC-2.12-xem-don-hang-da-mua.drawio
+ma: UC-2.11
+tieu-de: UC-2.11 Xem đơn hàng đã mua
+tep: QT-2-ban-hang-online/so-do-use-case/UC-2.11-xem-don-hang-da-mua.drawio
 ---
 tác nhân trái: kh = Khách hàng
 uc chính: m = Xem đơn hàng đã mua
@@ -1840,7 +1836,7 @@ u4 extend u2
 ```
 
 ```dac-ta
-ma: UC-2.12
+ma: UC-2.11
 ---
 Tên: Xem đơn hàng đã mua
 Tác nhân: Khách hàng
@@ -1855,12 +1851,12 @@ Luồng chính:
 4. Hệ thống hiển thị chi tiết đơn:
    a. Từng món: ảnh, lựa chọn, ghi chú, đơn giá × số lượng
    b. Bảng tiền, địa chỉ nhận, cách thanh toán
-   c. Điểm được cộng, tiến trình đơn (UC-2.13)
+   c. Điểm được cộng, tiến trình đơn (UC-2.12)
    d. Các nút Huỷ / Đặt lại / Đánh giá theo trạng thái
 Luồng phụ:
 - Tại bước 1, chưa đăng nhập: hệ thống chuyển sang đăng nhập rồi quay lại
 - Tại bước 2, chưa có đơn: hiển thị danh sách trống
-- Tại bước 2, đơn chuyển khoản quá hạn trả tiền đã tự huỷ (UC-2.15): hiện "Đã huỷ"
+- Tại bước 2, đơn chuyển khoản quá hạn trả tiền đã tự huỷ (UC-2.14): hiện "Đã huỷ"
 - Tại bước 4, mã đơn sai hoặc đơn của người khác: hiển thị trang "Không tìm thấy" giống nhau
 - Tại bước 4, đơn đang chờ chuyển khoản: hiển thị thêm mã QR và đồng hồ đếm ngược
 Quy tắc:
@@ -1870,12 +1866,12 @@ Quy tắc:
 Kết quả: Khách xem được danh sách và chi tiết các đơn của mình
 ```
 
-### UC-2.13 Theo dõi trạng thái đơn
+### UC-2.12 Theo dõi trạng thái đơn
 
 ```use-case
-ma: UC-2.13
-tieu-de: UC-2.13 Theo dõi trạng thái đơn
-tep: QT-2-ban-hang-online/so-do-use-case/UC-2.13-theo-doi-trang-thai-don.drawio
+ma: UC-2.12
+tieu-de: UC-2.12 Theo dõi trạng thái đơn
+tep: QT-2-ban-hang-online/so-do-use-case/UC-2.12-theo-doi-trang-thai-don.drawio
 ---
 tác nhân trái: kh = Khách hàng
 tác nhân phải: g = Gmail
@@ -1893,9 +1889,9 @@ u5 extend u4
 ```
 
 ```dac-ta
-ma: UC-2.13
+ma: UC-2.12
 ---
-Tên: Theo dõi trạng thái đơn (đã gộp UC-2.11 Nhận thông báo trạng thái đơn)
+Tên: Theo dõi trạng thái đơn (gồm cả nhận thông báo trạng thái đơn, D-37)
 Tác nhân: Khách hàng (chính); Gmail (phụ)
 Điều kiện đầu vào: Khách đã đăng nhập; đơn thuộc khách
 Luồng chính:
@@ -1903,29 +1899,29 @@ Luồng chính:
 2. Hệ thống hiển thị khối "Tiến trình đơn": từng trạng thái, ghi chú (vd "Khách huỷ: …", "Đã nhận thanh toán"), thời điểm
 3. Nếu đơn đang chờ chuyển khoản, trang tự hỏi lại hệ thống mỗi 3 giây và đếm ngược từng giây
 4. Khi tiền về, hệ thống tự làm mới trang đơn: trạng thái thanh toán sang "Đã nhận thanh toán"; khách không phải thao tác gì (D-54)
-5. Khi đơn "Đang giao", trang hiện tên và số điện thoại người giao (UC-2.19)
+5. Khi đơn "Đang giao", trang hiện tên và số điện thoại người giao (UC-2.18)
 6. Mỗi lần đơn đổi trạng thái (đã xác nhận, đang giao, hoàn tất, bị huỷ, giao thất bại), sau khi trạng thái đã lưu xong, hệ thống gửi email ngắn qua Gmail: trạng thái mới, mã đơn, link xem đơn; khi đang giao kèm tên và số điện thoại người giao
 Luồng phụ:
 - Tại bước 3, đơn COD hoặc đã trả tiền: trang không tự cập nhật, khách tải lại để xem
-- Tại bước 3, hết 15 phút mà khách chưa báo đã chuyển: đơn tự huỷ (UC-2.15), trang báo "Hết thời gian thanh toán. Đơn đã tự huỷ. Nếu bạn đã chuyển khoản, hãy gọi tiệm để được hỗ trợ."
+- Tại bước 3, hết 15 phút mà khách chưa báo đã chuyển: đơn tự huỷ (UC-2.14), trang báo "Hết thời gian thanh toán. Đơn đã tự huỷ. Nếu bạn đã chuyển khoản, hãy gọi tiệm để được hỗ trợ."
 - Tại bước 2, đơn bị huỷ: hiển thị lý do huỷ
 - Tại bước 6, khách đã tắt email trạng thái trong hồ sơ: không gửi (trừ thư huỷ đơn và biên nhận thanh toán)
 - Tại bước 6, gửi email lỗi: ghi nhật ký, không chặn việc đổi trạng thái
 - Tại bước 6, đơn tại quầy / đơn sàn không có email: không gửi
 Quy tắc:
 - Thứ tự: Chờ xác nhận → Đã xác nhận → Đang chuẩn bị → Đang giao → Hoàn tất; trước Hoàn tất có thể sang Đã huỷ
-- Đang giao có thể sang Giao thất bại (UC-2.20); đơn đến lấy hoàn tất ngay sau Đang chuẩn bị
+- Đang giao có thể sang Giao thất bại (UC-2.19); đơn đến lấy hoàn tất ngay sau Đang chuẩn bị
 - Hạn chờ chuyển khoản 15 phút; mỗi lần đổi trạng thái lưu một dòng lịch sử
 - Mỗi trạng thái gửi email một lần; khách theo dõi qua 2 kênh: trang đơn và email (D-37)
 Kết quả: Khách thấy trạng thái hiện tại, lịch sử trạng thái của đơn và nhận email khi trạng thái đổi
 ```
 
-### UC-2.14 Huỷ đơn, đặt lại đơn cũ
+### UC-2.13 Huỷ đơn, đặt lại đơn cũ
 
 ```use-case
-ma: UC-2.14
-tieu-de: UC-2.14 Huỷ đơn, đặt lại đơn cũ
-tep: QT-2-ban-hang-online/so-do-use-case/UC-2.14-huy-don-dat-lai-don-cu.drawio
+ma: UC-2.13
+tieu-de: UC-2.13 Huỷ đơn, đặt lại đơn cũ
+tep: QT-2-ban-hang-online/so-do-use-case/UC-2.13-huy-don-dat-lai-don-cu.drawio
 ---
 tác nhân trái: kh = Khách hàng
 uc chính: m = Huỷ đơn
@@ -1941,7 +1937,7 @@ m2 include u3
 ```
 
 ```dac-ta
-ma: UC-2.14
+ma: UC-2.13
 ---
 Tên: Huỷ đơn, đặt lại đơn cũ
 Tác nhân: Khách hàng
@@ -1957,7 +1953,7 @@ Luồng chính:
 Luồng phụ:
 - Tại bước 2, tiệm đã nhận đơn: ẩn nút, báo "Tiệm đã nhận đơn nên bạn không tự huỷ được nữa…"
 - Tại bước 1, thiếu lý do: "Vui lòng cho tiệm biết lý do huỷ đơn."
-- Tại bước 3, đơn đã trả tiền: tiệm liên hệ hoàn tiền sau (UC-2.17), không tự hoàn
+- Tại bước 3, đơn đã trả tiền: tiệm liên hệ hoàn tiền sau (UC-2.16), không tự hoàn
 - Tại bước 6, món ngừng bán hoặc cần chọn lại tuỳ chọn: bỏ qua, báo "Chưa thêm lại được: <tên> (<lý do>)"
 Quy tắc:
 - Khách chỉ tự huỷ khi đơn còn "Chờ xác nhận" (gồm đơn đang chờ chuyển khoản); từ "Đã xác nhận" trở đi không tự huỷ
@@ -1966,12 +1962,12 @@ Quy tắc:
 Kết quả: Đơn được huỷ và trả lượt mã; hoặc giỏ hàng có lại các món của đơn cũ
 ```
 
-### UC-2.15 Xử lý đơn hàng
+### UC-2.14 Xử lý đơn hàng
 
 ```use-case
-ma: UC-2.15
-tieu-de: UC-2.15 Xử lý đơn hàng
-tep: QT-2-ban-hang-online/so-do-use-case/UC-2.15-xu-ly-don-hang.drawio
+ma: UC-2.14
+tieu-de: UC-2.14 Xử lý đơn hàng
+tep: QT-2-ban-hang-online/so-do-use-case/UC-2.14-xu-ly-don-hang.drawio
 ---
 tác nhân trái: nv = Nhân viên
 tác nhân trái: cta = Chủ tiệm (Admin)
@@ -1980,7 +1976,7 @@ uc chính: m = Xử lý đơn hàng
 uc: u1 = Chuyển trạng thái đơn
 uc: u2 = Huỷ đơn kèm lý do
 uc: u3 = Hoàn tất: trừ kho, mời đánh giá
-uc: u4 = Phân công người giao (UC-2.18)
+uc: u4 = Phân công người giao (UC-2.17)
 uc: u5 = Tự huỷ đơn quá hạn thanh toán
 uc: u6 = Gọi khách xác nhận chuyển khoản
 nv -- m
@@ -1995,7 +1991,7 @@ cta kế thừa nv
 ```
 
 ```dac-ta
-ma: UC-2.15
+ma: UC-2.14
 ---
 Tên: Xử lý đơn hàng
 Tác nhân: Nhân viên, Chủ tiệm (Admin) (chính); Khách hàng (phụ, khi được gọi xác nhận)
@@ -2007,29 +2003,29 @@ Luồng chính:
 4. Tác nhân bấm lần lượt:
    a. Chờ xác nhận → Đã xác nhận
    b. Đã xác nhận → Đang chuẩn bị
-   c. Đang chuẩn bị → Đang giao (đơn giao tận nơi, đã phân công UC-2.18)
+   c. Đang chuẩn bị → Đang giao (đơn giao tận nơi, đã phân công UC-2.17)
    d. → Hoàn tất (đơn đến lấy và đơn tại quán bỏ bước Đang giao)
-5. Hệ thống kiểm tra trạng thái mới hợp lệ, lưu và ghi lịch sử, gửi email trạng thái (UC-2.13)
+5. Hệ thống kiểm tra trạng thái mới hợp lệ, lưu và ghi lịch sử, gửi email trạng thái (UC-2.12)
 6. Khi Hoàn tất, hệ thống cộng lượt bán, trừ nguyên liệu theo định mức, cộng tổng chi tiêu và gửi thư mời khách đánh giá (UC-4.1); chưa cộng điểm
 Luồng phụ:
-- Luồng huỷ: trước khi hoàn tất, tác nhân nhập lý do (3–200 ký tự) rồi bấm "Huỷ đơn"; đơn đã thanh toán thì nhắc hoàn tiền (UC-2.17)
-- Tại bước 4, đơn chuyển khoản chưa có tiền: hệ thống báo "chưa nhận được tiền nên chưa thể xử lý tiếp"; tác nhân gọi khách xác nhận: khách đã chuyển thì đối chiếu và xác nhận giao dịch (UC-2.16) rồi xử lý tiếp; khách chưa chuyển hoặc không liên lạc được thì huỷ đơn kèm lý do (D-44)
+- Luồng huỷ: trước khi hoàn tất, tác nhân nhập lý do (3–200 ký tự) rồi bấm "Huỷ đơn"; đơn đã thanh toán thì nhắc hoàn tiền (UC-2.16)
+- Tại bước 4, đơn chuyển khoản chưa có tiền: hệ thống báo "chưa nhận được tiền nên chưa thể xử lý tiếp"; tác nhân gọi khách xác nhận: khách đã chuyển thì đối chiếu và xác nhận giao dịch (UC-2.15) rồi xử lý tiếp; khách chưa chuyển hoặc không liên lạc được thì huỷ đơn kèm lý do (D-44)
 - Tại bước 4, đơn giao tận nơi chưa có người giao: không cho sang "Đang giao"
 - Tại bước 5, hai người cùng bấm: người sau nhận lỗi "Không thể chuyển đơn từ … sang …"
-- Đơn đang giao bị người giao báo "Giao thất bại" (UC-2.19): đơn luôn sang xử lý đơn giao thất bại (UC-2.20) và mở sự cố (UC-4.10) (D-44)
+- Đơn đang giao bị người giao báo "Giao thất bại" (UC-2.18): đơn luôn sang xử lý đơn giao thất bại (UC-2.19) và mở sự cố (UC-4.10) (D-44)
 - Tự huỷ đơn quá hạn thanh toán (use case mở rộng, không có tác nhân riêng): đơn chuyển khoản quá 15 phút chưa trả tiền và khách chưa báo đã chuyển thì hệ thống tự huỷ, lý do "Hết hạn thanh toán", trả lượt mã và suất món (D-36)
 Quy tắc:
-- Chỉ đi tới, không quay lui; Hoàn tất và Đã huỷ là trạng thái cuối (riêng Giao thất bại xử lý ở UC-2.20)
-- Người giao báo kết quả giao ở UC-2.19
+- Chỉ đi tới, không quay lui; Hoàn tất và Đã huỷ là trạng thái cuối (riêng Giao thất bại xử lý ở UC-2.19)
+- Người giao báo kết quả giao ở UC-2.18
 - Đơn hoàn tất không cộng điểm; điểm chỉ trao khi đánh giá từ 3 sao được duyệt (UC-4.9, D-09); trừ kho đúng 1 lần mỗi đơn
 - 20 đơn mỗi trang; kiểm tra đơn mới mỗi 20 giây
 Kết quả: Đơn đi tới Hoàn tất (đã trừ kho, đã mời đánh giá) hoặc Đã huỷ kèm lý do; mọi bước có lịch sử
 ```
 
 ```hoat-dong
-ma: HĐ-2.15
-tieu-de: HĐ-2.15 Xử lý đơn hàng
-tep: QT-2-ban-hang-online/so-do-hoat-dong/HD-2.15-xu-ly-don-hang.drawio
+ma: HĐ-2.14
+tieu-de: HĐ-2.14 Xử lý đơn hàng
+tep: QT-2-ban-hang-online/so-do-hoat-dong/HD-2.14-xu-ly-don-hang.drawio
 ---
 BẮT ĐẦU => A1
 A1: Hệ thống báo "Đơn mới" trên trang quản trị => A2
@@ -2037,26 +2033,26 @@ A2: Nhân viên mở đơn, xem chi tiết => R1
 R1? Đơn đã đủ điều kiện xử lý chưa? => [Chuyển khoản chưa có tiền] A3 ; [Đủ điều kiện] A5
 A3: Nhân viên gọi khách xác nhận việc chuyển khoản (D-44) => R2
 R2? Khách xác nhận thế nào? => [Đã chuyển] A4 ; [Chưa chuyển / không liên lạc được] A11
-A4: Nhân viên đối chiếu, xác nhận giao dịch (UC-2.16) => R3
+A4: Nhân viên đối chiếu, xác nhận giao dịch (UC-2.15) => R3
 R3? Có tìm thấy tiền không? => [Tìm thấy tiền] A5 ; [Không thấy tiền] A11
 A5: Nhân viên bấm "Đã xác nhận" rồi "Đang chuẩn bị" => R4
 R4? Khách nhận hàng theo cách nào? => [Giao tận nơi] A6 ; [Đến lấy / tại quán] A9
-A6: Nhân viên phân công người giao (UC-2.18) => A7
-A7: Người giao giao đơn, báo kết quả (UC-2.19) => R5
+A6: Nhân viên phân công người giao (UC-2.17) => A7
+A7: Người giao giao đơn, báo kết quả (UC-2.18) => R5
 R5? Giao có thành công không? => [Giao thành công] A10 ; [Giao thất bại] A8
-A8: Xử lý đơn giao thất bại, mở sự cố (UC-2.20, 4.10) => KẾT THÚC
+A8: Xử lý đơn giao thất bại, mở sự cố (UC-2.19, 4.10) => KẾT THÚC
 A9: Nhân viên bấm "Hoàn tất" khi khách nhận tại quầy => A10
 A10: Hệ thống ghi Hoàn tất, trừ kho, gửi email mời đánh giá => KẾT THÚC
 A11: Nhân viên nhập lý do, bấm "Huỷ đơn" => R6
 R6? Đơn đã thanh toán chưa? => [Đã thanh toán] A12 ; [Chưa thanh toán] A13
-A12: Hệ thống ghi Đã huỷ, nhắc hoàn tiền (UC-2.17) => KẾT THÚC
+A12: Hệ thống ghi Đã huỷ, nhắc hoàn tiền (UC-2.16) => KẾT THÚC
 A13: Hệ thống ghi Đã huỷ, trả lượt mã => KẾT THÚC
 ```
 
 ```tuan-tu
-ma: TT-2.15
-tieu-de: TT-2.15 Xử lý đơn hàng: hoàn tất đơn (trừ kho, mời đánh giá)
-tep: QT-2-ban-hang-online/so-do-tuan-tu/TT-2.15-xu-ly-don-hang.drawio
+ma: TT-2.14
+tieu-de: TT-2.14 Xử lý đơn hàng: hoàn tất đơn (trừ kho, mời đánh giá)
+tep: QT-2-ban-hang-online/so-do-tuan-tu/TT-2.14-xu-ly-don-hang.drawio
 ---
 nv = actor: Nhân viên
 frmQuanLyDonHang = boundary: frmQuanLyDonHang
@@ -2081,19 +2077,19 @@ tblUsers = entity: tblUsers
 12. OrderService -> OrderService: Đơn gắn tài khoản: chưa cộng điểm, chờ đánh giá (UC-4.9, D-09)
 13. OrderService -> tblUsers: Cộng tổng chi tiêu, xếp lại hạng
 14. OrderService --> ao: Đơn đã hoàn tất
-15. ao --> frmQuanLyDonHang: "Đã cập nhật trạng thái", gửi email (UC-2.13)
+15. ao --> frmQuanLyDonHang: "Đã cập nhật trạng thái", gửi email (UC-2.12)
 16. OrderService --> ao: Lỗi "Không thể chuyển đơn từ … sang …"
 17. ao --> frmQuanLyDonHang: Hiển thị lỗi, tải lại đơn
 khung alt 6-17: Trạng thái hợp lệ | else 16: Sai trạng thái / người khác đã bấm
-ghi chú: Trạng thái, trừ kho và tổng chi tiêu nằm trong cùng một giao dịch; sau khi lưu xong mới gửi thư mời đánh giá (UC-2.13, UC-4.1); mỗi đơn chỉ trừ kho một lần. Lỗi ghi CSDL giữa chừng: huỷ toàn bộ giao dịch và báo lỗi chung (xem TT-MAU), không vẽ lại ở đây.
+ghi chú: Trạng thái, trừ kho và tổng chi tiêu nằm trong cùng một giao dịch; sau khi lưu xong mới gửi thư mời đánh giá (UC-2.12, UC-4.1); mỗi đơn chỉ trừ kho một lần. Lỗi ghi CSDL giữa chừng: huỷ toàn bộ giao dịch và báo lỗi chung (xem TT-MAU), không vẽ lại ở đây.
 ```
 
-### UC-2.16 Nhân viên xác nhận giao dịch
+### UC-2.15 Nhân viên xác nhận giao dịch
 
 ```use-case
-ma: UC-2.16
-tieu-de: UC-2.16 Nhân viên xác nhận giao dịch
-tep: QT-2-ban-hang-online/so-do-use-case/UC-2.16-nhan-vien-xac-nhan-giao-dich.drawio
+ma: UC-2.15
+tieu-de: UC-2.15 Nhân viên xác nhận giao dịch
+tep: QT-2-ban-hang-online/so-do-use-case/UC-2.15-nhan-vien-xac-nhan-giao-dich.drawio
 ---
 tác nhân trái: nv = Nhân viên
 tác nhân trái: cta = Chủ tiệm (Admin)
@@ -2111,7 +2107,7 @@ cta kế thừa nv
 ```
 
 ```dac-ta
-ma: UC-2.16
+ma: UC-2.15
 ---
 Tên: Nhân viên xác nhận giao dịch
 Tác nhân: Nhân viên, Chủ tiệm (Admin) (chính); Ngân hàng / SePay (phụ, giao dịch không tự khớp được)
@@ -2135,9 +2131,9 @@ Kết quả: Đơn được ghi đã thanh toán và sang "Đã xác nhận"; gi
 ```
 
 ```hoat-dong
-ma: HĐ-2.16
-tieu-de: HĐ-2.16 Nhân viên xác nhận giao dịch
-tep: QT-2-ban-hang-online/so-do-hoat-dong/HD-2.16-nhan-vien-xac-nhan-giao-dich.drawio
+ma: HĐ-2.15
+tieu-de: HĐ-2.15 Nhân viên xác nhận giao dịch
+tep: QT-2-ban-hang-online/so-do-hoat-dong/HD-2.15-nhan-vien-xac-nhan-giao-dich.drawio
 ---
 BẮT ĐẦU => R1
 R1? Việc xác nhận bắt đầu từ đâu? => [Đơn chờ kiểm tra tiền (khách đã báo ở UC-2.5)] A3 ; [Giao dịch ngân hàng chưa khớp] A6
@@ -2155,9 +2151,9 @@ A11: Hệ thống gửi thư biên nhận (UC-2.8) => KẾT THÚC
 ```
 
 ```tuan-tu
-ma: TT-2.16
-tieu-de: TT-2.16 Nhân viên xác nhận giao dịch
-tep: QT-2-ban-hang-online/so-do-tuan-tu/TT-2.16-nhan-vien-xac-nhan-giao-dich.drawio
+ma: TT-2.15
+tieu-de: TT-2.15 Nhân viên xác nhận giao dịch
+tep: QT-2-ban-hang-online/so-do-tuan-tu/TT-2.15-nhan-vien-xac-nhan-giao-dich.drawio
 ---
 nv = actor: Nhân viên
 frmQuanLyDonHang = boundary: frmQuanLyDonHang
@@ -2188,12 +2184,12 @@ khung alt 10-17: Đơn chưa huỷ, chưa thanh toán | else 16: Đơn đã hu�
 ghi chú: Gắn giao dịch chưa khớp (BankTransactionController::attach → PaymentService::attachBankTransaction) đi cùng đường: kiểm tra giao dịch chưa gắn và số tiền ≥ tiền đơn rồi ghi như trên. Lỗi ghi CSDL giữa chừng: huỷ toàn bộ giao dịch và báo lỗi chung (xem TT-MAU), không vẽ lại ở đây.
 ```
 
-### UC-2.17 Hoàn tiền, in hoá đơn
+### UC-2.16 Hoàn tiền, in hoá đơn
 
 ```use-case
-ma: UC-2.17
-tieu-de: UC-2.17 Hoàn tiền, in hoá đơn
-tep: QT-2-ban-hang-online/so-do-use-case/UC-2.17-hoan-tien-in-hoa-don.drawio
+ma: UC-2.16
+tieu-de: UC-2.16 Hoàn tiền, in hoá đơn
+tep: QT-2-ban-hang-online/so-do-use-case/UC-2.16-hoan-tien-in-hoa-don.drawio
 ---
 tác nhân trái: nv = Nhân viên
 tác nhân trái: cta = Chủ tiệm (Admin)
@@ -2211,7 +2207,7 @@ cta kế thừa nv
 ```
 
 ```dac-ta
-ma: UC-2.17
+ma: UC-2.16
 ---
 Tên: Hoàn tiền, in hoá đơn
 Tác nhân: Nhân viên, Chủ tiệm (Admin)
@@ -2234,12 +2230,12 @@ Quy tắc:
 Kết quả: Đơn được ghi "Đã hoàn tiền" kèm ghi chú; hoặc hoá đơn được in
 ```
 
-### UC-2.18 Phân công người giao
+### UC-2.17 Phân công người giao
 
 ```use-case
-ma: UC-2.18
-tieu-de: UC-2.18 Phân công người giao
-tep: QT-2-ban-hang-online/so-do-use-case/UC-2.18-phan-cong-nguoi-giao.drawio
+ma: UC-2.17
+tieu-de: UC-2.17 Phân công người giao
+tep: QT-2-ban-hang-online/so-do-use-case/UC-2.17-phan-cong-nguoi-giao.drawio
 ---
 tác nhân trái: nv = Nhân viên
 tác nhân trái: cta = Chủ tiệm (Admin)
@@ -2257,10 +2253,10 @@ cta kế thừa nv
 ```
 
 ```dac-ta
-ma: UC-2.18
+ma: UC-2.17
 ---
 Tên: Phân công người giao
-Tác nhân: Nhân viên, Chủ tiệm (Admin). Người giao hàng không thao tác ở use case này, chỉ nhận đơn ở UC-2.19 (D-54)
+Tác nhân: Nhân viên, Chủ tiệm (Admin). Người giao hàng không thao tác ở use case này, chỉ nhận đơn ở UC-2.18 (D-54)
 Điều kiện đầu vào: Đơn giao tận nơi của web đang "Đang chuẩn bị"
 Luồng chính:
 1. Tác nhân mở đơn giao tận nơi đang chuẩn bị
@@ -2268,7 +2264,7 @@ Luồng chính:
 3. Tác nhân chọn một người, bấm "Phân công"
 4. Hệ thống kiểm tra người đó chưa đủ số đơn cho phép
 5. Hệ thống ghi người giao vào đơn, ghi nhật ký
-6. Đơn hiện trên trang Giao hàng của người giao (UC-2.19)
+6. Đơn hiện trên trang Giao hàng của người giao (UC-2.18)
 Luồng phụ:
 - Tại bước 4, người giao đã đủ 3 đơn: "Người này đang giao đủ số đơn cho phép."
 - Trước khi người giao lấy hàng, tác nhân đổi được sang người khác; đã lấy hàng thì không đổi được nữa
@@ -2281,12 +2277,12 @@ Quy tắc:
 Kết quả: Đơn có đúng một người giao; người giao thấy đơn trên trang Giao hàng
 ```
 
-### UC-2.19 Nhận và giao đơn
+### UC-2.18 Nhận và giao đơn
 
 ```use-case
-ma: UC-2.19
-tieu-de: UC-2.19 Nhận và giao đơn
-tep: QT-2-ban-hang-online/so-do-use-case/UC-2.19-nhan-va-giao-don.drawio
+ma: UC-2.18
+tieu-de: UC-2.18 Nhận và giao đơn
+tep: QT-2-ban-hang-online/so-do-use-case/UC-2.18-nhan-va-giao-don.drawio
 ---
 tác nhân trái: ngh = Người giao hàng
 tác nhân phải: kh = Khách hàng
@@ -2306,11 +2302,11 @@ u4 extend m
 ```
 
 ```dac-ta
-ma: UC-2.19
+ma: UC-2.18
 ---
 Tên: Nhận và giao đơn
 Tác nhân: Người giao hàng; phụ: Khách hàng
-Điều kiện đầu vào: Người giao đã đăng nhập; đơn đã được phân công cho người này (UC-2.18)
+Điều kiện đầu vào: Người giao đã đăng nhập; đơn đã được phân công cho người này (UC-2.17)
 Luồng chính:
 1. Tác nhân vào trang Giao hàng (/giao-hang), chỉ thấy đơn được phân công cho mình
 2. Hệ thống hiển thị tên khách, địa chỉ, nút gọi điện, nút mở bản đồ, số tiền phải thu (hoặc "Đã thanh toán")
@@ -2319,10 +2315,10 @@ Luồng chính:
 5. Tác nhân bấm "Giao thành công"; đơn COD phải xác nhận đã thu đủ số tiền
 6. Hệ thống chuyển đơn sang "Hoàn tất", ghi tiền COD vào phần người giao đang giữ
 Luồng phụ:
-- Tại bước 5, không giao được: tác nhân bấm "Giao thất bại", chọn lý do; đơn sang "Giao thất bại" (UC-2.20)
+- Tại bước 5, không giao được: tác nhân bấm "Giao thất bại", chọn lý do; đơn sang "Giao thất bại" (UC-2.19)
 - Mở đơn của người khác: "Không tìm thấy đơn."
 - Bấm hai lần "Giao thành công": lần sau bị bỏ qua
-- Tiền COD đang giữ vượt 2.000.000đ: hệ thống nhắc nộp tiền ở quầy (UC-2.21)
+- Tiền COD đang giữ vượt 2.000.000đ: hệ thống nhắc nộp tiền ở quầy (UC-2.20)
 Quy tắc:
 - Người giao chỉ xem và thao tác đơn của mình, không vào trang quản trị, không xem doanh thu
 - Lý do thất bại: không liên lạc được, khách từ chối nhận, sai địa chỉ, khác (phải ghi rõ)
@@ -2332,12 +2328,12 @@ Kết quả: Đơn Hoàn tất (tiền COD ghi cho người giao) hoặc Giao th
 ```
 
 ```hoat-dong
-ma: HĐ-2.19
-tieu-de: HĐ-2.19 Nhận và giao đơn
-tep: QT-2-ban-hang-online/so-do-hoat-dong/HD-2.19-nhan-va-giao-don.drawio
+ma: HĐ-2.18
+tieu-de: HĐ-2.18 Nhận và giao đơn
+tep: QT-2-ban-hang-online/so-do-hoat-dong/HD-2.18-nhan-va-giao-don.drawio
 ---
 BẮT ĐẦU => A1
-A1: Nhân viên phân công đơn cho người giao (UC-2.18) => A2
+A1: Nhân viên phân công đơn cho người giao (UC-2.17) => A2
 A2: Người giao mở trang Giao hàng, xem đơn của mình => A3
 A3: Người giao bấm "Đã lấy hàng" => A4
 A4: Hệ thống chuyển "Đang giao", báo khách tên, số điện thoại người giao => A5
@@ -2348,17 +2344,17 @@ A6: Người giao thu đủ tiền, xác nhận đã thu => A7
 A7: Người giao bấm "Giao thành công" => A8
 A8: Hệ thống ghi Hoàn tất, cộng tiền COD người giao đang giữ => R3
 R3? Tiền COD đang giữ có vượt 2.000.000đ không? => [Vượt 2.000.000đ] A9 ; [Chưa vượt 2.000.000đ] KẾT THÚC
-A9: Hệ thống nhắc nộp tiền ở quầy (UC-2.21) => KẾT THÚC
+A9: Hệ thống nhắc nộp tiền ở quầy (UC-2.20) => KẾT THÚC
 A10: Người giao bấm "Giao thất bại", chọn lý do => A11
-A11: Hệ thống ghi Giao thất bại; nhân viên xử lý ở UC-2.20, mở sự cố (UC-4.10) => KẾT THÚC
+A11: Hệ thống ghi Giao thất bại; nhân viên xử lý ở UC-2.19, mở sự cố (UC-4.10) => KẾT THÚC
 ```
 
-### UC-2.20 Xử lý đơn giao thất bại
+### UC-2.19 Xử lý đơn giao thất bại
 
 ```use-case
-ma: UC-2.20
-tieu-de: UC-2.20 Xử lý đơn giao thất bại
-tep: QT-2-ban-hang-online/so-do-use-case/UC-2.20-xu-ly-don-giao-that-bai.drawio
+ma: UC-2.19
+tieu-de: UC-2.19 Xử lý đơn giao thất bại
+tep: QT-2-ban-hang-online/so-do-use-case/UC-2.19-xu-ly-don-giao-that-bai.drawio
 ---
 tác nhân trái: nv = Nhân viên
 tác nhân trái: cta = Chủ tiệm (Admin)
@@ -2370,7 +2366,7 @@ uc: u2 = Kết thúc đơn kèm lý do
 uc: u3 = Ghi 1 lần bom hàng
 uc: u4 = Tạo sự cố "Giao thất bại" (UC-4.10)
 uc: u5 = Gọi khách xác nhận
-uc: u6 = Hoàn tiền (UC-2.17)
+uc: u6 = Hoàn tiền (UC-2.16)
 nv -- m
 kh -- u5
 ngh -- m
@@ -2384,19 +2380,19 @@ cta kế thừa nv
 ```
 
 ```dac-ta
-ma: UC-2.20
+ma: UC-2.19
 ---
 Tên: Xử lý đơn giao thất bại
 Tác nhân: Nhân viên, Chủ tiệm (Admin) (chính); phụ: Người giao hàng, Khách hàng
-Điều kiện đầu vào: Đơn đang ở "Giao thất bại" kèm lý do người giao ghi (UC-2.19)
+Điều kiện đầu vào: Đơn đang ở "Giao thất bại" kèm lý do người giao ghi (UC-2.18)
 Luồng chính:
 1. Hệ thống hiện đơn "Giao thất bại" ở đầu danh sách đơn kèm lý do
 2. Tác nhân gọi khách xác nhận còn nhận đơn hay không
 3. Khách vẫn nhận: tác nhân bấm "Giao lại"
-4. Hệ thống kiểm tra số lần giao lại, đưa đơn về "Đang chuẩn bị" để phân công lại (UC-2.18)
+4. Hệ thống kiểm tra số lần giao lại, đưa đơn về "Đang chuẩn bị" để phân công lại (UC-2.17)
 5. Hệ thống tạo sự cố "Giao thất bại" (UC-4.10) để theo dõi
 Luồng phụ:
-- Tại bước 3, khách từ chối nhận, không liên lạc được hoặc đã hết lượt giao lại: tác nhân bấm "Kết thúc đơn", nhập lý do; đơn "Đã huỷ", trả lượt mã và suất món; khách đã trả tiền thì sang hoàn tiền (UC-2.17)
+- Tại bước 3, khách từ chối nhận, không liên lạc được hoặc đã hết lượt giao lại: tác nhân bấm "Kết thúc đơn", nhập lý do; đơn "Đã huỷ", trả lượt mã và suất món; khách đã trả tiền thì sang hoàn tiền (UC-2.16)
 - Tại bước 3, khách từ chối nhận đơn COD hoặc không liên lạc được: hệ thống ghi 1 lần bom hàng vào tài khoản khách (D-42)
 - Tại bước 4, đã giao lại đủ 2 lần: chỉ còn "Kết thúc đơn"
 - Khách đổi địa chỉ: tác nhân sửa địa chỉ trước khi giao lại; khác khu vực thì tính lại phí giao
@@ -2410,9 +2406,9 @@ Kết quả: Đơn được giao lại hoặc kết thúc; sự cố được gh
 ```
 
 ```hoat-dong
-ma: HĐ-2.20
-tieu-de: HĐ-2.20 Xử lý đơn giao thất bại
-tep: QT-2-ban-hang-online/so-do-hoat-dong/HD-2.20-xu-ly-don-giao-that-bai.drawio
+ma: HĐ-2.19
+tieu-de: HĐ-2.19 Xử lý đơn giao thất bại
+tep: QT-2-ban-hang-online/so-do-hoat-dong/HD-2.19-xu-ly-don-giao-that-bai.drawio
 ---
 BẮT ĐẦU => A1
 A1: Hệ thống đưa đơn "Giao thất bại" lên đầu danh sách, kèm lý do => A2
@@ -2423,19 +2419,19 @@ R2? Đơn còn lượt giao lại không (tối đa 2)? => [Còn lượt] R3 ; [
 R3? Khách có đổi địa chỉ không? => [Đổi địa chỉ] A4 ; [Giữ địa chỉ] A5
 A4: Nhân viên sửa địa chỉ; khác khu vực thì tính lại phí giao => A5
 A5: Nhân viên bấm "Giao lại": đơn về "Đang chuẩn bị" => A6
-A6: Nhân viên phân công lại người giao (UC-2.18) => KẾT THÚC
+A6: Nhân viên phân công lại người giao (UC-2.17) => KẾT THÚC
 A7: Nhân viên bấm "Kết thúc đơn", nhập lý do => A8
 A8: Hệ thống huỷ đơn, trả lượt mã và suất món; khách từ chối đơn COD / không liên lạc được thì ghi 1 lần bom hàng (D-42) => R4
 R4? Khách đã trả tiền chưa? => [Khách đã trả tiền] A9 ; [Khách chưa trả tiền] KẾT THÚC
-A9: Chuyển sang hoàn tiền (UC-2.17) => KẾT THÚC
+A9: Chuyển sang hoàn tiền (UC-2.16) => KẾT THÚC
 ```
 
-### UC-2.21 Bàn giao tiền COD
+### UC-2.20 Bàn giao tiền COD
 
 ```use-case
-ma: UC-2.21
-tieu-de: UC-2.21 Bàn giao tiền COD
-tep: QT-2-ban-hang-online/so-do-use-case/UC-2.21-ban-giao-tien-cod.drawio
+ma: UC-2.20
+tieu-de: UC-2.20 Bàn giao tiền COD
+tep: QT-2-ban-hang-online/so-do-use-case/UC-2.20-ban-giao-tien-cod.drawio
 ---
 tác nhân trái: ngh = Người giao hàng
 tác nhân trái: nv = Nhân viên
@@ -2454,7 +2450,7 @@ u3 extend u2
 ```
 
 ```dac-ta
-ma: UC-2.21
+ma: UC-2.20
 ---
 Tên: Bàn giao tiền COD
 Tác nhân: Người giao hàng, Nhân viên; phụ: Chủ tiệm (Admin)
@@ -2478,9 +2474,9 @@ Kết quả: Tiền COD được nhận về quầy, mỗi đơn bàn giao đún
 ```
 
 ```hoat-dong
-ma: HĐ-2.21
-tieu-de: HĐ-2.21 Bàn giao tiền COD
-tep: QT-2-ban-hang-online/so-do-hoat-dong/HD-2.21-ban-giao-tien-cod.drawio
+ma: HĐ-2.20
+tieu-de: HĐ-2.20 Bàn giao tiền COD
+tep: QT-2-ban-hang-online/so-do-hoat-dong/HD-2.20-ban-giao-tien-cod.drawio
 ---
 BẮT ĐẦU => A1
 A1: Người giao mang tiền COD về quầy cuối ca => A2
@@ -2499,9 +2495,9 @@ A10: Chủ tiệm xem tiền còn treo ở trang Thống kê (UC-7.5), xử lý 
 ```
 
 ```tuan-tu
-ma: TT-2.21
-tieu-de: TT-2.21 Bàn giao tiền COD
-tep: QT-2-ban-hang-online/so-do-tuan-tu/TT-2.21-ban-giao-tien-cod.drawio
+ma: TT-2.20
+tieu-de: TT-2.20 Bàn giao tiền COD
+tep: QT-2-ban-hang-online/so-do-tuan-tu/TT-2.20-ban-giao-tien-cod.drawio
 ---
 nv = actor: Nhân viên
 frmTienCOD = boundary: frmTienCOD
@@ -2670,7 +2666,7 @@ Quy tắc:
 - Số điện thoại không được xác minh, không bắt buộc duy nhất (D-47); điểm có thể gắn nhầm tài khoản, chấp nhận vì ở quầy chỉ cộng điểm, không dùng điểm hay ưu đãi (D-52). Xác minh qua SMS và cấm trùng số làm sau (Q-30)
 - Đơn tại quầy không đánh giá; đơn sàn không tích điểm, không đánh giá (D-11, D-28)
 - Nhật ký ghi nhân viên nào gắn tài khoản nào vào đơn để tra soát (đề xuất)
-- Đơn đã lưu là Hoàn tất, không xoá; sai sót xử lý qua hoàn tiền / in hoá đơn (UC-2.17) (đề xuất)
+- Đơn đã lưu là Hoàn tất, không xoá; sai sót xử lý qua hoàn tiền / in hoá đơn (UC-2.16) (đề xuất)
 - Lưu đơn ghi nhiều bảng trong một giao dịch (đơn, dòng món, kho, sổ điểm): xem TT-3.1
 Kết quả: Đơn tại quầy hoặc đơn sàn ghi tay được lưu ở trạng thái Hoàn tất, kho được trừ; đơn quầy có gắn tài khoản được cộng điểm
 ```
@@ -2859,7 +2855,7 @@ Luồng chính:
 8. Nhân viên bấm nhận đơn, làm món
 9. Hệ thống báo lại trạng thái cho sàn (đã nhận, đã sẵn sàng)
 10. Tài xế sàn đến lấy món (D-05); nhân viên bấm "Đã giao tài xế"
-11. Hệ thống chuyển đơn sang Hoàn tất, trừ kho theo định mức (dùng chung bước hoàn tất của UC-2.15; đơn sàn không cộng điểm, không mời đánh giá)
+11. Hệ thống chuyển đơn sang Hoàn tất, trừ kho theo định mức (dùng chung bước hoàn tất của UC-2.14; đơn sàn không cộng điểm, không mời đánh giá)
 Luồng phụ:
 - Tại bước 3, xác thực thất bại (đơn giả mạo hoặc bị sửa): hệ thống từ chối, ghi nhật ký và báo lỗi cho sàn
 - Tại bước 4, sàn gửi lặp mã đơn đã có: hệ thống bỏ qua, không tạo đơn thứ hai
@@ -2957,7 +2953,7 @@ khung break 4-5: Xác thực thất bại
 khung alt 8-17: Mã đơn sàn đã có | else 9: Đơn mới
 khung opt 14-14: Có món chưa gắn
 khung alt 24-32: Sàn huỷ đơn | else 28: Tài xế đến lấy món
-ghi chú: Bản đồ án: "Sàn" là sàn giả lập (D-06), xác thực bằng chữ ký HMAC; sàn thật xác thực theo cách riêng (D-51). Hoàn tất đơn dùng chung bước hoàn tất của TT-2.15 (đơn sàn không cộng điểm, không mời đánh giá); mỗi đơn chỉ trừ kho một lần. Lỗi ghi CSDL chung xem TT-MAU.
+ghi chú: Bản đồ án: "Sàn" là sàn giả lập (D-06), xác thực bằng chữ ký HMAC; sàn thật xác thực theo cách riêng (D-51). Hoàn tất đơn dùng chung bước hoàn tất của TT-2.14 (đơn sàn không cộng điểm, không mời đánh giá); mỗi đơn chỉ trừ kho một lần. Lỗi ghi CSDL chung xem TT-MAU.
 ```
 
 ## QT-4 Sau bán và chăm sóc khách hàng
@@ -3398,12 +3394,15 @@ uc: u1 = Bình luận dưới bài
 uc: u2 = Lọc theo chuyên mục
 uc: u3 = Đăng nhập
 uc: u4 = Sửa / xoá bình luận của mình
+uc: u5 = Kiểm tra chống spam, từ cấm
 kvl -- m
 kh -- u1
 kh -- u4
 u2 extend m
 u1 extend m
 u1 include u3
+u1 include u5
+u4 include u5
 kh kế thừa kvl
 ```
 
@@ -3412,25 +3411,57 @@ ma: UC-4.5
 ---
 Tên: Xem tin tức, bình luận
 Tác nhân: Khách vãng lai (xem), Khách hàng (bình luận)
-Điều kiện đầu vào: Không (bình luận cần đăng nhập)
+Điều kiện đầu vào: Không (bình luận cần đăng nhập, tài khoản không bị khoá quyền bình luận)
 Luồng chính:
 1. Tác nhân mở trang Tin tức (/tin-tuc), lọc theo chuyên mục nếu muốn
 2. Hệ thống liệt kê bài đã đăng, mới nhất trước, kèm 3 bài mới nhất
 3. Tác nhân bấm một bài
 4. Hệ thống hiển thị nội dung, 3 bài cùng chuyên mục và các bình luận
 5. Tác nhân nhập bình luận và bấm Gửi
-6. Hệ thống lưu, hiển thị ngay và báo "Đã gửi bình luận. Cảm ơn bạn!"
-7. Tác nhân có thể bấm "Sửa" hoặc "Xoá" ở bình luận của mình; hệ thống lưu bản sửa hoặc gỡ bình luận (hỏi xác nhận trước khi xoá) (D-56)
+6. Hệ thống kiểm tra chống spam và từ cấm; hợp lệ thì lưu, hiển thị ngay và báo "Đã gửi bình luận. Cảm ơn bạn!"
+7. Tác nhân có thể bấm "Sửa" hoặc "Xoá" ở bình luận của mình; bản sửa được kiểm tra như bước 6, hiện kèm nhãn "(đã sửa)"; xoá thì hỏi xác nhận rồi gỡ bình luận (D-56)
 Luồng phụ:
 - Tại bước 5, chưa đăng nhập: bấm "Đăng nhập để bình luận", đăng nhập xong quay lại đúng ô bình luận
+- Tại bước 5, tài khoản bị khoá quyền bình luận: không hiện ô nhập, báo "Bạn tạm thời không thể bình luận."; khách vẫn mua hàng bình thường
 - Tại bước 4, bài không tồn tại hoặc chưa đăng: trang "Không tìm thấy bài viết"
-- Tại bước 6, gửi liên tiếp: "Bạn vừa gửi bình luận. Vui lòng đợi 30 giây rồi gửi tiếp."
+- Tại bước 6, sai độ dài, gửi quá nhanh ("Bạn vừa gửi bình luận. Vui lòng đợi 30 giây rồi gửi tiếp."), trùng bình luận vừa gửi trong 10 phút, có đường link, hoặc đã đủ số bình luận cho phép: báo lý do, giữ nội dung, quay lại bước 5
+- Tại bước 6, có từ cấm: chưa lưu; hệ thống tô sáng từ bị vướng, cho chọn "Sửa lại" (quay lại bước 5) hoặc "Vẫn gửi": lưu nhưng chưa hiện, vào danh sách chờ xem lại, báo "Bình luận sẽ hiện sau khi tiệm xem lại." (như đánh giá, D-30, D-62)
+- Tại bước 7, bình luận đã sửa đủ 3 lần, quá 24 giờ kể từ khi gửi hoặc tiệm đã trả lời: ẩn nút "Sửa", báo "Bình luận này không sửa được nữa. Bạn vẫn có thể xoá."
+- Tại bước 7, khách không đồng ý xoá: giữ nguyên bình luận
 Quy tắc:
 - 6 bài mỗi trang; chỉ hiện bài đã đăng và tới giờ đăng
-- Bình luận 2–1000 ký tự; mỗi tài khoản cách nhau ít nhất 30 giây
-- Bình luận hiện ngay; chủ tiệm trả lời, ẩn bình luận vi phạm kèm lý do, không xoá bình luận của khách (UC-6.5, D-56)
-- Khách chỉ sửa, xoá bình luận của chính mình; bình luận đã bị ẩn thì khách thấy lý do; xoá bình luận thì xoá luôn câu trả lời của chủ tiệm
-Kết quả: Khách đọc được bài; bình luận mới hiện dưới bài
+- Bình luận 2–1.000 ký tự, không chứa đường link; mỗi tài khoản cách nhau ít nhất 30 giây; tối đa 5 bình luận mỗi bài và 20 bình luận mỗi ngày (bình luận đã xoá vẫn tính); không nhận bình luận trùng nội dung trong 10 phút (D-62)
+- Từ cấm dùng chung danh sách với đánh giá (UC-7.4), so khớp theo nguyên từ, không phân biệt chữ hoa, chữ thường (D-30)
+- Khách chỉ sửa, xoá bình luận của chính mình; sửa tối đa 3 lần trong 24 giờ kể từ khi gửi; tiệm đã trả lời thì chỉ xoá được; giữ dấu vết sửa, xoá (D-62)
+- Bình luận hợp lệ hiện ngay; bình luận "Vẫn gửi" chờ nhân viên xem lại; nhân viên, chủ tiệm chỉ ẩn bình luận vi phạm kèm lý do, không xoá bình luận của khách (UC-6.5, D-56); bình luận bị ẩn thì khách thấy lý do; xoá bình luận thì xoá luôn câu trả lời của tiệm
+- Các con số trên là tham số cấu hình ở UC-7.4, có giá trị mặc định (D-27)
+Kết quả: Khách đọc được bài; bình luận hợp lệ hiện dưới bài, bình luận vướng từ cấm chờ tiệm xem lại
+```
+
+```hoat-dong
+ma: HĐ-4.5
+tieu-de: HĐ-4.5 Gửi, sửa, xoá bình luận
+tep: QT-4-sau-ban-va-cham-soc-khach-hang/so-do-hoat-dong/HD-4.5-gui-sua-xoa-binh-luan.drawio
+---
+BẮT ĐẦU => A1
+A1: Khách mở bài viết, xem bình luận; chưa đăng nhập thì bấm "Đăng nhập để bình luận" (UC-1.2) rồi quay lại => R1
+R1? Khách muốn làm gì? => [Gửi bình luận mới] R2 ; [Sửa bình luận của mình] R3 ; [Xoá bình luận của mình] A5
+R2? Tài khoản có bị khoá quyền bình luận không? => [Bị khoá] A2 ; [Không bị khoá] A3
+A2: Hệ thống không hiện ô nhập, báo "Bạn tạm thời không thể bình luận." => KẾT THÚC
+R3? Bình luận còn sửa được không? => [Không sửa được] A12 ; [Còn sửa được] A4
+A12: Hệ thống ẩn nút "Sửa", báo lý do (bị khoá, đã sửa 3 lần, quá 24 giờ hoặc tiệm đã trả lời); vẫn cho xoá => KẾT THÚC
+A4: Hệ thống mở ô sửa với nội dung cũ => A3
+A3: Khách nhập hoặc sửa nội dung, bấm "Gửi" => R4
+R4? Bình luận có hợp lệ không? => [Vi phạm giới hạn] A8 ; [Có từ cấm] A9 ; [Hợp lệ] A10
+A8: Hệ thống báo lý do (độ dài, gửi quá nhanh, trùng bình luận vừa gửi, có link, quá số bình luận), giữ nội dung => A3
+A9: Hệ thống tô sáng từ bị vướng, cho chọn "Sửa lại" hoặc "Vẫn gửi" (D-30) => R5
+R5? Khách chọn gì? => [Sửa lại] A3 ; [Vẫn gửi] A11
+A11: Hệ thống lưu nhưng chưa hiện, đưa vào danh sách chờ xem lại, báo "Bình luận sẽ hiện sau khi tiệm xem lại." => KẾT THÚC
+A10: Hệ thống lưu, bình luận hiện ngay (bản sửa thay bản cũ, gắn nhãn "(đã sửa)"), ghi dấu vết => KẾT THÚC
+A5: Hệ thống hỏi "Xoá bình luận này?" => R6
+R6? Khách có đồng ý xoá không? => [Không xoá] A6 ; [Đồng ý xoá] A7
+A6: Hệ thống đóng hộp hỏi, giữ nguyên bình luận => KẾT THÚC
+A7: Hệ thống gỡ bình luận và câu trả lời của tiệm (nếu có), ghi dấu vết => KẾT THÚC
 ```
 
 ### UC-4.6 Xử lý liên hệ
@@ -3735,7 +3766,7 @@ Luồng chính:
 3. Hệ thống tạo ticket trên tài khoản khách ở trạng thái "Mới", ghi vào lịch sử đơn; khách thấy ticket ở "Sự cố của tôi"
 4. Tác nhân kiểm tra sự cố (đối chiếu đơn, lịch sử giao, ảnh khách gửi), chuyển "Đang xử lý"
 5. Sự cố đúng: tác nhân xử lý theo loại sự cố (D-42):
-   a. Giao thất bại / khách bom hàng: liên hệ khách; khách vẫn nhận thì giao lại (UC-2.20); không liên lạc được hoặc khách từ chối thì huỷ đơn, ghi 1 lần bom hàng vào tài khoản; đơn đã trả tiền thì hoàn tiền
+   a. Giao thất bại / khách bom hàng: liên hệ khách; khách vẫn nhận thì giao lại (UC-2.19); không liên lạc được hoặc khách từ chối thì huỷ đơn, ghi 1 lần bom hàng vào tài khoản; đơn đã trả tiền thì hoàn tiền
    b. Sai / thiếu món: giao bù món thiếu hoặc hoàn phần tiền thiếu
    c. Món lỗi / khách trả hàng: hoàn tiền hoặc giao bù theo lựa chọn của khách; có thể tặng thêm mã bù (UC-4.8)
    d. Tiền về cho đơn đã huỷ: hoàn tiền
@@ -3744,7 +3775,7 @@ Luồng chính:
 8. Hệ thống lưu kết luận, người đóng, thời điểm, ghi nhật ký; khách thấy trạng thái mới
 Luồng phụ:
 - Tại bước 1, tiền về cho đơn đã huỷ: hệ thống tự tạo ticket
-- Tại bước 1, đơn giao thất bại: ticket được tạo từ UC-2.20 (D-44)
+- Tại bước 1, đơn giao thất bại: ticket được tạo từ UC-2.19 (D-44)
 - Tại bước 4, sự cố không đúng: đóng ticket "Từ chối" kèm lý do, khách thấy lý do
 - Tại bước 6, hoàn vượt số đã thu: "Số tiền hoàn không được lớn hơn số khách đã trả."
 - Tại bước 6, chọn chuyển khoản: khách nhập số tài khoản trên ticket; ticket ở "Chờ chuyển tiền" đến khi chủ tiệm chuyển ngoài hệ thống và bấm "Đã chuyển"
@@ -3774,7 +3805,7 @@ A5: Đóng ticket "Từ chối" kèm lý do => KẾT THÚC
 R2? Sự cố thuộc loại nào (D-42)? => [Giao thất bại / bom hàng] A6 ; [Sai, thiếu, lỗi món / hoàn trả] R4 ; [Tiền về cho đơn đã huỷ] A10
 A6: Nhân viên liên hệ khách => R3
 R3? Khách còn nhận đơn không? => [Khách còn nhận] A7 ; [Từ chối / không liên lạc được] A8
-A7: Giao lại đơn (UC-2.20) => A15
+A7: Giao lại đơn (UC-2.19) => A15
 A8: Huỷ đơn, ghi 1 lần bom hàng; từ 2 lần thì lần sau phải trả trước (D-25) => R5
 R5? Khách đã trả tiền chưa? => [Khách đã trả tiền] A11 ; [Khách chưa trả tiền] A15
 R4? Món có vấn đề gì? => [Sai / thiếu món] R6 ; [Món lỗi / khách trả hàng] A9
@@ -4422,12 +4453,12 @@ A8: Hệ thống báo người lập kết quả (kèm lý do nếu từ chối)
 ## QT-6 Khuyến mãi và nội dung
 
 **Mục đích:** Kéo khách mua nhiều hơn bằng ưu đãi và nội dung quảng bá.  
-**Tác nhân:** Chủ tiệm (Admin) · Khách hàng hưởng ưu đãi
+**Tác nhân:** Chủ tiệm (Admin) · Nhân viên (duyệt bình luận) · Khách hàng hưởng ưu đãi
 
 **Các bước của quy trình** (sơ đồ HĐQT-6 bên dưới):
 
 1. Chủ tiệm lên kịch bản khuyến mãi tự động (UC-6.1), tạo mã giảm giá (UC-6.2), đặt hạng thành viên (UC-6.3), mở đợt flash sale có giới hạn suất và khung giờ (UC-6.4) (D-56).
-2. Chủ tiệm đăng tin tức (UC-6.5), banner / giao diện (UC-6.6) và trang thông tin, khuyến mãi (UC-6.8) để quảng bá; khách xem, nếu muốn thì chia sẻ món lên Facebook (không bắt buộc, D-56).
+2. Chủ tiệm đăng tin tức (UC-6.5), banner / giao diện (UC-6.6) và trang thông tin, khuyến mãi (UC-6.7) để quảng bá; khách xem, nếu muốn thì chia sẻ món lên Facebook (không bắt buộc, D-56).
 3. Khách mua hàng (quy trình 2) được áp ưu đãi tự động hoặc nhập mã.
 4. Hết hạn / hết lượt / hết suất → ưu đãi tự dừng. Chủ tiệm xem hiệu quả ở thống kê (UC-7.5).
 
@@ -4442,8 +4473,8 @@ tep: QT-6-khuyen-mai-va-noi-dung/HDQT-6-khuyen-mai-va-noi-dung.drawio
 ---
 BẮT ĐẦU => A1
 A1: Chủ tiệm tạo khuyến mãi, mã giảm giá, hạng, flash sale (UC-6.1–6.4) => A3
-A3: Chủ tiệm đăng tin, banner, trang thông tin (UC-6.5, 6.6, 6.8) => A4
-A4: Khách xem tin, banner (có thể chia sẻ món lên Facebook) => A5
+A3: Chủ tiệm đăng tin, banner, trang thông tin (UC-6.5, 6.6, 6.7) => A4
+A4: Khách xem tin tức, banner, trang thông tin (UC-4.5, 6.7); có thể chia sẻ món lên Facebook => A5
 A5: Khách đặt hàng (QT-2) => R1
 R1? Món đặt có đang flash sale không? => [Món flash trong khung giờ] R2 ; [Món thường] A8
 R2? Còn suất flash không? => [Hết suất] A6 ; [Còn suất] A7
@@ -4466,21 +4497,23 @@ tieu-de: SĐUC-QT6 Khuyến mãi và nội dung
 tep: QT-6-khuyen-mai-va-noi-dung/so-do-use-case/SDUC-QT6-tong-khuyen-mai-va-noi-dung.drawio
 ---
 tác nhân trái: cta = Chủ tiệm (Admin)
-tác nhân trái: kh = Khách hàng
+tác nhân trái: nv = Nhân viên
 tác nhân phải: kvl = Khách vãng lai
+tác nhân phải: kh = Khách hàng
 uc: u1 = UC-6.1 Kịch bản khuyến mãi
 uc: u2 = UC-6.2 Quản lý mã giảm giá
 uc: u3 = UC-6.3 Quản lý hạng thành viên
 uc: u4 = UC-6.4 Module flash sale
 uc: u5 = UC-6.5 Tạo tin tức, duyệt bình luận
 uc: u6 = UC-6.6 Quản lý banner và giao diện
-uc: u8 = UC-6.8 Xem trang thông tin
+uc: u8 = UC-6.7 Xem trang thông tin
 cta -- u1
 cta -- u2
 cta -- u3
 cta -- u4
 cta -- u5
 cta -- u6
+nv -- u5
 kvl -- u8
 kh -- u4
 kh kế thừa kvl
@@ -4641,10 +4674,10 @@ uc: u3 = Xem giá flash, "còn N suất"
 uc: u4 = Đặt mua giá flash
 cta -- m
 kh -- u4
-kh -- u3
 kvl -- u3
 u4 include u1
 u2 extend u1
+kh kế thừa kvl
 ```
 
 ```dac-ta
@@ -4746,25 +4779,34 @@ tieu-de: UC-6.5 Tạo tin tức và duyệt bình luận
 tep: QT-6-khuyen-mai-va-noi-dung/so-do-use-case/UC-6.5-tao-tin-tuc-va-duyet-binh-luan.drawio
 ---
 tác nhân trái: cta = Chủ tiệm (Admin)
+tác nhân trái: nv = Nhân viên
 tác nhân phải: kh = Khách hàng
 uc chính: m = Quản lý tin tức
-uc: u1 = Ẩn / hiện bình luận vi phạm
-uc: u4 = Trả lời bình luận
 uc: u2 = Thêm / sửa bài (nháp, hẹn giờ)
-uc: u3 = Bình luận, sửa / xoá bình luận của mình (UC-4.5)
+uc: u4 = Trả lời bình luận
+uc: u7 = Khoá / mở quyền bình luận của tài khoản
+uc: u1 = Duyệt, ẩn / hiện lại bình luận (kèm lý do)
+uc: u5 = Kiểm tra chống spam, từ cấm
+uc: u3 = Bình luận dưới bài (UC-4.5)
+uc: u6 = Sửa / xoá bình luận của mình
 cta -- m
-cta -- u1
 cta -- u4
+cta -- u7
+nv -- u1
 kh -- u3
+kh -- u6
 u2 extend m
+u3 include u5
+u6 include u5
+cta kế thừa nv
 ```
 
 ```dac-ta
 ma: UC-6.5
 ---
 Tên: Tạo tin tức và duyệt bình luận
-Tác nhân: Chủ tiệm (Admin) (khách đọc và bình luận)
-Điều kiện đầu vào: Chủ tiệm đã đăng nhập trang quản trị
+Tác nhân: Chủ tiệm (Admin) (chính); Nhân viên (duyệt bình luận); Khách hàng (bình luận, sửa / xoá bình luận của mình)
+Điều kiện đầu vào: Chủ tiệm, nhân viên đã đăng nhập trang quản trị; khách hàng đã đăng nhập khi bình luận
 Luồng chính:
 1. Tác nhân vào "Tin tức", bấm "Thêm"
 2. Tác nhân nhập:
@@ -4773,22 +4815,26 @@ Luồng chính:
    c. Thời điểm đăng; đăng ngay hoặc nháp
 3. Hệ thống kiểm tra, lưu, ghi nhật ký và báo "Đã thêm bài viết."
 4. Bài tới giờ thì hiện ở trang /tin-tuc
-5. Khách bình luận, bình luận hiện ngay (UC-4.5)
-6. Tác nhân vào "Bình luận" để trả lời bình luận của khách; câu trả lời hiện ngay dưới bình luận, ghi tên tiệm
-7. Tác nhân ẩn bình luận vi phạm kèm lý do, hoặc hiện lại bình luận đã ẩn
+5. Khách bình luận hoặc sửa, xoá bình luận của mình (UC-4.5); hệ thống kiểm tra chống spam và từ cấm rồi lưu: hợp lệ thì hiện ngay, khách chọn "Vẫn gửi" khi vướng từ cấm thì chờ xem lại (HĐ-4.5, D-58, D-62)
+6. Nhân viên (hoặc chủ tiệm) mở "Bình luận", mặc định lọc "Chờ xem lại"; nội dung đúng mực thì bấm "Cho hiện", vi phạm thì "Giữ ẩn" kèm lý do (D-62)
+7. Tác nhân trả lời bình luận của khách; câu trả lời hiện ngay dưới bình luận, ghi tên tiệm
+8. Tác nhân ẩn bình luận đang hiện mà vi phạm kèm lý do, hoặc hiện lại bình luận đã ẩn
 Luồng phụ:
-- Tại bước 3, trùng đường dẫn: "Đường dẫn "x" đã được bài viết khác dùng."
+- Tại bước 3, trùng đường dẫn: "Đường dẫn "x" đã được bài viết khác dùng."; quay lại bước 2
+- Tại bước 5, bình luận vi phạm giới hạn hoặc có từ cấm: xử lý như HĐ-4.5
+- Tại bước 8, tài khoản spam nhiều lần: chủ tiệm bấm "Khoá bình luận" kèm lý do; khách không gửi, sửa được bình luận nhưng vẫn xoá được bình luận của mình và vẫn mua hàng bình thường; chủ tiệm "Mở khoá" khi muốn (D-62)
 - Tại bước 4, bài chưa đăng: khách mở thấy "Bài viết không tồn tại hoặc đã bị gỡ."
 Quy tắc:
 - Tiêu đề 3–200 ký tự; nội dung 10–60.000 ký tự, chữ thuần
 - Khách chỉ thấy bài đã đăng và tới giờ
-- Bình luận 2–1.000 ký tự, cách nhau ít nhất 30 giây; xoá bài thì xoá luôn bình luận
-- Bình luận xử lý như đánh giá (D-39, D-56): chủ tiệm không xoá bình luận của khách, chỉ ẩn bình luận vi phạm kèm lý do; bình luận chê mà không vi phạm thì luôn hiện; khách tự sửa, xoá bình luận của mình (UC-4.5)
-- Câu trả lời của chủ tiệm 2–1.000 ký tự, sửa, xoá được; mọi thao tác ghi nhật ký
-Kết quả: Bài viết hiện đúng giờ; bình luận được trả lời và kiểm soát
+- Luật bình luận (độ dài, link, 30 giây, 5 mỗi bài, 20 mỗi ngày, trùng trong 10 phút, từ cấm, sửa 3 lần trong 24 giờ) ghi ở UC-4.5 (D-62); xoá bài thì xoá luôn bình luận
+- Bình luận xử lý như đánh giá (D-30, D-39, D-56): nhân viên duyệt bình luận chờ xem lại như đánh giá vướng từ cấm (UC-4.9); nhân viên, chủ tiệm không xoá bình luận của khách, chỉ ẩn bình luận vi phạm kèm lý do; bình luận chê mà không vi phạm thì luôn hiện; khách tự sửa, xoá bình luận của mình (UC-4.5)
+- Câu trả lời của chủ tiệm 2–1.000 ký tự, sửa, xoá được; chỉ chủ tiệm khoá, mở quyền bình luận; mọi thao tác ghi nhật ký
+- Các con số trên là tham số cấu hình ở UC-7.4, có giá trị mặc định (D-27)
+Kết quả: Bài viết hiện đúng giờ; bình luận được duyệt, trả lời và kiểm soát
 ```
 
-Sơ đồ hoạt động và tuần tự: theo mẫu dùng chung HĐ-MAU, TT-MAU (thêm / sửa / xoá) ở phần Dùng chung; khác mẫu ở chỗ kiểm tra trùng đường dẫn; bài có thời điểm đăng, tới giờ mới hiện; thêm phần trả lời bình luận và ẩn / hiện bình luận vi phạm.
+Sơ đồ hoạt động và tuần tự: theo mẫu dùng chung HĐ-MAU, TT-MAU (thêm / sửa / xoá) ở phần Dùng chung; khác mẫu ở chỗ kiểm tra trùng đường dẫn; bài có thời điểm đăng, tới giờ mới hiện; thêm phần duyệt bình luận chờ xem lại, trả lời, ẩn / hiện bình luận và khoá quyền bình luận. Phía khách xem HĐ-4.5.
 
 ### UC-6.6 Quản lý banner và giao diện
 
@@ -4837,16 +4883,12 @@ Kết quả: Trang khách hiện banner, popup, chữ và ảnh mới
 
 Sơ đồ hoạt động và tuần tự: theo mẫu dùng chung HĐ-MAU, TT-MAU (thêm / sửa / xoá) ở phần Dùng chung; khác mẫu ở chỗ mục Giao diện chỉ lưu ô đã đổi, có "Khôi phục mặc định" từng mục; favicon phải là ảnh vuông.
 
-### UC-6.7 Chia sẻ món lên Facebook (đã bỏ)
-
-Đã bỏ (D-56). Nút "Chia sẻ Facebook" ở trang món chỉ là tiện ích khách dùng nếu muốn, không là bước bắt buộc của quy trình và không là use case riêng; Facebook không là tác nhân. Mã giữ lại để các tham chiếu cũ không lệch số; không có sơ đồ riêng.
-
-### UC-6.8 Xem trang thông tin
+### UC-6.7 Xem trang thông tin
 
 ```use-case
-ma: UC-6.8
-tieu-de: UC-6.8 Xem trang thông tin
-tep: QT-6-khuyen-mai-va-noi-dung/so-do-use-case/UC-6.8-xem-trang-thong-tin.drawio
+ma: UC-6.7
+tieu-de: UC-6.7 Xem trang thông tin
+tep: QT-6-khuyen-mai-va-noi-dung/so-do-use-case/UC-6.7-xem-trang-thong-tin.drawio
 ---
 tác nhân trái: kvl = Khách vãng lai
 tác nhân trái: kh = Khách hàng
@@ -4861,7 +4903,7 @@ kh kế thừa kvl
 ```
 
 ```dac-ta
-ma: UC-6.8
+ma: UC-6.7
 ---
 Tên: Xem trang thông tin
 Tác nhân: Khách vãng lai, Khách hàng (quản lý nội dung: Chủ tiệm (Admin))
@@ -5133,7 +5175,7 @@ Luồng chính:
 2. Hệ thống hiển thị các mục:
    a. Thông tin tiệm, giờ nhận đơn, liên hệ, hoá đơn in
    b. Chuyển khoản VietQR, mã QR gọi món tại quán
-   c. Thưởng đánh giá, quà đánh giá lại, danh sách từ cấm lọc đánh giá
+   c. Thưởng đánh giá, quà đánh giá lại, danh sách từ cấm lọc đánh giá và bình luận, giới hạn bình luận
    d. Khu vực giao, phí giao, kênh bán
    e. Chính sách: điểm hoàn sự cố, mức trần tặng mã của nhân viên, các con số của người giao hàng
 3. Tác nhân sửa một mục rồi lưu
@@ -5143,7 +5185,7 @@ Luồng phụ:
 - Tại bước 3, xoá khu vực đang có đơn hoặc địa chỉ dùng: tự chuyển sang ngừng giao và báo lý do
 - Tại bước 4, trùng tên khu vực: "Đã có khu vực tên X."
 - Tại bước 4, nhập ngân hàng thiếu ô: báo nhập đủ 4 ô hoặc bỏ trống cả 4
-- Tại bước 3, đổi cách tính điểm thưởng hoặc danh sách từ cấm: chỉ áp dụng cho đánh giá gửi sau thời điểm đổi
+- Tại bước 3, đổi cách tính điểm thưởng hoặc danh sách từ cấm: chỉ áp dụng cho đánh giá, bình luận gửi sau thời điểm đổi
 Quy tắc:
 - Tên tiệm 2–100 ký tự; giờ đóng nhỏ hơn giờ mở là mở qua đêm
 - Ngân hàng đủ 4 ô hoặc trống cả 4 (tắt VietQR); mã BIN 6 số; số tài khoản 6–19 số
@@ -5152,7 +5194,7 @@ Quy tắc:
 - Mã QR gọi món in ở quầy / bàn, mở thực đơn với hình thức nhận "Tại quán" (UC-2.3)
 - Danh sách từ cấm: chủ tiệm thêm / xoá từ; so khớp theo nguyên từ, không phân biệt chữ hoa, chữ thường; danh sách không công khai cho khách (D-23, D-30)
 - Quà đánh giá lại (D-29): chọn "mã nhân viên tặng / nâng cấp khi xử lý" (mặc định) hoặc "thưởng riêng" (0–1.000 điểm, mã kèm tuỳ chọn; mặc định 10 điểm, không kèm mã)
-- Mọi con số chính sách là tham số cấu hình; giá trị mặc định đề xuất, nhóm chỉnh sau (D-27): giờ nhận đơn 10:30–04:00; phí giao 15.000đ mỗi khu vực; thưởng đánh giá theo giá trị đơn 10.000đ = 1 điểm, cố định 10 điểm, không tặng mã kèm; hạn sửa, xoá, đánh giá lại đánh giá 1–2 sao 7 ngày (D-31); điểm hoàn sự cố 1 điểm = 1.000đ; nhân viên tặng mã tối đa 50.000đ mỗi lần, 5 lần mỗi tháng; người giao tối đa 3 đơn cùng lúc, nhắc nộp COD từ 2.000.000đ, giao lại tối đa 2 lần, bom hàng 2 lần thì bắt trả trước
+- Mọi con số chính sách là tham số cấu hình; giá trị mặc định đề xuất, nhóm chỉnh sau (D-27): giờ nhận đơn 10:30–04:00; phí giao 15.000đ mỗi khu vực; thưởng đánh giá theo giá trị đơn 10.000đ = 1 điểm, cố định 10 điểm, không tặng mã kèm; hạn sửa, xoá, đánh giá lại đánh giá 1–2 sao 7 ngày (D-31); điểm hoàn sự cố 1 điểm = 1.000đ; nhân viên tặng mã tối đa 50.000đ mỗi lần, 5 lần mỗi tháng; người giao tối đa 3 đơn cùng lúc, nhắc nộp COD từ 2.000.000đ, giao lại tối đa 2 lần, bom hàng 2 lần thì bắt trả trước; bình luận 2–1.000 ký tự, cách nhau 30 giây, tối đa 5 mỗi bài và 20 mỗi ngày, không trùng trong 10 phút, sửa tối đa 3 lần trong 24 giờ (D-62)
 Kết quả: Cấu hình mới áp dụng cho giao dịch mới; đơn cũ giữ nguyên
 ```
 
@@ -5774,7 +5816,7 @@ Chép nguyên từ `docs/BA/decision/quyet-dinh.md` mục 1.
 | D-02 | Giỏ hàng lưu trong CSDL; khách vãng lai giữ giỏ bằng cookie chứa mã ngẫu nhiên, CSDL chỉ lưu bản băm của mã. Đăng nhập thì gộp vào giỏ tài khoản. | 27/11/2026 | Backlog bản 2 (Q1) | Q-03 |
 | D-03 | Thanh toán: COD, chuyển khoản VietQR (SePay báo tiền về), cổng VNPAY (sandbox). | 27/11/2026 | Backlog bản 2 (Q4) | Q-04 |
 | D-04 | Có 4 vai trò: khách hàng, nhân viên quầy, người giao hàng, chủ tiệm. (Đã thay bằng D-12.) | 27/11/2026, xác nhận 01/12/2026 | Backlog bản 2 (Q3); người dùng xác nhận | Q-02 |
-| D-05 | Người giao hàng là nhân viên của quán, chỉ giao đơn web giao tận nơi; có phân công, báo giao thất bại, bàn giao tiền COD (UC-2.18–2.21). Đơn sàn do tài xế sàn tự lấy. | 01/12/2026 | Người dùng chốt | Q-02 |
+| D-05 | Người giao hàng là nhân viên của quán, chỉ giao đơn web giao tận nơi; có phân công, báo giao thất bại, bàn giao tiền COD (UC-2.17–2.20). Đơn sàn do tài xế sàn tự lấy. | 01/12/2026 | Người dùng chốt | Q-02 |
 | D-06 | Đơn từ GrabFood / ShopeeFood: bản đồ án nhập tay và dùng "sàn giả lập"; kết nối API thật khi quán được sàn cấp quyền (UC-3.3). | 01/12/2026 | Người dùng đồng ý | — |
 | D-07 | Quy trình làm: Yêu cầu thô → Sơ đồ hoạt động quy trình → Use case → Đặc tả → Sơ đồ hoạt động → Sơ đồ tuần tự → User story → Code → Kiểm thử. Sơ đồ vẽ ở `docs/business/process/`. | 01/12/2026 | Người dùng chọn | — |
 | D-08 | Mã use case khớp quy trình: UC-x.y thì x là số QT. Mã đã đúng QT giữ nguyên; mã lệch được đánh nối tiếp trong QT mới theo thứ tự số cũ (bảng ở mục 3). HĐ, TT, US, KT đổi theo. Tài liệu lưu trữ `../old/` giữ mã cũ. | 03/12/2026 | Người dùng chốt | — |
@@ -5784,7 +5826,7 @@ Chép nguyên từ `docs/BA/decision/quyet-dinh.md` mục 1.
 | D-12 | Có **4 vai trò nội bộ**: **Chủ tiệm (Admin)**, **Nhân viên**, **Nhân viên kho**, **Người giao hàng**. Nhân viên kho chỉ làm việc kho: nhà cung cấp, nguyên liệu, định mức (UC-5.4), phiếu nhập (UC-5.5), kiểm kho (UC-5.6); nhân viên không làm các việc này nữa. Sản phẩm, danh mục, nhãn vẫn do chủ tiệm. Tên gọi thống nhất "Nhân viên" (bỏ "Nhân viên quầy"). Khách hàng và khách vãng lai là người dùng bên ngoài, không phải vai trò nội bộ. | 04/12/2026 | Người dùng chốt | D-04 |
 | D-13 | "Nút chọn giá" là chọn size / topping làm đổi giá, giá hiện ngay; máy chủ tính lại giá khi thêm giỏ. Lọc theo khoảng giá để làm sau nếu còn thời gian. | 04/12/2026 | Người dùng chốt | Q-17 |
 | D-14 | "Còn 1 món" tính theo cột **số phần còn bán** của món (để trống = không giới hạn); trừ phần bằng lệnh có điều kiện, ai đặt trước người đó được; đơn huỷ / quá hạn thanh toán thì trả phần. Flash sale dùng chung cơ chế giữ / trả. | 04/12/2026 | Người dùng chốt | Q-18 |
-| D-15 | VietQR: tiền về khớp (đủ tiền, đúng nội dung, trong hạn) thì đơn **tự chuyển sang "Đã xác nhận"**, như VNPAY. Không khớp thì lưu "chưa khớp" chờ nhân viên (UC-2.16). | 04/12/2026 | Người dùng chốt | — |
+| D-15 | VietQR: tiền về khớp (đủ tiền, đúng nội dung, trong hạn) thì đơn **tự chuyển sang "Đã xác nhận"**, như VNPAY. Không khớp thì lưu "chưa khớp" chờ nhân viên (UC-2.15). | 04/12/2026 | Người dùng chốt | — |
 | D-16 | Tag sản phẩm: danh sách nhãn cố định do chủ tiệm quản lý (Bán chạy, Mới, Cay, Chay, Combo…), tối đa 3 nhãn / món, khách lọc được; nhãn tự động "Tạm hết", "-X%" giữ nguyên. Không làm nhãn tự động "Bán chạy". | 04/12/2026 | Người dùng chốt | Q-20 |
 | D-17 | "Cân kho" chính là kiểm kho (UC-5.6): đếm thực tế, điều chỉnh tồn, ghi chênh lệch kèm lý do. Báo cáo xuất–nhập–tồn theo kỳ là phần thêm, không bắt buộc. | 04/12/2026 | Người dùng chốt | Q-21 |
 | D-18 | Flash sale: đặt vượt số suất còn lại thì **từ chối cả dòng**, báo "Chỉ còn N suất giá flash"; mã giảm giá và ưu đãi hạng **không** áp lên dòng flash (món thường trong cùng đơn vẫn áp); số suất flash tính riêng, giữ / trả như D-14, món có giới hạn số phần thì đặt flash cũng trừ số phần còn lại. | 04/12/2026 | Người dùng chốt | — |
@@ -5805,15 +5847,15 @@ Chép nguyên từ `docs/BA/decision/quyet-dinh.md` mục 1.
 | D-33 | Đăng nhập bằng mật khẩu (UC-1.2): sai mật khẩu thì báo lỗi và **quay lại màn đăng nhập**, luồng không kết thúc. Sai **5 lần liên tiếp** thì **khoá đăng nhập bằng mật khẩu** của tài khoản đó và **gửi email cảnh báo cho chủ tài khoản**, kèm liên kết "Đây là tôi, mở khoá". Chủ tài khoản bấm liên kết để xác nhận thì mở khoá. Đặt lại mật khẩu qua email (UC-1.4) cũng mở khoá. Đăng nhập Google vẫn dùng được trong lúc bị khoá. Vẫn giữ captcha sau 3 lần sai, và khoá tạm theo địa chỉ IP (20 lần sai trong 15 phút) để chống dò mật khẩu. Liên kết mở khoá có hạn **30 phút**, dùng một lần. Các con số là tham số cấu hình (D-27). | 06/12/2026 | Nhận xét nhóm (Dat.pdf, Bao-cao-phan-tich-QT1-QT7-1.pdf); người dùng chốt (hạn liên kết do BA đề xuất) | Luật khoá tạm 15 phút theo email ở UC-1.2 |
 | D-34 | Đăng nhập và đăng ký bằng Google giữ **một use case** (UC-1.3). Sơ đồ hoạt động HĐ-1.3 có 2 nhánh: email Google đã có tài khoản thì đăng nhập (liên kết nếu chưa); chưa có thì tạo tài khoản mới. Vẽ thêm HĐ-1.2 (đăng nhập bằng mật khẩu). | 06/12/2026 | Nhận xét nhóm (Dat.pdf, Bao-cao-phan-tich-QT1-QT7-1.pdf); người dùng chốt | — |
 | D-35 | Thư biên nhận thanh toán (UC-2.8) gửi cho khách, **đồng thời gửi một bản sao cho chủ tiệm**; khách không thấy địa chỉ của chủ tiệm (bản sao ẩn). Tài liệu không dùng chữ viết tắt "BCC". | 06/12/2026 | Nhận xét nhóm (Dat.pdf, Bao-cao-phan-tich-QT1-QT7-1.pdf); người dùng chốt | — |
-| D-36 | **Không dùng tác nhân "Bộ lập lịch"** (hay "Hệ thống tự chạy"): tác nhân chỉ là người hoặc hệ thống bên ngoài. Việc chạy theo thời gian ghi ở phần điều kiện kích hoạt trong đặc tả, vẽ thành use case «extend» của use case chính: "Tự huỷ đơn quá hạn thanh toán" mở rộng UC-2.15; "Sao lưu theo lịch" mở rộng UC-7.7. | 06/12/2026 | Nhận xét nhóm (Dat.pdf, Bao-cao-phan-tich-QT1-QT7-1.pdf); người dùng chốt | — |
-| D-37 | **Gộp UC-2.11** (Nhận thông báo trạng thái đơn) **vào UC-2.13** (Theo dõi trạng thái đơn): khách theo dõi đơn qua 2 kênh, xem trên trang đơn và nhận email khi trạng thái đổi. Mã UC-2.11 vẫn giữ trong danh sách, ghi "đã gộp vào UC-2.13", để các tham chiếu cũ không bị lệch số. | 06/12/2026 | Nhận xét nhóm (Dat.pdf, Bao-cao-phan-tich-QT1-QT7-1.pdf); người dùng chốt | — |
+| D-36 | **Không dùng tác nhân "Bộ lập lịch"** (hay "Hệ thống tự chạy"): tác nhân chỉ là người hoặc hệ thống bên ngoài. Việc chạy theo thời gian ghi ở phần điều kiện kích hoạt trong đặc tả, vẽ thành use case «extend» của use case chính: "Tự huỷ đơn quá hạn thanh toán" mở rộng UC-2.14; "Sao lưu theo lịch" mở rộng UC-7.7. | 06/12/2026 | Nhận xét nhóm (Dat.pdf, Bao-cao-phan-tich-QT1-QT7-1.pdf); người dùng chốt | — |
+| D-37 | **Gộp "Nhận thông báo trạng thái đơn"** (mã cũ UC-2.11) **vào UC-2.12** (Theo dõi trạng thái đơn): khách theo dõi đơn qua 2 kênh, xem trên trang đơn và nhận email khi trạng thái đổi. Mã UC-2.11 cũ giữ trong danh sách, ghi "đã gộp"; từ D-61 thì bỏ hẳn và đánh số lại. | 06/12/2026 | Nhận xét nhóm (Dat.pdf, Bao-cao-phan-tich-QT1-QT7-1.pdf); người dùng chốt | — |
 | D-38 | Tác nhân ở QT-7: UC-7.2 (Thêm role) **chỉ có Chủ tiệm**; Người giao hàng là vai trò được gán, không phải tác nhân. UC-7.3 (Quản lý khách hàng) thêm **Nhân viên**: chỉ xem, tìm khách; chỉ chủ tiệm khoá / mở khoá. UC-7.9 đổi tên thành **"Phản hồi dữ liệu qua API"**: ứng dụng ngoài gửi yêu cầu, hệ thống phản hồi. UC-7.8 nối thêm tác nhân **Ứng dụng ngoài** (dùng khoá được cấp). | 06/12/2026 | Nhận xét nhóm (Dat.pdf, Bao-cao-phan-tich-QT1-QT7-1.pdf); người dùng chốt | — |
 | D-39 | **Nhân viên không được xoá đánh giá**, kể cả đánh giá xấu; chỉ được **ẩn đánh giá vi phạm** (chứa từ cấm hoặc nội dung vi phạm), kèm lý do. Bỏ thao tác "xoá khi khách đồng ý" ở UC-4.9. Khách vẫn tự xoá được đánh giá 1–2 sao của mình trong hạn (UC-4.2, D-31). | 06/12/2026 | Nhận xét nhóm (Dat.pdf, Bao-cao-phan-tich-QT1-QT7-1.pdf); người dùng chốt | Một phần D-23 |
 | D-40 | Đánh giá (UC-4.1): chọn 1–2 sao **không còn bước gợi ý "liên hệ nhân viên trước khi đánh giá"**; hệ thống chỉ báo đánh giá 1–2 sao không nhận thưởng rồi gửi như bình thường. Việc liên hệ khách làm sau ở UC-4.9. | 06/12/2026 | Nhận xét nhóm (Dat.pdf, Bao-cao-phan-tich-QT1-QT7-1.pdf); người dùng chốt | — |
 | D-41 | Gửi liên hệ (UC-4.4): lưu tin xong thì **gửi email xác nhận** "Tiệm đã nhận liên hệ của bạn" tới email người gửi, qua Gmail. Ở quy trình QT-4, gửi liên hệ là một nhánh tuỳ chọn (khách có thể không liên hệ). | 06/12/2026 | Nhận xét nhóm (Dat.pdf, Bao-cao-phan-tich-QT1-QT7-1.pdf); người dùng chốt | — |
-| D-42 | Xử lý sự cố (UC-4.10) **chia theo loại**, mỗi loại một cách xử lý: (1) **Giao thất bại / khách bom hàng**: nhân viên liên hệ khách; khách vẫn nhận thì giao lại (UC-2.20, tối đa 2 lần); không liên lạc được hoặc khách từ chối thì huỷ đơn và **ghi 1 lần bom hàng** vào tài khoản; từ 2 lần trở lên thì lần sau khách phải trả trước (D-25); đơn đã trả tiền thì hoàn. (2) **Sai / thiếu món**: giao bù hoặc hoàn phần thiếu. (3) **Món lỗi / khách trả hàng (hoàn trả)**: kiểm tra (ảnh khách gửi), hoàn tiền hoặc giao bù. (4) **Tiền về cho đơn đã huỷ**: hoàn tiền. Mọi loại đều qua bước kiểm tra đúng / sai trước. | 06/12/2026 | Nhận xét nhóm (Dat.pdf, Bao-cao-phan-tich-QT1-QT7-1.pdf); người dùng chốt (cách xử lý bom hàng do BA đề xuất) | Bổ sung D-24 |
+| D-42 | Xử lý sự cố (UC-4.10) **chia theo loại**, mỗi loại một cách xử lý: (1) **Giao thất bại / khách bom hàng**: nhân viên liên hệ khách; khách vẫn nhận thì giao lại (UC-2.19, tối đa 2 lần); không liên lạc được hoặc khách từ chối thì huỷ đơn và **ghi 1 lần bom hàng** vào tài khoản; từ 2 lần trở lên thì lần sau khách phải trả trước (D-25); đơn đã trả tiền thì hoàn. (2) **Sai / thiếu món**: giao bù hoặc hoàn phần thiếu. (3) **Món lỗi / khách trả hàng (hoàn trả)**: kiểm tra (ảnh khách gửi), hoàn tiền hoặc giao bù. (4) **Tiền về cho đơn đã huỷ**: hoàn tiền. Mọi loại đều qua bước kiểm tra đúng / sai trước. | 06/12/2026 | Nhận xét nhóm (Dat.pdf, Bao-cao-phan-tich-QT1-QT7-1.pdf); người dùng chốt (cách xử lý bom hàng do BA đề xuất) | Bổ sung D-24 |
 | D-43 | Kho theo kiểu **yêu cầu – chủ tiệm duyệt**: nhân viên kho tạo yêu cầu cho mỗi thay đổi gồm **yêu cầu nhập hàng**, **phiếu nhập**, **sửa định mức nguyên liệu của món**, **điều chỉnh tồn khi kiểm kho có lệch**; chủ tiệm duyệt hoặc từ chối (kèm lý do); **chỉ khi duyệt** hệ thống mới đổi số liệu (cộng tồn, giá vốn, định mức, tồn). Chủ tiệm tự lập thì không cần duyệt. Đổi giá món do chủ tiệm tự làm (UC-5.1, UC-5.7) nên không qua duyệt. Thêm UC-5.8 Tạo yêu cầu nhập hàng, UC-5.9 Duyệt yêu cầu thay đổi kho. HĐQT-5: gộp bước khai báo dữ liệu, thêm bước yêu cầu nhập hàng, thêm cổng "có đơn hoàn tất" trước bước trừ nguyên liệu, cảnh báo tồn thấp quay về yêu cầu nhập hàng. | 06/12/2026 | Nhận xét nhóm (Dat.pdf, Bao-cao-phan-tich-QT1-QT7-1.pdf); người dùng chốt | D-26 |
-| D-44 | Xử lý đơn (UC-2.15): đơn chuyển khoản **chưa nhận được tiền** thì nhân viên **gọi khách xác nhận**; khách nói đã chuyển thì đối chiếu và xác nhận giao dịch (UC-2.16) rồi xử lý tiếp; khách không chuyển hoặc không liên lạc được thì huỷ đơn. **Giao thất bại** luôn sang xử lý đơn giao thất bại (UC-2.20) và mở sự cố (UC-4.10). | 06/12/2026 | Nhận xét nhóm (Dat.pdf, Bao-cao-phan-tich-QT1-QT7-1.pdf); người dùng chốt | — |
+| D-44 | Xử lý đơn (UC-2.14): đơn chuyển khoản **chưa nhận được tiền** thì nhân viên **gọi khách xác nhận**; khách nói đã chuyển thì đối chiếu và xác nhận giao dịch (UC-2.15) rồi xử lý tiếp; khách không chuyển hoặc không liên lạc được thì huỷ đơn. **Giao thất bại** luôn sang xử lý đơn giao thất bại (UC-2.19) và mở sự cố (UC-4.10). | 06/12/2026 | Nhận xét nhóm (Dat.pdf, Bao-cao-phan-tich-QT1-QT7-1.pdf); người dùng chốt | — |
 | D-45 | Liên kết Google vào tài khoản đã đăng ký tay (UC-1.3): **giữ nguyên mật khẩu**, gửi email báo "Tài khoản của bạn vừa được liên kết với Google" cho chủ tài khoản (bỏ quy tắc xoá mật khẩu cũ vì D-21 không xác minh email). | 06/12/2026 | Đề xuất rà QT-1; người dùng chốt | — |
 | D-46 | Quên mật khẩu (UC-1.4) dùng cho **mọi người có tài khoản**. HĐ-1.4 tách **mã sai còn lượt / sai đủ 5 lần / mã hết hạn**; sai đủ 5 lần hoặc hết hạn thì bấm **"Gửi lại mã" và nhập lại captcha**. Email không có tài khoản hoặc tài khoản bị chủ tiệm khoá thì **luồng kết thúc** sau câu báo chung (không lộ email). | 06/12/2026 | Nhận xét nhóm (Dat.pdf trang 17); người dùng chốt | — |
 | D-47 | QT-1: có nhánh **captcha sai** (UC-1.2, UC-1.4) quay lại bước nhập, không tính là lần sai mật khẩu. **Số điện thoại bắt buộc** (UC-1.1, UC-1.6), trừ tài khoản tạo từ Google chưa thêm số. Thẻ **Thành viên** chỉ cho khách hàng. Báo "email đã đăng ký" ở trang đăng ký là **ngoại lệ có chủ ý** của quy tắc không lộ email. Bổ sung TT-1.1, TT-1.4, HĐ-1.6; UC-1.5 theo mẫu HĐ-MAU / TT-MAU. | 06/12/2026 | Đề xuất rà QT-1; người dùng chốt | — |
@@ -5823,10 +5865,15 @@ Chép nguyên từ `docs/BA/decision/quyet-dinh.md` mục 1.
 | D-51 | UC-3.3: bước "Kiểm tra chữ ký" đổi thành **"Xác thực đơn từ sàn"**: mỗi đơn sàn gửi tới phải kèm bằng chứng do chính sàn gửi, để chặn đơn giả gửi vào địa chỉ nhận đơn (webhook) của tiệm. Mỗi sàn xác thực theo cách riêng, nằm trong bộ kết nối của sàn đó: **sàn giả lập** (bản đồ án, D-06) ký nội dung đơn bằng HMAC-SHA256 với khoá bí mật dùng chung, gửi chữ ký trong header, tiệm tính lại và so khớp (đơn bị sửa giữa đường cũng không khớp); **GrabFood** dùng mã truy cập: tiệm cấp mã định danh và mật khẩu cho Grab, Grab xin mã truy cập (token) từ tiệm rồi gửi kèm mỗi đơn, tiệm kiểm tra mã; **ShopeeFood** qua phần mềm trung gian (như Sapo), xác thực theo quy định của phần mềm đó. Xác thực thất bại thì từ chối đơn, ghi nhật ký, báo lỗi cho sàn. Cách làm thật của Grab / ShopeeFood lấy theo tài liệu đối tác khi được cấp quyền. | 07/12/2026 | Nhận xét nhóm (Bao-cao-phan-tich-QT1-QT7-1.pdf trang 64: "tìm hiểu về chữ ký ở sàn"); người dùng chốt (BA đề xuất theo SDK GrabFood) | Q-28 |
 | D-52 | Bán tại quầy (UC-3.1): số điện thoại chỉ để **tiện tìm tài khoản ở quầy**; mọi ưu đãi, điểm, hạng, lịch sử vẫn theo tài khoản email. Nhân viên tìm tài khoản **khách hàng** theo số điện thoại: không tìm thấy, tài khoản chưa nhập số điện thoại (vd tạo từ Google) hoặc bị khoá thì **bán như khách lẻ, không cộng điểm**; nhiều tài khoản trùng số thì hệ thống hiện danh sách tên và email che bớt để khách chỉ đúng tài khoản của mình. Số điện thoại không được xác minh, không bắt buộc duy nhất (giữ QT-1 như đã chốt, D-47, D-50); điểm có thể gắn nhầm tài khoản, chấp nhận vì ở quầy chỉ cộng điểm, không dùng điểm hay ưu đãi (D-28). Xác minh số điện thoại qua SMS và cấm trùng số để làm sau (Q-30). | 07/12/2026 | Người dùng chốt | — |
 | D-53 | **QT-3 Bán tại quầy và kênh sàn đã chốt.** Không sửa nội dung QT-3 (luồng, nhánh, nhãn, câu chữ, đặc tả, quy tắc, tác nhân, use case; gồm UC-3.1 → UC-3.3, HĐQT-3, SĐUC-QT3, HĐ-3.1, HĐ-3.2, HĐ-3.3, TT-3.1, TT-3.3). Chỉ được nối dây cho gọn: đổi thứ tự khai báo dòng / thứ tự nhánh để bớt đường cắt, nhãn đè, không đổi nội dung. Muốn đổi nội dung phải được người chốt đồng ý và ghi D-xx mới mở khoá. Bản chốt gồm D-51 (xác thực đơn từ sàn), D-52 (số điện thoại ở quầy) và các chỗ sửa cho khớp: UC-3.2 đối chiếu với đơn đã ghi; UC-3.3 thêm "Đã giao tài xế" → Hoàn tất, trừ kho và nhánh sàn huỷ đơn. | 07/12/2026 | Người dùng chốt | — |
-| D-54 | Rà nhận xét QT-2 (Dat.pdf): (1) Đặt hàng (UC-2.3): khách **chưa có tài khoản** thì đăng ký, bấm liên kết kích hoạt trong thư, đăng nhập (theo D-48, D-49), rồi bấm Thanh toán lại; **món vừa hết** khi đặt thì quay lại giỏ để sửa, không kết thúc luồng. (2) Việc khách bấm **"Tôi đã chuyển khoản"** chỉ thuộc UC-2.5; UC-2.16 bắt đầu từ đơn "chờ kiểm tra tiền" hoặc giao dịch chưa khớp, không có tác nhân Khách hàng. (3) UC-2.13: trang đơn **tự làm mới** khi tiền về là việc của hệ thống, không phải khách cập nhật; bỏ khỏi sơ đồ use case, ghi trong đặc tả. (4) UC-2.18: **Người giao hàng không là tác nhân** của Phân công người giao (chỉ nhận đơn ở UC-2.19), cùng nguyên tắc D-38. (5) Q-29 (cách tích hợp SePay) giữ mở, làm sau, không chặn việc chốt QT-2. | 07/12/2026 | Nhận xét nhóm (Dat.pdf trang 32, 37, 42, 53); người dùng chốt | — |
+| D-54 | Rà nhận xét QT-2 (Dat.pdf): (1) Đặt hàng (UC-2.3): khách **chưa có tài khoản** thì đăng ký, bấm liên kết kích hoạt trong thư, đăng nhập (theo D-48, D-49), rồi bấm Thanh toán lại; **món vừa hết** khi đặt thì quay lại giỏ để sửa, không kết thúc luồng. (2) Việc khách bấm **"Tôi đã chuyển khoản"** chỉ thuộc UC-2.5; UC-2.15 bắt đầu từ đơn "chờ kiểm tra tiền" hoặc giao dịch chưa khớp, không có tác nhân Khách hàng. (3) UC-2.12: trang đơn **tự làm mới** khi tiền về là việc của hệ thống, không phải khách cập nhật; bỏ khỏi sơ đồ use case, ghi trong đặc tả. (4) UC-2.17: **Người giao hàng không là tác nhân** của Phân công người giao (chỉ nhận đơn ở UC-2.18), cùng nguyên tắc D-38. (5) Q-29 (cách tích hợp SePay) giữ mở, làm sau, không chặn việc chốt QT-2. | 07/12/2026 | Nhận xét nhóm (Dat.pdf trang 32, 37, 42, 53); người dùng chốt | — |
 | D-55 | Rà nhận xét QT-7 (Dat.pdf): (1) Sơ đồ hoạt động **ghi câu hỏi trong mỗi hình thoi** (lấy từ dòng `R…?` trong MD), nhánh vẫn ghi câu trả lời; áp dụng cho mọi sơ đồ hoạt động, riêng QT-1, QT-3 đã chốt chỉ vẽ lại khi người chốt đồng ý. (2) UC-7.2 đổi tên **"Gán vai trò"** (thay "Thêm role"): chủ tiệm chọn 1 trong 4 vai trò D-12 ở form nhân viên, không tạo vai trò mới. (3) **Sao lưu, khôi phục do Người vận hành máy chủ** (chủ tiệm hoặc người quản lý hosting) làm bằng lệnh; lịch sao lưu đặt trên máy chủ, mặc định đề xuất 03:00 mỗi ngày. (4) Xuất CSV (UC-7.10) là use case riêng, gọi từ trang Đơn hàng, Sản phẩm, Thống kê; khoảng ngày tối đa **366 ngày** như UC-7.5. (5) UC-7.8: Ứng dụng ngoài nối với "Quản lý khoá API" (nhận khoá được cấp) và "Dùng khoá gọi API" (UC-7.9); khoá sắp / đã hết hạn được đánh dấu, hết hạn thì tạo khoá mới, không gia hạn. (6) UC-7.6: Nhân viên là tác nhân làm thao tác được ghi nhật ký, không xem nhật ký. (7) UC-7.11 tự cập nhật số liệu mỗi 60 giây. (8) UC-7.1 thêm Nhân viên kho vào ô vai trò. | 07/12/2026 | Nhận xét nhóm (Dat.pdf trang 109–123); người dùng chốt | — |
-| D-56 | Rà nhận xét QT-6 (Bao-cao-phan-tich-QT1-QT7-1.pdf): (1) HĐQT-6 **gộp** bước tạo khuyến mãi, mã, hạng và mở flash sale thành một bước (UC-6.1–6.4). (2) Chia sẻ món lên Facebook là việc khách **làm nếu muốn**, không ghi như bước bắt buộc; **bỏ UC-6.7**, bỏ tác nhân Facebook (giữ mã, ghi "đã bỏ"). (3) SĐUC-QT6: Khách hàng kế thừa Khách vãng lai (nên cũng xem được trang thông tin). (4) UC-6.5: chủ tiệm **trả lời bình luận**; bình luận xử lý **như đánh giá** (D-39): chủ tiệm không xoá bình luận của khách, chỉ ẩn bình luận vi phạm kèm lý do; khách **tự sửa, xoá bình luận của mình** (UC-4.5). | 07/12/2026 | Nhận xét nhóm (Bao-cao-phan-tich-QT1-QT7-1.pdf trang 99, 100, 107, 109); người dùng chốt (gộp A1, A2) | — |
+| D-56 | Rà nhận xét QT-6 (Bao-cao-phan-tich-QT1-QT7-1.pdf): (1) HĐQT-6 **gộp** bước tạo khuyến mãi, mã, hạng và mở flash sale thành một bước (UC-6.1–6.4). (2) Chia sẻ món lên Facebook là việc khách **làm nếu muốn**, không ghi như bước bắt buộc; **bỏ use case "Chia sẻ món lên Facebook"** (mã cũ UC-6.7), bỏ tác nhân Facebook (lúc đó giữ mã, ghi "đã bỏ"; từ D-61 thì đánh số lại). (3) SĐUC-QT6: Khách hàng kế thừa Khách vãng lai (nên cũng xem được trang thông tin). (4) UC-6.5: chủ tiệm **trả lời bình luận**; bình luận xử lý **như đánh giá** (D-39): chủ tiệm không xoá bình luận của khách, chỉ ẩn bình luận vi phạm kèm lý do; khách **tự sửa, xoá bình luận của mình** (UC-4.5). | 07/12/2026 | Nhận xét nhóm (Bao-cao-phan-tich-QT1-QT7-1.pdf trang 99, 100, 107, 109); người dùng chốt (gộp A1, A2) | — |
 | D-57 | Rà nhận xét QT-5 (Bao-cao-phan-tich-QT1-QT7-1.pdf): (1) UC-5.4: **mọi** thêm / sửa / xoá nhà cung cấp, nguyên liệu, định mức do nhân viên kho làm đều gửi chủ tiệm duyệt (UC-5.9), không riêng định mức (mở rộng D-43); chủ tiệm tự làm thì lưu ngay. (2) **"Tạm hết" do hệ thống tự bật / tắt** theo tồn: một nguyên liệu trong định mức không đủ cho một phần thì món tự chuyển "Tạm hết"; nhập hàng, kiểm kho được duyệt làm tồn đủ lại thì tự về "Đang bán"; món chưa khai báo định mức thì không tự chuyển. Không ai bật tay; **bỏ tác nhân Nhân viên khỏi QT-5** (UC-5.1, SĐUC-QT5). (3) UC-5.3: đổi tên bước "Kiểm tra cây không vòng tròn" thành **"Kiểm tra danh mục cha hợp lệ"** (không chọn chính nó hoặc danh mục con, cháu của nó). | 07/12/2026 | Nhận xét nhóm (Bao-cao-phan-tich-QT1-QT7-1.pdf trang 88, 89, 90, 94); người dùng chốt (1b, 2a) | — |
+| D-58 | Sơ đồ use case UC-6.5 lấy theo bản sửa QT-6 của thành viên nhóm: khách có hai use case riêng **"Bình luận dưới bài (UC-4.5)"** và **"Sửa / xoá bình luận của mình"**, cả hai «include» **"Kiểm tra chống spam"**; chủ tiệm có "Quản lý tin tức" (thêm / sửa bài «extend»), "Trả lời bình luận" và **"Ẩn / hiện lại bình luận vi phạm (kèm lý do)"**. Bỏ thao tác chủ tiệm **xoá** bình luận trong bản của thành viên (trái D-39, D-56). Chưa đưa "Khoá quyền bình luận của tài khoản" và luật giới hạn số lần sửa bình luận: chờ nhóm đồng ý. | 08/12/2026 | Bản sửa QT-6 của thành viên nhóm (QT-6-Khuyen-mai-va-noi-dung.docx); người dùng chốt | — |
+| D-59 | Thêm **HĐ-4.5 Gửi, sửa, xoá bình luận** (dưới UC-4.5), lấy khung từ HĐ-6.5 trong bản sửa QT-6 của thành viên nhóm; đổi mã sang HĐ-4.5 vì sơ đồ tả việc của **khách**, thuộc UC-4.5. Chỉ giữ các nhánh đã có luật: gửi mới / sửa / xoá bình luận của mình, hỏi xác nhận trước khi xoá, sai độ dài (2–1.000 ký tự), gửi chưa đủ 30 giây. **Chưa lấy** các luật mới trong bản của thành viên (giới hạn số lần, thời hạn sửa; tiệm đã trả lời thì chỉ được xoá; chặn link, lặp, giới hạn số bình luận; kiểm tra từ cấm) — chờ nhóm bàn (Q-31). | 08/12/2026 | Bản sửa QT-6 của thành viên nhóm (QT-6-Khuyen-mai-va-noi-dung.docx); người dùng chọn cách (b) | — |
+| D-60 | Duyệt hết bản sửa QT-6 của thành viên nhóm, lấy thêm các điểm không đổi luật: (1) UC-6.4: Khách hàng **kế thừa** Khách vãng lai, bỏ đường Khách hàng – "Xem giá flash" thừa. (2) HĐQT-6: bước khách ghi rõ "xem tin tức, banner, trang thông tin (UC-4.5, 6.7)". (3) Đặc tả UC-6.5: tác nhân có Khách hàng (khớp sơ đồ D-58); điều kiện "khách đã đăng nhập khi bình luận"; luồng phụ trùng đường dẫn quay lại bước 2; luồng phụ bình luận sai độ dài / gửi quá nhanh (HĐ-4.5); các con số là tham số cấu hình (D-27). Không lấy: cổng "Muốn bình luận?" ở HĐQT-6, thao tác chủ tiệm xoá bình luận (D-39, D-56), các luật bình luận mới (Q-31). Cách đánh số "UC-6.7 Xem trang thông tin" của bản sửa được lấy sau đó, xem D-61. Chi tiết: docs/BA/report/nhan-xet-ban-sua-QT6.md. | 08/12/2026 | Bản sửa QT-6 của thành viên nhóm; người dùng yêu cầu duyệt hết | — |
+| D-61 | **Bỏ quy tắc "giữ mã cũ, không đánh số lại"**: gộp hay bỏ use case thì đánh số lại cho liền trong quy trình; HĐ, TT, US, KT và tên file sơ đồ đổi theo; mã cũ → mã mới ghi ở mục 3. Áp dụng ngay: QT-2 bỏ mã UC-2.11 cũ (đã gộp vào Theo dõi trạng thái đơn, D-37), UC-2.12…2.21 cũ thành UC-2.11…2.20; QT-6 bỏ mã UC-6.7 cũ (Chia sẻ Facebook, đã bỏ ở D-56), UC-6.8 cũ (Xem trang thông tin) thành UC-6.7 như bản sửa của thành viên nhóm. Các quyết định cũ đã ghi theo mã mới. QT-1, QT-3 đã chốt: chỉ đổi mã tham chiếu tới QT-2 (UC-2.14, UC-2.16, TT-2.14), không đổi nội dung. | 08/12/2026 | Người dùng chốt (chọn đổi luôn quy tắc cho mọi quy trình) | Quy tắc QUY-TAC.md cũ, cách giữ mã ở D-37, D-56 |
+| D-62 | Chốt Q-31, luật bình luận tin tức lấy theo bản sửa QT-6 của thành viên nhóm, làm **giống đánh giá**: (1) Bình luận 2–1.000 ký tự, **không chứa đường link**, cách nhau ít nhất 30 giây, **tối đa 5 bình luận mỗi bài, 20 mỗi ngày** (đã xoá vẫn tính), **không nhận bình luận trùng trong 10 phút**. (2) **Từ cấm** dùng chung danh sách với đánh giá: kiểm tra trước khi lưu, tô sáng từ bị vướng, khách chọn **"Sửa lại"** hoặc **"Vẫn gửi"** như D-30; "Vẫn gửi" thì lưu nhưng chưa hiện, vào danh sách chờ xem lại, **nhân viên** (hoặc chủ tiệm) cho hiện hoặc giữ ẩn kèm lý do, để tránh hệ thống chặn nhầm. Nhân viên thành tác nhân của UC-6.5 và QT-6. (3) Khách **sửa tối đa 3 lần trong 24 giờ** kể từ khi gửi; **tiệm đã trả lời thì chỉ xoá được**; bản sửa hiện nhãn **"(đã sửa)"**; giữ dấu vết sửa, xoá. (4) Chủ tiệm **khoá / mở quyền bình luận** của tài khoản spam, kèm lý do; khách bị khoá không gửi, sửa được nhưng vẫn xoá được bình luận của mình và vẫn mua hàng; không có thời hạn khoá, chủ tiệm mở khi muốn. (5) Các con số là tham số cấu hình ở UC-7.4 (D-27). Không thêm sơ đồ tuần tự: như đánh giá (UC-4.1, 4.2), chỉ ghi một bảng bình luận. | 08/12/2026 | Người dùng chốt Q-31 (BA đề xuất phần khoá không thời hạn, khách bị khoá vẫn xoá được) | Q-31 |
 
 ## Phụ lục B. Câu hỏi còn mở
 
@@ -5839,7 +5886,7 @@ Cột **Đề xuất** là gợi ý để nhóm có chỗ bắt đầu, không p
 | Q-07 | Hosting và môi trường chạy? | Hosting có PHP 8.2, MySQL/MariaDB, HTTPS, chạy được cron. Chưa chọn nhà cung cấp. | Tiêu chí G7.1 | ☐ Chọn: |
 | Q-08 | Phải nộp những gì? | Báo cáo BTL theo hướng dẫn trong `../input/`, sơ đồ, bộ ca kiểm thử, mã nguồn, bản chạy demo. | Kế hoạch | ☐ Theo đề xuất · ☐ Khác: |
 | Q-09 | Ngôn ngữ giao diện? | Chỉ tiếng Việt. | — | ☐ Theo đề xuất · ☐ Khác: |
-| Q-10 | Gửi email bằng dịch vụ nào? | Gmail SMTP với mật khẩu ứng dụng (đang dùng). | UC-1.2, 1.4, 2.8, 2.13, 4.4, 4.7 | ☐ Theo đề xuất · ☐ Khác: |
+| Q-10 | Gửi email bằng dịch vụ nào? | Gmail SMTP với mật khẩu ứng dụng (đang dùng). | UC-1.2, 1.4, 2.8, 2.12, 4.4, 4.7 | ☐ Theo đề xuất · ☐ Khác: |
 | Q-13 | Cơ sở dữ liệu? | MariaDB / MySQL (XAMPP). | — | ☐ Theo đề xuất · ☐ Khác: |
 | Q-14 | Lưu ảnh ở đâu? | Thư mục máy chủ, ngoài Git; Cloudinary là tuỳ chọn. | UC-5.1, 6.6 | ☐ Theo đề xuất · ☐ Khác: |
 | Q-29 | UC-2.5: cách tích hợp SePay có giữ như hiện tại không? | Giữ như D-03, D-15; nhóm thống nhất lại kỹ thuật SePay trước khi code. Làm sau, không chặn việc chốt QT-2 (D-54). | UC-2.5, HĐ-2.5, TT-2.5 | ☐ Theo đề xuất · ☐ Khác: |
