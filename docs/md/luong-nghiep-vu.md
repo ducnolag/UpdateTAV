@@ -129,7 +129,7 @@ Hệ thống có **4 vai trò nội bộ** (D-12): Chủ tiệm (Admin), Nhân v
 | Nhân viên kho | Việc kho: nhà cung cấp, nguyên liệu, định mức món (UC-5.4), phiếu nhập (UC-5.5), kiểm kho (UC-5.6). |
 | Chủ tiệm (Admin) | Mọi quyền của nhân viên và nhân viên kho, thêm quản lý sản phẩm, danh mục, nhãn, khuyến mãi, nhân viên, cấu hình, thống kê. |
 | Người giao hàng | Nhân viên giao của quán: nhận đơn web giao tận nơi, báo giao xong / thất bại, thu và nộp tiền COD (UC-2.17–2.20). Đơn sàn do tài xế sàn tự lấy. |
-| Hệ thống ngoài | Google (đăng nhập), ngân hàng / VietQR / SePay (báo tiền về), VNPAY (cổng thanh toán), Gmail (gửi thư), Grab / ShopeeFood (đơn sàn, UC-3.3), ứng dụng ngoài dùng Web API (UC-7.9). |
+| Hệ thống ngoài | Google (đăng nhập), ngân hàng / VietQR / SePay (báo tiền về), VNPAY (cổng thanh toán), Gmail (gửi thư), GrabFood / ShopeeFood (đơn sàn, UC-3.3), ứng dụng ngoài dùng Web API (UC-7.9). |
 
 ### 0.7. Bản đồ quy trình
 
@@ -137,7 +137,7 @@ Hệ thống có **4 vai trò nội bộ** (D-12): Chủ tiệm (Admin), Nhân v
 |---|---|---|---|
 | **QT-1** Tài khoản và truy cập | Khách vãng lai, Khách hàng, Nhân viên, Nhân viên kho, Người giao hàng, Chủ tiệm (Admin) · Google, Gmail | UC-1.1, UC-1.2, UC-1.3, UC-1.4, UC-1.6, UC-1.5, UC-1.7 (7) | HĐQT-1 · SĐUC-QT1 |
 | **QT-2** Bán hàng online | Khách hàng, Nhân viên, Người giao hàng · SePay / VietQR, VNPAY, Gmail | UC-2.1, UC-2.10, UC-2.9, UC-2.2, UC-2.4, UC-2.3, UC-2.6, UC-2.5, UC-2.7, UC-2.8, UC-2.15, UC-2.14, UC-2.17, UC-2.18, UC-2.19, UC-2.20, UC-2.12 (gộp nhận thông báo trạng thái đơn), UC-2.11, UC-2.13, UC-2.16 (20) | HĐQT-2 · SĐUC-QT2 |
-| **QT-3** Bán tại quầy và kênh sàn | Nhân viên, Chủ tiệm (Admin) · Grab / ShopeeFood | UC-3.1, UC-3.2, UC-3.3 (3) | HĐQT-3 · SĐUC-QT3 |
+| **QT-3** Bán tại quầy và kênh sàn | Nhân viên, Chủ tiệm (Admin) · Hệ thống sàn (GrabFood, ShopeeFood) | UC-3.1, UC-3.2, UC-3.3 (3) | HĐQT-3 · SĐUC-QT3 |
 | **QT-4** Sau bán và chăm sóc khách hàng | Khách hàng, Nhân viên, Chủ tiệm (Admin) · Gmail | UC-4.1, UC-4.2, UC-4.3, UC-4.4, UC-4.5, UC-4.6, UC-4.7, UC-4.8, UC-4.9, UC-4.10 (10) | HĐQT-4 · SĐUC-QT4 |
 | **QT-5** Vận hành kho và sản phẩm | Chủ tiệm (Admin), Nhân viên kho | UC-5.3, UC-5.1, UC-5.7, UC-5.2, UC-5.4, UC-5.8, UC-5.5, UC-5.6, UC-5.9 (9) | HĐQT-5 · SĐUC-QT5 |
 | **QT-6** Khuyến mãi và nội dung | Chủ tiệm (Admin) · Nhân viên · Khách hàng hưởng ưu đãi | UC-6.1, UC-6.2, UC-6.3, UC-6.4, UC-6.5, UC-6.6, UC-6.7 (7) | HĐQT-6 · SĐUC-QT6 |
@@ -145,17 +145,17 @@ Hệ thống có **4 vai trò nội bộ** (D-12): Chủ tiệm (Admin), Nhân v
 
 ## QT-1 Tài khoản và truy cập
 
-> **QT-1 Tài khoản và truy cập đã CHỐT (D-50, 07/12/2026).** Không sửa nội dung QT-1: luồng, nhánh, nhãn, câu chữ, đặc tả, quy tắc, tác nhân, use case. Chỉ được **nối dây cho gọn**: đổi thứ tự khai báo dòng / thứ tự nhánh trong khối sơ đồ (không đổi đích, nhãn hay câu chữ) để bớt đường cắt, nhãn đè, rồi vẽ lại. Muốn đổi nội dung phải được người chốt đồng ý và ghi quyết định D-xx mới mở khoá trước. Xem `QUY-TAC.md` mục 0.
+> **QT-1 Tài khoản và truy cập đã CHỐT (D-50, 07/12/2026; sửa có mở khoá ở D-66).** Không sửa nội dung QT-1: luồng, nhánh, nhãn, câu chữ, đặc tả, quy tắc, tác nhân, use case. Chỉ được **nối dây cho gọn**: đổi thứ tự khai báo dòng / thứ tự nhánh trong khối sơ đồ (không đổi đích, nhãn hay câu chữ) để bớt đường cắt, nhãn đè, rồi vẽ lại. Muốn đổi nội dung phải được người chốt đồng ý và ghi quyết định D-xx mới mở khoá trước. Xem `QUY-TAC.md` mục 0.
 
 **Mục đích:** Mọi người dùng vào hệ thống qua cùng một cửa: tạo tài khoản, đăng nhập, lấy lại mật khẩu, giữ thông tin cá nhân.  
 **Tác nhân:** Khách vãng lai, Khách hàng, Nhân viên, Nhân viên kho, Người giao hàng, Chủ tiệm (Admin) · Google, Gmail
 
 **Các bước của quy trình** (sơ đồ HĐQT-1 bên dưới):
 
-1. Khách vãng lai mở trang đăng ký (UC-1.1), bấm liên kết kích hoạt trong thư để tạo tài khoản (D-48); hoặc đăng nhập bằng mật khẩu (UC-1.2) / bằng Google (UC-1.3).
+1. Khách vãng lai mở trang đăng ký (UC-1.1), bấm liên kết kích hoạt trong thư để tạo tài khoản (D-48); hoặc đăng nhập bằng mật khẩu (UC-1.2); khách còn đăng ký, đăng nhập được bằng Google (UC-1.3), tài khoản nội bộ thì không (D-66).
 2. Quên mật khẩu thì nhận mã qua email và đặt mật khẩu mới (UC-1.4).
 3. Đăng nhập thành công: giỏ hàng lúc chưa đăng nhập được gộp vào tài khoản; khách về trang đang xem, nhân viên / chủ tiệm vào được trang quản trị.
-4. Khách cập nhật hồ sơ, đổi mật khẩu (UC-1.6) và sổ địa chỉ giao hàng (UC-1.5), dùng lại ở bước đặt hàng.
+4. Người dùng cập nhật hồ sơ, đổi mật khẩu (UC-1.6); khách quản lý sổ địa chỉ giao hàng (UC-1.5), dùng lại ở bước đặt hàng.
 5. Đăng xuất (UC-1.7).
 
 **Điểm rẽ nhánh cần thể hiện:** Chưa có tài khoản → đăng ký; chưa bấm liên kết kích hoạt trong thư thì chưa có tài khoản (D-48). · Sai mật khẩu → báo lỗi, quay lại đăng nhập; sai 5 lần liên tiếp → khoá đăng nhập bằng mật khẩu, gửi email cảnh báo, chủ tài khoản xác nhận để mở khoá (D-33). · Tài khoản bị chủ tiệm khoá → không đăng nhập được, liên hệ cửa hàng. · Email Google đã có tài khoản → đăng nhập (liên kết); chưa có → tạo tài khoản (D-34).
@@ -169,24 +169,27 @@ tep: QT-1-tai-khoan-va-truy-cap/HDQT-1-tai-khoan-va-truy-cap.drawio
 ---
 BẮT ĐẦU => A1
 A1: Người dùng mở trang tiệm => R1
-R1? Đã có tài khoản chưa? => [Chưa có tài khoản] A2 ; [Đã có tài khoản] R2
+R1? Đã có tài khoản chưa? => [Đã có tài khoản] R2 ; [Chưa có tài khoản] R8
+R8? Khách vãng lai đăng ký bằng cách nào? => [Đăng ký bằng Google] A4 ; [Đăng ký bằng email] A2
 A2: Khách vãng lai đăng ký, bấm liên kết kích hoạt trong thư (UC-1.1) => A3
-R2? Đăng nhập bằng cách nào? => [Đăng nhập bằng Google] A4 ; [Đăng nhập bằng mật khẩu] R3
-R3? Còn nhớ mật khẩu không? => [Nhớ mật khẩu] A3 ; [Quên mật khẩu] A5
+R2? Đăng nhập bằng cách nào? => [Khách hàng đăng nhập bằng Google] A4 ; [Đăng nhập bằng mật khẩu] R3
+R3? Còn nhớ mật khẩu không? => [Quên mật khẩu] A5 ; [Nhớ mật khẩu] A3
 A3: Người dùng đăng nhập bằng mật khẩu (UC-1.2) => R4
-A4: Người dùng đăng nhập bằng Google (UC-1.3) => A8
+A4: Khách đăng nhập / đăng ký bằng Google (UC-1.3) => R9
+R9? Tài khoản có dùng được với Google không? => [Bị chủ tiệm khoá / tài khoản nội bộ] A13 ; [Tài khoản khách hàng] A8
+A13: Hệ thống báo tài khoản bị khoá, hoặc mời tài khoản nội bộ đăng nhập bằng mật khẩu (D-66) => KẾT THÚC
 A5: Người dùng nhận mã qua email, đặt mật khẩu mới (UC-1.4) => A3
-R4? Đăng nhập có thành công không? => [Đăng nhập thành công] A8 ; [Sai mật khẩu] R5 ; [Tài khoản bị chủ tiệm khoá] A7
+R4? Đăng nhập có thành công không? => [Tài khoản bị chủ tiệm khoá] A7 ; [Sai mật khẩu] R5 ; [Đăng nhập thành công] A8
 R5? Đã sai đủ 5 lần liên tiếp chưa? => [Chưa đủ 5 lần] A3 ; [Đủ 5 lần] A6
 A6: Hệ thống khoá đăng nhập bằng mật khẩu, gửi email cảnh báo (D-33) => R6
-R6? Chủ tài khoản mở khoá bằng cách nào? => [Bấm liên kết mở khoá] A3 ; [Đặt lại mật khẩu] A5 ; [Chưa mở khoá] KẾT THÚC
+R6? Chủ tài khoản mở khoá bằng cách nào? => [Đặt lại mật khẩu] A5 ; [Chưa mở khoá] KẾT THÚC ; [Bấm liên kết mở khoá] A3
 A7: Hệ thống báo tài khoản bị khoá, mời liên hệ cửa hàng => KẾT THÚC
 A8: Hệ thống tạo phiên, gộp giỏ hàng => R7
-R7? Người dùng có vai trò gì? => [Khách hàng] A9 ; [Nhân viên, nhân viên kho, chủ tiệm] A10 ; [Người giao hàng] A11
-A9: Khách về trang đang xem, sửa hồ sơ, sổ địa chỉ (UC-1.6, 1.5) => A12
+R7? Người dùng có vai trò gì? => [Người giao hàng] A11 ; [Nhân viên, nhân viên kho, chủ tiệm] A10 ; [Khách hàng] A9
+A9: Khách về trang đang xem, sửa sổ địa chỉ (UC-1.5) => A12
 A10: Người dùng vào trang quản trị => A12
 A11: Người giao hàng vào trang Giao hàng => A12
-A12: Người dùng đăng xuất (UC-1.7) => KẾT THÚC
+A12: Người dùng sửa hồ sơ, đổi mật khẩu nếu cần (UC-1.6) rồi đăng xuất (UC-1.7) => KẾT THÚC
 ```
 
 ### SĐUC-QT1 Sơ đồ use case tổng
@@ -205,25 +208,25 @@ tác nhân trái: nvk = Nhân viên kho
 tác nhân trái: cta = Chủ tiệm (Admin)
 tác nhân phải: g = Google
 tác nhân phải: g2 = Gmail
-uc: u1 = UC-1.1 Đăng ký tài khoản
-uc: u5 = UC-1.2 Đăng nhập bằng mật khẩu
-uc: u7 = UC-1.3 Đăng nhập và đăng ký bằng Google
 uc: u3 = UC-1.4 Quên mật khẩu
-uc: u2 = UC-1.5 Quản lý sổ địa chỉ
-uc: u4 = UC-1.6 Quản lý hồ sơ, đổi mật khẩu
 uc: u6 = UC-1.7 Đăng xuất
-kvl -- u1
-nctk -- u3
-kh -- u2
-nctk -- u5
-nctk -- u4
-nctk -- u6
-g -- u7
-g2 -- u1
-g2 -- u3
+uc: u4 = UC-1.6 Quản lý hồ sơ, đổi mật khẩu
+uc: u7 = UC-1.3 Đăng nhập và đăng ký bằng Google
+uc: u1 = UC-1.1 Đăng ký tài khoản
+uc: u2 = UC-1.5 Quản lý sổ địa chỉ
+uc: u5 = UC-1.2 Đăng nhập bằng mật khẩu
 g2 -- u5
-u7 extend u1
-u7 extend u5
+nctk -- u6
+kh -- u2
+nctk -- u4
+g2 -- u3
+kvl -- u1
+g2 -- u1
+nctk -- u3
+nctk -- u5
+g -- u7
+g2 -- u7
+kvl -- u7
 kh kế thừa kvl
 kh kế thừa nctk
 nv kế thừa nctk
@@ -589,7 +592,9 @@ Luồng phụ:
 - Tại bước 3, tác nhân huỷ trên Google: hệ thống báo "Bạn đã huỷ đăng nhập bằng Google."
 - Tại bước 4, email Google chưa xác minh: hệ thống báo "Tài khoản Google chưa xác minh email."
 - Tại bước 6, tài khoản bị chủ tiệm khoá: hệ thống báo như UC-1.2
+- Tại bước 5a, email thuộc tài khoản nội bộ (nhân viên, nhân viên kho, người giao hàng, chủ tiệm): không đăng nhập, không liên kết; hệ thống báo "Tài khoản nội bộ hãy đăng nhập bằng mật khẩu." (D-66)
 Quy tắc:
+- Chỉ khách hàng đăng nhập bằng Google; tài khoản nội bộ do chủ tiệm cấp, chỉ đăng nhập bằng mật khẩu (D-66)
 - Một use case có 2 nhánh: email đã có tài khoản thì đăng nhập (liên kết nếu chưa), chưa có thì tạo tài khoản mới (D-34)
 - Mỗi tài khoản Google chỉ gắn một tài khoản của tiệm
 - Tài khoản mới tạo từ Google chưa có mật khẩu và số điện thoại (tạo mật khẩu ở UC-1.6)
@@ -613,7 +618,8 @@ A4: Hệ thống báo "Bạn đã huỷ đăng nhập bằng Google." => KẾT T
 R3? Email Google đã xác minh chưa? => [Email chưa xác minh] A5 ; [Email đã xác minh] R4
 A5: Hệ thống báo "Tài khoản Google chưa xác minh email." => KẾT THÚC
 R4? Email Google đã có tài khoản chưa? => [Đã có tài khoản] R5 ; [Chưa có tài khoản] A7
-R5? Tài khoản có bị chủ tiệm khoá không? => [Tài khoản bị khoá] A6 ; [Tài khoản hoạt động] A8
+R5? Tài khoản có dùng được với Google không? => [Tài khoản bị khoá] A6 ; [Tài khoản nội bộ] A10 ; [Khách hàng hoạt động] A8
+A10: Hệ thống báo "Tài khoản nội bộ hãy đăng nhập bằng mật khẩu." (D-66) => KẾT THÚC
 A6: Hệ thống báo tài khoản bị khoá, mời liên hệ cửa hàng => KẾT THÚC
 A7: Hệ thống tạo tài khoản mới (lấy tên, ảnh từ Google), xoá khoá đăng nhập cũ của email => A9
 A8: Hệ thống liên kết Google vào tài khoản (nếu chưa liên kết), giữ mật khẩu, gửi email báo đã liên kết => A9
@@ -656,7 +662,7 @@ g = actor: Google
 20. AuthController --> frmDangNhap: Về trang đang xem dở
 khung break 10-10: Khách huỷ / email Google chưa xác minh
 khung alt 14-17: Chưa liên kết, email đã có tài khoản | else 16: Email chưa có tài khoản
-ghi chú: Đã có liên kết thì bỏ qua khung alt. Tài khoản bị khoá: báo như TT-1.2. Liên kết giữ nguyên mật khẩu, chỉ gửi email báo (D-45). Lỗi ghi CSDL giữa chừng: huỷ toàn bộ giao dịch và báo lỗi chung (xem TT-MAU), không vẽ lại ở đây.
+ghi chú: Đã có liên kết thì bỏ qua khung alt. Tài khoản bị khoá: báo như TT-1.2. Email thuộc tài khoản nội bộ: báo "Tài khoản nội bộ hãy đăng nhập bằng mật khẩu.", không liên kết (D-66). Liên kết giữ nguyên mật khẩu, chỉ gửi email báo (D-45). Lỗi ghi CSDL giữa chừng: huỷ toàn bộ giao dịch và báo lỗi chung (xem TT-MAU), không vẽ lại ở đây.
 ```
 
 ### UC-1.4 Quên mật khẩu
@@ -2531,16 +2537,16 @@ ghi chú: CodHandoverController / CodHandoverService là lớp mới (chưa có 
 
 ## QT-3 Bán tại quầy và kênh sàn
 
-> **QT-3 Bán tại quầy và kênh sàn đã CHỐT (D-53, 07/12/2026).** Không sửa nội dung QT-3: luồng, nhánh, nhãn, câu chữ, đặc tả, quy tắc, tác nhân, use case. Chỉ được **nối dây cho gọn**: đổi thứ tự khai báo dòng / thứ tự nhánh trong khối sơ đồ (không đổi đích, nhãn hay câu chữ) để bớt đường cắt, nhãn đè, rồi vẽ lại. Muốn đổi nội dung phải được người chốt đồng ý và ghi quyết định D-xx mới mở khoá trước. Xem `QUY-TAC.md` mục 0.
+> **QT-3 Bán tại quầy và kênh sàn đã CHỐT (D-53, 07/12/2026; sửa có mở khoá ở D-67).** Không sửa nội dung QT-3: luồng, nhánh, nhãn, câu chữ, đặc tả, quy tắc, tác nhân, use case. Chỉ được **nối dây cho gọn**: đổi thứ tự khai báo dòng / thứ tự nhánh trong khối sơ đồ (không đổi đích, nhãn hay câu chữ) để bớt đường cắt, nhãn đè, rồi vẽ lại. Muốn đổi nội dung phải được người chốt đồng ý và ghi quyết định D-xx mới mở khoá trước. Xem `QUY-TAC.md` mục 0.
 
 **Mục đích:** Ghi nhận doanh thu ngoài website: khách mua trực tiếp và đơn từ các sàn giao đồ ăn.  
-**Tác nhân:** Nhân viên, Chủ tiệm (Admin) · Grab / ShopeeFood (gửi đơn qua API)
+**Tác nhân:** Nhân viên, Chủ tiệm (Admin) · Hệ thống sàn (GrabFood, ShopeeFood) (gửi đơn qua API)
 
 **Các bước của quy trình** (sơ đồ HĐQT-3 bên dưới):
 
 1. Khách đến quầy: khách có tài khoản và muốn tích điểm thì nhân viên tìm theo số điện thoại và gắn vào đơn; không tìm thấy (kể cả tài khoản chưa nhập số điện thoại) thì bán như khách lẻ, không cộng điểm (UC-3.1, D-52). Tài khoản ở quầy chỉ dùng để tích điểm: ở quầy không áp khuyến mãi, ưu đãi hạng, mã giảm giá hay mã đổi điểm. Khách muốn dùng ưu đãi hoặc đổi điểm lấy quà thì quét mã QR ở quầy, tự đặt trên web, chọn "Tại quán" (UC-2.3) (D-28).
 2. Nhân viên chọn món, có thể mở nhiều đơn cùng lúc cho nhiều khách, thu tiền, in hoá đơn; đơn ghi nhận là hoàn tất ngay, trừ kho; đơn có gắn tài khoản thì cộng điểm theo cách tính chủ tiệm chọn (UC-7.4).
-3. Đơn từ Grab / ShopeeFood: tự về hệ thống qua API của sàn, hệ thống xác thực đơn rồi tạo đơn (UC-3.3; bản đồ án dùng sàn giả lập); nhân viên làm món. Sàn huỷ đơn trước khi tài xế lấy món thì hệ thống huỷ đơn; tài xế sàn đến lấy thì nhân viên bấm "Đã giao tài xế", đơn hoàn tất, trừ kho. Khi chưa kết nối API, nhân viên ghi tay đơn sàn kèm mã đơn sàn (UC-3.1), đơn lưu là hoàn tất ngay.
+3. Đơn từ sàn GrabFood / ShopeeFood: tự về hệ thống qua API của sàn, hệ thống xác thực đơn rồi tạo đơn (UC-3.3; bản đồ án dùng sàn giả lập); nhân viên làm món. Sàn huỷ đơn trước khi tài xế lấy món thì hệ thống huỷ đơn; tài xế sàn đến lấy thì nhân viên bấm "Đã giao tài xế", đơn hoàn tất, trừ kho. Khi chưa kết nối API, nhân viên ghi tay đơn sàn kèm mã đơn sàn (UC-3.1), đơn lưu là hoàn tất ngay.
 4. Cuối ngày chủ tiệm nhập tổng kết doanh thu từng sàn và phí sàn; hệ thống so với các đơn sàn đã ghi và tiền sàn trả; lệch thì chủ tiệm kiểm tra, sửa số hoặc ghi tay đơn còn thiếu (UC-3.2).
 
 **Điểm rẽ nhánh cần thể hiện:** Khách muốn dùng ưu đãi / đổi quà → tự đặt trên web "Tại quán". · Khách chưa có tài khoản, tài khoản chưa có số điện thoại, hoặc không tích điểm. · Mã đơn sàn bị nhập trùng. · Sàn huỷ đơn trước khi tài xế lấy món. · Số tổng kết lệch với đơn đã ghi.
@@ -2558,7 +2564,7 @@ R1? Đơn đến từ đâu? => [Khách đến quầy] R2 ; [Đơn từ sàn] R4
 R2? Khách có muốn dùng ưu đãi / đổi quà không? => [Muốn dùng ưu đãi / đổi quà] A2 ; [Mua thường] A3
 A2: Khách quét mã QR, tự đặt trên website hình thức "Tại quán" (UC-2.3) => KẾT THÚC
 A3: Nhân viên mở tab đơn, nhập số điện thoại nếu khách muốn tích điểm => R3
-R3? Có tìm thấy tài khoản khách theo số điện thoại không? => [Tìm thấy tài khoản] A4 ; [Không tìm thấy / không tích điểm] A5
+R3? Có tìm thấy tài khoản khách theo số điện thoại không? => [Tìm thấy tài khoản] A4 ; [Không tìm thấy / bị khoá / không tích điểm] A5
 A4: Nhân viên gắn tài khoản để tích điểm (không áp ưu đãi) => A6
 A5: Nhân viên bán như khách lẻ, không cộng điểm => A6
 A6: Nhân viên chọn món, thu tiền, bấm Lưu đơn (UC-3.1) => A11
@@ -2570,7 +2576,7 @@ A14: Hệ thống huỷ đơn, nhân viên dừng làm món (UC-3.3) => KẾT TH
 A15: Nhân viên bấm "Đã giao tài xế" (UC-3.3) => A11
 A9: Nhân viên ghi tay đơn sàn kèm mã đơn sàn (UC-3.1) => R5
 R5? Mã đơn sàn đã được ghi chưa? => [Mã đơn sàn đã ghi] A10 ; [Mã đơn sàn chưa ghi] A11
-A10: Hệ thống báo mã đơn sàn đã được ghi => KẾT THÚC
+A10: Hệ thống báo mã đơn sàn đã được ghi, giữ đơn đang soạn để nhân viên sửa (D-67) => A9
 A11: Hệ thống ghi đơn Hoàn tất, trừ kho; đơn quầy gắn tài khoản thì cộng điểm => A12
 A12: Cuối ngày chủ tiệm nhập tổng kết từng sàn (UC-3.2) => R6
 R6? Số tổng kết có khớp đơn đã ghi và tiền sàn trả không? => [Số tổng kết lệch] A13 ; [Số tổng kết khớp] KẾT THÚC
@@ -2810,7 +2816,8 @@ A5: Hệ thống lưu tổng kết, tính tiền thực nhận => A6
 A6: Hệ thống so với các đơn sàn đã ghi trong ngày => R2
 R2? Số tổng kết có khớp đơn đã ghi và tiền sàn trả không? => [Có chênh lệch] A7 ; [Số tổng kết khớp] KẾT THÚC
 A7: Hệ thống đánh dấu ô lệch, hiện chênh lệch và các đơn đã ghi => R3
-R3? Chủ tiệm có sửa lại số tổng kết không? => [Sửa lại số tổng kết] A3 ; [Giữ nguyên để kiểm tra] KẾT THÚC
+R3? Chủ tiệm có sửa lại số tổng kết không? => [Sửa lại số tổng kết] A3 ; [Giữ nguyên, kiểm tra đơn] A8
+A8: Chủ tiệm kiểm tra, ghi tay đơn còn thiếu (UC-3.1) (D-67) => KẾT THÚC
 ```
 
 ### UC-3.3 Nhận đơn từ sàn tự động
@@ -2860,7 +2867,7 @@ Luồng phụ:
 - Tại bước 3, xác thực thất bại (đơn giả mạo hoặc bị sửa): hệ thống từ chối, ghi nhật ký và báo lỗi cho sàn
 - Tại bước 4, sàn gửi lặp mã đơn đã có: hệ thống bỏ qua, không tạo đơn thứ hai
 - Tại bước 5, món trên sàn chưa gắn với món của tiệm: tạo đơn kèm cảnh báo để nhân viên ghép tay
-- Tại bước 8–10, sàn báo huỷ đơn: hệ thống huỷ đơn, báo nhân viên dừng làm món; đơn chưa trừ kho nên không phải trả kho; luồng kết thúc
+- Tại bước 8–9 (trước khi tài xế lấy món), sàn báo huỷ đơn: hệ thống huỷ đơn, báo nhân viên dừng làm món; đơn chưa trừ kho nên không phải trả kho; luồng kết thúc
 - Sàn báo huỷ khi đơn đã Hoàn tất: hệ thống không huỷ, ghi nhật ký để chủ tiệm đối soát ở UC-3.2 (đề xuất)
 - Chưa kết nối API: nhân viên ghi tay đơn sàn ở UC-3.1
 Quy tắc:
@@ -2868,7 +2875,7 @@ Quy tắc:
 - Sàn giả lập (bản đồ án) xác thực bằng chữ ký HMAC-SHA256: sàn lấy nội dung đơn trộn với khoá bí mật dùng chung để ra chữ ký, gửi kèm đơn; tiệm tính lại theo cùng cách và so khớp. Đơn bị sửa giữa đường thì chữ ký không còn khớp
 - GrabFood xác thực bằng mã truy cập: tiệm cấp mã định danh và mật khẩu cho Grab; Grab xin mã truy cập (token) từ tiệm rồi gửi kèm mỗi đơn; tiệm kiểm tra mã
 - ShopeeFood: qua phần mềm trung gian (như Sapo), xác thực theo quy định của phần mềm đó
-- Cách xác thực thật của Grab / ShopeeFood lấy theo tài liệu đối tác khi được cấp quyền
+- Cách xác thực thật của GrabFood / ShopeeFood lấy theo tài liệu đối tác khi được cấp quyền
 - Mỗi mã đơn sàn chỉ tạo một đơn
 - Mỗi sàn là một bộ kết nối riêng dùng chung một giao diện; thêm sàn không sửa phần xử lý đơn
 - Bản đồ án dùng sàn giả lập gửi đơn mẫu đúng định dạng; API thật khi tiệm được sàn cấp quyền (GrabFood: đăng ký đối tác; ShopeeFood: qua phần mềm trung gian như Sapo) (D-06)
@@ -4452,16 +4459,16 @@ A8: Hệ thống báo người lập kết quả (kèm lý do nếu từ chối)
 
 ## QT-6 Khuyến mãi và nội dung
 
-> **QT-6 Khuyến mãi và nội dung đã CHỐT (D-63, 08/12/2026).** Không sửa nội dung QT-6: luồng, nhánh, nhãn, câu chữ, đặc tả, quy tắc, tác nhân, use case. Chỉ được **nối dây cho gọn**: đổi thứ tự khai báo dòng / thứ tự nhánh trong khối sơ đồ (không đổi đích, nhãn hay câu chữ) để bớt đường cắt, nhãn đè, rồi vẽ lại. Muốn đổi nội dung phải được người chốt đồng ý và ghi quyết định D-xx mới mở khoá trước. Xem `QUY-TAC.md` mục 0.
+> **QT-6 Khuyến mãi và nội dung đã CHỐT (D-63, 08/12/2026; sửa có mở khoá ở D-64, D-65).** Không sửa nội dung QT-6: luồng, nhánh, nhãn, câu chữ, đặc tả, quy tắc, tác nhân, use case. Chỉ được **nối dây cho gọn**: đổi thứ tự khai báo dòng / thứ tự nhánh trong khối sơ đồ (không đổi đích, nhãn hay câu chữ) để bớt đường cắt, nhãn đè, rồi vẽ lại. Muốn đổi nội dung phải được người chốt đồng ý và ghi quyết định D-xx mới mở khoá trước. Xem `QUY-TAC.md` mục 0.
 
 **Mục đích:** Kéo khách mua nhiều hơn bằng ưu đãi và nội dung quảng bá.  
-**Tác nhân:** Chủ tiệm (Admin) · Nhân viên (duyệt bình luận) · Khách hàng hưởng ưu đãi
+**Tác nhân:** Chủ tiệm (Admin) · Nhân viên (duyệt, trả lời bình luận) · Khách hàng hưởng ưu đãi
 
 **Các bước của quy trình** (sơ đồ HĐQT-6 bên dưới):
 
 1. Chủ tiệm lên kịch bản khuyến mãi tự động (UC-6.1), tạo mã giảm giá (UC-6.2), đặt hạng thành viên (UC-6.3), mở đợt flash sale có giới hạn suất và khung giờ (UC-6.4) (D-56).
-2. Chủ tiệm đăng tin tức (UC-6.5), banner / giao diện (UC-6.6) và trang thông tin, khuyến mãi (UC-6.7) để quảng bá; khách xem, nếu muốn thì chia sẻ món lên Facebook (không bắt buộc, D-56).
-3. Khách mua hàng (quy trình 2) được áp ưu đãi tự động hoặc nhập mã.
+2. Chủ tiệm đăng tin tức (UC-6.5), banner / giao diện (UC-6.6) và trang thông tin, khuyến mãi (UC-6.7) để quảng bá; khách xem, có thể bình luận (nhân viên duyệt, trả lời, UC-6.5), nếu muốn thì chia sẻ món lên Facebook (không bắt buộc, D-56).
+3. Khách mua hàng (quy trình 2) được áp ưu đãi tự động hoặc nhập mã; mã vừa hết lượt lúc đặt thì khách gỡ mã rồi đặt lại (UC-2.3, UC-6.2).
 4. Hết hạn / hết lượt / hết suất → ưu đãi tự dừng. Chủ tiệm xem hiệu quả ở thống kê (UC-7.5).
 
 **Điểm rẽ nhánh cần thể hiện:** Nhiều ưu đãi cùng áp cho một đơn. · Hết suất flash sale khi nhiều người cùng đặt. · Mã hết lượt giữa lúc thanh toán.
@@ -4476,7 +4483,8 @@ tep: QT-6-khuyen-mai-va-noi-dung/HDQT-6-khuyen-mai-va-noi-dung.drawio
 BẮT ĐẦU => A1
 A1: Chủ tiệm tạo khuyến mãi, mã giảm giá, hạng, flash sale (UC-6.1–6.4) => A3
 A3: Chủ tiệm đăng tin, banner, trang thông tin (UC-6.5, 6.6, 6.7) => A4
-A4: Khách xem tin tức, banner, trang thông tin (UC-4.5, 6.7); có thể chia sẻ món lên Facebook => A5
+A4: Khách xem tin tức, banner, trang thông tin (UC-4.5, 6.6, 6.7); có thể bình luận hoặc chia sẻ món lên Facebook => A14
+A14: Có bình luận thì nhân viên duyệt, trả lời (UC-6.5) => A5
 A5: Khách đặt hàng (QT-2) => R1
 R1? Món đặt có đang flash sale không? => [Món flash trong khung giờ] R2 ; [Món thường] A8
 R2? Còn suất flash không? => [Hết suất] A6 ; [Còn suất] A7
@@ -4485,7 +4493,7 @@ A7: Hệ thống tính giá flash cho dòng => R3
 A8: Hệ thống tự áp khuyến mãi, ưu đãi hạng => R3
 R3? Mã giảm giá còn dùng được không? => [Không nhập mã / mã còn lượt] A9 ; [Mã hết lượt] A10
 A9: Hệ thống áp mã (nếu có), tính tổng tiền => A11
-A10: Hệ thống báo mã hết lượt, bỏ mã => A11
+A10: Hệ thống báo "Mã vừa hết lượt sử dụng. Hãy gỡ mã rồi đặt lại.", chưa tạo đơn => A5
 A11: Hệ thống tạo đơn với ưu đãi đã áp => A12
 A12: Hết hạn / hết lượt / hết suất: ưu đãi tự dừng => A13
 A13: Chủ tiệm xem hiệu quả ở thống kê (UC-7.5) => KẾT THÚC
@@ -4502,22 +4510,28 @@ tác nhân trái: cta = Chủ tiệm (Admin)
 tác nhân trái: nv = Nhân viên
 tác nhân phải: kvl = Khách vãng lai
 tác nhân phải: kh = Khách hàng
-uc: u1 = UC-6.1 Kịch bản khuyến mãi
-uc: u2 = UC-6.2 Quản lý mã giảm giá
-uc: u3 = UC-6.3 Quản lý hạng thành viên
+uc: u8 = UC-6.7 Xem trang thông tin
 uc: u4 = UC-6.4 Module flash sale
 uc: u5 = UC-6.5 Tạo tin tức, duyệt bình luận
+uc: u1 = UC-6.1 Kịch bản khuyến mãi
+uc: u2 = UC-6.2 Quản lý mã giảm giá
 uc: u6 = UC-6.6 Quản lý banner và giao diện
-uc: u8 = UC-6.7 Xem trang thông tin
-cta -- u1
-cta -- u2
-cta -- u3
-cta -- u4
-cta -- u5
-cta -- u6
+uc: u3 = UC-6.3 Quản lý hạng thành viên
 nv -- u5
-kvl -- u8
+cta -- u3
+kh -- u2
+cta -- u2
+cta -- u5
 kh -- u4
+cta -- u6
+kvl -- u8
+cta -- u4
+cta -- u8
+kh -- u5
+kvl -- u4
+kh -- u1
+kh -- u6
+cta -- u1
 kh kế thừa kvl
 ```
 
@@ -4544,7 +4558,7 @@ u3 include u2
 ma: UC-6.1
 ---
 Tên: Kịch bản khuyến mãi
-Tác nhân: Chủ tiệm (Admin) (hệ thống tự áp cho khách đặt trên website; không áp tại quầy, D-28)
+Tác nhân: Chủ tiệm (Admin) (tạo chương trình); Khách hàng (được hệ thống tự áp khi đặt trên website; không áp tại quầy, D-28)
 Điều kiện đầu vào: Chủ tiệm đã đăng nhập; đã có danh mục
 Luồng chính:
 1. Tác nhân vào "Khuyến mãi", bấm "Thêm"
@@ -4686,7 +4700,7 @@ kh kế thừa kvl
 ma: UC-6.4
 ---
 Tên: Module flash sale
-Tác nhân: Chủ tiệm (Admin) (tạo đợt); Khách hàng (mua giá flash)
+Tác nhân: Chủ tiệm (Admin) (tạo đợt); Khách vãng lai (xem giá flash); Khách hàng (xem và mua giá flash)
 Điều kiện đầu vào: Chủ tiệm đã đăng nhập; món tham gia đang bán
 Luồng chính:
 1. Chủ tiệm tạo đợt gồm:
@@ -4792,9 +4806,9 @@ uc: u5 = Kiểm tra chống spam, từ cấm
 uc: u3 = Bình luận dưới bài (UC-4.5)
 uc: u6 = Sửa / xoá bình luận của mình
 cta -- m
-cta -- u4
 cta -- u7
 nv -- u1
+nv -- u4
 kh -- u3
 kh -- u6
 u2 extend m
@@ -4807,7 +4821,7 @@ cta kế thừa nv
 ma: UC-6.5
 ---
 Tên: Tạo tin tức và duyệt bình luận
-Tác nhân: Chủ tiệm (Admin) (chính); Nhân viên (duyệt bình luận); Khách hàng (bình luận, sửa / xoá bình luận của mình)
+Tác nhân: Chủ tiệm (Admin) (chính); Nhân viên (duyệt, trả lời bình luận); Khách hàng (bình luận, sửa / xoá bình luận của mình)
 Điều kiện đầu vào: Chủ tiệm, nhân viên đã đăng nhập trang quản trị; khách hàng đã đăng nhập khi bình luận
 Luồng chính:
 1. Tác nhân vào "Tin tức", bấm "Thêm"
@@ -4819,7 +4833,7 @@ Luồng chính:
 4. Bài tới giờ thì hiện ở trang /tin-tuc
 5. Khách bình luận hoặc sửa, xoá bình luận của mình (UC-4.5); hệ thống kiểm tra chống spam và từ cấm rồi lưu: hợp lệ thì hiện ngay, khách chọn "Vẫn gửi" khi vướng từ cấm thì chờ xem lại (HĐ-4.5, D-58, D-62)
 6. Nhân viên (hoặc chủ tiệm) mở "Bình luận", mặc định lọc "Chờ xem lại"; nội dung đúng mực thì bấm "Cho hiện", vi phạm thì "Giữ ẩn" kèm lý do (D-62)
-7. Tác nhân trả lời bình luận của khách; câu trả lời hiện ngay dưới bình luận, ghi tên tiệm
+7. Nhân viên (hoặc chủ tiệm) trả lời bình luận của khách; câu trả lời hiện ngay dưới bình luận, ghi tên tiệm (D-64)
 8. Tác nhân ẩn bình luận đang hiện mà vi phạm kèm lý do, hoặc hiện lại bình luận đã ẩn
 Luồng phụ:
 - Tại bước 3, trùng đường dẫn: "Đường dẫn "x" đã được bài viết khác dùng."; quay lại bước 2
@@ -4831,7 +4845,7 @@ Quy tắc:
 - Khách chỉ thấy bài đã đăng và tới giờ
 - Luật bình luận (độ dài, link, 30 giây, 5 mỗi bài, 20 mỗi ngày, trùng trong 10 phút, từ cấm, sửa 3 lần trong 24 giờ) ghi ở UC-4.5 (D-62); xoá bài thì xoá luôn bình luận
 - Bình luận xử lý như đánh giá (D-30, D-39, D-56): nhân viên duyệt bình luận chờ xem lại như đánh giá vướng từ cấm (UC-4.9); nhân viên, chủ tiệm không xoá bình luận của khách, chỉ ẩn bình luận vi phạm kèm lý do; bình luận chê mà không vi phạm thì luôn hiện; khách tự sửa, xoá bình luận của mình (UC-4.5)
-- Câu trả lời của chủ tiệm 2–1.000 ký tự, sửa, xoá được; chỉ chủ tiệm khoá, mở quyền bình luận; mọi thao tác ghi nhật ký
+- Câu trả lời của tiệm (nhân viên hoặc chủ tiệm) 2–1.000 ký tự, sửa, xoá được; chỉ chủ tiệm khoá, mở quyền bình luận; mọi thao tác ghi nhật ký
 - Các con số trên là tham số cấu hình ở UC-7.4, có giá trị mặc định (D-27)
 Kết quả: Bài viết hiện đúng giờ; bình luận được duyệt, trả lời và kiểm soát
 ```
@@ -4863,7 +4877,7 @@ u3 extend u2
 ma: UC-6.6
 ---
 Tên: Quản lý banner và giao diện
-Tác nhân: Chủ tiệm (Admin) (khách thấy kết quả)
+Tác nhân: Chủ tiệm (Admin) (chính); Khách hàng (xem banner, popup)
 Điều kiện đầu vào: Chủ tiệm đã đăng nhập trang quản trị
 Luồng chính:
 1. Tác nhân vào "Banner", bấm "Thêm"
@@ -5877,6 +5891,10 @@ Chép nguyên từ `docs/BA/decision/quyet-dinh.md` mục 1.
 | D-61 | **Bỏ quy tắc "giữ mã cũ, không đánh số lại"**: gộp hay bỏ use case thì đánh số lại cho liền trong quy trình; HĐ, TT, US, KT và tên file sơ đồ đổi theo; mã cũ → mã mới ghi ở mục 3. Áp dụng ngay: QT-2 bỏ mã UC-2.11 cũ (đã gộp vào Theo dõi trạng thái đơn, D-37), UC-2.12…2.21 cũ thành UC-2.11…2.20; QT-6 bỏ mã UC-6.7 cũ (Chia sẻ Facebook, đã bỏ ở D-56), UC-6.8 cũ (Xem trang thông tin) thành UC-6.7 như bản sửa của thành viên nhóm. Các quyết định cũ đã ghi theo mã mới. QT-1, QT-3 đã chốt: chỉ đổi mã tham chiếu tới QT-2 (UC-2.14, UC-2.16, TT-2.14), không đổi nội dung. | 08/12/2026 | Người dùng chốt (chọn đổi luôn quy tắc cho mọi quy trình) | Quy tắc QUY-TAC.md cũ, cách giữ mã ở D-37, D-56 |
 | D-62 | Chốt Q-31, luật bình luận tin tức lấy theo bản sửa QT-6 của thành viên nhóm, làm **giống đánh giá**: (1) Bình luận 2–1.000 ký tự, **không chứa đường link**, cách nhau ít nhất 30 giây, **tối đa 5 bình luận mỗi bài, 20 mỗi ngày** (đã xoá vẫn tính), **không nhận bình luận trùng trong 10 phút**. (2) **Từ cấm** dùng chung danh sách với đánh giá: kiểm tra trước khi lưu, tô sáng từ bị vướng, khách chọn **"Sửa lại"** hoặc **"Vẫn gửi"** như D-30; "Vẫn gửi" thì lưu nhưng chưa hiện, vào danh sách chờ xem lại, **nhân viên** (hoặc chủ tiệm) cho hiện hoặc giữ ẩn kèm lý do, để tránh hệ thống chặn nhầm. Nhân viên thành tác nhân của UC-6.5 và QT-6. (3) Khách **sửa tối đa 3 lần trong 24 giờ** kể từ khi gửi; **tiệm đã trả lời thì chỉ xoá được**; bản sửa hiện nhãn **"(đã sửa)"**; giữ dấu vết sửa, xoá. (4) Chủ tiệm **khoá / mở quyền bình luận** của tài khoản spam, kèm lý do; khách bị khoá không gửi, sửa được nhưng vẫn xoá được bình luận của mình và vẫn mua hàng; không có thời hạn khoá, chủ tiệm mở khi muốn. (5) Các con số là tham số cấu hình ở UC-7.4 (D-27). Không thêm sơ đồ tuần tự: như đánh giá (UC-4.1, 4.2), chỉ ghi một bảng bình luận. | 08/12/2026 | Người dùng chốt Q-31 (BA đề xuất phần khoá không thời hạn, khách bị khoá vẫn xoá được) | Q-31 |
 | D-63 | **QT-6 Khuyến mãi và nội dung đã chốt.** Không sửa nội dung QT-6 (luồng, nhánh, nhãn, câu chữ, đặc tả, quy tắc, tác nhân, use case; gồm UC-6.1 → UC-6.7, HĐQT-6, SĐUC-QT6, HĐ-6.4, TT-6.4). Chỉ được nối dây cho gọn: đổi thứ tự khai báo dòng / thứ tự nhánh để bớt đường cắt, nhãn đè, không đổi nội dung. Muốn đổi nội dung phải được người chốt đồng ý và ghi D-xx mới mở khoá. Bản chốt gồm D-56 (rà nhận xét QT-6), D-58, D-60 (lấy bản sửa của thành viên nhóm), D-61 (UC-6.7 Xem trang thông tin), D-62 (luật bình luận, Nhân viên duyệt bình luận, khoá quyền bình luận). Luật bình luận phía khách nằm ở UC-4.5, HĐ-4.5 (QT-4, chưa chốt); sửa các luật đó mà làm lệch UC-6.5 thì cũng phải mở khoá QT-6. | 08/12/2026 | Người dùng chốt | — |
+| D-64 | **Mở khoá QT-6 (D-63) cho một chỗ rồi chốt lại:** UC-6.5 cho **Nhân viên trả lời bình luận** (trước chỉ chủ tiệm); chủ tiệm vẫn trả lời được vì kế thừa Nhân viên. Câu trả lời ghi tên tiệm, 2–1.000 ký tự. Khoá / mở quyền bình luận vẫn chỉ chủ tiệm. Sửa xong QT-6 chốt lại như D-63. | 08/12/2026 | Người dùng (người chốt QT-6) yêu cầu | Một phần D-62, D-63 |
+| D-65 | **Mở khoá QT-6 (D-63) để sửa chỗ lệch giữa phần tổng và các use case con, rồi chốt lại:** (1) SĐUC-QT6 nối đủ tác nhân như sơ đồ con: Khách hàng – UC-6.1, 6.2, 6.4, 6.5, 6.6; Khách vãng lai – UC-6.4 (xem giá flash), 6.7; Chủ tiệm – UC-6.7 (sửa nội dung trang). (2) HĐQT-6: mã hết lượt lúc đặt thì báo "Hãy gỡ mã rồi đặt lại", chưa tạo đơn, quay lại bước đặt hàng (khớp UC-2.3, UC-6.2; trước ghi sai là tự bỏ mã rồi tạo đơn); thêm bước nhân viên duyệt, trả lời bình luận (UC-6.5) vì Nhân viên là tác nhân của QT-6; bước khách xem ghi thêm UC-6.6. (3) Đặc tả UC-6.1, 6.4, 6.6 ghi tác nhân khớp sơ đồ use case con. | 08/12/2026 | Người dùng (người chốt QT-6) yêu cầu rà lệch | Một phần D-63 |
+| D-66 | **Mở khoá QT-1 (D-50) để sửa chỗ lệch quanh đăng nhập Google, rồi chốt lại.** **Chỉ khách hàng đăng nhập / đăng ký bằng Google** (UC-1.3); tài khoản nội bộ (nhân viên, nhân viên kho, người giao hàng, chủ tiệm) do chủ tiệm cấp, chỉ đăng nhập bằng mật khẩu; email Google trùng tài khoản nội bộ thì báo "Tài khoản nội bộ hãy đăng nhập bằng mật khẩu.", không liên kết. Sửa cho khớp: SĐUC-QT1 nối Khách vãng lai (Khách hàng kế thừa) và Gmail vào UC-1.3, bỏ «extend» từ UC-1.1, UC-1.2; HĐQT-1 thêm đăng ký bằng Google, nhánh Google kiểm tra tài khoản bị khoá / nội bộ rồi về trang khách; sửa hồ sơ, đổi mật khẩu (UC-1.6) là việc của mọi người dùng; HĐ-1.3, đặc tả UC-1.3, TT-1.3 thêm nhánh tài khoản nội bộ. | 08/12/2026 | Người dùng (người chốt QT-1) đồng ý mở khoá, chọn chỉ khách đăng nhập Google | Một phần D-34, D-50 |
+| D-67 | **Mở khoá QT-3 (D-53) để sửa 5 chỗ lệch giữa sơ đồ tổng và use case con, rồi chốt lại.** HĐQT-3: ghi tay đơn sàn trùng mã thì báo, giữ đơn đang soạn và quay lại cho nhân viên sửa (như HĐ-3.1), không kết thúc; nhánh không gắn được tài khoản ghi rõ "Không tìm thấy / bị khoá / không tích điểm". UC-3.3: sàn huỷ đơn "tại bước 8–9 (trước khi tài xế lấy món)", không phải 8–10. HĐ-3.2: số lệch mà chủ tiệm giữ nguyên thì kiểm tra, ghi tay đơn còn thiếu (UC-3.1). Tác nhân sàn thống nhất tên "Hệ thống sàn (GrabFood, ShopeeFood)". | 08/12/2026 | Người dùng (người chốt QT-3) đồng ý mở khoá, sửa cả 5 chỗ | Một phần D-53 |
 
 ## Phụ lục B. Câu hỏi còn mở
 
