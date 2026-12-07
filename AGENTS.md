@@ -11,5 +11,6 @@ Dự án này là **bản thử (prototype)** của nhóm sinh viên. Nhóm có 
 7. Ảnh nội dung nằm ở `public/uploads/` và không thuộc Git (xem README mục "Ảnh và Cloudinary").
 8. **QT-1 (Tài khoản và truy cập) đã chốt (D-50).** Không sửa nội dung QT-1 trong `docs/md/luong-nghiep-vu.md`, sơ đồ hay báo cáo; chỉ được nối dây cho gọn (đổi thứ tự khai báo / thứ tự nhánh, không đổi nội dung). Xem `docs/md/QUY-TAC.md` mục 0.
 9. **QT-3 (Bán tại quầy và kênh sàn) đã chốt (D-53).** Áp dụng y như QT-1: không sửa nội dung QT-3 trong `docs/md/luong-nghiep-vu.md`, sơ đồ hay báo cáo; chỉ được nối dây cho gọn. Xem `docs/md/QUY-TAC.md` mục 0.
+10. **QT-6 (Khuyến mãi và nội dung) đã chốt (D-63).** Áp dụng y như QT-1: không sửa nội dung QT-6 trong `docs/md/luong-nghiep-vu.md`, sơ đồ hay báo cáo; chỉ được nối dây cho gọn. Luật bình luận phía khách ở UC-4.5, HĐ-4.5 (QT-4) gắn với UC-6.5: sửa mà làm lệch UC-6.5 thì phải mở khoá QT-6 trước. Xem `docs/md/QUY-TAC.md` mục 0.
 
 Cách chạy dự án: xem `README.md`. Danh sách việc cần chốt: `docs/BA/decision/quyet-dinh.md`.
