@@ -88,6 +88,7 @@ Tổng: 67 đặc tả · 7 + 7 sơ đồ cấp quy trình · 15 sơ đồ hoạ
 | UC-4.8 Xử lý khách không hài lòng (tặng, nâng cấp mã giảm giá) | ☐ | — | — | |
 | UC-4.9 Xử lý đánh giá | ☐ | ☐ HĐ-4.9 | — | |
 | UC-4.10 Xử lý sự cố | ☐ | ☐ HĐ-4.10 | — | |
+| UC-4.11 Quản lý tin tức và bình luận | ☐ | dùng HĐ-MAU (phía khách xem HĐ-4.5) | dùng TT-MAU | |
 
 ### QT-5 Vận hành kho và sản phẩm
 
@@ -121,9 +122,8 @@ Tổng: 67 đặc tả · 7 + 7 sơ đồ cấp quy trình · 15 sơ đồ hoạ
 | UC-6.2 Quản lý mã giảm giá | ☐ | dùng HĐ-MAU | dùng TT-MAU | |
 | UC-6.3 Quản lý hạng thành viên | ☐ | dùng HĐ-MAU | dùng TT-MAU | |
 | UC-6.4 Module flash sale | ☐ | ☐ HĐ-6.4 | ☐ TT-6.4 (giữ suất flash sale) | |
-| UC-6.5 Tạo tin tức và duyệt bình luận | ☐ | dùng HĐ-MAU | dùng TT-MAU | |
-| UC-6.6 Quản lý banner và giao diện | ☐ | dùng HĐ-MAU | dùng TT-MAU | |
-| UC-6.7 Xem trang thông tin | ☐ | — | — | |
+| UC-6.5 Quản lý banner và giao diện | ☐ | dùng HĐ-MAU | dùng TT-MAU | |
+| UC-6.6 Xem trang thông tin | ☐ | — | — | |
 
 ### QT-7 Quản trị hệ thống
 
@@ -203,6 +203,7 @@ Story đã có trong code không liệt kê ở đây; chúng chỉ cần chạy
 | [US-4.10.1] Ghi nhận sự cố gắn với một đơn | | ☐ | ☐ |
 | [US-4.10.2] Thấy ngay tiền khách chuyển cho đơn đã huỷ | | ☐ | ☐ |
 | [US-4.10.3] Chặn COD với khách bom hàng nhiều lần | | ☐ | ☐ |
+| [US-4.11.3] Bình luận mới phải chờ duyệt mới hiện | | ☐ | ☐ |
 
 ### QT-5 Vận hành kho và sản phẩm
 
@@ -220,8 +221,7 @@ Story đã có trong code không liệt kê ở đây; chúng chỉ cần chạy
 | [US-6.4.1] Tạo đợt flash sale với giá đặc biệt, số suất và khung giờ | | ☐ | ☐ |
 | [US-6.4.2] Mua món giá flash trong khung giờ và thấy số suất còn lại | | ☐ | ☐ |
 | [US-6.4.3] Hệ thống không bao giờ bán vượt số suất khi nhiều người đặt cùng lúc | | ☐ | ☐ |
-| [US-6.5.3] Bình luận mới phải chờ duyệt mới hiện | | ☐ | ☐ |
-| [US-6.6.3] Đặt thời gian bắt đầu/kết thúc cho banner | | ☐ | ☐ |
+| [US-6.5.3] Đặt thời gian bắt đầu/kết thúc cho banner | | ☐ | ☐ |
 
 ### QT-7 Quản trị hệ thống
 

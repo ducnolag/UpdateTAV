@@ -138,9 +138,9 @@ Hệ thống có **4 vai trò nội bộ** (D-12): Chủ tiệm (Admin), Nhân v
 | **QT-1** Tài khoản và truy cập | Khách vãng lai, Khách hàng, Nhân viên, Nhân viên kho, Người giao hàng, Chủ tiệm (Admin) · Google, Gmail | UC-1.1, UC-1.2, UC-1.3, UC-1.4, UC-1.6, UC-1.5, UC-1.7 (7) | HĐQT-1 · SĐUC-QT1 |
 | **QT-2** Bán hàng online | Khách hàng, Nhân viên, Người giao hàng · SePay / VietQR, VNPAY, Gmail | UC-2.1, UC-2.10, UC-2.9, UC-2.2, UC-2.4, UC-2.3, UC-2.6, UC-2.5, UC-2.7, UC-2.8, UC-2.15, UC-2.14, UC-2.17, UC-2.18, UC-2.19, UC-2.20, UC-2.12 (gộp nhận thông báo trạng thái đơn), UC-2.11, UC-2.13, UC-2.16 (20) | HĐQT-2 · SĐUC-QT2 |
 | **QT-3** Bán tại quầy và kênh sàn | Nhân viên, Chủ tiệm (Admin) · Hệ thống sàn (GrabFood, ShopeeFood) | UC-3.1, UC-3.2, UC-3.3 (3) | HĐQT-3 · SĐUC-QT3 |
-| **QT-4** Sau bán và chăm sóc khách hàng | Khách hàng, Nhân viên, Chủ tiệm (Admin) · Gmail | UC-4.1, UC-4.2, UC-4.3, UC-4.4, UC-4.5, UC-4.6, UC-4.7, UC-4.8, UC-4.9, UC-4.10 (10) | HĐQT-4 · SĐUC-QT4 |
+| **QT-4** Sau bán và chăm sóc khách hàng | Khách hàng, Nhân viên, Chủ tiệm (Admin) · Gmail | UC-4.1, UC-4.2, UC-4.3, UC-4.4, UC-4.5, UC-4.6, UC-4.7, UC-4.8, UC-4.9, UC-4.10, UC-4.11 (11) | HĐQT-4 · SĐUC-QT4 |
 | **QT-5** Vận hành kho và sản phẩm | Chủ tiệm (Admin), Nhân viên kho | UC-5.3, UC-5.1, UC-5.7, UC-5.2, UC-5.4, UC-5.8, UC-5.5, UC-5.6, UC-5.9 (9) | HĐQT-5 · SĐUC-QT5 |
-| **QT-6** Khuyến mãi và nội dung | Chủ tiệm (Admin) · Nhân viên · Khách hàng hưởng ưu đãi | UC-6.1, UC-6.2, UC-6.3, UC-6.4, UC-6.5, UC-6.6, UC-6.7 (7) | HĐQT-6 · SĐUC-QT6 |
+| **QT-6** Khuyến mãi và nội dung | Chủ tiệm (Admin) · Khách vãng lai, Khách hàng hưởng ưu đãi | UC-6.1, UC-6.2, UC-6.3, UC-6.4, UC-6.5, UC-6.6 (6) | HĐQT-6 · SĐUC-QT6 |
 | **QT-7** Quản trị hệ thống | Chủ tiệm (Admin), Nhân viên · Ứng dụng ngoài (Web API) | UC-7.1, UC-7.2, UC-7.3, UC-7.4, UC-7.5, UC-7.6, UC-7.7, UC-7.8, UC-7.9, UC-7.10, UC-7.11 (11) | HĐQT-7 · SĐUC-QT7 |
 
 ## QT-1 Tài khoản và truy cập
@@ -2965,7 +2965,7 @@ ghi chú: Bản đồ án: "Sàn" là sàn giả lập (D-06), xác thực bằn
 
 ## QT-4 Sau bán và chăm sóc khách hàng
 
-**Mục đích:** Giữ chân khách sau khi mua: đánh giá, tích điểm, hỗ trợ và xử lý khi khách chưa hài lòng.  
+**Mục đích:** Giữ chân khách sau khi mua: đánh giá, tích điểm, tin tức và bình luận, hỗ trợ và xử lý khi khách chưa hài lòng.  
 **Tác nhân:** Khách hàng, Nhân viên, Chủ tiệm (Admin) · Gmail
 
 **Các bước của quy trình** (sơ đồ HĐQT-4 bên dưới):
@@ -2974,10 +2974,10 @@ ghi chú: Bản đồ án: "Sàn" là sàn giả lập (D-06), xác thực bằn
 2. Hệ thống tự duyệt, không có người duyệt (D-23): từ 3 sao và nhận xét không chứa từ cấm thì hiện ngay ở trang từng món, khách nhận thưởng (điểm theo cách tính chủ tiệm chọn, quà / mã kèm theo); 1–2 sao vẫn hiện ngay để minh bạch (không thưởng) và đồng thời vào danh sách cần xử lý để nhân viên liên hệ (D-32); chứa từ cấm thì chưa hiện, vào danh sách cần xử lý, nhân viên cho hiện hoặc giữ ẩn kèm lý do (UC-4.9).
 3. Đánh giá 1–2 sao → nhân viên liên hệ khách, giải quyết vấn đề, mời đánh giá lại và đề xuất quà (UC-4.9). Khách đồng ý thì đánh giá lại trong 7 ngày kể từ khi gửi đánh giá (UC-4.2, D-31), hệ thống tự duyệt lại: đạt 3–5 sao, không từ cấm thì hiện và khách nhận quà đánh giá lại; quà theo cách chủ tiệm chọn: mã nhân viên tặng / nâng cấp (UC-4.8) hoặc mức thưởng riêng (UC-7.4). Khách không đồng ý thì đánh giá vẫn hiện như cũ, không quà, để minh bạch (D-29, D-32). Khách cũng có thể tự xoá đánh giá 1–2 sao của mình; nhân viên không xoá đánh giá, chỉ ẩn đánh giá vi phạm (D-39). Chỉ đánh giá 1–2 sao được sửa, xoá, đánh giá lại; đánh giá từ 3 sao thì không (D-31).
 4. Khách tích điểm từ thưởng đánh giá được duyệt (tự động hoặc nhân viên cho hiện) và quà đánh giá lại (đơn web hoàn tất không tự cộng điểm), đổi điểm lấy mã giảm giá (UC-4.3).
-5. Khách có thể gửi liên hệ (UC-4.4; hệ thống gửi email xác nhận đã nhận, D-41) và bình luận tin tức (UC-4.5). Có liên hệ thì nhân viên tiếp nhận (UC-4.6) và trả lời bằng email CSKH (UC-4.7); không có thì bỏ qua bước này.
+5. Khách có thể gửi liên hệ (UC-4.4; hệ thống gửi email xác nhận đã nhận, D-41) và bình luận dưới tin tức chủ tiệm đăng (UC-4.5); nhân viên duyệt bình luận chờ xem lại, trả lời, ẩn bình luận vi phạm, chủ tiệm khoá quyền bình luận khi khách spam (UC-4.11, D-68). Có liên hệ thì nhân viên tiếp nhận (UC-4.6) và trả lời bằng email CSKH (UC-4.7); không có thì bỏ qua bước này.
 6. Sự cố → nhân viên tạo ticket trên tài khoản khách, kiểm tra sự cố đúng hay sai, xử lý theo loại sự cố (giao thất bại / bom hàng, sai thiếu món, món lỗi / hoàn trả, tiền về cho đơn đã huỷ; D-42), đóng ticket; khách theo dõi trạng thái (UC-4.10).
 
-**Điểm rẽ nhánh cần thể hiện:** Nhận xét có từ cấm khi gửi: sửa lại hoặc vẫn gửi. · Hệ thống tự duyệt theo số sao và từ cấm. · Đánh giá chứa từ cấm: nhân viên cho hiện hoặc giữ ẩn. · Đánh giá 1–2 sao: liên hệ khách; khách đồng ý đánh giá lại / không đồng ý (đánh giá vẫn hiện) / khách tự xoá. · Khách có gửi liên hệ hay không. · Đánh giá lại đạt hay không đạt 3–5 sao, không từ cấm. · Không đủ điểm / mã đổi đã hết. · Sự cố không đúng bị từ chối. · Loại sự cố quyết định cách xử lý (D-42). · Sự cố cần hoàn tiền: chọn hình thức hoàn.
+**Điểm rẽ nhánh cần thể hiện:** Nhận xét có từ cấm khi gửi: sửa lại hoặc vẫn gửi. · Hệ thống tự duyệt theo số sao và từ cấm. · Đánh giá chứa từ cấm: nhân viên cho hiện hoặc giữ ẩn. · Đánh giá 1–2 sao: liên hệ khách; khách đồng ý đánh giá lại / không đồng ý (đánh giá vẫn hiện) / khách tự xoá. · Khách có gửi liên hệ hay không. · Bình luận vướng từ cấm: nhân viên cho hiện hoặc giữ ẩn. · Đánh giá lại đạt hay không đạt 3–5 sao, không từ cấm. · Không đủ điểm / mã đổi đã hết. · Sự cố không đúng bị từ chối. · Loại sự cố quyết định cách xử lý (D-42). · Sự cố cần hoàn tiền: chọn hình thức hoàn.
 
 ### HĐQT-4 Sơ đồ hoạt động cấp quy trình
 
@@ -3006,7 +3006,8 @@ A11: Mã vào ví, dùng cho đơn sau => R6
 R6? Khách có liên hệ tiệm không? => [Gửi liên hệ] A12 ; [Bình luận tin tức] A14 ; [Không liên hệ] R7
 A12: Khách gửi liên hệ; hệ thống gửi email xác nhận đã nhận (UC-4.4, D-41) => A13
 A13: Nhân viên xử lý, trả lời email (UC-4.6, 4.7) => R7
-A14: Khách bình luận dưới tin tức (UC-4.5) => R7
+A14: Khách đọc tin tức, bình luận dưới bài (UC-4.5) => A19
+A19: Nhân viên duyệt bình luận chờ xem lại, trả lời (UC-4.11) => R7
 R7? Đơn có sự cố không? => [Đơn không có sự cố] KẾT THÚC ; [Đơn có sự cố] A15
 A15: Nhân viên tạo ticket, kiểm tra sự cố (UC-4.10) => R8
 R8? Sự cố có đúng không? => [Sự cố không đúng] A16 ; [Sự cố đúng] A17
@@ -3026,31 +3027,33 @@ tác nhân trái: kvl = Khách vãng lai
 tác nhân phải: g = Gmail
 tác nhân phải: cta = Chủ tiệm (Admin)
 tác nhân phải: nv = Nhân viên
-uc: u1 = UC-4.1 Đánh giá món đã mua
-uc: u2 = UC-4.2 Sửa, xoá đánh giá
-uc: u3 = UC-4.3 Đổi điểm lấy mã giảm giá
-uc: u4 = UC-4.4 Gửi liên hệ
-uc: u5 = UC-4.5 Xem tin tức, bình luận
-uc: u7 = UC-4.6 Xử lý liên hệ
-uc: u6 = UC-4.7 Gửi email CSKH
 uc: u9 = UC-4.8 Tặng, nâng cấp mã cho khách
 uc: u8 = UC-4.9 Xử lý đánh giá
+uc: u1 = UC-4.1 Đánh giá món đã mua
 uc: u10 = UC-4.10 Xử lý sự cố (ticket)
+uc: u5 = UC-4.5 Xem tin tức, bình luận
+uc: u2 = UC-4.2 Sửa, xoá đánh giá
+uc: u4 = UC-4.4 Gửi liên hệ
+uc: u7 = UC-4.6 Xử lý liên hệ
+uc: u3 = UC-4.3 Đổi điểm lấy mã giảm giá
 uc: u11 = Gửi email xác nhận đã nhận liên hệ
-kh -- u1
-kh -- u2
+uc: u12 = UC-4.11 Quản lý tin tức và bình luận
+uc: u6 = UC-4.7 Gửi email CSKH
 kh -- u3
-kvl -- u4
-kvl -- u5
-nv -- u7
-nv -- u8
-nv -- u10
-nv -- u9
 g -- u6
 g -- u11
+kh -- u1
 u4 include u11
+nv -- u7
+nv -- u10
+kvl -- u4
 u6 extend u7
+kvl -- u5
+kh -- u2
 u9 extend u8
+nv -- u9
+nv -- u12
+nv -- u8
 kh kế thừa kvl
 cta kế thừa nv
 ```
@@ -3440,7 +3443,7 @@ Quy tắc:
 - Bình luận 2–1.000 ký tự, không chứa đường link; mỗi tài khoản cách nhau ít nhất 30 giây; tối đa 5 bình luận mỗi bài và 20 bình luận mỗi ngày (bình luận đã xoá vẫn tính); không nhận bình luận trùng nội dung trong 10 phút (D-62)
 - Từ cấm dùng chung danh sách với đánh giá (UC-7.4), so khớp theo nguyên từ, không phân biệt chữ hoa, chữ thường (D-30)
 - Khách chỉ sửa, xoá bình luận của chính mình; sửa tối đa 3 lần trong 24 giờ kể từ khi gửi; tiệm đã trả lời thì chỉ xoá được; giữ dấu vết sửa, xoá (D-62)
-- Bình luận hợp lệ hiện ngay; bình luận "Vẫn gửi" chờ nhân viên xem lại; nhân viên, chủ tiệm chỉ ẩn bình luận vi phạm kèm lý do, không xoá bình luận của khách (UC-6.5, D-56); bình luận bị ẩn thì khách thấy lý do; xoá bình luận thì xoá luôn câu trả lời của tiệm
+- Bình luận hợp lệ hiện ngay; bình luận "Vẫn gửi" chờ nhân viên xem lại; nhân viên, chủ tiệm chỉ ẩn bình luận vi phạm kèm lý do, không xoá bình luận của khách (UC-4.11, D-56); bình luận bị ẩn thì khách thấy lý do; xoá bình luận thì xoá luôn câu trả lời của tiệm
 - Các con số trên là tham số cấu hình ở UC-7.4, có giá trị mặc định (D-27)
 Kết quả: Khách đọc được bài; bình luận hợp lệ hiện dưới bài, bình luận vướng từ cấm chờ tiệm xem lại
 ```
@@ -3831,6 +3834,73 @@ R9? Đã ghi kết luận chưa? => [Thiếu kết luận] A17 ; [Có kết lu�
 A17: Báo "Vui lòng ghi kết quả xử lý" => A15
 A18: Hệ thống lưu, khách thấy trạng thái, gửi email tuỳ chọn => KẾT THÚC
 ```
+
+### UC-4.11 Quản lý tin tức và bình luận
+
+> Chuyển từ QT-6 (UC-4.11 cũ) sang QT-4, nội dung giữ nguyên (D-68).
+
+```use-case
+ma: UC-4.11
+tieu-de: UC-4.11 Quản lý tin tức và bình luận
+tep: QT-4-sau-ban-va-cham-soc-khach-hang/so-do-use-case/UC-4.11-quan-ly-tin-tuc-va-binh-luan.drawio
+---
+tác nhân trái: cta = Chủ tiệm (Admin)
+tác nhân trái: nv = Nhân viên
+tác nhân phải: kh = Khách hàng
+uc chính: m = Quản lý tin tức
+uc: u2 = Thêm / sửa bài (nháp, hẹn giờ)
+uc: u4 = Trả lời bình luận
+uc: u7 = Khoá / mở quyền bình luận của tài khoản
+uc: u1 = Duyệt, ẩn / hiện lại bình luận (kèm lý do)
+uc: u5 = Kiểm tra chống spam, từ cấm
+uc: u3 = Bình luận dưới bài (UC-4.5)
+uc: u6 = Sửa / xoá bình luận của mình
+cta -- m
+cta -- u7
+nv -- u1
+nv -- u4
+kh -- u3
+kh -- u6
+u2 extend m
+u3 include u5
+u6 include u5
+cta kế thừa nv
+```
+
+```dac-ta
+ma: UC-4.11
+---
+Tên: Quản lý tin tức và bình luận
+Tác nhân: Chủ tiệm (Admin) (chính); Nhân viên (duyệt, trả lời bình luận); Khách hàng (bình luận, sửa / xoá bình luận của mình)
+Điều kiện đầu vào: Chủ tiệm, nhân viên đã đăng nhập trang quản trị; khách hàng đã đăng nhập khi bình luận
+Luồng chính:
+1. Tác nhân vào "Tin tức", bấm "Thêm"
+2. Tác nhân nhập:
+   a. Tiêu đề, chuyên mục, tóm tắt
+   b. Nội dung, ảnh đại diện
+   c. Thời điểm đăng; đăng ngay hoặc nháp
+3. Hệ thống kiểm tra, lưu, ghi nhật ký và báo "Đã thêm bài viết."
+4. Bài tới giờ thì hiện ở trang /tin-tuc
+5. Khách bình luận hoặc sửa, xoá bình luận của mình (UC-4.5); hệ thống kiểm tra chống spam và từ cấm rồi lưu: hợp lệ thì hiện ngay, khách chọn "Vẫn gửi" khi vướng từ cấm thì chờ xem lại (HĐ-4.5, D-58, D-62)
+6. Nhân viên (hoặc chủ tiệm) mở "Bình luận", mặc định lọc "Chờ xem lại"; nội dung đúng mực thì bấm "Cho hiện", vi phạm thì "Giữ ẩn" kèm lý do (D-62)
+7. Nhân viên (hoặc chủ tiệm) trả lời bình luận của khách; câu trả lời hiện ngay dưới bình luận, ghi tên tiệm (D-64)
+8. Tác nhân ẩn bình luận đang hiện mà vi phạm kèm lý do, hoặc hiện lại bình luận đã ẩn
+Luồng phụ:
+- Tại bước 3, trùng đường dẫn: "Đường dẫn "x" đã được bài viết khác dùng."; quay lại bước 2
+- Tại bước 5, bình luận vi phạm giới hạn hoặc có từ cấm: xử lý như HĐ-4.5
+- Tại bước 8, tài khoản spam nhiều lần: chủ tiệm bấm "Khoá bình luận" kèm lý do; khách không gửi, sửa được bình luận nhưng vẫn xoá được bình luận của mình và vẫn mua hàng bình thường; chủ tiệm "Mở khoá" khi muốn (D-62)
+- Tại bước 4, bài chưa đăng: khách mở thấy "Bài viết không tồn tại hoặc đã bị gỡ."
+Quy tắc:
+- Tiêu đề 3–200 ký tự; nội dung 10–60.000 ký tự, chữ thuần
+- Khách chỉ thấy bài đã đăng và tới giờ
+- Luật bình luận (độ dài, link, 30 giây, 5 mỗi bài, 20 mỗi ngày, trùng trong 10 phút, từ cấm, sửa 3 lần trong 24 giờ) ghi ở UC-4.5 (D-62); xoá bài thì xoá luôn bình luận
+- Bình luận xử lý như đánh giá (D-30, D-39, D-56): nhân viên duyệt bình luận chờ xem lại như đánh giá vướng từ cấm (UC-4.9); nhân viên, chủ tiệm không xoá bình luận của khách, chỉ ẩn bình luận vi phạm kèm lý do; bình luận chê mà không vi phạm thì luôn hiện; khách tự sửa, xoá bình luận của mình (UC-4.5)
+- Câu trả lời của tiệm (nhân viên hoặc chủ tiệm) 2–1.000 ký tự, sửa, xoá được; chỉ chủ tiệm khoá, mở quyền bình luận; mọi thao tác ghi nhật ký
+- Các con số trên là tham số cấu hình ở UC-7.4, có giá trị mặc định (D-27)
+Kết quả: Bài viết hiện đúng giờ; bình luận được duyệt, trả lời và kiểm soát
+```
+
+Sơ đồ hoạt động và tuần tự: theo mẫu dùng chung HĐ-MAU, TT-MAU (thêm / sửa / xoá) ở phần Dùng chung; khác mẫu ở chỗ kiểm tra trùng đường dẫn; bài có thời điểm đăng, tới giờ mới hiện; thêm phần duyệt bình luận chờ xem lại, trả lời, ẩn / hiện bình luận và khoá quyền bình luận. Phía khách xem HĐ-4.5.
 
 ## QT-5 Vận hành kho và sản phẩm
 
@@ -4459,15 +4529,15 @@ A8: Hệ thống báo người lập kết quả (kèm lý do nếu từ chối)
 
 ## QT-6 Khuyến mãi và nội dung
 
-> **QT-6 Khuyến mãi và nội dung đã CHỐT (D-63, 08/12/2026; sửa có mở khoá ở D-64, D-65).** Không sửa nội dung QT-6: luồng, nhánh, nhãn, câu chữ, đặc tả, quy tắc, tác nhân, use case. Chỉ được **nối dây cho gọn**: đổi thứ tự khai báo dòng / thứ tự nhánh trong khối sơ đồ (không đổi đích, nhãn hay câu chữ) để bớt đường cắt, nhãn đè, rồi vẽ lại. Muốn đổi nội dung phải được người chốt đồng ý và ghi quyết định D-xx mới mở khoá trước. Xem `QUY-TAC.md` mục 0.
+> **QT-6 Khuyến mãi và nội dung đã CHỐT (D-63, 08/12/2026; sửa có mở khoá ở D-64, D-65, D-68).** Không sửa nội dung QT-6: luồng, nhánh, nhãn, câu chữ, đặc tả, quy tắc, tác nhân, use case. Chỉ được **nối dây cho gọn**: đổi thứ tự khai báo dòng / thứ tự nhánh trong khối sơ đồ (không đổi đích, nhãn hay câu chữ) để bớt đường cắt, nhãn đè, rồi vẽ lại. Muốn đổi nội dung phải được người chốt đồng ý và ghi quyết định D-xx mới mở khoá trước. Xem `QUY-TAC.md` mục 0.
 
 **Mục đích:** Kéo khách mua nhiều hơn bằng ưu đãi và nội dung quảng bá.  
-**Tác nhân:** Chủ tiệm (Admin) · Nhân viên (duyệt, trả lời bình luận) · Khách hàng hưởng ưu đãi
+**Tác nhân:** Chủ tiệm (Admin) · Khách vãng lai, Khách hàng hưởng ưu đãi
 
 **Các bước của quy trình** (sơ đồ HĐQT-6 bên dưới):
 
 1. Chủ tiệm lên kịch bản khuyến mãi tự động (UC-6.1), tạo mã giảm giá (UC-6.2), đặt hạng thành viên (UC-6.3), mở đợt flash sale có giới hạn suất và khung giờ (UC-6.4) (D-56).
-2. Chủ tiệm đăng tin tức (UC-6.5), banner / giao diện (UC-6.6) và trang thông tin, khuyến mãi (UC-6.7) để quảng bá; khách xem, có thể bình luận (nhân viên duyệt, trả lời, UC-6.5), nếu muốn thì chia sẻ món lên Facebook (không bắt buộc, D-56).
+2. Chủ tiệm cập nhật banner / giao diện (UC-6.5) và trang thông tin, khuyến mãi (UC-6.6) để quảng bá; khách xem, nếu muốn thì chia sẻ món lên Facebook (không bắt buộc, D-56). Tin tức và bình luận nằm ở QT-4 (UC-4.5, UC-4.11; D-68).
 3. Khách mua hàng (quy trình 2) được áp ưu đãi tự động hoặc nhập mã; mã vừa hết lượt lúc đặt thì khách gỡ mã rồi đặt lại (UC-2.3, UC-6.2).
 4. Hết hạn / hết lượt / hết suất → ưu đãi tự dừng. Chủ tiệm xem hiệu quả ở thống kê (UC-7.5).
 
@@ -4482,9 +4552,8 @@ tep: QT-6-khuyen-mai-va-noi-dung/HDQT-6-khuyen-mai-va-noi-dung.drawio
 ---
 BẮT ĐẦU => A1
 A1: Chủ tiệm tạo khuyến mãi, mã giảm giá, hạng, flash sale (UC-6.1–6.4) => A3
-A3: Chủ tiệm đăng tin, banner, trang thông tin (UC-6.5, 6.6, 6.7) => A4
-A4: Khách xem tin tức, banner, trang thông tin (UC-4.5, 6.6, 6.7); có thể bình luận hoặc chia sẻ món lên Facebook => A14
-A14: Có bình luận thì nhân viên duyệt, trả lời (UC-6.5) => A5
+A3: Chủ tiệm cập nhật banner, giao diện, trang thông tin (UC-6.5, 6.6) => A4
+A4: Khách xem trang khuyến mãi, banner, trang thông tin (UC-6.5, 6.6); có thể chia sẻ món lên Facebook => A5
 A5: Khách đặt hàng (QT-2) => R1
 R1? Món đặt có đang flash sale không? => [Món flash trong khung giờ] R2 ; [Món thường] A8
 R2? Còn suất flash không? => [Hết suất] A6 ; [Còn suất] A7
@@ -4507,27 +4576,22 @@ tieu-de: SĐUC-QT6 Khuyến mãi và nội dung
 tep: QT-6-khuyen-mai-va-noi-dung/so-do-use-case/SDUC-QT6-tong-khuyen-mai-va-noi-dung.drawio
 ---
 tác nhân trái: cta = Chủ tiệm (Admin)
-tác nhân trái: nv = Nhân viên
 tác nhân phải: kvl = Khách vãng lai
 tác nhân phải: kh = Khách hàng
-uc: u8 = UC-6.7 Xem trang thông tin
+uc: u8 = UC-6.6 Xem trang thông tin
 uc: u4 = UC-6.4 Module flash sale
-uc: u5 = UC-6.5 Tạo tin tức, duyệt bình luận
 uc: u1 = UC-6.1 Kịch bản khuyến mãi
 uc: u2 = UC-6.2 Quản lý mã giảm giá
-uc: u6 = UC-6.6 Quản lý banner và giao diện
+uc: u6 = UC-6.5 Quản lý banner và giao diện
 uc: u3 = UC-6.3 Quản lý hạng thành viên
-nv -- u5
 cta -- u3
 kh -- u2
 cta -- u2
-cta -- u5
 kh -- u4
 cta -- u6
 kvl -- u8
 cta -- u4
 cta -- u8
-kh -- u5
 kvl -- u4
 kh -- u1
 kh -- u6
@@ -4787,77 +4851,12 @@ khung opt 17-18: Về sau đơn bị huỷ hoặc hết hạn thanh toán
 ghi chú: Ngoài khung giờ: món tính giá thường, không đi qua FlashSaleService. Lỗi ghi CSDL giữa chừng: huỷ toàn bộ giao dịch và báo lỗi chung (xem TT-MAU), không vẽ lại ở đây.
 ```
 
-### UC-6.5 Tạo tin tức và duyệt bình luận
+### UC-6.5 Quản lý banner và giao diện
 
 ```use-case
 ma: UC-6.5
-tieu-de: UC-6.5 Tạo tin tức và duyệt bình luận
-tep: QT-6-khuyen-mai-va-noi-dung/so-do-use-case/UC-6.5-tao-tin-tuc-va-duyet-binh-luan.drawio
----
-tác nhân trái: cta = Chủ tiệm (Admin)
-tác nhân trái: nv = Nhân viên
-tác nhân phải: kh = Khách hàng
-uc chính: m = Quản lý tin tức
-uc: u2 = Thêm / sửa bài (nháp, hẹn giờ)
-uc: u4 = Trả lời bình luận
-uc: u7 = Khoá / mở quyền bình luận của tài khoản
-uc: u1 = Duyệt, ẩn / hiện lại bình luận (kèm lý do)
-uc: u5 = Kiểm tra chống spam, từ cấm
-uc: u3 = Bình luận dưới bài (UC-4.5)
-uc: u6 = Sửa / xoá bình luận của mình
-cta -- m
-cta -- u7
-nv -- u1
-nv -- u4
-kh -- u3
-kh -- u6
-u2 extend m
-u3 include u5
-u6 include u5
-cta kế thừa nv
-```
-
-```dac-ta
-ma: UC-6.5
----
-Tên: Tạo tin tức và duyệt bình luận
-Tác nhân: Chủ tiệm (Admin) (chính); Nhân viên (duyệt, trả lời bình luận); Khách hàng (bình luận, sửa / xoá bình luận của mình)
-Điều kiện đầu vào: Chủ tiệm, nhân viên đã đăng nhập trang quản trị; khách hàng đã đăng nhập khi bình luận
-Luồng chính:
-1. Tác nhân vào "Tin tức", bấm "Thêm"
-2. Tác nhân nhập:
-   a. Tiêu đề, chuyên mục, tóm tắt
-   b. Nội dung, ảnh đại diện
-   c. Thời điểm đăng; đăng ngay hoặc nháp
-3. Hệ thống kiểm tra, lưu, ghi nhật ký và báo "Đã thêm bài viết."
-4. Bài tới giờ thì hiện ở trang /tin-tuc
-5. Khách bình luận hoặc sửa, xoá bình luận của mình (UC-4.5); hệ thống kiểm tra chống spam và từ cấm rồi lưu: hợp lệ thì hiện ngay, khách chọn "Vẫn gửi" khi vướng từ cấm thì chờ xem lại (HĐ-4.5, D-58, D-62)
-6. Nhân viên (hoặc chủ tiệm) mở "Bình luận", mặc định lọc "Chờ xem lại"; nội dung đúng mực thì bấm "Cho hiện", vi phạm thì "Giữ ẩn" kèm lý do (D-62)
-7. Nhân viên (hoặc chủ tiệm) trả lời bình luận của khách; câu trả lời hiện ngay dưới bình luận, ghi tên tiệm (D-64)
-8. Tác nhân ẩn bình luận đang hiện mà vi phạm kèm lý do, hoặc hiện lại bình luận đã ẩn
-Luồng phụ:
-- Tại bước 3, trùng đường dẫn: "Đường dẫn "x" đã được bài viết khác dùng."; quay lại bước 2
-- Tại bước 5, bình luận vi phạm giới hạn hoặc có từ cấm: xử lý như HĐ-4.5
-- Tại bước 8, tài khoản spam nhiều lần: chủ tiệm bấm "Khoá bình luận" kèm lý do; khách không gửi, sửa được bình luận nhưng vẫn xoá được bình luận của mình và vẫn mua hàng bình thường; chủ tiệm "Mở khoá" khi muốn (D-62)
-- Tại bước 4, bài chưa đăng: khách mở thấy "Bài viết không tồn tại hoặc đã bị gỡ."
-Quy tắc:
-- Tiêu đề 3–200 ký tự; nội dung 10–60.000 ký tự, chữ thuần
-- Khách chỉ thấy bài đã đăng và tới giờ
-- Luật bình luận (độ dài, link, 30 giây, 5 mỗi bài, 20 mỗi ngày, trùng trong 10 phút, từ cấm, sửa 3 lần trong 24 giờ) ghi ở UC-4.5 (D-62); xoá bài thì xoá luôn bình luận
-- Bình luận xử lý như đánh giá (D-30, D-39, D-56): nhân viên duyệt bình luận chờ xem lại như đánh giá vướng từ cấm (UC-4.9); nhân viên, chủ tiệm không xoá bình luận của khách, chỉ ẩn bình luận vi phạm kèm lý do; bình luận chê mà không vi phạm thì luôn hiện; khách tự sửa, xoá bình luận của mình (UC-4.5)
-- Câu trả lời của tiệm (nhân viên hoặc chủ tiệm) 2–1.000 ký tự, sửa, xoá được; chỉ chủ tiệm khoá, mở quyền bình luận; mọi thao tác ghi nhật ký
-- Các con số trên là tham số cấu hình ở UC-7.4, có giá trị mặc định (D-27)
-Kết quả: Bài viết hiện đúng giờ; bình luận được duyệt, trả lời và kiểm soát
-```
-
-Sơ đồ hoạt động và tuần tự: theo mẫu dùng chung HĐ-MAU, TT-MAU (thêm / sửa / xoá) ở phần Dùng chung; khác mẫu ở chỗ kiểm tra trùng đường dẫn; bài có thời điểm đăng, tới giờ mới hiện; thêm phần duyệt bình luận chờ xem lại, trả lời, ẩn / hiện bình luận và khoá quyền bình luận. Phía khách xem HĐ-4.5.
-
-### UC-6.6 Quản lý banner và giao diện
-
-```use-case
-ma: UC-6.6
-tieu-de: UC-6.6 Quản lý banner và giao diện
-tep: QT-6-khuyen-mai-va-noi-dung/so-do-use-case/UC-6.6-quan-ly-banner-va-giao-dien.drawio
+tieu-de: UC-6.5 Quản lý banner và giao diện
+tep: QT-6-khuyen-mai-va-noi-dung/so-do-use-case/UC-6.5-quan-ly-banner-va-giao-dien.drawio
 ---
 tác nhân trái: cta = Chủ tiệm (Admin)
 tác nhân phải: kh = Khách hàng
@@ -4874,7 +4873,7 @@ u3 extend u2
 ```
 
 ```dac-ta
-ma: UC-6.6
+ma: UC-6.5
 ---
 Tên: Quản lý banner và giao diện
 Tác nhân: Chủ tiệm (Admin) (chính); Khách hàng (xem banner, popup)
@@ -4899,12 +4898,12 @@ Kết quả: Trang khách hiện banner, popup, chữ và ảnh mới
 
 Sơ đồ hoạt động và tuần tự: theo mẫu dùng chung HĐ-MAU, TT-MAU (thêm / sửa / xoá) ở phần Dùng chung; khác mẫu ở chỗ mục Giao diện chỉ lưu ô đã đổi, có "Khôi phục mặc định" từng mục; favicon phải là ảnh vuông.
 
-### UC-6.7 Xem trang thông tin
+### UC-6.6 Xem trang thông tin
 
 ```use-case
-ma: UC-6.7
-tieu-de: UC-6.7 Xem trang thông tin
-tep: QT-6-khuyen-mai-va-noi-dung/so-do-use-case/UC-6.7-xem-trang-thong-tin.drawio
+ma: UC-6.6
+tieu-de: UC-6.6 Xem trang thông tin
+tep: QT-6-khuyen-mai-va-noi-dung/so-do-use-case/UC-6.6-xem-trang-thong-tin.drawio
 ---
 tác nhân trái: kvl = Khách vãng lai
 tác nhân trái: kh = Khách hàng
@@ -4919,7 +4918,7 @@ kh kế thừa kvl
 ```
 
 ```dac-ta
-ma: UC-6.7
+ma: UC-6.6
 ---
 Tên: Xem trang thông tin
 Tác nhân: Khách vãng lai, Khách hàng (quản lý nội dung: Chủ tiệm (Admin))
@@ -5895,6 +5894,7 @@ Chép nguyên từ `docs/BA/decision/quyet-dinh.md` mục 1.
 | D-65 | **Mở khoá QT-6 (D-63) để sửa chỗ lệch giữa phần tổng và các use case con, rồi chốt lại:** (1) SĐUC-QT6 nối đủ tác nhân như sơ đồ con: Khách hàng – UC-6.1, 6.2, 6.4, 6.5, 6.6; Khách vãng lai – UC-6.4 (xem giá flash), 6.7; Chủ tiệm – UC-6.7 (sửa nội dung trang). (2) HĐQT-6: mã hết lượt lúc đặt thì báo "Hãy gỡ mã rồi đặt lại", chưa tạo đơn, quay lại bước đặt hàng (khớp UC-2.3, UC-6.2; trước ghi sai là tự bỏ mã rồi tạo đơn); thêm bước nhân viên duyệt, trả lời bình luận (UC-6.5) vì Nhân viên là tác nhân của QT-6; bước khách xem ghi thêm UC-6.6. (3) Đặc tả UC-6.1, 6.4, 6.6 ghi tác nhân khớp sơ đồ use case con. | 08/12/2026 | Người dùng (người chốt QT-6) yêu cầu rà lệch | Một phần D-63 |
 | D-66 | **Mở khoá QT-1 (D-50) để sửa chỗ lệch quanh đăng nhập Google, rồi chốt lại.** **Chỉ khách hàng đăng nhập / đăng ký bằng Google** (UC-1.3); tài khoản nội bộ (nhân viên, nhân viên kho, người giao hàng, chủ tiệm) do chủ tiệm cấp, chỉ đăng nhập bằng mật khẩu; email Google trùng tài khoản nội bộ thì báo "Tài khoản nội bộ hãy đăng nhập bằng mật khẩu.", không liên kết. Sửa cho khớp: SĐUC-QT1 nối Khách vãng lai (Khách hàng kế thừa) và Gmail vào UC-1.3, bỏ «extend» từ UC-1.1, UC-1.2; HĐQT-1 thêm đăng ký bằng Google, nhánh Google kiểm tra tài khoản bị khoá / nội bộ rồi về trang khách; sửa hồ sơ, đổi mật khẩu (UC-1.6) là việc của mọi người dùng; HĐ-1.3, đặc tả UC-1.3, TT-1.3 thêm nhánh tài khoản nội bộ. | 08/12/2026 | Người dùng (người chốt QT-1) đồng ý mở khoá, chọn chỉ khách đăng nhập Google | Một phần D-34, D-50 |
 | D-67 | **Mở khoá QT-3 (D-53) để sửa 5 chỗ lệch giữa sơ đồ tổng và use case con, rồi chốt lại.** HĐQT-3: ghi tay đơn sàn trùng mã thì báo, giữ đơn đang soạn và quay lại cho nhân viên sửa (như HĐ-3.1), không kết thúc; nhánh không gắn được tài khoản ghi rõ "Không tìm thấy / bị khoá / không tích điểm". UC-3.3: sàn huỷ đơn "tại bước 8–9 (trước khi tài xế lấy món)", không phải 8–10. HĐ-3.2: số lệch mà chủ tiệm giữ nguyên thì kiểm tra, ghi tay đơn còn thiếu (UC-3.1). Tác nhân sàn thống nhất tên "Hệ thống sàn (GrabFood, ShopeeFood)". | 08/12/2026 | Người dùng (người chốt QT-3) đồng ý mở khoá, sửa cả 5 chỗ | Một phần D-53 |
+| D-68 | **Mở khoá QT-6 (D-63), chuyển cả phần tin tức và bình luận sang QT-4, rồi chốt lại**, theo bản sửa QT-6 lần 2 của thành viên nhóm. UC-6.5 Tạo tin tức và duyệt bình luận thành **UC-4.11 Quản lý tin tức và bình luận**, nội dung giữ nguyên (chủ tiệm đăng tin; nhân viên duyệt, trả lời, ẩn / hiện bình luận; chủ tiệm khoá quyền bình luận), đặt cạnh UC-4.5 (khách bình luận) và UC-4.9 (xử lý đánh giá) vì bình luận xử lý như đánh giá. QT-6 đánh số lại: UC-6.6 Quản lý banner và giao diện thành UC-6.5, UC-6.7 Xem trang thông tin thành UC-6.6; QT-6 không còn tác nhân Nhân viên; HĐQT-6 bỏ bước duyệt bình luận. HĐQT-4, SĐUC-QT4 thêm UC-4.11. Lấy ý của bản sửa, không lấy hai hình HĐQT-6, SĐUC-QT6 của bản sửa vì vẽ từ bản trước D-65. Mã trong D-58 → D-65 là mã lúc đó, đọc theo bảng đổi mã lần 3. | 08/12/2026 | Người dùng (người chốt QT-6) đồng ý theo đề xuất của thành viên nhóm | Một phần D-63, D-64, D-65 |
 
 ## Phụ lục B. Câu hỏi còn mở
 

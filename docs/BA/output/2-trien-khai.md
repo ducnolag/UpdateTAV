@@ -33,7 +33,7 @@ User story → Code → Kiểm thử
 | QT-7 Quản trị hệ thống | 23 | 17 | 6 | 16 | 61 | |
 | **Tổng** | **148** | **102** | **46** | **124** | **424** | |
 
-**Use case chưa có user story (13):** UC-2.10 Hỏi trợ lý gợi ý món, UC-2.18 Nhận và giao đơn, UC-2.19 Xử lý đơn giao thất bại, UC-2.20 Bàn giao tiền COD, UC-3.3 Nhận đơn từ sàn tự động, UC-5.7 Nhập bảng giá từ file CSV, UC-5.8 Tạo yêu cầu nhập hàng, UC-5.9 Duyệt yêu cầu thay đổi kho, UC-6.7 Xem trang thông tin, UC-7.8 Cấp và thu hồi khoá API, UC-7.9 Phản hồi dữ liệu qua API, UC-7.10 Xuất dữ liệu ra file CSV, UC-7.11 Xem trang tổng quan quản trị. Cần viết story trước khi đưa vào sprint.
+**Use case chưa có user story (13):** UC-2.10 Hỏi trợ lý gợi ý món, UC-2.18 Nhận và giao đơn, UC-2.19 Xử lý đơn giao thất bại, UC-2.20 Bàn giao tiền COD, UC-3.3 Nhận đơn từ sàn tự động, UC-5.7 Nhập bảng giá từ file CSV, UC-5.8 Tạo yêu cầu nhập hàng, UC-5.9 Duyệt yêu cầu thay đổi kho, UC-6.6 Xem trang thông tin, UC-7.8 Cấp và thu hồi khoá API, UC-7.9 Phản hồi dữ liệu qua API, UC-7.10 Xuất dữ liệu ra file CSV, UC-7.11 Xem trang tổng quan quản trị. Cần viết story trước khi đưa vào sprint.
 
 ## 3. Story cần code
 
@@ -70,6 +70,7 @@ User story → Code → Kiểm thử
 | US-4.10.1 | UC-4.10 Xử lý sự cố | Là nhân viên, tôi muốn ghi nhận sự cố gắn với một đơn để theo dõi tới khi xử lý xong. | L | chờ nhóm chốt | | ☐ | ☐ |
 | US-4.10.2 | UC-4.10 Xử lý sự cố | Là nhân viên, tôi muốn thấy ngay tiền khách chuyển cho đơn đã huỷ để hoàn lại kịp thời. | M | chờ nhóm chốt | | ☐ | ☐ |
 | US-4.10.3 | UC-4.10 Xử lý sự cố | Là chủ tiệm, tôi muốn chặn COD với khách bom hàng nhiều lần để giảm thiệt hại. | M | chờ nhóm chốt | | ☐ | ☐ |
+| US-4.11.3 | UC-4.11 Quản lý tin tức và bình luận | Là chủ tiệm, tôi muốn bình luận mới phải chờ duyệt mới hiện để không lộ nội dung xấu. | S | nếu nhóm chọn tiền kiểm | | ☐ | ☐ |
 | US-5.2.1 | UC-5.2 Sửa tag gắn trên mỗi sản phẩm | Là chủ tiệm, tôi muốn gắn nhãn "Bán chạy"/"Mới" cho món để khách chú ý món tôi muốn đẩy. | S |  | | ☐ | ☐ |
 | US-5.2.2 | UC-5.2 Sửa tag gắn trên mỗi sản phẩm | Là khách, tôi muốn lọc món theo tag (ví dụ "Cay", "Chay") để tìm món hợp khẩu vị. | L | chỉ khi chọn P-B | | ☐ | ☐ |
 | US-5.6.2 | UC-5.6 Lập phiếu kiểm kho (cân kho) | Là chủ tiệm, tôi muốn báo cáo xuất–nhập–tồn theo kỳ để "cân kho" cuối tháng. | M | phần thêm, không bắt buộc (D-17) | | ☐ | ☐ |
@@ -77,8 +78,7 @@ User story → Code → Kiểm thử
 | US-6.4.1 | UC-6.4 Module flash sale | Là chủ tiệm, tôi muốn tạo đợt flash sale với giá đặc biệt, số suất và khung giờ để tạo sự kiện bán hàng. | M |  | | ☐ | ☐ |
 | US-6.4.2 | UC-6.4 Module flash sale | Là khách, tôi muốn mua món giá flash trong khung giờ và thấy số suất còn lại để quyết định nhanh. | M |  | | ☐ | ☐ |
 | US-6.4.3 | UC-6.4 Module flash sale | Là chủ tiệm, tôi muốn hệ thống không bao giờ bán vượt số suất khi nhiều người đặt cùng lúc để không phải huỷ đơn khách. | L |  | | ☐ | ☐ |
-| US-6.5.3 | UC-6.5 Tạo tin tức và duyệt bình luận | Là chủ tiệm, tôi muốn bình luận mới phải chờ duyệt mới hiện để không lộ nội dung xấu. | S | nếu nhóm chọn tiền kiểm | | ☐ | ☐ |
-| US-6.6.3 | UC-6.6 Quản lý banner và giao diện | Là chủ tiệm, tôi muốn đặt thời gian bắt đầu/kết thúc cho banner để banner tự tắt khi hết đợt. | S |  | | ☐ | ☐ |
+| US-6.5.3 | UC-6.5 Quản lý banner và giao diện | Là chủ tiệm, tôi muốn đặt thời gian bắt đầu/kết thúc cho banner để banner tự tắt khi hết đợt. | S |  | | ☐ | ☐ |
 | US-7.1.5 | UC-7.1 Quản lý nhân viên | Là chủ tiệm, tôi muốn nâng một khách đã có tài khoản thành nhân viên để không phải tạo email mới. | M | Đề xuất | | ☐ | ☐ |
 | US-7.2.2 | UC-7.2 Thêm role | Là chủ tiệm, tôi muốn có vai trò "Người giao hàng" chỉ thấy đơn được giao cho mình. | L | Đề xuất PA2; có sẵn ở `btl/php-thuan` | | ☐ | ☐ |
 | US-7.4.5 | UC-7.4 Cấu hình tiệm | Là chủ tiệm, tôi muốn chọn quà đánh giá lại là mã nhân viên tặng / nâng cấp hoặc mức thưởng riêng để tuỳ chỉnh chính sách (D-29). | S | D-29 | | ☐ | ☐ |
@@ -1007,6 +1007,33 @@ Là chủ tiệm, tôi muốn chặn COD với khách bom hàng nhiều lần đ
 | KT-4.10.3-1 | Cho khách có 2 đơn bị huỷ với lý do "Khách không nhận hàng", khi khách tới bước thanh toán, thì không thấy lựa chọn COD. | ☐ |
 | KT-4.10.3-2 | Cho chủ tiệm gỡ cờ, khi khách đặt lại, thì COD hiện lại. | ☐ |
 
+#### UC-4.11 Quản lý tin tức và bình luận
+
+**US-4.11.1** · S · Đã có  
+Là chủ tiệm, tôi muốn soạn bài, lưu nháp và hẹn giờ đăng để chủ động lịch truyền thông.
+
+| Ca kiểm thử | Tiêu chí (Cho / Khi / Thì) | Kết quả |
+|---|---|:-:|
+| KT-4.11.1-1 | Cho bài có `published_at` ngày mai, Thì danh sách quản trị gắn "Hẹn giờ đăng" và khách chưa thấy bài. | ☐ |
+| KT-4.11.1-2 | Cho nội dung dưới 10 ký tự, Khi Lưu, Thì báo "Nội dung bài viết phải có ít nhất 10 ký tự." | ☐ |
+| KT-4.11.1-3 | Cho xoá bài, Thì bình luận của bài cũng bị xoá. | ☐ |
+
+**US-4.11.2** · S · Đã có  
+Là chủ tiệm, tôi muốn ẩn/xoá bình luận không phù hợp để giữ trang sạch.
+
+| Ca kiểm thử | Tiêu chí (Cho / Khi / Thì) | Kết quả |
+|---|---|:-:|
+| KT-4.11.2-1 | Cho bình luận đang hiện, Khi bấm Ẩn, Thì khách không còn thấy bình luận đó. | ☐ |
+| KT-4.11.2-2 | Cho khách gửi hai bình luận cách nhau 10 giây, Thì lần hai báo "Bạn vừa gửi bình luận. Vui lòng đợi 30 giây rồi gửi tiếp." | ☐ |
+
+**US-4.11.3** · S · **Cần làm** · nếu nhóm chọn tiền kiểm  
+Là chủ tiệm, tôi muốn bình luận mới phải chờ duyệt mới hiện để không lộ nội dung xấu.
+
+| Ca kiểm thử | Tiêu chí (Cho / Khi / Thì) | Kết quả |
+|---|---|:-:|
+| KT-4.11.3-1 | Cho khách gửi bình luận, Thì bình luận ở trạng thái "Chờ duyệt" và khách khác chưa thấy. | ☐ |
+| KT-4.11.3-2 | Cho chủ tiệm bấm Duyệt, Thì bình luận hiện ở bài viết. | ☐ |
+
 ### QT-5 — Vận hành kho và sản phẩm
 
 #### UC-5.3 Quản lý danh mục
@@ -1261,59 +1288,32 @@ Là chủ tiệm, tôi muốn hệ thống không bao giờ bán vượt số su
 | KT-6.4.3-4 | Cho chạy thử tải 20 phiên đồng thời với quota 5, Thì tổng suất bán ra = 5. | ☐ |
 | KT-6.4.3-5 | Cho món có giới hạn còn 2 phần và đợt flash còn 5 suất, Khi khách đặt 3 suất, Thì bị từ chối vì vượt số phần còn lại; đặt 2 suất thì cả số phần và số suất cùng giảm 2 (D-14, D-18). | ☐ |
 
-#### UC-6.5 Tạo tin tức và duyệt bình luận
+#### UC-6.5 Quản lý banner và giao diện
 
 **US-6.5.1** · S · Đã có  
-Là chủ tiệm, tôi muốn soạn bài, lưu nháp và hẹn giờ đăng để chủ động lịch truyền thông.
-
-| Ca kiểm thử | Tiêu chí (Cho / Khi / Thì) | Kết quả |
-|---|---|:-:|
-| KT-6.5.1-1 | Cho bài có `published_at` ngày mai, Thì danh sách quản trị gắn "Hẹn giờ đăng" và khách chưa thấy bài. | ☐ |
-| KT-6.5.1-2 | Cho nội dung dưới 10 ký tự, Khi Lưu, Thì báo "Nội dung bài viết phải có ít nhất 10 ký tự." | ☐ |
-| KT-6.5.1-3 | Cho xoá bài, Thì bình luận của bài cũng bị xoá. | ☐ |
-
-**US-6.5.2** · S · Đã có  
-Là chủ tiệm, tôi muốn ẩn/xoá bình luận không phù hợp để giữ trang sạch.
-
-| Ca kiểm thử | Tiêu chí (Cho / Khi / Thì) | Kết quả |
-|---|---|:-:|
-| KT-6.5.2-1 | Cho bình luận đang hiện, Khi bấm Ẩn, Thì khách không còn thấy bình luận đó. | ☐ |
-| KT-6.5.2-2 | Cho khách gửi hai bình luận cách nhau 10 giây, Thì lần hai báo "Bạn vừa gửi bình luận. Vui lòng đợi 30 giây rồi gửi tiếp." | ☐ |
-
-**US-6.5.3** · S · **Cần làm** · nếu nhóm chọn tiền kiểm  
-Là chủ tiệm, tôi muốn bình luận mới phải chờ duyệt mới hiện để không lộ nội dung xấu.
-
-| Ca kiểm thử | Tiêu chí (Cho / Khi / Thì) | Kết quả |
-|---|---|:-:|
-| KT-6.5.3-1 | Cho khách gửi bình luận, Thì bình luận ở trạng thái "Chờ duyệt" và khách khác chưa thấy. | ☐ |
-| KT-6.5.3-2 | Cho chủ tiệm bấm Duyệt, Thì bình luận hiện ở bài viết. | ☐ |
-
-#### UC-6.6 Quản lý banner và giao diện
-
-**US-6.6.1** · S · Đã có  
 Là chủ tiệm, tôi muốn thêm ảnh trình chiếu và popup có liên kết để quảng bá khuyến mãi.
 
 | Ca kiểm thử | Tiêu chí (Cho / Khi / Thì) | Kết quả |
 |---|---|:-:|
-| KT-6.6.1-1 | Cho banner liên kết `/khuyen-mai`, Khi Lưu, Thì ảnh hiện trên trang chủ theo thứ tự hiển thị. | ☐ |
-| KT-6.6.1-2 | Cho liên kết `javascript:alert(1)`, Khi Lưu, Thì báo "Liên kết phải là đường dẫn trong website…". | ☐ |
-| KT-6.6.1-3 | Cho popup đang bật, Thì một trình duyệt chỉ thấy popup tối đa một lần mỗi ngày. | ☐ |
+| KT-6.5.1-1 | Cho banner liên kết `/khuyen-mai`, Khi Lưu, Thì ảnh hiện trên trang chủ theo thứ tự hiển thị. | ☐ |
+| KT-6.5.1-2 | Cho liên kết `javascript:alert(1)`, Khi Lưu, Thì báo "Liên kết phải là đường dẫn trong website…". | ☐ |
+| KT-6.5.1-3 | Cho popup đang bật, Thì một trình duyệt chỉ thấy popup tối đa một lần mỗi ngày. | ☐ |
 
-**US-6.6.2** · M · Đã có  
+**US-6.5.2** · M · Đã có  
 Là chủ tiệm, tôi muốn đổi logo, ảnh và chữ của trang khách mà không cần lập trình viên.
 
 | Ca kiểm thử | Tiêu chí (Cho / Khi / Thì) | Kết quả |
 |---|---|:-:|
-| KT-6.6.2-1 | Cho sửa tiêu đề khối trang chủ, Khi Lưu, Thì trang chủ hiện chữ mới ngay và báo "Đã lưu 1 mục chữ. Website đã cập nhật." | ☐ |
-| KT-6.6.2-2 | Cho tải favicon không vuông, Thì báo "Ảnh phải là ảnh vuông…". | ☐ |
-| KT-6.6.2-3 | Cho bấm Khôi phục mặc định, Thì trường quay về giá trị gốc và ảnh đã tải bị xoá. | ☐ |
+| KT-6.5.2-1 | Cho sửa tiêu đề khối trang chủ, Khi Lưu, Thì trang chủ hiện chữ mới ngay và báo "Đã lưu 1 mục chữ. Website đã cập nhật." | ☐ |
+| KT-6.5.2-2 | Cho tải favicon không vuông, Thì báo "Ảnh phải là ảnh vuông…". | ☐ |
+| KT-6.5.2-3 | Cho bấm Khôi phục mặc định, Thì trường quay về giá trị gốc và ảnh đã tải bị xoá. | ☐ |
 
-**US-6.6.3** · S · **Cần làm**  
+**US-6.5.3** · S · **Cần làm**  
 Là chủ tiệm, tôi muốn đặt thời gian bắt đầu/kết thúc cho banner để banner tự tắt khi hết đợt.
 
 | Ca kiểm thử | Tiêu chí (Cho / Khi / Thì) | Kết quả |
 |---|---|:-:|
-| KT-6.6.3-1 | Cho banner có `ends_at` hôm qua, Thì banner không hiện ở trang khách dù vẫn bật. | ☐ |
+| KT-6.5.3-1 | Cho banner có `ends_at` hôm qua, Thì banner không hiện ở trang khách dù vẫn bật. | ☐ |
 
 ### QT-7 — Quản trị hệ thống
 

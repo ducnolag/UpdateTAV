@@ -7,6 +7,7 @@
   - nguồn chính [luong-nghiep-vu.md](../../md/luong-nghiep-vu.md).
 - **Cách duyệt:** đi lần lượt từng phần của bản sửa, từ HĐQT-6 đến UC cuối cùng. So cả chữ đặc tả lẫn ảnh sơ đồ với bản trong repo.
 - **Ảnh minh chứng** chụp từ bản sửa, để trong thư mục [minh-chung-ban-sua-QT6/](minh-chung-ban-sua-QT6/).
+- **Lưu ý mã:** mục 1–4 dùng mã lúc nhận xét. Sau bản sửa lần 2 (mục 5, D-68): UC-6.5 cũ nay là UC-4.11, UC-6.6 cũ nay là UC-6.5, UC-6.7 cũ nay là UC-6.6.
 
 ## 1. Tóm tắt
 
@@ -207,3 +208,44 @@ Minh chứng: [UC-6.7-ban-sua.png](minh-chung-ban-sua-QT6/UC-6.7-ban-sua.png)
 Không còn. Q-31 đã chốt thành D-62 ngày 08/12/2026. Hai điểm BA tự đề xuất, nhóm xem lại nếu muốn khác:
 - khoá quyền bình luận không có thời hạn, chủ tiệm mở khoá khi muốn;
 - khách bị khoá vẫn xoá được bình luận của mình.
+
+## 5. Bản sửa lần 2: chuyển tin tức, bình luận sang QT-4 (D-68)
+
+- **Bản được nhận xét:** `QT-6-Khuyen-mai-va-noi-dung (1).docx`, thành viên nhóm gửi ngày 08/12/2026 (sau bản ở mục 1–4).
+- **Đề xuất của thành viên nhóm:** đưa cả phần tin tức và bình luận sang QT-4: chủ tiệm đăng tin, nhân viên duyệt, trả lời bình luận, chủ tiệm khoá quyền bình luận.
+
+### 5.1. Bản sửa lần 2 khác bản trước ở đâu
+
+| # | Phần | Bản trước | Bản sửa lần 2 |
+|---|---|---|---|
+| 1 | UC-6.5 Tạo tin tức và duyệt bình luận | Có sơ đồ, đặc tả | Bỏ khỏi QT-6 |
+| 2 | Banner và giao diện | UC-6.6 | UC-6.5 |
+| 3 | Xem trang thông tin | UC-6.7 | UC-6.6 |
+| 4 | SĐUC-QT6 | Có Nhân viên và use case tin tức | Còn 6 use case, không còn Nhân viên |
+| 5 | HĐQT-6 | Có bước tin tức, bình luận | Bỏ; bước chủ tiệm ghi "banner, giao diện, trang thông tin (UC-6.5, 6.6)" |
+| 6 | UC-6.1 → UC-6.4 | | Giữ nguyên chữ |
+
+Minh chứng: [HDQT-6-ban-sua-2.png](minh-chung-ban-sua-QT6/HDQT-6-ban-sua-2.png), [SDUC-QT6-ban-sua-2.png](minh-chung-ban-sua-QT6/SDUC-QT6-ban-sua-2.png)
+
+### 5.2. Nhận xét
+
+**Lấy ý chuyển sang QT-4, vì:**
+- Cả vòng bình luận về một chỗ. Trước đây khách gửi, sửa, xoá ở UC-4.5 (QT-4), còn duyệt, trả lời, khoá quyền ở UC-6.5 (QT-6).
+- Bình luận xử lý như đánh giá (D-62), mà đánh giá đã ở QT-4: UC-4.1, 4.2 (khách) và UC-4.9 Xử lý đánh giá (nhân viên).
+- QT-6 gọn đúng việc khuyến mãi, banner, trang thông tin; tác nhân chỉ còn chủ tiệm và khách.
+- Bài viết và bình luận dưới bài đi cùng nhau, nên chuyển cả phần đăng tin, không tách lại ở QT-6.
+
+**Không lấy hai hình của bản sửa lần 2,** vì vẽ từ bản trước D-65:
+- HĐQT-6 vẫn ghi mã hết lượt thì "báo mã hết lượt, bỏ mã" rồi tạo đơn. Đúng là báo "Hãy gỡ mã rồi đặt lại", chưa tạo đơn (UC-2.3, UC-6.2, D-65).
+- SĐUC-QT6 thiếu đường nối Khách hàng với UC-6.1, UC-6.2, banner và Chủ tiệm với Xem trang thông tin (D-65).
+
+### 5.3. Đã sửa trong repo
+
+- [luong-nghiep-vu.md](../../md/luong-nghiep-vu.md):
+  - UC-6.5 chuyển nguyên sang QT-4 thành **UC-4.11 Quản lý tin tức và bình luận**;
+  - QT-6 đánh số lại (6.6 → 6.5, 6.7 → 6.6), bỏ tác nhân Nhân viên, HĐQT-6 bỏ bước duyệt bình luận, SĐUC-QT6 bỏ use case tin tức;
+  - QT-4: mục đích, bước 5, điểm rẽ nhánh, HĐQT-4 (thêm bước nhân viên duyệt, trả lời bình luận), SĐUC-QT4 thêm UC-4.11.
+- [quyet-dinh.md](../decision/quyet-dinh.md): thêm D-68, bảng đổi mã lần 3.
+- [1-tai-lieu.md](../output/1-tai-lieu.md), [2-trien-khai.md](../output/2-trien-khai.md) (US-6.5.x thành US-4.11.x), [dau-viec.md](../output/dau-viec.md), [ke-hoach.md](../planner/ke-hoach.md), `AGENTS.md`, `QUY-TAC.md`: đổi mã, chuyển dòng sang QT-4.
+- Sơ đồ `.drawio`: đổi tên file UC-6.5 → UC-4.11 (sang thư mục QT-4), UC-6.6 → UC-6.5, UC-6.7 → UC-6.6; vẽ lại HĐQT-4, SĐUC-QT4, UC-4.11, HĐQT-6, SĐUC-QT6, UC-6.5, UC-6.6.
+- [Bao-cao-phan-tich-QT1-QT7.pdf](Bao-cao-phan-tich-QT1-QT7.pdf) xuất lại. File Word **chưa sửa**.

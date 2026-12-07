@@ -77,6 +77,7 @@ Trạng thái: Mục 1 đã chốt (ghi rõ ngày, nguồn) · Mục 2 cần ch�
 | D-65 | **Mở khoá QT-6 (D-63) để sửa chỗ lệch giữa phần tổng và các use case con, rồi chốt lại:** (1) SĐUC-QT6 nối đủ tác nhân như sơ đồ con: Khách hàng – UC-6.1, 6.2, 6.4, 6.5, 6.6; Khách vãng lai – UC-6.4 (xem giá flash), 6.7; Chủ tiệm – UC-6.7 (sửa nội dung trang). (2) HĐQT-6: mã hết lượt lúc đặt thì báo "Hãy gỡ mã rồi đặt lại", chưa tạo đơn, quay lại bước đặt hàng (khớp UC-2.3, UC-6.2; trước ghi sai là tự bỏ mã rồi tạo đơn); thêm bước nhân viên duyệt, trả lời bình luận (UC-6.5) vì Nhân viên là tác nhân của QT-6; bước khách xem ghi thêm UC-6.6. (3) Đặc tả UC-6.1, 6.4, 6.6 ghi tác nhân khớp sơ đồ use case con. | 08/12/2026 | Người dùng (người chốt QT-6) yêu cầu rà lệch | Một phần D-63 |
 | D-66 | **Mở khoá QT-1 (D-50) để sửa chỗ lệch quanh đăng nhập Google, rồi chốt lại.** **Chỉ khách hàng đăng nhập / đăng ký bằng Google** (UC-1.3); tài khoản nội bộ (nhân viên, nhân viên kho, người giao hàng, chủ tiệm) do chủ tiệm cấp, chỉ đăng nhập bằng mật khẩu; email Google trùng tài khoản nội bộ thì báo "Tài khoản nội bộ hãy đăng nhập bằng mật khẩu.", không liên kết. Sửa cho khớp: SĐUC-QT1 nối Khách vãng lai (Khách hàng kế thừa) và Gmail vào UC-1.3, bỏ «extend» từ UC-1.1, UC-1.2; HĐQT-1 thêm đăng ký bằng Google, nhánh Google kiểm tra tài khoản bị khoá / nội bộ rồi về trang khách; sửa hồ sơ, đổi mật khẩu (UC-1.6) là việc của mọi người dùng; HĐ-1.3, đặc tả UC-1.3, TT-1.3 thêm nhánh tài khoản nội bộ. | 08/12/2026 | Người dùng (người chốt QT-1) đồng ý mở khoá, chọn chỉ khách đăng nhập Google | Một phần D-34, D-50 |
 | D-67 | **Mở khoá QT-3 (D-53) để sửa 5 chỗ lệch giữa sơ đồ tổng và use case con, rồi chốt lại.** HĐQT-3: ghi tay đơn sàn trùng mã thì báo, giữ đơn đang soạn và quay lại cho nhân viên sửa (như HĐ-3.1), không kết thúc; nhánh không gắn được tài khoản ghi rõ "Không tìm thấy / bị khoá / không tích điểm". UC-3.3: sàn huỷ đơn "tại bước 8–9 (trước khi tài xế lấy món)", không phải 8–10. HĐ-3.2: số lệch mà chủ tiệm giữ nguyên thì kiểm tra, ghi tay đơn còn thiếu (UC-3.1). Tác nhân sàn thống nhất tên "Hệ thống sàn (GrabFood, ShopeeFood)". | 08/12/2026 | Người dùng (người chốt QT-3) đồng ý mở khoá, sửa cả 5 chỗ | Một phần D-53 |
+| D-68 | **Mở khoá QT-6 (D-63), chuyển cả phần tin tức và bình luận sang QT-4, rồi chốt lại**, theo bản sửa QT-6 lần 2 của thành viên nhóm. UC-6.5 Tạo tin tức và duyệt bình luận thành **UC-4.11 Quản lý tin tức và bình luận**, nội dung giữ nguyên (chủ tiệm đăng tin; nhân viên duyệt, trả lời, ẩn / hiện bình luận; chủ tiệm khoá quyền bình luận), đặt cạnh UC-4.5 (khách bình luận) và UC-4.9 (xử lý đánh giá) vì bình luận xử lý như đánh giá. QT-6 đánh số lại: UC-6.6 Quản lý banner và giao diện thành UC-6.5, UC-6.7 Xem trang thông tin thành UC-6.6; QT-6 không còn tác nhân Nhân viên; HĐQT-6 bỏ bước duyệt bình luận. HĐQT-4, SĐUC-QT4 thêm UC-4.11. Lấy ý của bản sửa, không lấy hai hình HĐQT-6, SĐUC-QT6 của bản sửa vì vẽ từ bản trước D-65. Mã trong D-58 → D-65 là mã lúc đó, đọc theo bảng đổi mã lần 3. | 08/12/2026 | Người dùng (người chốt QT-6) đồng ý theo đề xuất của thành viên nhóm | Một phần D-63, D-64, D-65 |
 
 ## 2. Cần chốt
 
@@ -96,7 +97,7 @@ Cột **Đề xuất** là gợi ý để nhóm có chỗ bắt đầu, không p
 
 Chi tiết các phương án của Q-05 → Q-16 (ưu / nhược): `../old/de-xuat-ban-dau/05-cau-hoi-can-chot.md`.
 
-## 3. Bảng đổi mã use case (D-08, D-61)
+## 3. Bảng đổi mã use case (D-08, D-61, D-68)
 
 Dùng để đọc commit, issue, tin nhắn và tài liệu `../old/` còn mã cũ. Mã đã đổi hai lần: lần 1 theo D-08 (đưa use case về đúng quy trình), lần 2 theo D-61 (bỏ mã đã gộp / đã bỏ, đánh số lại cho liền). Cột "mã hiện tại" đã tính cả hai lần. Mã không có trong bảng thì không đổi (QT-1, QT-5, UC-2.1 → 2.10, UC-6.1 → 6.6).
 
@@ -115,5 +116,12 @@ Dùng để đọc commit, issue, tin nhắn và tài liệu `../old/` còn mã 
 |---|---|
 | QT-2 | 2.11 (Nhận thông báo trạng thái đơn) → bỏ, đã gộp vào 2.12 Theo dõi trạng thái đơn · 2.12 → 2.11 · 2.13 → 2.12 · 2.14 → 2.13 · 2.15 → 2.14 · 2.16 → 2.15 · 2.17 → 2.16 · 2.18 → 2.17 · 2.19 → 2.18 · 2.20 → 2.19 · 2.21 → 2.20 |
 | QT-6 | 6.7 (Chia sẻ món lên Facebook) → bỏ · 6.8 → 6.7 |
+
+**Lần 3 (D-68, 08/12/2026): chuyển tin tức, bình luận sang QT-4**
+
+| QT | Mã trước D-68 → mã hiện tại |
+|---|---|
+| QT-6 → QT-4 | 6.5 Tạo tin tức và duyệt bình luận → 4.11 Quản lý tin tức và bình luận |
+| QT-6 | 6.6 → 6.5 · 6.7 → 6.6 |
 
 Ví dụ: UC-7.2 cũ (Gửi email CSKH) nay là UC-4.7; US-7.2.1 → US-4.7.1; KT-7.2.1-1 → KT-4.7.1-1.

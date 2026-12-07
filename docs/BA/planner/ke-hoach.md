@@ -35,7 +35,7 @@ Mỗi lát chạy được từ giao diện tới CSDL và thử tay được ng
 | 7 | Bán tại quầy và kênh sàn | UC-3.1, 3.2, 3.3 | — |
 | 8 | Sau bán và chăm sóc khách hàng | UC-4.1, 4.2, 4.4, 4.6–4.10 | — |
 | 9 | Kho đầy đủ | UC-5.2, 5.4–5.7 | — |
-| 10 | Nội dung và quản trị còn lại | UC-6.5–6.7, 2.10, 4.5, 7.3, 7.5–7.10 | Q-14 |
+| 10 | Nội dung và quản trị còn lại | UC-6.5–6.6, 2.10, 4.5, 4.11, 7.3, 7.5–7.10 | Q-14 |
 
 **Mốc gợi ý:** xong lát 0–4 là cửa hàng bán được đơn COD có người giao → chạy thử nội bộ.
 
