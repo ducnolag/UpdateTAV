@@ -12,5 +12,6 @@ Dự án này là **bản thử (prototype)** của nhóm sinh viên. Nhóm có 
 8. **QT-1 (Tài khoản và truy cập) đã chốt (D-50; sửa có mở khoá ở D-66).** Không sửa nội dung QT-1 trong `docs/md/luong-nghiep-vu.md`, sơ đồ hay báo cáo; chỉ được nối dây cho gọn (đổi thứ tự khai báo / thứ tự nhánh, không đổi nội dung). Xem `docs/md/QUY-TAC.md` mục 0.
 9. **QT-3 (Bán tại quầy và kênh sàn) đã chốt (D-53; sửa có mở khoá ở D-67).** Áp dụng y như QT-1: không sửa nội dung QT-3 trong `docs/md/luong-nghiep-vu.md`, sơ đồ hay báo cáo; chỉ được nối dây cho gọn. Xem `docs/md/QUY-TAC.md` mục 0.
 10. **QT-6 (Khuyến mãi và nội dung) đã chốt (D-63; sửa có mở khoá ở D-64, D-65, D-68).** Áp dụng y như QT-1: không sửa nội dung QT-6 trong `docs/md/luong-nghiep-vu.md`, sơ đồ hay báo cáo; chỉ được nối dây cho gọn. Tin tức và bình luận đã chuyển sang QT-4 (UC-4.5, HĐ-4.5, UC-4.11; D-68). Xem `docs/md/QUY-TAC.md` mục 0.
+11. **QT-7 (Quản trị hệ thống) đã chốt (D-71; sửa có mở khoá ở D-72).** Áp dụng y như QT-1: không sửa nội dung QT-7 trong `docs/md/luong-nghiep-vu.md`, sơ đồ hay báo cáo; chỉ được nối dây cho gọn. Xem `docs/md/QUY-TAC.md` mục 0.
 
 Cách chạy dự án: xem `README.md`. Danh sách việc cần chốt: `docs/BA/decision/quyet-dinh.md`.

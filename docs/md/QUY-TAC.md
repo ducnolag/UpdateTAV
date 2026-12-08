@@ -9,6 +9,7 @@ File `luong-nghiep-vu.md` là **nguồn duy nhất** của mọi luồng nghiệ
 | **QT-1** Tài khoản và truy cập | D-50, 07/12/2026 (mở khoá sửa ở D-66) | Nối dây cho gọn: đổi thứ tự khai báo dòng / thứ tự nhánh trong khối `hoat-dong`, `use-case`, `tuan-tu` để bớt đường cắt, nhãn đè; rồi chạy lại `ve_so_do.py`, `kiem_tra.py --de`, `bao_cao_pdf.py` | Đổi luồng, thêm / bớt / đổi đích nhánh, đổi nhãn hay câu chữ, sửa đặc tả, quy tắc, tác nhân, use case; sửa tay `.drawio` |
 | **QT-3** Bán tại quầy và kênh sàn | D-53, 07/12/2026 (mở khoá sửa ở D-67) | Nối dây cho gọn: đổi thứ tự khai báo dòng / thứ tự nhánh trong khối `hoat-dong`, `use-case`, `tuan-tu` để bớt đường cắt, nhãn đè; rồi chạy lại `ve_so_do.py`, `kiem_tra.py --de`, `bao_cao_pdf.py` | Đổi luồng, thêm / bớt / đổi đích nhánh, đổi nhãn hay câu chữ, sửa đặc tả, quy tắc, tác nhân, use case; sửa tay `.drawio` |
 | **QT-6** Khuyến mãi và nội dung | D-63, 08/12/2026 (mở khoá sửa ở D-64, D-65, D-68) | Nối dây cho gọn: đổi thứ tự khai báo dòng / thứ tự nhánh trong khối `hoat-dong`, `use-case`, `tuan-tu` để bớt đường cắt, nhãn đè; rồi chạy lại `ve_so_do.py`, `kiem_tra.py --de`, `bao_cao_pdf.py` | Đổi luồng, thêm / bớt / đổi đích nhánh, đổi nhãn hay câu chữ, sửa đặc tả, quy tắc, tác nhân, use case; sửa tay `.drawio` |
+| **QT-7** Quản trị hệ thống | D-71, 08/12/2026 (mở khoá sửa ở D-72) | Nối dây cho gọn: đổi thứ tự khai báo dòng / thứ tự nhánh trong khối `hoat-dong`, `use-case`, `tuan-tu` để bớt đường cắt, nhãn đè; rồi chạy lại `ve_so_do.py`, `kiem_tra.py --de`, `bao_cao_pdf.py` | Đổi luồng, thêm / bớt / đổi đích nhánh, đổi nhãn hay câu chữ, sửa đặc tả, quy tắc, tác nhân, use case; sửa tay `.drawio` |
 
 - Trước khi sửa QT nào, xem bảng này. QT đã chốt mà cần đổi nội dung: hỏi người chốt, ghi quyết định D-xx mới mở khoá vào `docs/BA/decision/quyet-dinh.md` (và Phụ lục A của MD), rồi mới sửa.
 - Nối dây xong phải kiểm tra lại: nội dung khối (các dòng, khi sắp lại) giống hệt trước, chỉ khác thứ tự.
@@ -42,6 +43,8 @@ Sửa luong-nghiep-vu.md
 | Thao tác một bước, không rẽ nhánh (đăng xuất, xem trang) | Không cần thêm sơ đồ |
 
 `kiem_tra.py` báo lỗi khi có `TT-x.y` mà thiếu `HĐ-x.y`.
+
+Sơ đồ lớp (D-70): **một sơ đồ cho toàn hệ thống**, vẽ sau các sơ đồ tuần tự. Lớp thực thể lấy theo bảng `tblXxx`, phương thức lấy từ thông điệp trong sơ đồ tuần tự. Công cụ trong `cong-cu/` chưa sinh sơ đồ lớp.
 
 ### Sơ đồ hoạt động
 
