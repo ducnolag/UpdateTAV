@@ -1,6 +1,6 @@
 <?php
 use App\Core\View;
-use App\Services\CatalogService;
+use App\Services\Catalog\CatalogService;
 
 /**
  * Thực đơn: /san-pham (cả thực đơn chia theo danh mục), /san-pham/danh-muc/{slug} và kết quả tìm kiếm (có phân trang).

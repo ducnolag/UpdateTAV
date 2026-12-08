@@ -3,7 +3,7 @@ namespace App\Controllers\Admin;
 
 use App\Core\ValidationException;
 use App\Models\Post;
-use App\Services\AdminPostService;
+use App\Services\Support\AdminPostService;
 
 /** Quản lý tin tức (chỉ chủ tiệm). */
 class PostController extends AdminController

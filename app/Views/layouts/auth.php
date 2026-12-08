@@ -3,7 +3,7 @@ use App\Core\View;
 
 /** Bố cục trang đăng nhập, đăng ký, quên mật khẩu: bên trái là ảnh món của tiệm, bên phải là form. */
 page_meta(['css' => ['/css/auth.css'], 'noindex' => true]);
-$authCovers = (new App\Services\CatalogService())->categoryCovers();
+$authCovers = (new App\Services\Catalog\CatalogService())->categoryCovers();
 $authPhoto  = theme_img('auth.side.photo');   // chủ tiệm đặt ảnh riêng thì thay cho 4 ảnh danh mục
 $authText   = theme('auth.side.text');
 $shopName   = shop_info()['name'];

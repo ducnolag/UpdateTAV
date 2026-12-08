@@ -18,7 +18,7 @@ $dayLabel = function (string $date) use ($weekdays): string {
     return $weekdays[(int) date('w', $t)] . ' ' . date('d/m', $t);
 };
 $today   = date('Y-m-d');
-$self    = '/admin/tong-ket-san' . ($days !== App\Services\AdminSummaryService::DEFAULT_DAYS ? '?ngay=' . $days : '');
+$self    = '/admin/tong-ket-san' . ($days !== App\Services\Pos\AdminSummaryService::DEFAULT_DAYS ? '?ngay=' . $days : '');
 $cellUrl = function (int $channelId, string $date) use ($days): string {
     return '/admin/tong-ket-san?' . http_build_query(['ngay' => $days, 'kenh' => $channelId, 'ngay-tk' => $date]) . '#nhap';
 };

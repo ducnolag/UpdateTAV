@@ -9,6 +9,6 @@ if (PHP_SAPI !== 'cli') {
 
 require dirname(__DIR__) . '/app/bootstrap.php';
 
-$expired = (new App\Services\OrderService())->expireOverduePayments();
+$expired = (new App\Services\Order\OrderService())->expireOverduePayments();
 
 echo date('Y-m-d H:i:s') . " - Đã cho hết hạn $expired yêu cầu thanh toán.\n";

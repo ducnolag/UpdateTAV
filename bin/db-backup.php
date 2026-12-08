@@ -15,7 +15,7 @@ if (PHP_SAPI !== 'cli') {
 require dirname(__DIR__) . '/app/bootstrap.php';
 
 try {
-    $name = (new App\Services\DatabaseBackupService())->create();
+    $name = (new App\Services\System\DatabaseBackupService())->create();
 } catch (Throwable $e) {
     fwrite(STDERR, 'Sao lưu thất bại: ' . $e->getMessage() . "\n");
     exit(1);

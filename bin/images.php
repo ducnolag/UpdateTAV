@@ -14,7 +14,7 @@ if (PHP_SAPI !== 'cli') {
 
 require dirname(__DIR__) . '/app/bootstrap.php';
 
-use App\Services\ImageVariants;
+use App\Services\Shared\ImageVariants;
 
 if (!function_exists('imagewebp')) {
     fwrite(STDERR, "PHP chưa bật GD có hỗ trợ WebP.\n");

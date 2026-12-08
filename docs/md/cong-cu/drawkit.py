@@ -138,12 +138,18 @@ def act_size(n):
     if t in ("start", "end"):
         return (30, 30)
     if t == "decision":
-        return (36, 36)
+        # câu hỏi của cổng ghi trong hình thoi (D-55): hình đủ lớn để chữ nằm gọn trong phần giữa
+        lines = wrap_lines(n.get("text", ""), DEC_WRAP)
+        tw = max(len(l) for l in lines) * 5.0
+        return (round(max(90, tw * 1.75 + 16)), round(max(50, 11 * len(lines) * 1.9 + 14)))
     lines = wrap_lines(n.get("text", ""), 24)
     return (150, max(40, 14 * len(lines) + 14))
 
 
-def untangle(pos, sizes, edges):
+DEC_WRAP = 18
+
+
+def untangle(pos, sizes, edges, kinds=None):
     """Sau bố cục lớp: đổi chỗ hai hình cùng hàng, cùng cỡ nếu nhờ đó các mũi tên đi xuống bớt cắt nhau."""
     pos = dict(pos)
 
@@ -169,7 +175,9 @@ def untangle(pos, sizes, edges):
             for i in range(len(row)):
                 for j in range(i + 1, len(row)):
                     a, b = row[i], row[j]
-                    if (sizes[a][0] <= 36) != (sizes[b][0] <= 36):      # chỉ đổi ô với ô, hình nhỏ với hình nhỏ
+                    ka = kinds.get(a) if kinds else sizes[a][0] <= 36
+                    kb = kinds.get(b) if kinds else sizes[b][0] <= 36
+                    if ka != kb:      # chỉ đổi ô với ô, thoi với thoi, hình nhỏ với hình nhỏ
                         continue
                     pos[a], pos[b] = (pos[b][0], pos[a][1]), (pos[a][0], pos[b][1])
                     n = score()
@@ -213,7 +221,7 @@ def render_activity(spec, title):
                 raise ValueError(f"{title}: cạnh tham chiếu nút không có: {e[k]}")
     sizes = {n["id"]: act_size(n) for n in nodes}
     pos = layered_layout(sizes, [(e["from"], e["to"]) for e in spec["edges"]], xspace=50, yspace=60)
-    pos = untangle(pos, sizes, [(e["from"], e["to"]) for e in spec["edges"]])
+    pos = untangle(pos, sizes, [(e["from"], e["to"]) for e in spec["edges"]], {n["id"]: n.get("type", "action") for n in nodes})
     minx = min(pos[k][0] - sizes[k][0] / 2 for k in pos)
     miny = min(pos[k][1] - sizes[k][1] / 2 for k in pos)
     maxx = max(pos[k][0] + sizes[k][0] / 2 for k in pos)
@@ -234,9 +242,9 @@ def render_activity(spec, title):
             st = "ellipse;html=1;shape=endState;fillColor=#000000;strokeColor=#000000;"
             cid[n["id"]] = p.vertex("", x, y, w, h, st)
         elif t == "decision":
-            # câu hỏi của cổng chỉ để trong MD; trên hình chỉ cần nhãn từng nhánh
-            cid[n["id"]] = p.vertex("", x, y, w, h,
-                                    FONT + "rhombus;whiteSpace=wrap;html=1;fontSize=9;labelPosition=right;verticalLabelPosition=top;align=left;verticalAlign=bottom;")
+            # câu hỏi của cổng ghi trong hình thoi (D-55); nhãn trên mũi tên là câu trả lời
+            cid[n["id"]] = p.vertex(html_lines(n.get("text", ""), DEC_WRAP), x, y, w, h,
+                                    FONT + "rhombus;whiteSpace=wrap;html=1;fontSize=9;")
         else:
             cid[n["id"]] = p.vertex(html_lines(n.get("text", ""), 24), x, y, w, h,
                                     FONT + "rounded=1;whiteSpace=wrap;html=1;fontSize=10;arcSize=10;")

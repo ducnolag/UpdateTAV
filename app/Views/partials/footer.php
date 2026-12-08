@@ -3,9 +3,9 @@
 $footShop = shop_info();
 $footGet  = static function (string $key): string {
     try {
-        return App\Services\Settings::get($key);
+        return App\Services\System\Settings::get($key);
     } catch (\Throwable $e) {
-        return (string) (App\Services\Settings::DEFAULTS[$key] ?? '');
+        return (string) (App\Services\System\Settings::DEFAULTS[$key] ?? '');
     }
 };
 $footPhone2 = $footGet('store_phone_2');
@@ -16,7 +16,7 @@ $footSocial = [
     ['social_instagram', 'Instagram', 'instagram'],
     ['social_tiktok',    'TikTok',    'tiktok'],
 ];
-$footCategories = (new App\Services\CatalogService())->categories();
+$footCategories = (new App\Services\Catalog\CatalogService())->categories();
 ?>
 <footer class="site-footer">
   <div class="wrap">

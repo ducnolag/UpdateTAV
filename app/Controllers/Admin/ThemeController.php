@@ -2,9 +2,9 @@
 namespace App\Controllers\Admin;
 
 use App\Core\ValidationException;
-use App\Services\ImageStorage;
-use App\Services\ThemeRegistry;
-use App\Services\ThemeService;
+use App\Services\Shared\ImageStorage;
+use App\Services\Promotion\ThemeRegistry;
+use App\Services\Promotion\ThemeService;
 
 /**
  * Trang Giao diện (chỉ chủ tiệm): đổi logo, ảnh và chữ của các khối trên website mà không cần sửa mã.

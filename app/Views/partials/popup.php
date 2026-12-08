@@ -11,7 +11,7 @@ foreach (['/thanh-toan', '/gio-hang', '/don-hang', '/tai-khoan', '/dang-nhap', '
     }
 }
 try {
-    $popup = (new App\Services\BannerService())->active('popup')[0] ?? null;
+    $popup = (new App\Services\Promotion\BannerService())->active('popup')[0] ?? null;
 } catch (\Throwable $e) {
     error_log('Không đọc được popup: ' . $e->getMessage());
     $popup = null;

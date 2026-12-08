@@ -28,14 +28,14 @@ Mỗi lát chạy được từ giao diện tới CSDL và thử tay được ng
 | 0 | Nền tảng kỹ thuật theo tiêu chí đồ án: Composer, PHPMailer, captcha, đóng kết nối CSDL, truyền tham số SQL có kiểu, `.htaccess` | — | Q-13 |
 | 1 | Tài khoản và phân quyền 4 vai trò | UC-1.1–1.7, 7.1, 7.2 | — |
 | 2 | Thực đơn: danh mục, món, tuỳ chọn, xem và tìm món | UC-5.3, 5.1, 2.1, 2.9 | — |
-| 3 | Giỏ hàng, đặt hàng, COD, đơn của khách, cấu hình khu vực và phí giao | UC-2.2, 2.4, 2.3, 2.6, 2.12–2.14, 7.4 | — |
-| 4 | Xử lý đơn, người giao hàng, thông báo trạng thái, trang tổng quan | UC-2.15, 2.18–2.21, 2.11, 7.11 | — |
-| 5 | Thanh toán online, xác nhận giao dịch, hoàn tiền | UC-2.5, 2.7, 2.8, 2.16, 2.17 | — |
+| 3 | Giỏ hàng, đặt hàng, COD, đơn của khách, cấu hình khu vực và phí giao | UC-2.2, 2.4, 2.3, 2.6, 2.11–2.13, 7.4 | — |
+| 4 | Xử lý đơn, người giao hàng, thông báo trạng thái, trang tổng quan | UC-2.14, 2.17–2.20, 2.12, 7.11 | — |
+| 5 | Thanh toán online, xác nhận giao dịch, hoàn tiền | UC-2.5, 2.7, 2.8, 2.15, 2.16 | — |
 | 6 | Ưu đãi: khuyến mãi, mã giảm giá, hạng thành viên, flash sale, đổi điểm | UC-6.1–6.4, 4.3 | — |
 | 7 | Bán tại quầy và kênh sàn | UC-3.1, 3.2, 3.3 | — |
 | 8 | Sau bán và chăm sóc khách hàng | UC-4.1, 4.2, 4.4, 4.6–4.10 | — |
 | 9 | Kho đầy đủ | UC-5.2, 5.4–5.7 | — |
-| 10 | Nội dung và quản trị còn lại | UC-6.5–6.8, 2.10, 4.5, 7.3, 7.5–7.10 | Q-14 |
+| 10 | Nội dung và quản trị còn lại | UC-6.5–6.6, 2.10, 4.5, 4.11, 7.3, 7.5–7.10 | Q-14 |
 
 **Mốc gợi ý:** xong lát 0–4 là cửa hàng bán được đơn COD có người giao → chạy thử nội bộ.
 

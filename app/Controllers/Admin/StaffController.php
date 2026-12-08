@@ -4,7 +4,7 @@ namespace App\Controllers\Admin;
 use App\Core\Auth;
 use App\Core\ValidationException;
 use App\Models\StaffMember;
-use App\Services\AdminStaffService;
+use App\Services\System\AdminStaffService;
 
 /** Quản lý tài khoản nhân viên và chủ tiệm (chỉ chủ tiệm). */
 class StaffController extends AdminController

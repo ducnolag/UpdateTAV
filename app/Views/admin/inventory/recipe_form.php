@@ -7,7 +7,7 @@
  * @var array[] $ingredients id, name, unit, ...
  * @var int     $unitCost    giá vốn ước tính một phần theo định mức đang lưu
  */
-use App\Services\InventoryService as Inv;
+use App\Services\Catalog\InventoryService as Inv;
 
 $rows = array_values($recipe);
 $blank = max(2, Inv::FORM_ROWS - count($rows));

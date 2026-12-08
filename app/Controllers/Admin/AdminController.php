@@ -3,8 +3,8 @@ namespace App\Controllers\Admin;
 
 use App\Core\Auth;
 use App\Core\Controller;
-use App\Services\AdminOrderService;
-use App\Services\AuthService;
+use App\Services\Order\AdminOrderService;
+use App\Services\Account\AuthService;
 
 /**
  * Phần dùng chung của các controller trang quản trị: bọc view trong layout quản trị,

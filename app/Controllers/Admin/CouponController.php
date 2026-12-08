@@ -3,7 +3,7 @@ namespace App\Controllers\Admin;
 
 use App\Core\ValidationException;
 use App\Models\Coupon;
-use App\Services\AdminCouponService;
+use App\Services\Promotion\AdminCouponService;
 
 /** Quản lý mã giảm giá (chỉ chủ tiệm). */
 class CouponController extends AdminController

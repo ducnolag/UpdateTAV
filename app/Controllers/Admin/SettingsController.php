@@ -2,8 +2,8 @@
 namespace App\Controllers\Admin;
 
 use App\Core\ValidationException;
-use App\Services\AdminSettingsService;
-use App\Services\ImageStorage;
+use App\Services\System\AdminSettingsService;
+use App\Services\Shared\ImageStorage;
 
 /** Trang Cấu hình (chỉ chủ tiệm): thông tin cửa hàng, thanh toán, tích điểm, khu vực giao hàng, kênh bán. */
 class SettingsController extends AdminController

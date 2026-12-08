@@ -1,7 +1,7 @@
 <?php
 namespace App\Controllers\Admin;
 
-use App\Services\ActivityLog;
+use App\Services\System\ActivityLog;
 
 /** Xem nhật ký thao tác (chỉ chủ tiệm). */
 class LogController extends AdminController

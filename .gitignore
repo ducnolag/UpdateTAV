@@ -20,3 +20,7 @@
 
 # File .env gửi kèm tài liệu (chứa mật khẩu thật), không đưa lên Git
 docs/BA/input/*.env
+
+# File tạm Python tự sinh khi chạy công cụ
+__pycache__/
+*.pyc
