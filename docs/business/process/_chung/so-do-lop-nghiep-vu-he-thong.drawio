@@ -629,16 +629,16 @@
           <mxGeometry x="0" y="155" width="400" height="65" as="geometry" />
         </mxCell>
         <mxCell id="tblSettings" value="" style="group;container=1;collapsible=0;recursiveResize=0;" vertex="1" parent="1">
-          <mxGeometry x="80" y="4080" width="400" height="160" as="geometry" />
+          <mxGeometry x="80" y="4080" width="400" height="190" as="geometry" />
         </mxCell>
         <mxCell id="tblSettings-head" value="tblSettings&lt;br&gt;&lt;span style=&quot;font-size:10px;font-weight:normal&quot;&gt;Bảng tham chiếu: settings&lt;/span&gt;" style="whiteSpace=wrap;html=1;fontFamily=Arial;fontColor=#17212b;rounded=0;strokeColor=#333333;strokeWidth=1;fillColor=#f2f3f4;align=center;fontSize=14;fontStyle=1;" vertex="1" parent="tblSettings">
           <mxGeometry x="0" y="0" width="400" height="40" as="geometry" />
         </mxCell>
-        <mxCell id="tblSettings-fields" value="&lt;div style=&quot;line-height:15px&quot;&gt;&lt;b&gt;Thuộc tính&lt;/b&gt;&lt;br&gt;&lt;/div&gt;" style="whiteSpace=wrap;html=1;fontFamily=Arial;fontColor=#17212b;rounded=0;strokeColor=#333333;strokeWidth=1;fillColor=#ffffff;fontSize=11;align=left;verticalAlign=top;spacingLeft=9;spacingTop=5;" vertex="1" parent="tblSettings">
-          <mxGeometry x="0" y="40" width="400" height="25" as="geometry" />
+        <mxCell id="tblSettings-fields" value="&lt;div style=&quot;line-height:15px&quot;&gt;&lt;b&gt;Thuộc tính&lt;/b&gt;&lt;br&gt;key : VARCHAR(50) [PK]&lt;br&gt;value : TEXT [NULL]&lt;/div&gt;" style="whiteSpace=wrap;html=1;fontFamily=Arial;fontColor=#17212b;rounded=0;strokeColor=#333333;strokeWidth=1;fillColor=#ffffff;fontSize=11;align=left;verticalAlign=top;spacingLeft=9;spacingTop=5;" vertex="1" parent="tblSettings">
+          <mxGeometry x="0" y="40" width="400" height="55" as="geometry" />
         </mxCell>
         <mxCell id="tblSettings-actions" value="&lt;div style=&quot;line-height:15px&quot;&gt;&lt;b&gt;Phương thức nghiệp vụ&lt;/b&gt;&lt;br&gt;+ Lấy địa chỉ nhận bản sao (trống thì email cửa hàng)&lt;br&gt;&amp;nbsp;&amp;nbsp;&amp;nbsp;&amp;nbsp;[TT-2.8]&lt;br&gt;+ Lấy danh sách từ cấm [TT-4.1]&lt;br&gt;+ Lấy mức trần của nhân viên [TT-4.8]&lt;/div&gt;" style="whiteSpace=wrap;html=1;fontFamily=Arial;fontColor=#17212b;rounded=0;strokeColor=#333333;strokeWidth=1;fillColor=#ffffff;fontSize=11;align=left;verticalAlign=top;spacingLeft=9;spacingTop=5;" vertex="1" parent="tblSettings">
-          <mxGeometry x="0" y="65" width="400" height="95" as="geometry" />
+          <mxGeometry x="0" y="95" width="400" height="95" as="geometry" />
         </mxCell>
         <mxCell id="tblNotifications" value="" style="group;container=1;collapsible=0;recursiveResize=0;" vertex="1" parent="1">
           <mxGeometry x="620" y="4080" width="400" height="160" as="geometry" />
@@ -926,8 +926,8 @@
             <mxPoint x="-20" y="-11" as="offset" />
           </mxGeometry>
         </mxCell>
-        <mxCell id="legend" value="Nét liền: khóa ngoại trong schema.sql (bản thử). Nét đứt: liên hệ theo luồng nghiệp vụ, chưa chốt bội số.&lt;br&gt;Phương thức là thông điệp nghiệp vụ từ luong-nghiep-vu.md; mã [TT-…] dùng để đối chiếu, không phải chữ ký hàm PHP.&lt;br&gt;Các tab tiếp theo phóng to theo nhóm." style="whiteSpace=wrap;html=1;fontFamily=Arial;fontColor=#17212b;text;fontSize=12;align=left;verticalAlign=middle;" vertex="1" parent="1">
-          <mxGeometry x="76" y="4495" width="2568" height="58" as="geometry" />
+        <mxCell id="legend" value="Nét liền: khóa ngoại trong schema.sql (bản thử). Nét đứt: liên hệ theo luồng nghiệp vụ, chưa chốt bội số.&lt;br&gt;Phương thức là thông điệp nghiệp vụ từ luong-nghiep-vu.md; mã [TT-…] dùng để đối chiếu, không phải chữ ký hàm PHP.&lt;br&gt;Đối chiếu CRUD (tên lớp → thực thể logic): tblPendingRegistrations → pending_registrations*, tblMailQueue → mail_queue*, tblChannelProductMaps → channel_product_maps*, tblFlashSaleItems → flash_sale_items*, tblApiTokens → api_keys*.&lt;br&gt;Dấu *: chưa có bảng tương ứng trong schema bản thử. Các tab tiếp theo phóng to theo nhóm." style="whiteSpace=wrap;html=1;fontFamily=Arial;fontColor=#17212b;text;fontSize=12;align=left;verticalAlign=middle;" vertex="1" parent="1">
+          <mxGeometry x="76" y="4495" width="2568" height="70" as="geometry" />
         </mxCell>
       </root>
     </mxGraphModel>
@@ -1581,16 +1581,16 @@
           <mxGeometry x="76" y="23" width="1488" height="42" as="geometry" />
         </mxCell>
         <mxCell id="tblSettings" value="" style="group;container=1;collapsible=0;recursiveResize=0;" vertex="1" parent="1">
-          <mxGeometry x="80" y="120" width="400" height="160" as="geometry" />
+          <mxGeometry x="80" y="120" width="400" height="190" as="geometry" />
         </mxCell>
         <mxCell id="tblSettings-head" value="tblSettings&lt;br&gt;&lt;span style=&quot;font-size:10px;font-weight:normal&quot;&gt;Bảng tham chiếu: settings&lt;/span&gt;" style="whiteSpace=wrap;html=1;fontFamily=Arial;fontColor=#17212b;rounded=0;strokeColor=#333333;strokeWidth=1;fillColor=#f2f3f4;align=center;fontSize=14;fontStyle=1;" vertex="1" parent="tblSettings">
           <mxGeometry x="0" y="0" width="400" height="40" as="geometry" />
         </mxCell>
-        <mxCell id="tblSettings-fields" value="&lt;div style=&quot;line-height:15px&quot;&gt;&lt;b&gt;Thuộc tính&lt;/b&gt;&lt;br&gt;&lt;/div&gt;" style="whiteSpace=wrap;html=1;fontFamily=Arial;fontColor=#17212b;rounded=0;strokeColor=#333333;strokeWidth=1;fillColor=#ffffff;fontSize=11;align=left;verticalAlign=top;spacingLeft=9;spacingTop=5;" vertex="1" parent="tblSettings">
-          <mxGeometry x="0" y="40" width="400" height="25" as="geometry" />
+        <mxCell id="tblSettings-fields" value="&lt;div style=&quot;line-height:15px&quot;&gt;&lt;b&gt;Thuộc tính&lt;/b&gt;&lt;br&gt;key : VARCHAR(50) [PK]&lt;br&gt;value : TEXT [NULL]&lt;/div&gt;" style="whiteSpace=wrap;html=1;fontFamily=Arial;fontColor=#17212b;rounded=0;strokeColor=#333333;strokeWidth=1;fillColor=#ffffff;fontSize=11;align=left;verticalAlign=top;spacingLeft=9;spacingTop=5;" vertex="1" parent="tblSettings">
+          <mxGeometry x="0" y="40" width="400" height="55" as="geometry" />
         </mxCell>
         <mxCell id="tblSettings-actions" value="&lt;div style=&quot;line-height:15px&quot;&gt;&lt;b&gt;Phương thức nghiệp vụ&lt;/b&gt;&lt;br&gt;+ Lấy địa chỉ nhận bản sao (trống thì email cửa hàng)&lt;br&gt;&amp;nbsp;&amp;nbsp;&amp;nbsp;&amp;nbsp;[TT-2.8]&lt;br&gt;+ Lấy danh sách từ cấm [TT-4.1]&lt;br&gt;+ Lấy mức trần của nhân viên [TT-4.8]&lt;/div&gt;" style="whiteSpace=wrap;html=1;fontFamily=Arial;fontColor=#17212b;rounded=0;strokeColor=#333333;strokeWidth=1;fillColor=#ffffff;fontSize=11;align=left;verticalAlign=top;spacingLeft=9;spacingTop=5;" vertex="1" parent="tblSettings">
-          <mxGeometry x="0" y="65" width="400" height="95" as="geometry" />
+          <mxGeometry x="0" y="95" width="400" height="95" as="geometry" />
         </mxCell>
         <mxCell id="tblActivityLogs" value="" style="group;container=1;collapsible=0;recursiveResize=0;" vertex="1" parent="1">
           <mxGeometry x="620" y="120" width="400" height="400" as="geometry" />

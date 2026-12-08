@@ -7,7 +7,8 @@ Ma trận phân tích **đề xuất** theo use case trong `docs/md/luong-nghiep
 | users | C | R | C, R | R, U | R | R, U | R |
 | user_identities |  | R | C, R |  |  |  |  |
 | password_reset_codes |  |  |  | C, R, U |  |  |  |
-| login_attempts |  | C, U | C, U |  |  |  |  |
+| login_attempts |  | C, R, U, D | C, U |  |  |  |  |
+| pending_registrations* | C, R, U |  |  |  |  |  |  |
 | addresses |  |  |  |  | C, R, U, D |  |  |
 | membership_tiers | R |  |  |  |  | R |  |
 

@@ -11,7 +11,7 @@ Ma trận phân tích **đề xuất** theo use case trong `docs/md/luong-nghiep
 | product_channel_prices | R |  | R |  |  |  |  |  | R |  |  |  |  |  |  |  |  |  |  |  |
 | cart_items |  | C, R, U, D | R, D | R, D |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |
 | addresses |  |  | R | R |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |
-| users |  |  | R |  |  |  |  |  |  |  | R |  | R |  |  |  |  |  |  |  |
+| users |  |  | R |  |  |  |  | R |  |  | R |  | R |  |  |  |  |  |  |  |
 | orders |  |  | C | C | R, U | R, U | R, U | R |  |  | R | R | C, R, U | R, U | R | R, U | R, U | R, U | R, U | R |
 | order_items |  |  | C | C |  |  |  |  |  |  | R |  | C, R | R |  | R | R | R | R |  |
 | order_status_history |  |  | C |  | C | C | C | R |  |  | R | R | C | C |  |  | C | C | C |  |
@@ -24,7 +24,12 @@ Ma trận phân tích **đề xuất** theo use case trong `docs/md/luong-nghiep
 | sales_channels |  |  | R |  |  |  |  |  |  |  |  |  |  | R |  |  |  |  |  |  |
 | phan_cong_giao* |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  | C | R, U | R, U |  |
 | ban_giao_cod* |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  | C |  | R, U |
-| hoan_tien* |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  | C |  |  | C |  |
+| hoan_tien* |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  | C, R, U |  |  |  |  |
+| mail_queue* |  |  |  |  |  |  |  | C, R, U |  |  |  |  |  |  |  |  |  |  |  |  |
+| settings |  |  |  |  |  |  |  | R |  |  |  |  |  |  |  |  |  |  |  |  |
+| activity_logs |  |  |  |  |  |  |  | C |  |  |  |  |  |  |  |  |  |  |  |  |
 
 **C** tạo · **R** đọc · **U** sửa · **D** xoá. Ô trống: không xác định thao tác trực tiếp. D là xoá theo nghĩa nghiệp vụ; xoá mềm hay cứng cần được quyết định khi thiết kế dữ liệu.
 Tên bảng không có `*` lấy từ schema prototype, không có nghĩa là UC tương ứng đã được triển khai. Cần đối chiếu lại sơ đồ tuần tự và CSDL trước khi sử dụng để lập trình.
+
+UC-2.19 chỉ chuyển sang UC-2.16 khi cần hoàn tiền. UC-2.16 và UC-4.10 dùng chung sổ `hoan_tien*` (D-86); UC-7.5 chỉ đọc các khoản đã hoàn của đơn hoàn tất (D-89).

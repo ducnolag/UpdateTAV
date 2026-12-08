@@ -10,12 +10,16 @@ Ma trận phân tích **đề xuất** theo use case trong `docs/md/luong-nghiep
 | settings |  |  |  | R, U |  |  | R |  |  |  |  |
 | orders |  |  | R |  | R |  |  |  | R | R | R |
 | payments |  |  |  |  | R |  |  |  | R | R | R |
+| order_items |  |  |  |  | R |  |  |  |  |  |  |
+| hoan_tien* |  |  |  |  | R |  |  |  |  |  |  |
 | channel_daily_summaries |  |  |  |  | R |  |  |  |  | R | R |
 | activity_logs | C | C | C | C |  | R | C | C | C | R |  |
-| api_keys* |  |  |  |  |  |  |  | C, R, U, D | R |  |  |
+| api_keys* |  |  |  |  |  |  |  | C, R, U, D | R, U |  |  |
 | backup_records* |  |  |  |  |  |  | C, R |  |  |  |  |
 | products |  |  |  |  |  |  |  |  | R | R | R |
 | reviews |  |  | R |  |  |  |  |  | R | R |  |
 
 **C** tạo · **R** đọc · **U** sửa · **D** xoá. Ô trống: không xác định thao tác trực tiếp. D là xoá theo nghĩa nghiệp vụ; xoá mềm hay cứng cần được quyết định khi thiết kế dữ liệu.
 Tên bảng không có `*` lấy từ schema prototype, không có nghĩa là UC tương ứng đã được triển khai. Cần đối chiếu lại sơ đồ tuần tự và CSDL trước khi sử dụng để lập trình.
+
+UC-7.5 chỉ trừ khoản đã hoàn của đơn hoàn tất, không trừ khoản chờ hoặc khoản của đơn huỷ (D-89). Dòng đơn cung cấp dữ liệu món/số lượng; nguồn giá vốn lúc bán chưa có trường tương ứng trong schema prototype.

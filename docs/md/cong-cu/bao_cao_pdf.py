@@ -241,11 +241,14 @@ class Report:
             raise SystemExit(f"Cột use case của ma trận {qt} không khớp MD tổng")
         title = f"Ma trận CRUD {qt} {qname}"
         columns = 7
+        rows_per_page = 24
         legend = next((n for n in notes if n.startswith("C tạo")), "C tạo · R đọc · U sửa · D xoá.")
         other = [n for n in notes if n != legend]
         for col in range(1, len(header), columns):
             cols = [0, *range(col, min(col + columns, len(header)))]
-            for start in range(0, len(body), 21):
+            for start in range(0, len(body), rows_per_page):
+                page_rows = body[start:start + rows_per_page]
+                row_height = 18 if len(page_rows) > 21 else 20
                 pg = self.page()
                 first = col == 1 and start == 0
                 if first:
@@ -256,9 +259,9 @@ class Report:
                 step = (end - M - label_width) / (len(cols) - 1)
                 label_sizes = {j: self.text_height(pg, step - 6, names[header[j]], 8, "tr") for j in cols[1:]}
                 head_height = max(34, 18 + max(label_sizes.values()))
-                for i, row in enumerate([header, *body[start:start + 21]]):
+                for i, row in enumerate([header, *page_rows]):
                     x = M
-                    height = 20 if i else head_height
+                    height = row_height if i else head_height
                     bg = (0.92, 0.92, 0.92) if i == 0 else (1, 1, 1)
                     for j in cols:
                         width = label_width if j == 0 else step

@@ -17,6 +17,7 @@ Ma trận phân tích **đề xuất** theo use case trong `docs/md/luong-nghiep
 | price_imports* |  |  |  |  |  |  | C, R, U |  |  |
 | stock_requests* |  |  |  |  |  |  |  | C | R, U |
 | product_channel_prices |  |  |  |  |  |  | R, U |  |  |
+| activity_logs |  |  |  |  |  |  | C |  |  |
 
 **C** tạo · **R** đọc · **U** sửa · **D** xoá. Ô trống: không xác định thao tác trực tiếp. D là xoá theo nghĩa nghiệp vụ; xoá mềm hay cứng cần được quyết định khi thiết kế dữ liệu.
 Tên bảng không có `*` lấy từ schema prototype, không có nghĩa là UC tương ứng đã được triển khai. Cần đối chiếu lại sơ đồ tuần tự và CSDL trước khi sử dụng để lập trình.
