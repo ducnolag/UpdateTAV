@@ -141,7 +141,7 @@ Hệ thống có **4 vai trò nội bộ** (D-12): Chủ tiệm (Admin), Nhân v
 | **QT-4** Sau bán và chăm sóc khách hàng | Khách hàng, Nhân viên, Chủ tiệm (Admin) · Gmail | UC-4.1, UC-4.2, UC-4.3, UC-4.4, UC-4.5, UC-4.6, UC-4.7, UC-4.8, UC-4.9, UC-4.10, UC-4.11 (11) | HĐQT-4 · SĐUC-QT4 |
 | **QT-5** Vận hành kho và sản phẩm | Chủ tiệm (Admin), Nhân viên kho | UC-5.3, UC-5.1, UC-5.7, UC-5.2, UC-5.4, UC-5.8, UC-5.5, UC-5.6, UC-5.9 (9) | HĐQT-5 · SĐUC-QT5 |
 | **QT-6** Khuyến mãi và nội dung | Chủ tiệm (Admin) · Khách vãng lai, Khách hàng hưởng ưu đãi | UC-6.1, UC-6.2, UC-6.3, UC-6.4, UC-6.5, UC-6.6 (6) | HĐQT-6 · SĐUC-QT6 |
-| **QT-7** Quản trị hệ thống | Chủ tiệm (Admin), Nhân viên · Ứng dụng ngoài (Web API) | UC-7.1, UC-7.2, UC-7.3, UC-7.4, UC-7.5, UC-7.6, UC-7.7, UC-7.8, UC-7.9, UC-7.10, UC-7.11 (11) | HĐQT-7 · SĐUC-QT7 |
+| **QT-7** Quản trị hệ thống | Chủ tiệm (Admin), Nhân viên, Nhân viên kho · Người vận hành máy chủ, Ứng dụng ngoài (Web API) | UC-7.1, UC-7.2, UC-7.3, UC-7.4, UC-7.5, UC-7.6, UC-7.7, UC-7.8, UC-7.9, UC-7.10, UC-7.11 (11) | HĐQT-7 · SĐUC-QT7 |
 
 ## QT-1 Tài khoản và truy cập
 
@@ -463,7 +463,7 @@ tep: QT-1-tai-khoan-va-truy-cap/so-do-hoat-dong/HD-1.2-dang-nhap-bang-mat-khau.d
 ---
 BẮT ĐẦU => A1
 A1: Người dùng mở trang Đăng nhập => R7
-R7? Người dùng có đang đăng nhập không? => [Chưa đăng nhập] A2 ; [Đang đăng nhập] A13
+R7? Người dùng có đang đăng nhập không? => [Đang đăng nhập] A13 ; [Chưa đăng nhập] A2
 A13: Hệ thống không hiện form, báo đang đăng nhập, mời đăng xuất => R8
 R8? Người dùng chọn gì? => [Bấm "Đăng xuất"] A14 ; [Bấm "Về trang chủ"] KẾT THÚC
 A14: Hệ thống đăng xuất (UC-1.7), mở lại trang Đăng nhập => A2
@@ -471,15 +471,15 @@ A2: Người dùng nhập email, mật khẩu (từ lần sai thứ 3 nhập th�
 R1? Máy hoặc tài khoản có đang bị khoá không? => [Máy bị khoá tạm theo IP] A3 ; [Email đang khoá do sai 5 lần] A4 ; [Không bị khoá] R6
 A3: Hệ thống báo "Vui lòng thử lại sau 15 phút" => KẾT THÚC
 A4: Hệ thống báo đã gửi email xác nhận mở khoá, gợi ý Quên mật khẩu (mở khoá: HĐ-1.2b) => KẾT THÚC
-R6? Captcha có đúng không (khi form đang hiện captcha)? => [Captcha sai] A12 ; [Captcha đúng / chưa cần] R2
+R6? Captcha có đúng không (khi form đang hiện captcha)? => [Captcha đúng / chưa cần] R2 ; [Captcha sai] A12
 A12: Hệ thống báo "Mã captcha không đúng", đổi captcha mới => A2
 R2? Email và mật khẩu có đúng không? => [Sai email / mật khẩu] R3 ; [Đúng email, mật khẩu] R5
-R3? Đã sai đủ 5 lần liên tiếp chưa? => [Chưa đủ 5 lần] A5 ; [Đủ 5 lần] R9
+R3? Đã sai đủ 5 lần liên tiếp chưa? => [Đủ 5 lần] R9 ; [Chưa đủ 5 lần] A5
 R9? Email có tài khoản không? => [Email có tài khoản] A6 ; [Email chưa có tài khoản] A15
 A15: Hệ thống khoá email này, không gửi thư, báo y như email đang khoá => KẾT THÚC
 A5: Hệ thống ghi một lần sai, báo "Email hoặc mật khẩu không đúng" => A2
 A6: Hệ thống khoá đăng nhập bằng mật khẩu, gửi email cảnh báo có liên kết mở khoá (HĐ-1.2b) => A4
-R5? Tài khoản có bị chủ tiệm khoá không? => [Tài khoản bị khoá] A9 ; [Tài khoản hoạt động] A10
+R5? Tài khoản có bị chủ tiệm khoá không? => [Tài khoản hoạt động] A10 ; [Tài khoản bị khoá] A9
 A9: Hệ thống báo "Tài khoản đã bị khoá. Vui lòng liên hệ cửa hàng." => KẾT THÚC
 A10: Hệ thống xoá đếm lần sai, tạo phiên, gộp giỏ hàng => A11
 A11: Hệ thống đưa người dùng về trang phù hợp vai trò => KẾT THÚC
@@ -493,7 +493,7 @@ tep: QT-1-tai-khoan-va-truy-cap/so-do-hoat-dong/HD-1.2b-khoa-va-mo-khoa-dang-nha
 BẮT ĐẦU => A1
 A1: Hệ thống khoá đăng nhập bằng mật khẩu sau lần sai thứ 5 liên tiếp => A2
 A2: Hệ thống gửi email cảnh báo qua Gmail, kèm liên kết "Đây là tôi, mở khoá" => R1
-R1? Chủ tài khoản mở khoá bằng cách nào? => [Bấm liên kết trong email] R2 ; [Đặt lại mật khẩu (UC-1.4)] A5 ; [Chưa mở khoá] KẾT THÚC
+R1? Chủ tài khoản mở khoá bằng cách nào? => [Chưa mở khoá] KẾT THÚC ; [Đặt lại mật khẩu (UC-1.4)] A5 ; [Bấm liên kết trong email] R2
 R2? Liên kết còn hạn và chưa dùng không? => [Liên kết còn hạn] A3 ; [Hết hạn / đã dùng] A4
 A3: Hệ thống mở khoá, xoá đếm lần sai, báo "Đã mở khoá. Bạn hãy đăng nhập lại." => A6
 A4: Hệ thống báo "Liên kết đã hết hạn", cho gửi lại email => R3
@@ -734,28 +734,28 @@ tep: QT-1-tai-khoan-va-truy-cap/so-do-hoat-dong/HD-1.4-quen-mat-khau.drawio
 ---
 BẮT ĐẦU => A16
 A16: Người dùng bấm "Quên mật khẩu" => R7
-R7? Người dùng có đang đăng nhập không? => [Chưa đăng nhập] A1 ; [Đang đăng nhập] A17
+R7? Người dùng có đang đăng nhập không? => [Đang đăng nhập] A17 ; [Chưa đăng nhập] A1
 A17: Hệ thống không hiện form, báo đang đăng nhập, mời đăng xuất => R8
-R8? Người dùng chọn gì? => [Bấm "Đăng xuất"] A18 ; [Bấm "Về trang chủ"] KẾT THÚC
+R8? Người dùng chọn gì? => [Bấm "Về trang chủ"] KẾT THÚC ; [Bấm "Đăng xuất"] A18
 A18: Hệ thống đăng xuất (UC-1.7), mở lại trang Quên mật khẩu => A1
 A1: Người dùng nhập email, captcha, bấm "Gửi mã" => R1
 R1? Captcha có đúng không? => [Captcha sai] A2 ; [Captcha đúng] R2
 A2: Hệ thống báo "Mã captcha không đúng", đổi captcha mới => A1
-R2? Còn được gửi mã không? => [Quá 5 mã / giờ hoặc chưa đủ 60 giây] A3 ; [Được gửi] R3
+R2? Còn được gửi mã không? => [Được gửi] R3 ; [Quá 5 mã / giờ hoặc chưa đủ 60 giây] A3
 A3: Hệ thống báo "Bạn đã yêu cầu mã quá nhiều lần. Vui lòng thử lại sau." => KẾT THÚC
-R3? Email thuộc tài khoản nào? => [Không có tài khoản] A4 ; [Tài khoản bị chủ tiệm khoá] A5 ; [Tài khoản đang hoạt động] A6
+R3? Email thuộc tài khoản nào? => [Tài khoản đang hoạt động] A6 ; [Không có tài khoản] A4 ; [Tài khoản bị chủ tiệm khoá] A5
 A4: Hệ thống không gửi thư, vẫn báo "Nếu email đã đăng ký, mã đã được gửi" => KẾT THÚC
 A5: Hệ thống gửi thư báo tài khoản đang bị khoá (không gửi mã), vẫn báo "Nếu email đã đăng ký, mã đã được gửi" => KẾT THÚC
 A6: Hệ thống tạo mã 6 số hạn 10 phút, gửi thư qua Gmail, báo "Nếu email đã đăng ký, mã đã được gửi" => A7
 A7: Người dùng nhập mã 6 số => R4
-R4? Mã nhập vào thế nào? => [Mã sai] R5 ; [Mã hết hạn] A10 ; [Mã đúng, còn hạn] A11
-R5? Còn lượt thử không? => [Còn lượt thử] A8 ; [Sai đủ 5 lần] A9
+R4? Mã nhập vào thế nào? => [Mã đúng, còn hạn] A11 ; [Mã hết hạn] A10 ; [Mã sai] R5
+R5? Còn lượt thử không? => [Sai đủ 5 lần] A9 ; [Còn lượt thử] A8
 A8: Hệ thống báo "Mã không đúng. Bạn còn n lần thử." => A7
 A9: Hệ thống huỷ mã, báo "Bạn đã nhập sai 5 lần. Vui lòng bấm Gửi lại mã." => A12
 A10: Hệ thống báo "Mã đã hết hạn. Vui lòng bấm Gửi lại mã." => A12
 A12: Người dùng bấm "Gửi lại mã", nhập lại captcha (email giữ nguyên) => R1
 A11: Người dùng nhập mật khẩu mới và nhập lại mật khẩu mới => R6
-R6? Mật khẩu mới có hợp lệ và khớp không? => [Mật khẩu không khớp / yếu] A13 ; [Mật khẩu hợp lệ] A14
+R6? Mật khẩu mới có hợp lệ và khớp không? => [Mật khẩu hợp lệ] A14 ; [Mật khẩu không khớp / yếu] A13
 A13: Hệ thống báo lỗi mật khẩu mới => A11
 A14: Hệ thống lưu mật khẩu mới, huỷ mã, mở khoá đăng nhập nếu đang khoá (D-33) => A15
 A15: Hệ thống chuyển về trang đăng nhập => KẾT THÚC
@@ -911,9 +911,9 @@ tep: QT-1-tai-khoan-va-truy-cap/so-do-hoat-dong/HD-1.6-quan-ly-ho-so-doi-mat-kha
 ---
 BẮT ĐẦU => A1
 A1: Người dùng mở trang Tài khoản => R1
-R1? Người dùng muốn làm gì? => [Sửa hồ sơ] A2 ; [Đổi / tạo mật khẩu] R3 ; [Xem hạng (khách hàng)] A9
+R1? Người dùng muốn làm gì? => [Xem hạng (khách hàng)] A9 ; [Đổi / tạo mật khẩu] R3 ; [Sửa hồ sơ] A2
 A2: Người dùng sửa họ tên, số điện thoại, bấm Lưu => R2
-R2? Dữ liệu hồ sơ có hợp lệ không? => [Hồ sơ sai dữ liệu] A3 ; [Hồ sơ hợp lệ] A4
+R2? Dữ liệu hồ sơ có hợp lệ không? => [Hồ sơ hợp lệ] A4 ; [Hồ sơ sai dữ liệu] A3
 A3: Hệ thống báo lỗi, giữ nội dung đã nhập => A2
 A4: Hệ thống lưu, báo "Đã cập nhật hồ sơ." => KẾT THÚC
 R3? Tài khoản đã có mật khẩu chưa? => [Đã có mật khẩu] A5 ; [Tài khoản Google chưa có] A6
@@ -4939,7 +4939,7 @@ Kết quả: Khách đọc được thông tin tiệm trước khi mua
 ## QT-7 Quản trị hệ thống
 
 **Mục đích:** Chủ tiệm điều hành: con người, cấu hình, số liệu và an toàn dữ liệu.  
-**Tác nhân:** Chủ tiệm (Admin), Nhân viên (trang tổng quan) · Ứng dụng ngoài (Web API)
+**Tác nhân:** Chủ tiệm (Admin), Nhân viên, Nhân viên kho (trang tổng quan) · Người vận hành máy chủ (sao lưu, khôi phục) · Ứng dụng ngoài (Web API)
 
 **Các bước của quy trình** (sơ đồ HĐQT-7 bên dưới):
 
@@ -4948,7 +4948,7 @@ Kết quả: Khách đọc được thông tin tiệm trước khi mua
 3. Chủ tiệm cấu hình tiệm: phí giao theo khu vực, mã QR, thông tin liên hệ, hoá đơn (UC-7.4).
 4. Chủ tiệm xem thống kê doanh thu (UC-7.5) và nhật ký thao tác của nhân viên (UC-7.6).
 5. Người vận hành máy chủ (chủ tiệm hoặc người quản lý hosting) sao lưu dữ liệu bằng lệnh, hoặc hệ thống tự chạy theo lịch đã đặt (D-36); khi có sự cố thì người vận hành khôi phục (UC-7.7).
-6. Mỗi ngày nhân viên và chủ tiệm bắt đầu từ trang tổng quan quản trị (UC-7.11). Chủ tiệm xuất dữ liệu ra CSV khi cần (UC-7.10).
+6. Mỗi ngày nhân viên, nhân viên kho và chủ tiệm bắt đầu từ trang tổng quan quản trị, mỗi vai trò thấy ô việc của mình (UC-7.11, D-69). Chủ tiệm xuất dữ liệu ra CSV khi cần (UC-7.10).
 7. Chủ tiệm cấp khoá API (UC-7.8) cho ứng dụng ngoài; ứng dụng ngoài gửi yêu cầu kèm khoá, hệ thống phản hồi dữ liệu (UC-7.9).
 
 **Điểm rẽ nhánh cần thể hiện:** Thao tác (khoá, hạ quyền, xoá) nhắm vào chính tài khoản của mình → chặn, báo lỗi. · Khôi phục ghi đè dữ liệu hiện tại.
@@ -4966,7 +4966,7 @@ A2: Chủ tiệm cấu hình tiệm: khu vực, phí, QR, hoá đơn (UC-7.4) =>
 A3: Chủ tiệm tạo nhân viên, gán vai trò, khoá / hạ quyền / xoá tài khoản (UC-7.1, 7.2) => R1
 R1? Thao tác có nhắm vào chính tài khoản của mình không? => [Là chính mình] A4 ; [Tài khoản khác] A5
 A4: Hệ thống chặn, báo "Không thể khoá, hạ quyền hoặc xoá chính mình" => A3
-A5: Mỗi ngày nhân viên, chủ tiệm mở trang tổng quan (UC-7.11) => A6
+A5: Mỗi ngày nhân viên, nhân viên kho, chủ tiệm mở trang tổng quan, thấy ô theo vai trò (UC-7.11) => A6
 A6: Chủ tiệm quản lý khách, khoá tài khoản vi phạm (UC-7.3) => A7
 A7: Chủ tiệm xem thống kê, nhật ký (UC-7.5, 7.6) => A8
 A8: Chủ tiệm xuất CSV khi cần (UC-7.10) => A9
@@ -4976,7 +4976,7 @@ A11: Người vận hành sao lưu CSDL bằng lệnh, hoặc tự chạy theo l
 R2? Có sự cố dữ liệu không? => [Không có sự cố] KẾT THÚC ; [Có sự cố] A12
 A12: Người vận hành chạy thử khôi phục, xem bảng bị thay => R3
 R3? Người vận hành có xác nhận ghi đè không? => [Xác nhận ghi đè] A13 ; [Không xác nhận] A14
-A13: Hệ thống tự sao lưu hiện trạng rồi nạp bản cũ => KẾT THÚC
+A13: Hệ thống bật bảo trì, tự sao lưu hiện trạng rồi nạp bản cũ => KẾT THÚC
 A14: Hệ thống huỷ, giữ dữ liệu hiện tại => KẾT THÚC
 ```
 
@@ -4989,6 +4989,7 @@ tep: QT-7-quan-tri-he-thong/so-do-use-case/SDUC-QT7-tong-quan-tri-he-thong.drawi
 ---
 tác nhân trái: nv = Nhân viên
 tác nhân trái: cta = Chủ tiệm (Admin)
+tác nhân phải: nvk = Nhân viên kho
 tác nhân phải: udn = Ứng dụng ngoài
 tác nhân phải: nvhm = Người vận hành máy chủ
 uc: u2 = UC-7.1 Quản lý nhân viên
@@ -5004,6 +5005,7 @@ uc: u6 = UC-7.10 Xuất dữ liệu ra CSV
 uc: u1 = UC-7.11 Xem trang tổng quan quản trị
 uc: u12 = Sao lưu theo lịch
 nv -- u1
+nvk -- u1
 nv -- u3
 cta -- u2
 cta -- u4
@@ -5151,11 +5153,13 @@ Luồng phụ:
 - Tại bước 5, nhân viên không thấy nút Khoá / Mở khoá; luồng của nhân viên dừng ở bước 4 (D-38)
 - Tại bước 5, bấm Mở khoá: báo "Đã mở khoá tài khoản X."
 - Tại bước 4, khách không tồn tại: trang "Không tìm thấy"
+- Tại bước 4, nhân viên mở chi tiết: email hiện che bớt, không có tổng chi tiêu và liên kết Google (D-69)
 Quy tắc:
 - 20 khách mỗi trang, từ khoá tối đa 100 ký tự
 - Khoá không xoá đơn, điểm, địa chỉ; không sửa, không xoá tài khoản khách
 - Khách bị khoá không đăng nhập được, không nhận mã quên mật khẩu, phiên đang mở bị đăng xuất
 - Chỉ chủ tiệm khoá / mở khoá (D-38)
+- Nhân viên chỉ thấy thông tin cần để phục vụ khách: tên, số điện thoại, địa chỉ, hạng, điểm, số đơn; email che bớt như UC-3.1; không thấy tổng chi tiêu, liên kết Google (D-69)
 Kết quả: Tác nhân tìm, xem được khách; chủ tiệm khoá / mở khoá tài khoản, có nhật ký
 ```
 
@@ -5249,10 +5253,13 @@ Luồng chính:
 Luồng phụ:
 - Tại bước 4, "từ" lớn hơn "đến": tự đổi chỗ; ngày sai dạng: dùng mặc định
 - Tại bước 3, không có dữ liệu: hiển thị trạng thái trống
+- Tại bước 3, lỗi tải số liệu: báo "Không tải được số liệu. Hãy thử lại.", không hiện 0 để tránh hiểu nhầm (D-69)
+- Tại bước 3, có món chưa khai báo định mức nên chưa tính được giá vốn: ô giá vốn, lãi gộp ghi "chưa đủ dữ liệu" kèm số món thiếu (D-69)
 - Nhân viên mở trang: "Bạn không có quyền xem trang này"
 Quy tắc:
 - Chỉ tính đơn đã hoàn tất, theo ngày đặt; khoảng ngày tối đa 366 ngày (dùng chung với UC-7.10)
 - Top 10 món theo số lượng và theo doanh thu
+- Công thức (D-69): doanh thu = tổng tiền khách trả của đơn hoàn tất (sau giảm giá); phí sàn và tiền tiệm thực nhận hiện riêng; tỉ lệ huỷ = số đơn huỷ / tổng số đơn đặt trong khoảng × 100%; giá vốn = tổng (số lượng bán × giá vốn món lúc bán, tính từ định mức nguyên liệu); lãi gộp = doanh thu − giá vốn
 - Mỗi sàn mỗi ngày chỉ lấy một nguồn số liệu, ưu tiên tổng kết ngày
 Kết quả: Chủ tiệm thấy số liệu kinh doanh theo khoảng ngày đã chọn
 ```
@@ -5297,6 +5304,7 @@ Quy tắc:
 - Không ai sửa hay xoá được nhật ký
 - Thao tác phía khách (đăng nhập, sổ địa chỉ) không ghi
 - Ghi nhật ký lỗi thì không làm hỏng thao tác chính
+- Không ghi mật khẩu, mã xác thực, khoá API gốc vào nhật ký, kể cả ô chi tiết (D-69)
 Kết quả: Chủ tiệm biết ai đã làm gì, với đối tượng nào, lúc nào
 ```
 
@@ -5332,17 +5340,19 @@ Luồng chính:
 3. Khi cần khôi phục, tác nhân chạy lệnh khôi phục để xem danh sách bản sao
 4. Tác nhân chạy thử với tên file; hệ thống liệt kê bảng nào sẽ bị thay
 5. Tác nhân chạy lại kèm xác nhận áp dụng
-6. Hệ thống tự sao lưu hiện trạng trước rồi mới nạp bản cũ, báo kết quả
+6. Hệ thống bật chế độ bảo trì (trang khách và quản trị tạm ngưng nhận thao tác ghi), tự sao lưu hiện trạng trước rồi mới nạp bản cũ, tắt bảo trì, báo kết quả (D-69)
 Luồng phụ:
 - Sao lưu theo lịch (use case mở rộng, không có tác nhân riêng): đến giờ đã cấu hình, hệ thống tự chạy bước 2 (D-36)
+- Tại bước 1, 3 hoặc đến giờ theo lịch, đang có lệnh sao lưu / khôi phục khác chạy: báo "Đang có tác vụ khác chạy. Hãy đợi xong.", không chạy chồng (D-69)
 - Tại bước 3, chưa có bản nào: hướng dẫn chạy lệnh sao lưu
 - Tại bước 4, file không đúng hoặc bị cắt cụt: báo lỗi, không khôi phục
-- Tại bước 6, lỗi giữa chừng: báo thất bại kèm cách quay lại bản an toàn
+- Tại bước 6, lỗi giữa chừng: giữ chế độ bảo trì, báo thất bại kèm cách quay lại bản an toàn (D-69)
 Quy tắc:
 - Giữ 10 bản mới nhất
 - Lịch sao lưu do người vận hành đặt trên máy chủ (tác vụ hẹn giờ, Q-07); mặc định đề xuất mỗi ngày một lần lúc 03:00, ngoài giờ nhận đơn (D-27). Không đặt lịch trên trang Cấu hình (UC-7.4) vì sao lưu thuộc máy chủ
 - File nằm ngoài thư mục web, không đưa lên Git, nhập được bằng phpMyAdmin
 - Khôi phục mặc định chỉ chạy thử
+- Mỗi lúc chỉ một tác vụ sao lưu / khôi phục; khôi phục chạy trong chế độ bảo trì để đơn mới không ghi vào giữa chừng (D-69)
 - Đề xuất: trang "Sao lưu" cho chủ tiệm tạo và tải bản sao, sao lưu cả ảnh tải lên
 Kết quả: Có bản sao CSDL; khôi phục được khi có sự cố mà không mất hiện trạng
 ```
@@ -5352,7 +5362,9 @@ ma: HĐ-7.7
 tieu-de: HĐ-7.7 Sao lưu, khôi phục CSDL
 tep: QT-7-quan-tri-he-thong/so-do-hoat-dong/HD-7.7-sao-luu-khoi-phuc-csdl.drawio
 ---
-BẮT ĐẦU => R1
+BẮT ĐẦU => R6
+R6? Có tác vụ sao lưu / khôi phục khác đang chạy không? => [Đang có tác vụ khác chạy] A13 ; [Không có] R1
+A13: Hệ thống báo "Đang có tác vụ khác chạy. Hãy đợi xong.", không chạy chồng (D-69) => KẾT THÚC
 R1? Việc gì cần làm? => [Sao lưu bằng tay] A1 ; [Đến giờ sao lưu theo lịch] A2 ; [Khôi phục] A3
 A1: Người vận hành chạy lệnh sao lưu => A2
 A2: Hệ thống ghi toàn bộ CSDL ra file nén có ngày giờ, giữ 10 bản mới nhất, ghi nhật ký => KẾT THÚC
@@ -5365,11 +5377,11 @@ R3? File có đọc được không? => [File sai / bị cắt cụt] A7 ; [File
 A7: Hệ thống báo lỗi, không khôi phục => KẾT THÚC
 A8: Hệ thống liệt kê bảng nào sẽ bị thay (chưa đổi gì) => R4
 R4? Người vận hành có áp dụng không? => [Chạy lại kèm xác nhận] A9 ; [Không áp dụng] KẾT THÚC
-A9: Hệ thống tự sao lưu hiện trạng trước => A10
+A9: Hệ thống bật bảo trì (tạm ngưng ghi), tự sao lưu hiện trạng => A10
 A10: Hệ thống nạp bản sao cũ => R5
 R5? Nạp có thành công không? => [Lỗi giữa chừng] A11 ; [Thành công] A12
-A11: Hệ thống báo thất bại kèm cách quay lại bản an toàn => KẾT THÚC
-A12: Hệ thống báo khôi phục thành công => KẾT THÚC
+A11: Hệ thống giữ bảo trì, báo thất bại kèm cách quay lại bản an toàn => KẾT THÚC
+A12: Hệ thống tắt bảo trì, báo khôi phục thành công => KẾT THÚC
 ```
 
 ### UC-7.8 Cấp và thu hồi khoá API
@@ -5448,14 +5460,18 @@ Luồng chính:
 1. Tác nhân gửi yêu cầu tới /api/v1/... kèm header "Authorization: Bearer <khoá>"
 2. Hệ thống kiểm tra khoá: tồn tại, chưa hết hạn, chưa thu hồi, đủ quyền
 3. Hệ thống đếm số yêu cầu của khoá trong phút
-4. Hệ thống phản hồi JSON (thực đơn, chi tiết món, đơn theo ngày, trạng thái đơn), có phân trang
+4. Hệ thống phản hồi JSON (thực đơn, chi tiết món, đơn theo ngày, trạng thái đơn), có phân trang; đơn không kèm thông tin cá nhân khách (D-69)
 5. Hệ thống ghi lần dùng gần nhất của khoá
 Luồng phụ:
+- Tại bước 1, dùng phương thức khác GET: 405 (D-69)
 - Tại bước 2, thiếu / sai khoá: 401
 - Tại bước 2, không đủ quyền: 403
 - Tại bước 3, vượt giới hạn: 429
+- Tại bước 4, tham số sai (ngày sai dạng, số trang âm…): 400 (D-69)
+- Tại bước 4, tra một món / đơn không tồn tại: 404 (D-69)
 Quy tắc:
-- Chỉ đọc, không cho sửa dữ liệu; giới hạn 60 yêu cầu / phút mỗi khoá
+- Chỉ đọc (chỉ nhận GET), không cho sửa dữ liệu; giới hạn 60 yêu cầu / phút mỗi khoá
+- Dữ liệu đơn trả qua API không có thông tin cá nhân khách: không tên, số điện thoại, email, địa chỉ chi tiết, ghi chú; chỉ mã đơn, thời điểm, kênh, khu vực giao, món, tiền, trạng thái (D-69)
 - Lỗi trả JSON có mã lỗi rõ ràng; có tài liệu API mô tả từng địa chỉ
 - Đổi tên từ "Tra cứu dữ liệu qua Web API" (D-38)
 Kết quả: Ứng dụng ngoài nhận dữ liệu JSON của tiệm
@@ -5467,7 +5483,9 @@ tieu-de: HĐ-7.9 Phản hồi dữ liệu qua API
 tep: QT-7-quan-tri-he-thong/so-do-hoat-dong/HD-7.9-phan-hoi-du-lieu-qua-api.drawio
 ---
 BẮT ĐẦU => A1
-A1: Ứng dụng ngoài gửi yêu cầu /api/v1/... kèm Bearer <khoá> => A2
+A1: Ứng dụng ngoài gửi yêu cầu /api/v1/... kèm Bearer <khoá> => R5
+R5? Yêu cầu có dùng phương thức GET không? => [Không phải GET] A10 ; [GET] A2
+A10: Hệ thống trả 405 kèm mã lỗi JSON (D-69) => KẾT THÚC
 A2: Hệ thống tìm khoá theo mã băm => R1
 R1? Khoá có hợp lệ không (có, chưa hết hạn, chưa thu hồi)? => [Thiếu / sai / hết hạn / đã thu hồi] A3 ; [Khoá hợp lệ] R2
 A3: Hệ thống trả 401 kèm mã lỗi JSON => KẾT THÚC
@@ -5476,8 +5494,11 @@ A4: Hệ thống trả 403 kèm mã lỗi JSON => KẾT THÚC
 R3? Khoá đã gửi quá 60 yêu cầu trong phút chưa? => [Quá 60 yêu cầu / phút] A5 ; [Trong giới hạn] R4
 A5: Hệ thống trả 429 kèm mã lỗi JSON => KẾT THÚC
 R4? Ứng dụng tra dữ liệu gì? => [Tra thực đơn] A6 ; [Tra đơn hàng] A7
-A6: Hệ thống lấy món đang bán, chi tiết món (phân trang) => A8
-A7: Hệ thống lấy đơn theo ngày / trạng thái (phân trang) => A8
+A6: Hệ thống lấy món đang bán, chi tiết món (phân trang) => R6
+A7: Hệ thống lấy đơn theo ngày / trạng thái, bỏ thông tin cá nhân khách (phân trang) => R6
+R6? Tham số và đối tượng tra có hợp lệ không? => [Tham số sai] A11 ; [Không có món / đơn] A12 ; [Hợp lệ] A8
+A11: Hệ thống trả 400 kèm mã lỗi JSON (D-69) => KẾT THÚC
+A12: Hệ thống trả 404 kèm mã lỗi JSON (D-69) => KẾT THÚC
 A8: Hệ thống ghi lần dùng gần nhất của khoá => A9
 A9: Hệ thống trả 200 kèm dữ liệu JSON => KẾT THÚC
 ```
@@ -5504,13 +5525,13 @@ tblOrders = entity: tblOrders
 7. RateLimiter --> udn: 429 Quá 60 yêu cầu / phút
 8. ApiAuthMiddleware -> ApiV1Controller: Chuyển yêu cầu
 9. ApiV1Controller -> tblProducts: Lấy món đang bán (phân trang)
-10. ApiV1Controller -> tblOrders: Lấy đơn theo ngày / trạng thái (phân trang)
+10. ApiV1Controller -> tblOrders: Lấy đơn theo ngày / trạng thái (phân trang), bỏ thông tin cá nhân khách
 11. ApiV1Controller -> tblApiTokens: Ghi lần dùng gần nhất
 12. ApiV1Controller --> udn: 200 JSON dữ liệu
 khung break 5-5: Khoá không hợp lệ
 khung break 7-7: Vượt giới hạn
 khung alt 9-10: Tra thực đơn | else 10: Tra đơn hàng
-ghi chú: API chỉ đọc. Lỗi trả JSON có mã lỗi rõ ràng.
+ghi chú: API chỉ đọc, chỉ nhận GET (khác thì 405). Tham số sai trả 400, không có món / đơn trả 404. Dữ liệu đơn không kèm tên, số điện thoại, email, địa chỉ chi tiết, ghi chú của khách (D-69). Lỗi trả JSON có mã lỗi rõ ràng.
 ```
 
 ### UC-7.10 Xuất dữ liệu ra file CSV
@@ -5538,13 +5559,15 @@ Tác nhân: Chủ tiệm (Admin)
 Luồng chính:
 1. Ở trang Đơn hàng, Sản phẩm hoặc Thống kê (UC-7.5), tác nhân chọn bộ lọc (khoảng ngày, trạng thái, kênh bán)
 2. Tác nhân bấm "Xuất CSV"
-3. Hệ thống tạo file CSV theo bộ lọc, ghi nhật ký
+3. Hệ thống tạo file CSV theo bộ lọc (đã chống CSV Injection), ghi nhật ký
 4. Trình duyệt tải file về máy
 Luồng phụ:
 - Tại bước 3, không có dữ liệu: vẫn tải file chỉ có dòng tiêu đề và báo "Không có dữ liệu trong khoảng đã chọn."
 - Tại bước 1, khoảng ngày quá 366 ngày: "Chỉ xuất được tối đa 366 ngày. Hãy chọn lại khoảng ngày."
 Quy tắc:
 - File UTF-8 có BOM để Excel đọc đúng tiếng Việt
+- Chống CSV Injection (D-69): ô văn bản bắt đầu bằng =, +, -, @ (hoặc ký tự tab, xuống dòng) được thêm dấu ' phía trước để Excel không chạy như công thức; ô có dấu phẩy, dấu nháy, xuống dòng được bọc trong nháy kép
+- Không xuất mật khẩu, mã xác thực, khoá API (D-69)
 - Khoảng ngày tối đa 366 ngày, như UC-7.5
 - Xuất CSV là use case riêng, gọi được từ ba trang trên; ở UC-7.5 vẽ thành «extend» vì chỉ xảy ra khi chủ tiệm bấm "Xuất CSV"
 - Chỉ chủ tiệm được xuất; ghi nhật ký mỗi lần xuất
@@ -5560,11 +5583,13 @@ tep: QT-7-quan-tri-he-thong/so-do-use-case/UC-7.11-xem-trang-tong-quan-quan-tri.
 ---
 tác nhân trái: nv = Nhân viên
 tác nhân trái: cta = Chủ tiệm (Admin)
+tác nhân trái: nvk = Nhân viên kho
 uc chính: m = Xem trang tổng quan
 uc: u1 = Xem doanh thu, đơn theo kênh
 uc: u2 = Xem việc cần làm hôm nay
 uc: u3 = Đi tới trang xử lý
 nv -- m
+nvk -- m
 cta -- u1
 m include u2
 u1 extend m
@@ -5576,21 +5601,22 @@ cta kế thừa nv
 ma: UC-7.11
 ---
 Tên: Xem trang tổng quan quản trị
-Tác nhân: Nhân viên, Chủ tiệm (Admin)
-Điều kiện đầu vào: Nhân viên hoặc chủ tiệm (Admin) đã đăng nhập trang quản trị
+Tác nhân: Nhân viên, Nhân viên kho (chỉ ô kho), Chủ tiệm (Admin)
+Điều kiện đầu vào: Nhân viên, nhân viên kho hoặc chủ tiệm (Admin) đã đăng nhập trang quản trị
 Luồng chính:
 1. Đăng nhập xong, tác nhân vào /admin
-2. Hệ thống hiển thị:
-   a. Số đơn chờ xác nhận, đơn chờ xác nhận chuyển khoản
-   b. Đơn giao thất bại, liên hệ mới
-   c. Nguyên liệu dưới mức tối thiểu, tiền COD chưa bàn giao
+2. Hệ thống hiển thị các ô theo vai trò (D-69):
+   a. Nhân viên: số đơn chờ xác nhận, đơn chờ xác nhận chuyển khoản, đơn giao thất bại, liên hệ mới, tiền COD chưa bàn giao
+   b. Nhân viên kho: nguyên liệu dưới mức tối thiểu
+   c. Chủ tiệm: mọi ô ở a và b
 3. Với chủ tiệm, hệ thống hiển thị thêm doanh thu hôm nay, số đơn theo kênh, nhắc "chưa nhập tổng kết sàn"
 4. Tác nhân bấm vào từng ô
 5. Hệ thống chuyển tới trang xử lý tương ứng
 Luồng phụ:
 - Tại bước 2, chưa có dữ liệu trong ngày: các ô hiện 0, không báo lỗi
 Quy tắc:
-- Nhân viên không thấy số liệu doanh thu
+- Nhân viên, nhân viên kho không thấy số liệu doanh thu
+- Mỗi vai trò chỉ thấy ô thuộc việc của mình; bấm ô dẫn tới trang không có quyền thì báo "Bạn không có quyền xem trang này" (D-69)
 - Số liệu tính theo ngày hiện tại; khi trang đang mở, trình duyệt tự hỏi lại máy chủ mỗi 60 giây (tham số cấu hình, D-27) và cập nhật các ô, không tải lại cả trang
 Kết quả: Nhân viên, chủ tiệm thấy ngay việc cần làm và tình hình hôm nay
 ```
@@ -5895,6 +5921,7 @@ Chép nguyên từ `docs/BA/decision/quyet-dinh.md` mục 1.
 | D-66 | **Mở khoá QT-1 (D-50) để sửa chỗ lệch quanh đăng nhập Google, rồi chốt lại.** **Chỉ khách hàng đăng nhập / đăng ký bằng Google** (UC-1.3); tài khoản nội bộ (nhân viên, nhân viên kho, người giao hàng, chủ tiệm) do chủ tiệm cấp, chỉ đăng nhập bằng mật khẩu; email Google trùng tài khoản nội bộ thì báo "Tài khoản nội bộ hãy đăng nhập bằng mật khẩu.", không liên kết. Sửa cho khớp: SĐUC-QT1 nối Khách vãng lai (Khách hàng kế thừa) và Gmail vào UC-1.3, bỏ «extend» từ UC-1.1, UC-1.2; HĐQT-1 thêm đăng ký bằng Google, nhánh Google kiểm tra tài khoản bị khoá / nội bộ rồi về trang khách; sửa hồ sơ, đổi mật khẩu (UC-1.6) là việc của mọi người dùng; HĐ-1.3, đặc tả UC-1.3, TT-1.3 thêm nhánh tài khoản nội bộ. | 08/12/2026 | Người dùng (người chốt QT-1) đồng ý mở khoá, chọn chỉ khách đăng nhập Google | Một phần D-34, D-50 |
 | D-67 | **Mở khoá QT-3 (D-53) để sửa 5 chỗ lệch giữa sơ đồ tổng và use case con, rồi chốt lại.** HĐQT-3: ghi tay đơn sàn trùng mã thì báo, giữ đơn đang soạn và quay lại cho nhân viên sửa (như HĐ-3.1), không kết thúc; nhánh không gắn được tài khoản ghi rõ "Không tìm thấy / bị khoá / không tích điểm". UC-3.3: sàn huỷ đơn "tại bước 8–9 (trước khi tài xế lấy món)", không phải 8–10. HĐ-3.2: số lệch mà chủ tiệm giữ nguyên thì kiểm tra, ghi tay đơn còn thiếu (UC-3.1). Tác nhân sàn thống nhất tên "Hệ thống sàn (GrabFood, ShopeeFood)". | 08/12/2026 | Người dùng (người chốt QT-3) đồng ý mở khoá, sửa cả 5 chỗ | Một phần D-53 |
 | D-68 | **Mở khoá QT-6 (D-63), chuyển cả phần tin tức và bình luận sang QT-4, rồi chốt lại**, theo bản sửa QT-6 lần 2 của thành viên nhóm. UC-6.5 Tạo tin tức và duyệt bình luận thành **UC-4.11 Quản lý tin tức và bình luận**, nội dung giữ nguyên (chủ tiệm đăng tin; nhân viên duyệt, trả lời, ẩn / hiện bình luận; chủ tiệm khoá quyền bình luận), đặt cạnh UC-4.5 (khách bình luận) và UC-4.9 (xử lý đánh giá) vì bình luận xử lý như đánh giá. QT-6 đánh số lại: UC-6.6 Quản lý banner và giao diện thành UC-6.5, UC-6.7 Xem trang thông tin thành UC-6.6; QT-6 không còn tác nhân Nhân viên; HĐQT-6 bỏ bước duyệt bình luận. HĐQT-4, SĐUC-QT4 thêm UC-4.11. Lấy ý của bản sửa, không lấy hai hình HĐQT-6, SĐUC-QT6 của bản sửa vì vẽ từ bản trước D-65. Mã trong D-58 → D-65 là mã lúc đó, đọc theo bảng đổi mã lần 3. | 08/12/2026 | Người dùng (người chốt QT-6) đồng ý theo đề xuất của thành viên nhóm | Một phần D-63, D-64, D-65 |
+| D-69 | Lấy 7 điểm từ bản sửa QT-7 của thành viên nhóm (QT7_FINAL.docx), giữ cấu trúc QT-7 hiện tại: (1) UC-7.10: **chống CSV Injection**, ô văn bản bắt đầu bằng =, +, -, @ được thêm dấu ' phía trước; không xuất mật khẩu, mã xác thực, khoá API. (2) UC-7.9: dữ liệu đơn trả qua API **không có thông tin cá nhân khách** (tên, số điện thoại, email, địa chỉ chi tiết, ghi chú); chỉ nhận GET (khác thì 405); tham số sai 400; không có món / đơn 404. (3) UC-7.7: mỗi lúc chỉ một tác vụ sao lưu / khôi phục, **không chạy chồng**; khôi phục chạy trong **chế độ bảo trì** (tạm ngưng ghi), lỗi thì giữ bảo trì. (4) UC-7.5: ghi **công thức** doanh thu, tỉ lệ huỷ, giá vốn, lãi gộp; lỗi tải số liệu thì báo lỗi, không hiện 0. (5) UC-7.6: không ghi mật khẩu, mã xác thực, khoá API gốc vào nhật ký. (6) UC-7.3: nhân viên thấy email che bớt (như UC-3.1), không thấy tổng chi tiêu, liên kết Google. (7) UC-7.11: mỗi vai trò thấy ô riêng; thêm tác nhân **Nhân viên kho** (chỉ ô nguyên liệu dưới mức). Không lấy: gộp UC-7.1–7.2, HĐQT-7 dạng chung, vẽ HĐ + TT cho mọi use case, đặc tả chung chung, chủ tiệm sao lưu trên web, bỏ đường Ứng dụng ngoài – UC-7.8. | 08/12/2026 | Bản sửa của thành viên nhóm; người dùng chọn lấy 7 điểm | Một phần D-55 |
 
 ## Phụ lục B. Câu hỏi còn mở
 
