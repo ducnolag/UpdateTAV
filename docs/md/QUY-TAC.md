@@ -7,7 +7,9 @@ File `luong-nghiep-vu.md` là **nguồn duy nhất** của mọi luồng nghiệ
 | Quy trình | Chốt | Được làm | Không được làm |
 |---|---|---|---|
 | **QT-1** Tài khoản và truy cập | D-50, 07/12/2026 (mở khoá sửa ở D-66) | Nối dây cho gọn: đổi thứ tự khai báo dòng / thứ tự nhánh trong khối `hoat-dong`, `use-case`, `tuan-tu` để bớt đường cắt, nhãn đè; rồi chạy lại `ve_so_do.py`, `kiem_tra.py --de`, `bao_cao_pdf.py` | Đổi luồng, thêm / bớt / đổi đích nhánh, đổi nhãn hay câu chữ, sửa đặc tả, quy tắc, tác nhân, use case; sửa tay `.drawio` |
+| **QT-2** Bán hàng online | Tạm chốt theo D-78, 08/12/2026 (sau D-77 và lần rà đồng nhất) | Chỉ đọc, đối chiếu và kiểm tra; giữ nguyên phần QT-2 khi cập nhật quy trình khác | Sửa nội dung hoặc bố cục QT-2: đặc tả, luồng, quy tắc, tác nhân, mã use case UC-2.1 đến UC-2.20, HĐQT-2, SĐUC-QT2, các sơ đồ con, ma trận CRUD và phần QT-2 trong báo cáo; không vẽ lại hoặc ghi đè hiện vật QT-2 khi chưa có quyết định mở khóa |
 | **QT-3** Bán tại quầy và kênh sàn | D-53, 07/12/2026 (mở khoá sửa ở D-67) | Nối dây cho gọn: đổi thứ tự khai báo dòng / thứ tự nhánh trong khối `hoat-dong`, `use-case`, `tuan-tu` để bớt đường cắt, nhãn đè; rồi chạy lại `ve_so_do.py`, `kiem_tra.py --de`, `bao_cao_pdf.py` | Đổi luồng, thêm / bớt / đổi đích nhánh, đổi nhãn hay câu chữ, sửa đặc tả, quy tắc, tác nhân, use case; sửa tay `.drawio` |
+| **QT-4** Sau bán và chăm sóc khách hàng | Tạm chốt theo yêu cầu người dùng, D-76, 08/12/2026 (bản đã rà ở D-74, D-75) | Chỉ nối dây cho gọn: đổi thứ tự khai báo dòng / thứ tự nhánh trong khối `hoat-dong`, `use-case`, `tuan-tu` mà không đổi nội dung; sau đó kiểm tra và xuất lại sơ đồ/PDF | Đổi luồng, nhánh, nhãn, câu chữ, đặc tả, quy tắc, tác nhân, use case của QT-4 (gồm UC-4.1 → UC-4.11, HĐQT-4, SĐUC-QT4 và các sơ đồ con); sửa tay `.drawio` khi chưa có quyết định mở khoá |
 | **QT-6** Khuyến mãi và nội dung | D-63, 08/12/2026 (mở khoá sửa ở D-64, D-65, D-68) | Nối dây cho gọn: đổi thứ tự khai báo dòng / thứ tự nhánh trong khối `hoat-dong`, `use-case`, `tuan-tu` để bớt đường cắt, nhãn đè; rồi chạy lại `ve_so_do.py`, `kiem_tra.py --de`, `bao_cao_pdf.py` | Đổi luồng, thêm / bớt / đổi đích nhánh, đổi nhãn hay câu chữ, sửa đặc tả, quy tắc, tác nhân, use case; sửa tay `.drawio` |
 | **QT-7** Quản trị hệ thống | D-71, 08/12/2026 (mở khoá sửa ở D-72) | Nối dây cho gọn: đổi thứ tự khai báo dòng / thứ tự nhánh trong khối `hoat-dong`, `use-case`, `tuan-tu` để bớt đường cắt, nhãn đè; rồi chạy lại `ve_so_do.py`, `kiem_tra.py --de`, `bao_cao_pdf.py` | Đổi luồng, thêm / bớt / đổi đích nhánh, đổi nhãn hay câu chữ, sửa đặc tả, quy tắc, tác nhân, use case; sửa tay `.drawio` |
 
@@ -97,7 +99,9 @@ Cảnh báo "không tìm được đường vòng không cắt hình" khi vẽ l
 
 ## 4. Báo cáo
 
-- `bao_cao_pdf.py` ghép báo cáo theo đúng thứ tự mục trong MD: mỗi quy trình gồm HĐQT, SĐUC, rồi từng use case (sơ đồ use case + đặc tả, sơ đồ hoạt động, sơ đồ tuần tự); cuối là phần dùng chung. Ra: `docs/BA/report/Bao-cao-phan-tich-QT1-QT7.pdf`.
+- Chạy `python docs/md/cong-cu/bao_cao_pdf.py` để xuất `docs/BA/report/Bao-cao-phan-tich-QT1-QT7.pdf`. Sau mục lục và hướng dẫn đọc là cây chức năng; tiếp theo là QT-1 đến QT-7, mỗi QT kết thúc bằng ma trận CRUD; sau phần sơ đồ dùng chung là sơ đồ lớp tổng quan và các trang chi tiết.
+- Cây chức năng sinh từ danh sách QT và UC trong MD, trình bày bằng ô chữ nhật trắng viền đen và đường nối vuông góc. Dùng `bao_cao_pdf.py --cay` nếu chỉ cần sinh lại file `.drawio` trong `docs/business/process/_chung/`. Sơ đồ lớp vẫn lấy từ file `.drawio` riêng.
+- Ma trận CRUD lấy các thao tác từ `ma-tran-CRUD-QTn.md`, bổ sung tên use case từ MD tổng. Trình bày trên A4 dọc, viền đen, nền trắng và chỉ tô xám nhạt hàng tiêu đề. Hàng là bảng dữ liệu hoặc thực thể; cột là mã và tên use case (tối đa 7 cột use case mỗi trang). Chú giải, cách đọc và nguồn nằm ngay dưới bảng. Dấu `*` sau tên thực thể vẫn có nghĩa là chưa có bảng tương ứng trong schema prototype.
 - `--png <thư mục>` xuất thêm ảnh PNG từng trang (`<tên file>__<trang>.png`) để chèn vào báo cáo Word.
 
 ## 5. Các file

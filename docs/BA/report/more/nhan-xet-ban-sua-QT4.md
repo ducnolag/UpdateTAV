@@ -7,7 +7,7 @@
   - nguồn chính [luong-nghiep-vu.md](../../md/luong-nghiep-vu.md).
 - **Cách duyệt:** đọc hết 10 đặc tả và 31 hình của bản sửa, so từng use case với bản trong repo.
 - **Ảnh minh chứng** để trong thư mục [minh-chung-ban-sua-QT4/](minh-chung-ban-sua-QT4/).
-- **Kết luận:** giữ cấu trúc QT-4 hiện tại, lấy 6 điểm của bản sửa (D-73). Mã D-70, D-71, D-72 đã dùng cho quyết định khác (sơ đồ tuần tự; chốt QT-7).
+- **Kết luận:** giữ cấu trúc QT-4 hiện tại, lấy 6 điểm của bản sửa (D-74). Mã D-70, D-71, D-72 đã dùng cho quyết định khác (sơ đồ tuần tự; chốt QT-7).
 
 ## 1. Nhận xét QT-4 trong file PDF cũ đã xử lý chưa
 
@@ -19,11 +19,11 @@ File PDF là bản cũ. Cả 5 nhận xét đã chốt ở D-39 đến D-42 (06/
 | 67 | "gửi liên hệ là cũng sẽ gửi email để confirm" | UC-4.4 «include» "Gửi email xác nhận đã nhận liên hệ" qua Gmail (D-41) |
 | 70 | Gạch nhánh "gợi ý liên hệ nhân viên trước khi đánh giá" | Đã bỏ (D-40) |
 | 82, 84 | "nhân viên không được xoá… chỉ quyền ẩn đánh giá vi phạm" | Nhân viên chỉ ẩn, khách tự xoá (D-39) |
-| 86 | UC-4.10 "làm kỹ hơn, chia trường hợp rõ ràng hơn; hoàn trả, bom hàng có liên hệ" | Xử lý theo từng loại sự cố (D-42); D-73 làm kỹ thêm |
+| 86 | UC-4.10 "làm kỹ hơn, chia trường hợp rõ ràng hơn; hoàn trả, bom hàng có liên hệ" | Xử lý theo từng loại sự cố (D-42); D-74 làm kỹ thêm |
 
 Minh chứng: [PDF-cu-trang-66.png](minh-chung-ban-sua-QT4/PDF-cu-trang-66.png), [PDF-cu-trang-70.png](minh-chung-ban-sua-QT4/PDF-cu-trang-70.png), [PDF-cu-trang-82.png](minh-chung-ban-sua-QT4/PDF-cu-trang-82.png), [PDF-cu-trang-86.png](minh-chung-ban-sua-QT4/PDF-cu-trang-86.png)
 
-## 2. Điểm của bản sửa: đã lấy (D-73)
+## 2. Điểm của bản sửa: đã lấy (D-74)
 
 Phần lớn luật bản sửa viết thì repo đã có (ô bẫy chống spam, gửi email lỗi vẫn lưu tin, 1 mã / 30 ngày, 3 lần không liên lạc được…). Sáu điểm dưới đây là chỗ repo còn thiếu hoặc lệch.
 
@@ -60,7 +60,7 @@ Minh chứng: [HDQT-4-ban-sua.png](minh-chung-ban-sua-QT4/HDQT-4-ban-sua.png), [
   - UC-4.10: sơ đồ con, đặc tả viết lại theo 6 điểm, HĐ-4.10 thêm nhánh lỗi do khách, giao lại / giao bù thất bại, đơn sàn;
   - UC-2.19 (QT-2, chưa chốt): sơ đồ con, đặc tả, HĐ-2.19, TT-2.19 chỉ ghi bom hàng khi lỗi do khách;
   - sửa ghi chú UC-4.11 "Chuyển từ QT-6 (UC-4.11 cũ)" thành "(UC-6.5 cũ)".
-- [quyet-dinh.md](../decision/quyet-dinh.md): thêm D-73.
+- [quyet-dinh.md](../decision/quyet-dinh.md): thêm D-74.
 - [1-tai-lieu.md](../output/1-tai-lieu.md): tác nhân QT-4, bước 3 và 6, UC-2.19, UC-4.1, UC-4.2, UC-4.10.
 - Sơ đồ `.drawio` vẽ lại bằng công cụ: HĐQT-4, SĐUC-QT4, UC-4.1, HĐ-4.1, TT-4.1, UC-4.2, HĐ-4.2, UC-4.10, HĐ-4.10, UC-2.19, HĐ-2.19, TT-2.19.
 - [Bao-cao-phan-tich-QT1-QT7.pdf](Bao-cao-phan-tich-QT1-QT7.pdf) xuất lại. File Word **chưa sửa**.
@@ -72,11 +72,11 @@ Không có câu hỏi mở. Ba điểm BA tự chọn khi viết, nhóm xem lạ
 - khách không có tài khoản chỉ được hoàn bằng chuyển khoản hoặc giao bù (không hoàn tiền mặt tại quầy);
 - đơn sàn: tiệm không hoàn, chỉ ghi kết quả sàn đã xử lý vào kết luận ticket;
 - "lỗi do khách" do nhân viên chọn khi kết thúc đơn, gồm: từ chối nhận đơn COD, không liên lạc được dù số điện thoại đúng.
-- Câu chuyện người dùng và ca kiểm thử UC-4.10 trong [2-trien-khai.md](../output/2-trien-khai.md) (đang "chờ nhóm chốt") chưa cập nhật theo D-73.
+- Câu chuyện người dùng và ca kiểm thử UC-4.10 trong [2-trien-khai.md](../output/2-trien-khai.md) (đang "chờ nhóm chốt") chưa cập nhật theo D-74.
 
-## 6. Rà đồng nhất QT-4 sau khi sửa (D-74)
+## 6. Rà đồng nhất QT-4 sau khi sửa (D-75)
 
-Sau D-73, rà lại phần tổng, sơ đồ tổng và từng use case con của QT-4, sửa thêm 8 chỗ:
+Sau D-74, rà lại phần tổng, sơ đồ tổng và từng use case con của QT-4, sửa thêm 8 chỗ:
 
 | # | Chỗ | Đã sửa |
 |---|---|---|

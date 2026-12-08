@@ -1,10 +1,10 @@
 # Đầu việc
 
-Cập nhật: 01/12/2026 · Bản kế hoạch. Chi tiết từng việc: `README.md` chỉ chỗ tra cứu.
+Cập nhật: 08/12/2026 · Bản kế hoạch để nhóm phân công. Chi tiết từng việc: `README.md` chỉ chỗ tra cứu.
 
 Điền tên vào cột **Người làm**, xong thì đổi ☐ thành ☑.
 
-Tổng: 67 đặc tả · 7 + 7 sơ đồ cấp quy trình · 15 sơ đồ hoạt động · 13 sơ đồ tuần tự · 4 sơ đồ chung · 42 story cần code.
+Phạm vi liệt kê: 67 đặc tả · 7 + 7 sơ đồ cấp quy trình · 15 sơ đồ hoạt động · 13 sơ đồ tuần tự · 4 sơ đồ chung. Phần 2 có 45 story cần code còn hiệu lực theo `2-trien-khai.md` mục 3; story đã bỏ không tính vào việc cần làm. Các dấu ☐ là chỗ nhóm cần xác nhận trạng thái, không khẳng định việc chưa được làm.
 
 
 ## Phần 1 — Tài liệu
@@ -167,6 +167,7 @@ Story đã có trong code không liệt kê ở đây; chúng chỉ cần chạy
 | [US-2.2.3] Giỏ còn nguyên khi đóng trình duyệt mở lại | | ☐ | ☐ |
 | [US-2.4.1] Chỉ đặt một số món trong giỏ | | ☐ | ☐ |
 | [US-2.3.3] Khi hai khách cùng đặt món chỉ còn 1 phần thì chỉ một người đặt được | | ☐ | ☐ |
+| [US-2.3.5] Khách quét mã QR ở quầy / bàn để tự đặt món "Tại quán" | | ☐ | ☐ |
 | [US-2.5.3] Đơn VietQR đã có tiền tự chuyển sang "Đã xác nhận" | | ☐ | ☐ |
 | [US-2.7.1] Trả bằng thẻ qua VNPAY | | ☐ | ☐ |
 | [US-2.7.2] Thử lại khi thanh toán VNPAY thất bại | | ☐ | ☐ |

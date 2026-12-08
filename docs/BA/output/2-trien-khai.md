@@ -1,6 +1,6 @@
 # Triển khai — Tiệm Ăn Vặt
 
-Cập nhật: 01/12/2026 · Bản kế hoạch. Đầu vào: `1-tai-lieu.md` (quy trình, use case).
+Cập nhật: 08/12/2026 · Bản kế hoạch. Đầu vào: `1-tai-lieu.md` (tổng hợp) và `docs/md/luong-nghiep-vu.md` (chi tiết luồng/sơ đồ). Tình trạng "Đã có"/"Cần làm" cần đối chiếu lại với code trước khi chia việc.
 
 ## 1. Cách làm
 
@@ -32,6 +32,8 @@ User story → Code → Kiểm thử
 | QT-6 Khuyến mãi và nội dung | 17 | 11 | 6 | 14 | 45 | |
 | QT-7 Quản trị hệ thống | 23 | 17 | 6 | 16 | 61 | |
 | **Tổng** | **148** | **102** | **46** | **124** | **424** | |
+
+Lưu ý khi phân việc: bảng mục 3 liệt kê 45 story **còn hiệu lực** cần code; `US-4.9.3` được giữ lại để tra lịch sử nhưng đã bỏ (D-39). Số 46 ở bảng tổng là số liệu cũ, **chưa được cập nhật/kiểm chứng lại**; không dùng làm số story cần giao. Các con số tổng hợp còn lại cũng cần nhóm rà lại trước khi ước lượng.
 
 **Use case chưa có user story (13):** UC-2.10 Hỏi trợ lý gợi ý món, UC-2.18 Nhận và giao đơn, UC-2.19 Xử lý đơn giao thất bại, UC-2.20 Bàn giao tiền COD, UC-3.3 Nhận đơn từ sàn tự động, UC-5.7 Nhập bảng giá từ file CSV, UC-5.8 Tạo yêu cầu nhập hàng, UC-5.9 Duyệt yêu cầu thay đổi kho, UC-6.6 Xem trang thông tin, UC-7.8 Cấp và thu hồi khoá API, UC-7.9 Phản hồi dữ liệu qua API, UC-7.10 Xuất dữ liệu ra file CSV, UC-7.11 Xem trang tổng quan quản trị. Cần viết story trước khi đưa vào sprint.
 

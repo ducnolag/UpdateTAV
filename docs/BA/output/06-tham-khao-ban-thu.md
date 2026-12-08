@@ -4,6 +4,8 @@
 
 Trạng thái: Tham khảo, một số mục Chưa kiểm chứng | Ngày: 2026-12-01
 
+> Ghi chú lưu từ lần rà ngày 01/12/2026; không phải kết quả kiểm tra code ngày 08/12/2026. Các đường dẫn/lớp, số liệu và tình trạng commit bên dưới có thể đã thay đổi. Muốn dùng để phân công hoặc đánh giá bản hiện tại, cần kiểm tra lại mã nguồn và trạng thái Git.
+
 **Có thể bỏ bản thử và làm lại; đừng coi cấu trúc của nó là bắt buộc.**
 
 Đây là nơi DUY NHẤT trong thư mục BA nhắc tới bản thử hiện có trong repo (PHP thuần + MariaDB, nhánh `main`, thời điểm viết còn thay đổi chưa commit). Bản thử là mẫu để tham khảo, có thể có lỗi và chưa có bộ kiểm thử tự động (repo không có thư mục `tests/`). Các ghi chú dưới đây được đọc nhanh từ mã ngày 2026-12-01; muốn chắc chắn hãy đọc lại code.

@@ -6,16 +6,20 @@ Dùng (chạy ở thư mục gốc repo, sau khi đã chạy ve_so_do.py):
   python docs/md/cong-cu/bao_cao_pdf.py --png <thư mục>
       -> thêm: xuất mỗi trang sơ đồ thành <tên file>__<số trang>.png (dùng cho báo cáo Word)
   python docs/md/cong-cu/bao_cao_pdf.py --ra <file.pdf>   # ghi ra chỗ khác
+  python docs/md/cong-cu/bao_cao_pdf.py --cay             # chỉ vẽ lại cây .drawio
 
 Cần: pip install pymupdf; draw.io bản cài máy (biến môi trường DRAWIO nếu không ở chỗ mặc định); phông Times New Roman.
 """
 import os, re, subprocess, sys, tempfile
 from pathlib import Path
+from xml.etree import ElementTree
 
 HERE = Path(__file__).resolve().parent
 ROOT = HERE.parents[2]
 MD = ROOT / "docs/md/luong-nghiep-vu.md"
 PROC = ROOT / "docs/business/process"
+FUNCTION_TREE = "_chung/cay-chuc-nang-he-thong.drawio"
+CLASS_DIAGRAM = "_chung/so-do-lop-nghiep-vu-he-thong.drawio"
 DRAWIO = os.environ.get("DRAWIO", r"C:\Program Files\draw.io\draw.io.exe")
 sys.path.insert(0, str(HERE))
 import docmd  # noqa: E402
@@ -65,6 +69,81 @@ def outline(text, blocks):
     return parts
 
 
+def read_crud(qt):
+    paths = list(PROC.glob(f"{qt}-*/ma-tran-CRUD-{qt.replace('-', '')}.md"))
+    if len(paths) != 1:
+        raise SystemExit(f"Cần đúng một file ma trận CRUD cho {qt}, tìm thấy {len(paths)}")
+    lines = paths[0].read_text(encoding="utf-8").splitlines()
+    table = [line.strip().strip("|").split("|") for line in lines if line.strip().startswith("|")]
+    if len(table) < 3 or any(len(row) != len(table[0]) for row in table):
+        raise SystemExit(f"Bảng CRUD không hợp lệ: {paths[0]}")
+    rows = [[cell.strip() for cell in row] for row in [table[0], *table[2:]]]
+    notes = [line.replace("**", "").replace("`", "") for line in lines
+             if line.strip() and not line.lstrip().startswith(("#", "|"))]
+    return rows, notes, paths[0].relative_to(PROC).as_posix()
+
+
+def write_tree(parts, path):
+    """Vẽ cây theo các QT và UC thực tế trong MD, không thêm cấp nghiệp vụ giả."""
+    xml = ElementTree.Element("mxfile", host="app.diagrams.net", type="device")
+    diagram = ElementTree.SubElement(xml, "diagram", id="overview", name="Cây chức năng toàn hệ thống")
+    groups = [(f"{qt} {name}", [(code, label) for code, label, _ in items if code.startswith("UC-")])
+              for qt, name, items in parts if qt.startswith("QT-")]
+    pitch, width, inset = 243, 227, 16
+    top, first = 92, 157
+    center = (pitch * (len(groups) - 1) + width) // 2
+    model = ElementTree.SubElement(diagram, "mxGraphModel", grid="0", page="0")
+    root = ElementTree.SubElement(model, "root")
+    ElementTree.SubElement(root, "mxCell", id="0")
+    ElementTree.SubElement(root, "mxCell", id="1", parent="0")
+
+    fonts = [fitz.Font(fontfile=FONTS[key]) for key in ("tr", "tb")]
+
+    def wrap(label, width, bold=False):
+        lines = [""]
+        for word in label.split():
+            next_line = f"{lines[-1]} {word}".strip()
+            if lines[-1] and fonts[bold].text_length(next_line, fontsize=16) > width - 12:
+                lines.append(word)
+            else:
+                lines[-1] = next_line
+        return "\n".join(lines), len(lines)
+
+    def node(key, label, x, y, w, h, bold=False):
+        style = ("rounded=0;whiteSpace=wrap;html=0;strokeColor=#000000;fillColor=#ffffff;"
+                 f"fontColor=#000000;fontFamily=Times New Roman;fontSize=16;spacing=3;strokeWidth=1.5;fontStyle={int(bold)};")
+        cell = ElementTree.SubElement(root, "mxCell", id=key, value=label, style=style, vertex="1", parent="1")
+        ElementTree.SubElement(cell, "mxGeometry", x=str(x), y=str(y), width=str(w), height=str(h), **{"as": "geometry"})
+
+    def line(key, x1, y1, x2, y2):
+        cell = ElementTree.SubElement(root, "mxCell", id=key, parent="1", edge="1",
+                                     style="edgeStyle=none;startArrow=none;endArrow=none;strokeColor=#000000;strokeWidth=1.5;")
+        geo = ElementTree.SubElement(cell, "mxGeometry", relative="1", **{"as": "geometry"})
+        for role, x, y in (("sourcePoint", x1, y1), ("targetPoint", x2, y2)):
+            ElementTree.SubElement(geo, "mxPoint", x=str(x), y=str(y), **{"as": role})
+
+    line("goc", center, 49, center, 73)
+    line("truc-ngang", width // 2, 73, pitch * (len(groups) - 1) + width // 2, 73)
+    node("system", "Hệ thống Tiệm Ăn Vặt", center - 195, 0, 390, 49, True)
+    for i, (label, cases) in enumerate(groups):
+        x = i * pitch
+        line(f"nhom-{i}", x + width // 2, 73, x + width // 2, top)
+        node(f"qt-{i}", wrap(label, width, True)[0], x, top, width, 54, True)
+        y = first
+        mid = y
+        for code, name in cases:
+            label, n_lines = wrap(f"{code} {name}", width - inset)
+            height = max(43, n_lines * 18 + 5)
+            mid = y + height // 2
+            line(f"nhanh-{code}", x + 7, mid, x + inset, mid)
+            node(code, label, x + inset, y, width - inset, height)
+            y += height + 6
+        if cases:
+            line(f"truc-{i}", x + 7, top + 54, x + 7, mid)
+    ElementTree.indent(xml, space="  ")
+    ElementTree.ElementTree(xml).write(path, encoding="utf-8", xml_declaration=True)
+
+
 class Report:
     def __init__(self):
         self.doc = fitz.open()
@@ -79,7 +158,8 @@ class Report:
 
     @staticmethod
     def text(pg, x, y, s, size=11, font="tr", color=(0, 0, 0)):
-        pg.insert_text((x, y), s, fontname=font, fontsize=size, color=color)
+        pg.insert_textbox(fitz.Rect(x, y - size, pg.rect.width, y + size), s,
+                          fontname=font, fontsize=size, color=color)
 
     @staticmethod
     def box(pg, rect, s, size=11, font="tr", align=0):
@@ -90,6 +170,20 @@ class Report:
         self.text(pg, M, M + 12, title, 13, "tb")
         pg.draw_line((M, M + 20), (pg.rect.width - M, M + 20), color=(0.6, 0.6, 0.6), width=0.6)
         return M + 32
+
+    def reference_header(self, pg, crumb, title):
+        self.text(pg, M, M - 12, crumb, 9, "ti")
+        self.text(pg, M, M + 8, title, 15, "tb")
+        pg.draw_line((M, M + 15), (pg.rect.width - M, M + 15), color=(0.65, 0.65, 0.65), width=0.45)
+        return M + 31
+
+    @staticmethod
+    def text_height(pg, width, text, size, font):
+        # Đo đúng theo bộ dàn chữ PDF, không chèn nội dung đo vào trang.
+        height = 144
+        slack = pg.new_shape().insert_textbox(fitz.Rect(0, 0, width, height), text,
+                                             fontname=font, fontsize=size, lineheight=1.25)
+        return height - slack
 
     def mark(self, level, title):
         self.entries.append((level, title, self.doc.page_count - 1))
@@ -131,6 +225,72 @@ class Report:
             self.place(pg, d, 0, fitz.Rect(M, y + 10, W - M, H - M - 14))
             self.diagram(crumb, "Đặc tả " + title, d, 1)
 
+    def function_tree(self, tree):
+        title = "Cây chức năng hệ thống Tiệm Ăn Vặt"
+        pg = self.page(landscape=True)
+        self.mark(1, title)
+        y = self.reference_header(pg, "Tổng quan hệ thống", title)
+        end_y = self.place(pg, tree, 0, fitz.Rect(M, y, pg.rect.width - M, pg.rect.height - M - 28))
+        self.box(pg, fitz.Rect(M, end_y + 10, pg.rect.width - M, pg.rect.height - M),
+                 "Cây phân rã theo đặc tả: Hệ thống → Quy trình (QT-1 đến QT-7) → Use case. Nguồn: docs/md/luong-nghiep-vu.md.", 9, "ti")
+
+    def crud(self, qt, qname, names):
+        rows, notes, source = read_crud(qt)
+        header, body = rows[0], rows[1:]
+        if len(header) < 2 or len(set(header[1:])) != len(header) - 1 or set(header[1:]) != names.keys():
+            raise SystemExit(f"Cột use case của ma trận {qt} không khớp MD tổng")
+        title = f"Ma trận CRUD {qt} {qname}"
+        columns = 7
+        legend = next((n for n in notes if n.startswith("C tạo")), "C tạo · R đọc · U sửa · D xoá.")
+        other = [n for n in notes if n != legend]
+        for col in range(1, len(header), columns):
+            cols = [0, *range(col, min(col + columns, len(header)))]
+            for start in range(0, len(body), 21):
+                pg = self.page()
+                first = col == 1 and start == 0
+                if first:
+                    self.mark(2, title)
+                y = self.reference_header(pg, qt, title + ("" if first else " (tiếp)"))
+                end = pg.rect.width - M
+                label_width = 112
+                step = (end - M - label_width) / (len(cols) - 1)
+                label_sizes = {j: self.text_height(pg, step - 6, names[header[j]], 8, "tr") for j in cols[1:]}
+                head_height = max(34, 18 + max(label_sizes.values()))
+                for i, row in enumerate([header, *body[start:start + 21]]):
+                    x = M
+                    height = 20 if i else head_height
+                    bg = (0.92, 0.92, 0.92) if i == 0 else (1, 1, 1)
+                    for j in cols:
+                        width = label_width if j == 0 else step
+                        pg.draw_rect(fitz.Rect(x, y, x + width, y + height), color=(0, 0, 0), fill=bg, width=0.75)
+                        label = "Bảng \\ Use case" if i == 0 and j == 0 else row[j]
+                        if not label:
+                            x += width
+                            continue
+                        top = y + ((height - 12) / 2 if i or not j else (height - 13 - label_sizes[j]) / 2)
+                        inner = fitz.Rect(x + 3, top, x + width - 3, y + height)
+                        fits = self.box(pg, inner, label, 9.5 if i else 10, "tr" if i else "tb", 0 if i and j == 0 else 1)
+                        if i == 0 and j:
+                            inner.y0 += 13
+                            fits = min(fits, self.box(pg, inner, names[label], 8, "tr", 1))
+                        if fits < 0:
+                            raise SystemExit(f"Ô ma trận {qt} không vừa: {label}")
+                        x += width
+                    y += height
+                y += 17
+                bottom = pg.rect.height - M
+                for heading, paragraphs in (("Ký hiệu:", [legend]), ("Đọc ma trận:", other)):
+                    self.box(pg, fitz.Rect(M, y, end, bottom), heading, 9.5, "tb")
+                    y += 13
+                    for paragraph in paragraphs:
+                        height = self.text_height(pg, end - M, paragraph, 9.5, "tr")
+                        if self.box(pg, fitz.Rect(M, y, end, bottom), paragraph, 9.5, "tr") < 0:
+                            raise SystemExit(f"Ghi chú ma trận CRUD {qt} không vừa trang")
+                        y += height + 2
+                    y += 8
+                if self.box(pg, fitz.Rect(M, y, end, bottom), f"Nguồn: {source}", 9.5, "ti") < 0:
+                    raise SystemExit(f"Dòng nguồn ma trận CRUD {qt} không vừa trang")
+
     def toc_and_footer(self):
         per = 46
         n = -(-len(self.entries) // per)
@@ -168,11 +328,11 @@ def build(text, blocks, pdf_dir, out):
     R.box(pg, fitz.Rect(M, 210, W - M, 270), "BÁO CÁO PHÂN TÍCH NGHIỆP VỤ", 24, "tb", 1)
     R.box(pg, fitz.Rect(M, 280, W - M, 320), "Luồng QT-1 đến QT-7", 16, "tr", 1)
     R.box(pg, fitz.Rect(M + 40, 340, W - M - 40, 420),
-          "Sơ đồ hoạt động cấp quy trình · Sơ đồ use case và đặc tả · Sơ đồ hoạt động · Sơ đồ tuần tự · Mẫu dùng chung", 12, "ti", 1)
+          "Cây chức năng · Sơ đồ quy trình · Use case và đặc tả · Sơ đồ hoạt động và tuần tự · Ma trận CRUD · Sơ đồ lớp", 12, "ti", 1)
     R.box(pg, fitz.Rect(M, 560, W - M, 600), "Trạng thái: Bản đề xuất để nhóm rà soát", 12, "tr", 1)
     R.box(pg, fitz.Rect(M, 585, W - M, 620), "Ngày: " + (upd.group(1).strip() if upd else ""), 12, "tr", 1)
     R.box(pg, fitz.Rect(M, 620, W - M, 690),
-          "Nguồn duy nhất: docs/md/luong-nghiep-vu.md (sơ đồ sinh tự động bằng docs/md/cong-cu)\n"
+          "Nguồn: docs/md/luong-nghiep-vu.md và docs/business/process/ (cây chức năng, CRUD, sơ đồ lớp)\n"
           "Quyết định: docs/BA/decision/quyet-dinh.md", 10, "ti", 1)
 
     pg = R.page()
@@ -181,10 +341,10 @@ def build(text, blocks, pdf_dir, out):
     scope = ", ".join(f"{q} {n} ({sum(1 for c, *_ in items if c.startswith('UC-'))} use case)"
                       for q, n, items in parts if q.startswith("QT-"))
     guide = (
-        "1. Phạm vi\n" + scope + ", cộng phần sơ đồ dùng chung.\n\n"
+        "1. Phạm vi\nSau hướng dẫn đọc là cây chức năng toàn hệ thống, tiếp theo là " + scope + ", phần sơ đồ dùng chung và sơ đồ lớp ở cuối.\n\n"
         "2. Thứ tự trong mỗi luồng\n"
         "Sơ đồ hoạt động cấp quy trình (HĐQT-n) → sơ đồ use case tổng (SĐUC-QTn) → từng use case: sơ đồ use case và bảng đặc tả, "
-        "sau đó sơ đồ hoạt động (HĐ-x.y) và sơ đồ tuần tự (TT-x.y) nếu use case đó cần.\n\n"
+        "sau đó sơ đồ hoạt động (HĐ-x.y) và sơ đồ tuần tự (TT-x.y) nếu use case đó cần. Ma trận CRUD nằm ở cuối mỗi quy trình.\n\n"
         "3. Quy ước mã\n"
         "QT-n: quy trình · UC-x.y: use case · HĐ-x.y / TT-x.y: sơ đồ hoạt động / tuần tự của use case · D-xx: quyết định đã chốt · "
         "Q-xx: câu hỏi chờ nhóm chốt (xem docs/BA/decision/quyet-dinh.md).\n\n"
@@ -197,9 +357,12 @@ def build(text, blocks, pdf_dir, out):
         "khung alt / opt / break cho nhánh nghiệp vụ; lỗi ghi CSDL chung chỉ vẽ một lần trong TT-MAU.\n\n"
         "5. Sửa sơ đồ\n"
         "Không sửa tay file .drawio. Sửa docs/md/luong-nghiep-vu.md rồi chạy lại công cụ (xem docs/md/QUY-TAC.md). "
-        "Riêng hai sơ đồ trạng thái (TTH) là bản thành viên vẽ tay."
+        "Cây chức năng được sinh từ danh sách quy trình và use case trong MD. Sơ đồ lớp và hai sơ đồ trạng thái (TTH) dùng file .drawio riêng. Ma trận CRUD lấy thao tác từ file .md của từng quy trình."
     )
     R.box(pg, fitz.Rect(M, y + 6, W - M, pg.rect.height - M - 14), guide, 11)
+
+    with open_pdf(FUNCTION_TREE) as tree:
+        R.function_tree(tree)
 
     for qt, qname, items in parts:
         first = True
@@ -228,6 +391,19 @@ def build(text, blocks, pdf_dir, out):
                 mk = head + ([(lvl, title)] if (b.page[0] == 1 or not code.startswith("UC-")) else [])
                 R.diagram(crumb, title, d, pno, marks=mk)
                 head = []
+        if qt.startswith("QT-"):
+            R.crud(qt, qname, {code: name for code, name, _ in items if code.startswith("UC-")})
+
+    class_title = "Sơ đồ lớp nghiệp vụ hệ thống"
+    names = [node.attrib["name"] for node in ElementTree.parse(PROC / CLASS_DIAGRAM).findall("diagram")]
+    with open_pdf(CLASS_DIAGRAM) as classes:
+        if classes.page_count != len(names):
+            raise SystemExit(f"Số trang PDF không khớp nguồn: {CLASS_DIAGRAM}")
+        for pno, name in enumerate(names):
+            if pno == 0:
+                R.diagram("Sơ đồ lớp", class_title, classes, pno, marks=[(1, class_title)])
+            else:
+                R.diagram("Sơ đồ lớp", name, classes, pno, marks=[(2, name)])
     R.toc_and_footer()
     R.doc.set_metadata({"title": "Báo cáo phân tích nghiệp vụ QT-1 đến QT-7", "subject": "Tiệm Ăn Vặt"})
     out.parent.mkdir(parents=True, exist_ok=True)
@@ -244,7 +420,10 @@ def main(argv):
     if "--png" in argv:
         png = Path(argv[argv.index("--png") + 1]); png.mkdir(parents=True, exist_ok=True)
     text, blocks = docmd.read(MD)
-    files = sorted({b.tep for b in blocks if b.kind != "dac-ta"})
+    write_tree(outline(text, blocks), PROC / FUNCTION_TREE)
+    if "--cay" in argv:
+        return
+    files = sorted({b.tep for b in blocks if b.kind != "dac-ta"} | {FUNCTION_TREE, CLASS_DIAGRAM})
     with tempfile.TemporaryDirectory() as tmp:
         export(files, Path(tmp), png)
         build(text, blocks, Path(tmp), out)
