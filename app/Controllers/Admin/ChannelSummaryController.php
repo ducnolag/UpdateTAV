@@ -3,7 +3,7 @@ namespace App\Controllers\Admin;
 
 use App\Core\Auth;
 use App\Core\ValidationException;
-use App\Services\AdminSummaryService;
+use App\Services\Pos\AdminSummaryService;
 
 /** Tổng kết sàn theo ngày (chỉ chủ tiệm): bảng đã nhập / còn thiếu, form nhập - sửa, đối soát tiền sàn trả. */
 class ChannelSummaryController extends AdminController

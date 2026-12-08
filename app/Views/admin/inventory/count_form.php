@@ -1,5 +1,5 @@
 <?php
-use App\Services\InventoryService as Inv;
+use App\Services\Catalog\InventoryService as Inv;
 
 /**
  * Tạo phiếu kiểm kho: nhập số đếm thực tế cho các nguyên liệu đã đếm (để trống = không kiểm nguyên liệu đó).

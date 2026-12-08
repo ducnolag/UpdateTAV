@@ -9,7 +9,7 @@ use App\Core\View;
 // Lời giới thiệu ngắn cho từng danh mục (chủ tiệm sửa ở Quản trị > Giao diện); danh mục mới chưa có lời thì hiện số món
 $blurb = static function ($category): string {
     $key = 'about.menu.blurb.' . $category->slug;
-    $text = App\Services\ThemeRegistry::has($key) ? theme($key) : '';
+    $text = App\Services\Promotion\ThemeRegistry::has($key) ? theme($key) : '';
     return $text !== '' ? $text : $category->productCount . ' món';
 };
 $placePhoto = theme_img('about.place.photo');

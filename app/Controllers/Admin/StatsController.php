@@ -1,7 +1,7 @@
 <?php
 namespace App\Controllers\Admin;
 
-use App\Services\AdminStatsService;
+use App\Services\System\AdminStatsService;
 
 /** Thống kê doanh thu (chỉ chủ tiệm). */
 class StatsController extends AdminController

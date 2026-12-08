@@ -3,7 +3,7 @@ namespace App\Controllers\Admin;
 
 use App\Core\ValidationException;
 use App\Models\MembershipTier;
-use App\Services\AdminTierService;
+use App\Services\Promotion\AdminTierService;
 
 /** Quản lý hạng thành viên (chỉ chủ tiệm). */
 class TierController extends AdminController

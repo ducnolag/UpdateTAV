@@ -17,9 +17,9 @@ if (PHP_SAPI !== 'cli') {
 
 require dirname(__DIR__) . '/app/bootstrap.php';
 
-use App\Repositories\MediaRepository;
-use App\Services\ImageStorage;
-use App\Services\Settings;
+use App\Repositories\Shared\MediaRepository;
+use App\Services\Shared\ImageStorage;
+use App\Services\System\Settings;
 
 $apply      = in_array('--apply', array_slice($argv, 1), true);
 $storage    = new ImageStorage();

@@ -3,7 +3,7 @@ use App\Core\View;
 
 /** Bố cục chung của trang khách. Nội dung trang ($content) đã được dựng trước nên page_meta() đã có dữ liệu của trang. */
 $meta = page_meta();
-$cart = new App\Services\CartService();
+$cart = new App\Services\Order\CartService();
 $cartCount = $cart->count();
 $cartSubtotal = $cartCount > 0 ? $cart->subtotal() : 0;
 $path = (string) parse_url($_SERVER['REQUEST_URI'] ?? '/', PHP_URL_PATH);

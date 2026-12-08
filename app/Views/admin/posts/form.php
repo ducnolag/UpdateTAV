@@ -62,7 +62,7 @@ $published = $submitted ? old('published_at') : $dt($post->publishedAt ?? date('
             </div>
             <div class="field field--full">
                 <label for="content">Nội dung <span class="req">*</span></label>
-                <textarea class="input" id="content" name="content" rows="18" required maxlength="<?= e(App\Services\AdminPostService::CONTENT_MAX_LENGTH) ?>"><?= e($val('content', $post->content ?? '')) ?></textarea>
+                <textarea class="input" id="content" name="content" rows="18" required maxlength="<?= e(App\Services\Support\AdminPostService::CONTENT_MAX_LENGTH) ?>"><?= e($val('content', $post->content ?? '')) ?></textarea>
                 <span class="field__hint">
                     Chữ thuần, không dùng HTML. Các đoạn cách nhau bằng một dòng trống.
                     Dòng bắt đầu bằng "- " thành gạch đầu dòng; dòng bắt đầu bằng "&gt; " thành trích dẫn (dòng cuối "&gt; — Tên" là người nói).

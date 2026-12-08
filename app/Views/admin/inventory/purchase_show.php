@@ -1,5 +1,5 @@
 <?php
-use App\Services\InventoryService as Inv;
+use App\Services\Catalog\InventoryService as Inv;
 
 /**
  * @var array   $purchase id, code, supplier_name, supplier_phone, staff_name, total, note, received_at

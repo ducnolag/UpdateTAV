@@ -2,7 +2,7 @@
 namespace App\Controllers\Admin;
 
 use App\Core\ValidationException;
-use App\Services\AdminPostService;
+use App\Services\Support\AdminPostService;
 
 /** Kiểm duyệt bình luận dưới bài viết: ẩn, hiện lại, xoá (chỉ chủ tiệm). */
 class CommentController extends AdminController

@@ -2,7 +2,7 @@
 namespace App\Controllers\Admin;
 
 use App\Core\ValidationException;
-use App\Services\AdminCategoryService;
+use App\Services\Catalog\AdminCategoryService;
 
 /** Quản lý danh mục sản phẩm (chỉ chủ tiệm). */
 class CategoryController extends AdminController

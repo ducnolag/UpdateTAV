@@ -2,8 +2,8 @@
 namespace App\Controllers\Admin;
 
 use App\Core\ValidationException;
-use App\Services\AdminCategoryService;
-use App\Services\AdminPriceService;
+use App\Services\Catalog\AdminCategoryService;
+use App\Services\Catalog\AdminPriceService;
 
 /** Cập nhật giá hàng loạt (chỉ chủ tiệm): xem trước bằng GET, áp dụng bằng POST. */
 class PriceController extends AdminController

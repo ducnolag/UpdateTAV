@@ -6,7 +6,7 @@
  * @var array[] $ingredients xem InventoryService::ingredients()
  * @var bool    $isOwner
  */
-use App\Services\InventoryService as Inv;
+use App\Services\Catalog\InventoryService as Inv;
 
 $low      = array_filter($ingredients, function (array $i): bool { return $i['low']; });
 $negative = array_filter($ingredients, function (array $i): bool { return $i['negative']; });

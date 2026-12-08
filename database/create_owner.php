@@ -12,7 +12,7 @@ if (PHP_SAPI !== 'cli') {
 require dirname(__DIR__) . '/app/bootstrap.php';
 
 use App\Core\ValidationException;
-use App\Services\AdminStaffService;
+use App\Services\System\AdminStaffService;
 
 if ($argc !== 3) {
     fwrite(STDERR, "Cách dùng: php database/create_owner.php <email> \"<Họ tên>\"\n");

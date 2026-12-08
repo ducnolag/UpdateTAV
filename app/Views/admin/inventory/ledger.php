@@ -1,6 +1,6 @@
 <?php
 use App\Core\View;
-use App\Services\InventoryService as Inv;
+use App\Services\Catalog\InventoryService as Inv;
 
 /**
  * Sổ kho của một nguyên liệu: mọi lần nhập, xuất theo đơn, điều chỉnh kiểm kho.

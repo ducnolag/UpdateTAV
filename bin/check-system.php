@@ -18,7 +18,7 @@ if (PHP_SAPI !== 'cli') {
 require dirname(__DIR__) . '/app/bootstrap.php';
 
 use App\Core\Database;
-use App\Services\DatabaseBackupService;
+use App\Services\System\DatabaseBackupService;
 
 $errors = $warnings = 0;
 
