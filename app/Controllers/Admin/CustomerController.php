@@ -2,7 +2,7 @@
 namespace App\Controllers\Admin;
 
 use App\Core\ValidationException;
-use App\Services\AdminCustomerService;
+use App\Services\System\AdminCustomerService;
 
 /** Quản lý khách hàng (chỉ chủ tiệm): tìm, xem, khoá/mở khoá. */
 class CustomerController extends AdminController

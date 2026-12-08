@@ -3,7 +3,7 @@ namespace App\Controllers\Admin;
 
 use App\Core\Auth;
 use App\Core\ValidationException;
-use App\Services\InventoryService;
+use App\Services\Catalog\InventoryService;
 
 /**
  * Kho nguyên liệu. Chủ tiệm: mọi màn hình. Nhân viên: xem tồn kho, sổ kho, tạo/xem phiếu nhập và phiếu kiểm kho

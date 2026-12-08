@@ -4,12 +4,19 @@ File `luong-nghiep-vu.md` là **nguồn duy nhất** của mọi luồng nghiệ
 
 ## 0. Quy trình đã chốt (không sửa nội dung)
 
+**D-90 (08/12/2026): chốt cả 7 quy trình QT-1 đến QT-7 ở bản hiện tại sau D-89.** D-90 thay trạng thái “tạm chốt” của QT-2, QT-4 nhưng không nới quyền chỉnh bố cục. Phạm vi chốt gồm đặc tả, sơ đồ tổng và sơ đồ con, ma trận CRUD, phần tương ứng trong báo cáo PDF; không đồng nghĩa đã triển khai hay đã giải quyết các câu hỏi còn mở.
+
 | Quy trình | Chốt | Được làm | Không được làm |
 |---|---|---|---|
-| **QT-1** Tài khoản và truy cập | D-50, 07/12/2026 | Nối dây cho gọn: đổi thứ tự khai báo dòng / thứ tự nhánh trong khối `hoat-dong`, `use-case`, `tuan-tu` để bớt đường cắt, nhãn đè; rồi chạy lại `ve_so_do.py`, `kiem_tra.py --de`, `bao_cao_pdf.py` | Đổi luồng, thêm / bớt / đổi đích nhánh, đổi nhãn hay câu chữ, sửa đặc tả, quy tắc, tác nhân, use case; sửa tay `.drawio` |
-| **QT-3** Bán tại quầy và kênh sàn | D-53, 07/12/2026 | Nối dây cho gọn: đổi thứ tự khai báo dòng / thứ tự nhánh trong khối `hoat-dong`, `use-case`, `tuan-tu` để bớt đường cắt, nhãn đè; rồi chạy lại `ve_so_do.py`, `kiem_tra.py --de`, `bao_cao_pdf.py` | Đổi luồng, thêm / bớt / đổi đích nhánh, đổi nhãn hay câu chữ, sửa đặc tả, quy tắc, tác nhân, use case; sửa tay `.drawio` |
+| **QT-1** Tài khoản và truy cập | D-50, 07/12/2026 (mở khoá sửa ở D-66) | Nối dây cho gọn: đổi thứ tự khai báo dòng / thứ tự nhánh trong khối `hoat-dong`, `use-case`, `tuan-tu` để bớt đường cắt, nhãn đè; rồi chạy lại `ve_so_do.py`, `kiem_tra.py --de`, `bao_cao_pdf.py` | Đổi luồng, thêm / bớt / đổi đích nhánh, đổi nhãn hay câu chữ, sửa đặc tả, quy tắc, tác nhân, use case; sửa tay `.drawio` |
+| **QT-2** Bán hàng online | D-90 (sau D-78, D-81, D-86, D-88) | Chỉ đọc, đối chiếu và kiểm tra; giữ nguyên phần QT-2 khi cập nhật quy trình khác | Sửa nội dung hoặc bố cục QT-2: đặc tả, luồng, quy tắc, tác nhân, mã use case UC-2.1 đến UC-2.20, HĐQT-2, SĐUC-QT2, các sơ đồ con, ma trận CRUD và phần QT-2 trong báo cáo; không vẽ lại hoặc ghi đè hiện vật QT-2 khi chưa có quyết định mở khoá |
+| **QT-3** Bán tại quầy và kênh sàn | D-53, 07/12/2026 (mở khoá sửa ở D-67) | Nối dây cho gọn: đổi thứ tự khai báo dòng / thứ tự nhánh trong khối `hoat-dong`, `use-case`, `tuan-tu` để bớt đường cắt, nhãn đè; rồi chạy lại `ve_so_do.py`, `kiem_tra.py --de`, `bao_cao_pdf.py` | Đổi luồng, thêm / bớt / đổi đích nhánh, đổi nhãn hay câu chữ, sửa đặc tả, quy tắc, tác nhân, use case; sửa tay `.drawio` |
+| **QT-4** Sau bán và chăm sóc khách hàng | D-90 (sau D-76, D-83, D-86) | Chỉ nối dây cho gọn: đổi thứ tự khai báo dòng / thứ tự nhánh mà không đổi nội dung; kiểm tra và chỉ xuất lại phần bị ảnh hưởng | Đổi luồng, nhánh, nhãn, câu chữ, đặc tả, quy tắc, tác nhân, use case của QT-4; sửa tay `.drawio` |
+| **QT-5** Vận hành kho và sản phẩm | D-90 (sau D-79, D-82, D-87) | Chỉ nối dây cho gọn: đổi thứ tự khai báo dòng / thứ tự nhánh mà không đổi nội dung; kiểm tra và chỉ xuất lại phần bị ảnh hưởng | Đổi nội dung UC-5.1 đến UC-5.9, HĐQT-5, SĐUC-QT5, các sơ đồ con, ma trận CRUD hoặc phần nghiệp vụ QT-5 trong PDF; sửa tay `.drawio` |
+| **QT-6** Khuyến mãi và nội dung | D-63, 08/12/2026 (mở khoá sửa ở D-64, D-65, D-68) | Nối dây cho gọn: đổi thứ tự khai báo dòng / thứ tự nhánh trong khối `hoat-dong`, `use-case`, `tuan-tu` để bớt đường cắt, nhãn đè; rồi chạy lại `ve_so_do.py`, `kiem_tra.py --de`, `bao_cao_pdf.py` | Đổi luồng, thêm / bớt / đổi đích nhánh, đổi nhãn hay câu chữ, sửa đặc tả, quy tắc, tác nhân, use case; sửa tay `.drawio` |
+| **QT-7** Quản trị hệ thống | D-71, 08/12/2026 (mở khoá sửa ở D-72) | Nối dây cho gọn: đổi thứ tự khai báo dòng / thứ tự nhánh trong khối `hoat-dong`, `use-case`, `tuan-tu` để bớt đường cắt, nhãn đè; rồi chạy lại `ve_so_do.py`, `kiem_tra.py --de`, `bao_cao_pdf.py` | Đổi luồng, thêm / bớt / đổi đích nhánh, đổi nhãn hay câu chữ, sửa đặc tả, quy tắc, tác nhân, use case; sửa tay `.drawio` |
 
-- Trước khi sửa QT nào, xem bảng này. QT đã chốt mà cần đổi nội dung: hỏi người chốt, ghi quyết định D-xx mới mở khoá vào `docs/BA/decision/quyet-dinh.md` (và Phụ lục A của MD), rồi mới sửa.
+- Trước khi sửa QT nào, xem bảng này. Muốn đổi nội dung hoặc bố cục ngoài phần được phép, phải được người dùng đồng ý và ghi quyết định D-xx mới, nêu cụ thể QT, use case và phần được mở khoá, vào `docs/BA/decision/quyet-dinh.md` và Phụ lục A của MD. Chỉ sửa, kiểm tra và xuất lại phần đã được mở khoá; giữ nguyên các phần khác.
 - Nối dây xong phải kiểm tra lại: nội dung khối (các dòng, khi sắp lại) giống hệt trước, chỉ khác thứ tự.
 
 ## 1. Quy trình sửa
@@ -42,9 +49,12 @@ Sửa luong-nghiep-vu.md
 
 `kiem_tra.py` báo lỗi khi có `TT-x.y` mà thiếu `HĐ-x.y`.
 
+Sơ đồ lớp (D-70): **một sơ đồ cho toàn hệ thống**, vẽ sau các sơ đồ tuần tự. Lớp thực thể lấy theo bảng `tblXxx`, phương thức lấy từ thông điệp trong sơ đồ tuần tự. Công cụ trong `cong-cu/` chưa sinh sơ đồ lớp.
+
 ### Sơ đồ hoạt động
 
-- Mỗi hình thoi là một **câu hỏi** ("Mật khẩu đúng?"), các nhánh là **câu trả lời** ("Đúng" / "Sai"). Câu hỏi bắt buộc ghi trong MD nhưng **không vẽ** lên sơ đồ: trên hình chỉ có nhãn từng nhánh, nên nhãn phải đủ nghĩa khi đứng một mình ("Mật khẩu sai", không chỉ "Sai" nếu dễ nhầm). Không để nhánh trống nhãn.
+- Mỗi hình thoi là một **câu hỏi** ("Mật khẩu đúng?"), các nhánh là **câu trả lời** ("Đúng" / "Sai"). Câu hỏi bắt buộc ghi trong MD (dòng `R…?`) và được **vẽ trong hình thoi** (D-55); nhãn nhánh vẫn phải đủ nghĩa khi đứng một mình ("Mật khẩu sai", không chỉ "Sai" nếu dễ nhầm). Câu hỏi ngắn gọn, khoảng 60 ký tự trở xuống, để hình thoi không quá to. Không để nhánh trống nhãn.
+- QT-1, QT-3 đã chốt nên các file `.drawio` của chúng chưa vẽ lại theo cách này; khi vẽ lại các QT đó phải có người chốt đồng ý (mục 0).
 - Tối đa **3 nhánh** mỗi cổng; nhiều hơn thì tách thành hai cổng nối tiếp.
 - Ô hành động ghi rõ **ai làm**: "Khách…", "Nhân viên…", "Hệ thống…". Một ô một việc.
 - Lỗi người dùng sửa được (sai mật khẩu, thiếu dữ liệu) thì **quay lại** bước nhập, không kết thúc luồng.
@@ -60,7 +70,7 @@ Sửa luong-nghiep-vu.md
   «extend»: bước **chỉ xảy ra khi có điều kiện**, mũi tên từ use case mở rộng về use case gốc (`u2 extend m`).
 - Chủ tiệm làm được mọi việc của Nhân viên: `cta kế thừa nv`, không nối Chủ tiệm lặp lại vào từng use case.
 - Không viết tắt khó hiểu (không "BCC", "NCC" trong câu chữ dài); tên use case là cụm động từ.
-- Gộp hay bỏ use case thì **giữ mã cũ** trong danh sách kèm ghi chú "đã gộp vào UC-…", không đánh số lại.
+- Gộp hay bỏ use case thì **đánh số lại cho liền** trong quy trình đó (HĐ, TT, US, KT và tên file sơ đồ đổi theo), rồi ghi mã cũ → mã mới vào bảng đổi mã ở `docs/BA/decision/quyet-dinh.md` mục 3 (D-61).
 
 ### Đặc tả use case
 
@@ -92,7 +102,9 @@ Cảnh báo "không tìm được đường vòng không cắt hình" khi vẽ l
 
 ## 4. Báo cáo
 
-- `bao_cao_pdf.py` ghép báo cáo theo đúng thứ tự mục trong MD: mỗi quy trình gồm HĐQT, SĐUC, rồi từng use case (sơ đồ use case + đặc tả, sơ đồ hoạt động, sơ đồ tuần tự); cuối là phần dùng chung. Ra: `docs/BA/report/Bao-cao-phan-tich-QT1-QT7.pdf`.
+- Chạy `python docs/md/cong-cu/bao_cao_pdf.py` để xuất `docs/BA/report/Bao-cao-phan-tich-QT1-QT7.pdf`. Sau mục lục và hướng dẫn đọc là cây chức năng; tiếp theo là QT-1 đến QT-7, mỗi QT kết thúc bằng ma trận CRUD; sau phần sơ đồ dùng chung là sơ đồ lớp tổng quan và các trang chi tiết.
+- Cây chức năng sinh từ danh sách QT và UC trong MD, trình bày bằng ô chữ nhật trắng viền đen và đường nối vuông góc. Dùng `bao_cao_pdf.py --cay` nếu chỉ cần sinh lại file `.drawio` trong `docs/business/process/_chung/`. Sơ đồ lớp vẫn lấy từ file `.drawio` riêng.
+- Ma trận CRUD lấy các thao tác từ `ma-tran-CRUD-QTn.md`, bổ sung tên use case từ MD tổng. Trình bày trên A4 dọc, viền đen, nền trắng và chỉ tô xám nhạt hàng tiêu đề. Hàng là bảng dữ liệu hoặc thực thể; cột là mã và tên use case (tối đa 7 cột use case mỗi trang). Chú giải, cách đọc và nguồn nằm ngay dưới bảng. Dấu `*` sau tên thực thể vẫn có nghĩa là chưa có bảng tương ứng trong schema prototype.
 - `--png <thư mục>` xuất thêm ảnh PNG từng trang (`<tên file>__<trang>.png`) để chèn vào báo cáo Word.
 
 ## 5. Các file

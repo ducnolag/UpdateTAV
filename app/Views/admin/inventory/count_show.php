@@ -1,5 +1,5 @@
 <?php
-use App\Services\InventoryService as Inv;
+use App\Services\Catalog\InventoryService as Inv;
 
 /**
  * @var array   $count id, code, staff_name, note, created_at

@@ -10,12 +10,12 @@
 use App\Core\Auth;
 
 $shop    = shop_info();
-$covers  = (new App\Services\CatalogService())->categoryCovers();
-$user    = Auth::check() ? (new App\Repositories\UserRepository())->findById((int) Auth::id()) : null;
+$covers  = (new App\Services\Catalog\CatalogService())->categoryCovers();
+$user    = Auth::check() ? (new App\Repositories\Account\UserRepository())->findById((int) Auth::id()) : null;
 $isStaff = in_array(Auth::role(), ['staff', 'owner'], true);
 $zones   = [];
 try {
-    foreach ((new App\Repositories\PricingRepository())->activeZones() as $zone) {
+    foreach ((new App\Repositories\Promotion\PricingRepository())->activeZones() as $zone) {
         $zones[] = $zone->name;
     }
 } catch (\Throwable $e) {

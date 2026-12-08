@@ -1,9 +1,9 @@
 <?php
 // Khai báo đường dẫn của ứng dụng. $router được tạo trong public/index.php.
 
-use App\Controllers\AccountController;
-use App\Controllers\AuthController;
-use App\Controllers\HomeController;
+use App\Controllers\Web\AccountController;
+use App\Controllers\Web\AuthController;
+use App\Controllers\Web\HomeController;
 use App\Middleware\AuthMiddleware;
 
 $router->get('/', [HomeController::class, 'index']);
@@ -29,33 +29,33 @@ $router->post('/tai-khoan/mat-khau', [AccountController::class, 'changePassword'
 
 // ----- Sản phẩm -----
 // Router khớp theo thứ tự khai báo: /san-pham/danh-muc/{slug} phải đứng trước /san-pham/{slug}
-$router->get('/san-pham',                 [\App\Controllers\ProductController::class, 'index']);
-$router->get('/san-pham/danh-muc/{slug}', [\App\Controllers\ProductController::class, 'category']);
-$router->get('/san-pham/{slug}',          [\App\Controllers\ProductController::class, 'show']);
+$router->get('/san-pham',                 [\App\Controllers\Web\ProductController::class, 'index']);
+$router->get('/san-pham/danh-muc/{slug}', [\App\Controllers\Web\ProductController::class, 'category']);
+$router->get('/san-pham/{slug}',          [\App\Controllers\Web\ProductController::class, 'show']);
 // ----- Hết sản phẩm -----
 
 // ----- Giỏ hàng -----
-$router->get('/gio-hang',           [\App\Controllers\CartController::class, 'index']);
-$router->post('/gio-hang/them',     [\App\Controllers\CartController::class, 'add']);
-$router->post('/gio-hang/cap-nhat', [\App\Controllers\CartController::class, 'update']);
-$router->post('/gio-hang/xoa',      [\App\Controllers\CartController::class, 'remove']);
-$router->post('/gio-hang/xoa-het',  [\App\Controllers\CartController::class, 'clear']);
+$router->get('/gio-hang',           [\App\Controllers\Web\CartController::class, 'index']);
+$router->post('/gio-hang/them',     [\App\Controllers\Web\CartController::class, 'add']);
+$router->post('/gio-hang/cap-nhat', [\App\Controllers\Web\CartController::class, 'update']);
+$router->post('/gio-hang/xoa',      [\App\Controllers\Web\CartController::class, 'remove']);
+$router->post('/gio-hang/xoa-het',  [\App\Controllers\Web\CartController::class, 'clear']);
 // ----- Hết giỏ hàng -----
 
 // ----- Đặt hàng - thanh toán -----
-$router->get('/thanh-toan',              [\App\Controllers\CheckoutController::class, 'show'],   [\App\Middleware\AuthMiddleware::class]);
-$router->post('/thanh-toan',             [\App\Controllers\CheckoutController::class, 'place'],  [\App\Middleware\AuthMiddleware::class]);
-$router->post('/thanh-toan/ma-giam-gia', [\App\Controllers\CheckoutController::class, 'coupon'], [\App\Middleware\AuthMiddleware::class]);
+$router->get('/thanh-toan',              [\App\Controllers\Web\CheckoutController::class, 'show'],   [\App\Middleware\AuthMiddleware::class]);
+$router->post('/thanh-toan',             [\App\Controllers\Web\CheckoutController::class, 'place'],  [\App\Middleware\AuthMiddleware::class]);
+$router->post('/thanh-toan/ma-giam-gia', [\App\Controllers\Web\CheckoutController::class, 'coupon'], [\App\Middleware\AuthMiddleware::class]);
 
-$router->get('/tai-khoan/don-hang',          [\App\Controllers\OrderController::class, 'index'],   [\App\Middleware\AuthMiddleware::class]);
-$router->get('/don-hang/{code}',             [\App\Controllers\OrderController::class, 'show'],    [\App\Middleware\AuthMiddleware::class]);
-$router->get('/don-hang/{code}/trang-thai',  [\App\Controllers\OrderController::class, 'status'],  [\App\Middleware\AuthMiddleware::class]);
-$router->post('/don-hang/{code}/da-chuyen-khoan', [\App\Controllers\OrderController::class, 'notifyTransferred'], [\App\Middleware\AuthMiddleware::class]);
-$router->post('/don-hang/{code}/huy',        [\App\Controllers\OrderController::class, 'cancel'],  [\App\Middleware\AuthMiddleware::class]);
-$router->post('/don-hang/{code}/dat-lai',    [\App\Controllers\OrderController::class, 'reorder'], [\App\Middleware\AuthMiddleware::class]);
+$router->get('/tai-khoan/don-hang',          [\App\Controllers\Web\OrderController::class, 'index'],   [\App\Middleware\AuthMiddleware::class]);
+$router->get('/don-hang/{code}',             [\App\Controllers\Web\OrderController::class, 'show'],    [\App\Middleware\AuthMiddleware::class]);
+$router->get('/don-hang/{code}/trang-thai',  [\App\Controllers\Web\OrderController::class, 'status'],  [\App\Middleware\AuthMiddleware::class]);
+$router->post('/don-hang/{code}/da-chuyen-khoan', [\App\Controllers\Web\OrderController::class, 'notifyTransferred'], [\App\Middleware\AuthMiddleware::class]);
+$router->post('/don-hang/{code}/huy',        [\App\Controllers\Web\OrderController::class, 'cancel'],  [\App\Middleware\AuthMiddleware::class]);
+$router->post('/don-hang/{code}/dat-lai',    [\App\Controllers\Web\OrderController::class, 'reorder'], [\App\Middleware\AuthMiddleware::class]);
 
 // Webhook do máy chủ SePay gọi: không có CSRF token (tham số cuối = false), xác thực bằng khoá SEPAY_WEBHOOK_KEY
-$router->post('/webhook/ngan-hang/sepay', [\App\Controllers\WebhookController::class, 'sepay'], [], false);
+$router->post('/webhook/ngan-hang/sepay', [\App\Controllers\Web\WebhookController::class, 'sepay'], [], false);
 // ----- Hết đặt hàng - thanh toán -----
 
 // ----- Quản trị -----
@@ -165,27 +165,27 @@ $router->get('/admin/nhat-ky', [\App\Controllers\Admin\LogController::class, 'in
 
 // ----- Nội dung -----
 // Trang nội dung cho khách
-$router->get('/gioi-thieu',                 [\App\Controllers\PageController::class, 'about']);
-$router->get('/phuong-thuc-mua-hang',       [\App\Controllers\PageController::class, 'buying']);
-$router->get('/chinh-sach/{slug}',          [\App\Controllers\PageController::class, 'policy']);
-$router->get('/huong-dan/{slug}',           [\App\Controllers\PageController::class, 'guide']);
-$router->get('/khuyen-mai',                 [\App\Controllers\PageController::class, 'promotions']);
+$router->get('/gioi-thieu',                 [\App\Controllers\Web\PageController::class, 'about']);
+$router->get('/phuong-thuc-mua-hang',       [\App\Controllers\Web\PageController::class, 'buying']);
+$router->get('/chinh-sach/{slug}',          [\App\Controllers\Web\PageController::class, 'policy']);
+$router->get('/huong-dan/{slug}',           [\App\Controllers\Web\PageController::class, 'guide']);
+$router->get('/khuyen-mai',                 [\App\Controllers\Web\PageController::class, 'promotions']);
 
 // Tin tức. /tin-tuc/{slug}/binh-luan (GET) chỉ để đăng nhập xong quay lại đúng ô bình luận
-$router->get('/tin-tuc',                    [\App\Controllers\NewsController::class, 'index']);
-$router->get('/tin-tuc/{slug}',             [\App\Controllers\NewsController::class, 'show']);
-$router->get('/tin-tuc/{slug}/binh-luan',   [\App\Controllers\NewsController::class, 'commentForm'], [\App\Middleware\AuthMiddleware::class]);
-$router->post('/tin-tuc/{slug}/binh-luan',  [\App\Controllers\NewsController::class, 'comment'],     [\App\Middleware\AuthMiddleware::class]);
+$router->get('/tin-tuc',                    [\App\Controllers\Web\NewsController::class, 'index']);
+$router->get('/tin-tuc/{slug}',             [\App\Controllers\Web\NewsController::class, 'show']);
+$router->get('/tin-tuc/{slug}/binh-luan',   [\App\Controllers\Web\NewsController::class, 'commentForm'], [\App\Middleware\AuthMiddleware::class]);
+$router->post('/tin-tuc/{slug}/binh-luan',  [\App\Controllers\Web\NewsController::class, 'comment'],     [\App\Middleware\AuthMiddleware::class]);
 
 // Liên hệ
-$router->get('/lien-he',                    [\App\Controllers\ContactController::class, 'show']);
-$router->post('/lien-he',                   [\App\Controllers\ContactController::class, 'submit']);
+$router->get('/lien-he',                    [\App\Controllers\Web\ContactController::class, 'show']);
+$router->post('/lien-he',                   [\App\Controllers\Web\ContactController::class, 'submit']);
 
 // API JSON cho khung chat và các tiện ích phía trình duyệt
-$router->get('/api/tro-ly',                 [\App\Controllers\AssistantController::class, 'ask']);
-$router->get('/api/goi-y-mon',              [\App\Controllers\AssistantController::class, 'suggest']);
-$router->get('/api/thuc-don',               [\App\Controllers\AssistantController::class, 'menu']);
-$router->get('/api/mon/{id}',               [\App\Controllers\ProductController::class, 'quick']);
+$router->get('/api/tro-ly',                 [\App\Controllers\Web\AssistantController::class, 'ask']);
+$router->get('/api/goi-y-mon',              [\App\Controllers\Web\AssistantController::class, 'suggest']);
+$router->get('/api/thuc-don',               [\App\Controllers\Web\AssistantController::class, 'menu']);
+$router->get('/api/mon/{id}',               [\App\Controllers\Web\ProductController::class, 'quick']);
 
 // Quản trị nội dung: banner, tin tức, bình luận (chủ tiệm); hộp thư liên hệ (chủ tiệm + nhân viên)
 $router->get('/admin/banner',                       [\App\Controllers\Admin\BannerController::class, 'index'],   $adminOwner);
@@ -216,8 +216,8 @@ $router->post('/admin/lien-he/{id}/xoa',            [\App\Controllers\Admin\Cont
 $router->post('/admin/cau-hinh/lien-he',            [\App\Controllers\Admin\SettingsController::class, 'updateContact'], $adminOwner);
 
 // Địa chỉ của các trang HTML tĩnh cũ (/page/...) chuyển hẳn (301) sang trang mới
-$router->get('/page/news/new-detail/news-detail.html', [\App\Controllers\PageController::class, 'legacyNewsDetail']);
-$router->get('/page/{section}/{file}',                 [\App\Controllers\PageController::class, 'legacy']);
+$router->get('/page/news/new-detail/news-detail.html', [\App\Controllers\Web\PageController::class, 'legacyNewsDetail']);
+$router->get('/page/{section}/{file}',                 [\App\Controllers\Web\PageController::class, 'legacy']);
 // ----- Hết nội dung -----
 // ----- Thương mại mở rộng -----
 // Đánh giá, điểm thưởng, sổ địa chỉ, đơn gần đây, kho nguyên liệu. Khối tự khai báo middleware để không phụ thuộc khối khác.
@@ -226,22 +226,22 @@ $commerceAll   = [new \App\Middleware\AdminMiddleware('owner', 'staff')];
 $commerceOwner = [new \App\Middleware\AdminMiddleware('owner')];
 
 // Khách: đánh giá món (chỉ món trong đơn đã hoàn tất của chính mình)
-$router->post('/san-pham/{slug}/danh-gia',             [\App\Controllers\ReviewController::class, 'store'], $commerceAuth);
+$router->post('/san-pham/{slug}/danh-gia',             [\App\Controllers\Web\ReviewController::class, 'store'], $commerceAuth);
 
 // Khách: điểm & ưu đãi, đổi điểm lấy mã
-$router->get('/tai-khoan/diem',                        [\App\Controllers\LoyaltyController::class, 'index'],  $commerceAuth);
-$router->post('/tai-khoan/doi-diem/{couponId}',        [\App\Controllers\LoyaltyController::class, 'redeem'], $commerceAuth);
+$router->get('/tai-khoan/diem',                        [\App\Controllers\Web\LoyaltyController::class, 'index'],  $commerceAuth);
+$router->post('/tai-khoan/doi-diem/{couponId}',        [\App\Controllers\Web\LoyaltyController::class, 'redeem'], $commerceAuth);
 
 // Khách: sổ địa chỉ
-$router->get('/tai-khoan/dia-chi',                     [\App\Controllers\AddressController::class, 'index'],       $commerceAuth);
-$router->post('/tai-khoan/dia-chi',                    [\App\Controllers\AddressController::class, 'store'],       $commerceAuth);
-$router->get('/tai-khoan/dia-chi/{id}/sua',            [\App\Controllers\AddressController::class, 'edit'],        $commerceAuth);
-$router->post('/tai-khoan/dia-chi/{id}/sua',           [\App\Controllers\AddressController::class, 'update'],      $commerceAuth);
-$router->post('/tai-khoan/dia-chi/{id}/xoa',           [\App\Controllers\AddressController::class, 'destroy'],     $commerceAuth);
-$router->post('/tai-khoan/dia-chi/{id}/mac-dinh',      [\App\Controllers\AddressController::class, 'makeDefault'], $commerceAuth);
+$router->get('/tai-khoan/dia-chi',                     [\App\Controllers\Web\AddressController::class, 'index'],       $commerceAuth);
+$router->post('/tai-khoan/dia-chi',                    [\App\Controllers\Web\AddressController::class, 'store'],       $commerceAuth);
+$router->get('/tai-khoan/dia-chi/{id}/sua',            [\App\Controllers\Web\AddressController::class, 'edit'],        $commerceAuth);
+$router->post('/tai-khoan/dia-chi/{id}/sua',           [\App\Controllers\Web\AddressController::class, 'update'],      $commerceAuth);
+$router->post('/tai-khoan/dia-chi/{id}/xoa',           [\App\Controllers\Web\AddressController::class, 'destroy'],     $commerceAuth);
+$router->post('/tai-khoan/dia-chi/{id}/mac-dinh',      [\App\Controllers\Web\AddressController::class, 'makeDefault'], $commerceAuth);
 
 // Công khai: đơn thật gần đây cho thông báo "vừa có khách đặt" (không dữ liệu cá nhân, lưu đệm 60 giây)
-$router->get('/api/don-hang-gan-day',                  [\App\Controllers\RecentOrdersController::class, 'index']);
+$router->get('/api/don-hang-gan-day',                  [\App\Controllers\Web\RecentOrdersController::class, 'index']);
 
 // Quản trị: đánh giá (chủ tiệm + nhân viên)
 $router->get('/admin/danh-gia',                        [\App\Controllers\Admin\ReviewController::class, 'index'],  $commerceAll);
@@ -278,10 +278,10 @@ $router->get('/admin/kho/kiem-kho/{id}',               [\App\Controllers\Admin\I
 // ----- Hết thương mại mở rộng -----
 
 // Địa chỉ trang chủ của bản HTML tĩnh cũ: chuyển hẳn (301) về trang chủ
-$router->get('/index.htm', [\App\Controllers\PageController::class, 'legacyHome']);
+$router->get('/index.htm', [\App\Controllers\Web\PageController::class, 'legacyHome']);
 
 // ----- Giao diện -----
-// Chủ tiệm đổi logo, ảnh và chữ của giao diện khách (App\Services\ThemeRegistry). Khối tự khai báo middleware.
+// Chủ tiệm đổi logo, ảnh và chữ của giao diện khách (App\Services\Promotion\ThemeRegistry). Khối tự khai báo middleware.
 $themeOwner = [new \App\Middleware\AdminMiddleware('owner')];
 $router->get('/admin/giao-dien',             [\App\Controllers\Admin\ThemeController::class, 'index'],     $themeOwner);
 $router->post('/admin/giao-dien/chu',        [\App\Controllers\Admin\ThemeController::class, 'saveTexts'], $themeOwner);
@@ -290,5 +290,5 @@ $router->post('/admin/giao-dien/khoi-phuc',  [\App\Controllers\Admin\ThemeContro
 // ----- Hết giao diện -----
 
 // ----- SEO -----
-$router->get('/robots.txt',  [\App\Controllers\SeoController::class, 'robots']);
-$router->get('/sitemap.xml', [\App\Controllers\SeoController::class, 'sitemap']);
+$router->get('/robots.txt',  [\App\Controllers\Web\SeoController::class, 'robots']);
+$router->get('/sitemap.xml', [\App\Controllers\Web\SeoController::class, 'sitemap']);

@@ -1,6 +1,6 @@
 <?php
 use App\Core\View;
-use App\Services\ActivityLog;
+use App\Services\System\ActivityLog;
 
 /**
  * @var App\Models\ActivityLogEntry[] $logs

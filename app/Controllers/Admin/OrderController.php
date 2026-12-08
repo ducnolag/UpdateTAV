@@ -4,7 +4,7 @@ namespace App\Controllers\Admin;
 use App\Core\Auth;
 use App\Core\ValidationException;
 use App\Models\Order;
-use App\Services\AdminOrderService;
+use App\Services\Order\AdminOrderService;
 
 /**
  * Quản lý đơn hàng (chủ tiệm và nhân viên): danh sách, chi tiết, chuyển trạng thái, huỷ, xác nhận đã nhận tiền,

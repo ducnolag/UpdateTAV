@@ -30,11 +30,11 @@ Gom các ý tưởng về nghiệp vụ của "Tiệm Ăn Vặt Ngon Nhất Th�
 |---|---|
 | `input/` | Tài liệu gốc: hướng dẫn BTL, hướng dẫn trình bày báo cáo, bản báo cáo đang viết |
 | `decision/quyet-dinh.md` | Quyết định đã chốt (D-xx) và câu hỏi cần chốt (Q-xx). Nơi duy nhất ghi quyết định |
-| `output/` | Nội dung phân tích: `1-tai-lieu.md` (quy trình, 67 use case, sơ đồ phải vẽ), `2-trien-khai.md` (user story, ca kiểm thử), `dau-viec.md` (phân công). Đọc `output/README.md` trước |
+| `output/` | Nội dung phân tích: `1-tai-lieu.md` (tổng hợp 7 quy trình, 67 use case), `2-trien-khai.md` (user story, ca kiểm thử), `dau-viec.md` (phân công), NFR và ghi chú bản thử. Đọc `output/README.md` trước |
 | `planner/ke-hoach.md` | Giai đoạn, thứ tự lát cắt, phân công theo quy trình, định nghĩa hoàn thành |
 | `planner/ke-hoach-so-do-thiet-ke.md` | Quy chuẩn vẽ sơ đồ (hoạt động, use case + đặc tả, tuần tự, trạng thái, luồng màn hình), thiết kế CSDL, chia việc và ước lượng |
-| `04-yeu-cau-phi-chuc-nang.md` | Các yêu cầu phi chức năng NFR-xx |
-| `06-tham-khao-ban-thu.md` | Bài học từ bản thử hiện có (không ràng buộc) |
+| `output/04-yeu-cau-phi-chuc-nang.md` | Các đề xuất yêu cầu phi chức năng NFR-xx |
+| `output/06-tham-khao-ban-thu.md` | Ghi chú lịch sử và bài học từ bản thử (không ràng buộc) |
 | `nop/` | File Word xuất để nộp |
 | `old/` | Lưu trữ: bộ đề xuất ban đầu 01, 02, 03, 05, 07 (`old/de-xuat-ban-dau/`), backlog cũ, bản chi tiết (đặc tả đầy đủ, CSV nhập Jira) |
 

@@ -1,15 +1,15 @@
 <?php
 /**
- * Trang Giao diện: mỗi thẻ là một nhóm trong App\Services\ThemeRegistry.
+ * Trang Giao diện: mỗi thẻ là một nhóm trong App\Services\Promotion\ThemeRegistry.
  *
  * @var array<string, array> $groups       mọi nhóm (slug => label, icon, intro, preview, fields)
  * @var string               $group        slug nhóm đang mở
  * @var array<string, array> $rows         ThemeService::fieldsOf(): khoá => field, value, isDefault
  * @var string               $imageDriver  'cloudinary' hoặc 'local'
  */
-use App\Services\ImageStorage;
-use App\Services\ThemeRegistry;
-use App\Services\ThemeService;
+use App\Services\Shared\ImageStorage;
+use App\Services\Promotion\ThemeRegistry;
+use App\Services\Promotion\ThemeService;
 
 require BASE_PATH . '/app/Views/admin/partials/form_helpers.php';
 

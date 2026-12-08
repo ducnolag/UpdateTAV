@@ -79,7 +79,7 @@ $state         = $reviewForm['state'];
 
               <div class="field">
                 <label class="label" for="reviewComment">Nhận xét <span class="opt-label">(không bắt buộc)</span></label>
-                <textarea class="textarea" id="reviewComment" name="comment" rows="3" maxlength="<?= e(App\Services\ReviewService::MAX_COMMENT) ?>"
+                <textarea class="textarea" id="reviewComment" name="comment" rows="3" maxlength="<?= e(App\Services\Support\ReviewService::MAX_COMMENT) ?>"
                           placeholder="Món có ngon không, có đúng như mô tả không..."></textarea>
               </div>
 

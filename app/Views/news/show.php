@@ -10,7 +10,7 @@
  * @var bool                     $loggedIn
  */
 use App\Core\View;
-use App\Services\PostService;
+use App\Services\Support\PostService;
 
 $commentError   = flash('comment_error');
 $commentSuccess = flash('comment_success');

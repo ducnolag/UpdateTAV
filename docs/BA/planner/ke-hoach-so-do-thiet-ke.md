@@ -74,9 +74,9 @@ Mục tiêu: điền nội dung cho 113 file sơ đồ có sẵn trong `docs/bus
 | Bảng / cột | Dùng cho |
 |---|---|
 | `carts` (id, token_hash, user_id, expires_at) + `cart_items.cart_id` | Giỏ hàng CSDL + cookie (D-02, UC-2.2) |
-| `users.role` thêm `shipper` và `warehouse` (tên đề xuất); `users.no_show_count` | Người giao hàng (D-04, D-05), nhân viên kho (D-12); khách bom hàng (UC-2.20) |
-| `orders.shipper_id`, `assigned_at`, `picked_up_at`, `delivered_at`, `fail_reason`, `redelivery_count`; trạng thái đơn thêm `failed` | UC-2.18–2.20 |
-| `cod_handovers` + `cod_handover_orders` (mỗi đơn một lần) | UC-2.21 |
+| `users.role` thêm `shipper` và `warehouse` (tên đề xuất); `users.no_show_count` | Người giao hàng (D-04, D-05), nhân viên kho (D-12); khách bom hàng (UC-2.19) |
+| `orders.shipper_id`, `assigned_at`, `picked_up_at`, `delivered_at`, `fail_reason`, `redelivery_count`; trạng thái đơn thêm `failed` | UC-2.17–2.19 |
+| `cod_handovers` + `cod_handover_orders` (mỗi đơn một lần) | UC-2.20 |
 | `products.portion_left` (để trống = không giới hạn) | Còn 1 món (D-14, UC-2.3) |
 | `flash_sales` + `flash_sale_items` (sale_price, quota, sold, per_customer_limit) | UC-6.4 |
 | `order_reviews` (order_id duy nhất) + `reviews.order_review_id` | Đánh giá theo đơn, hệ thống tự duyệt (D-23); thêm bảng từ cấm `banned_words` (tên đề xuất) |
@@ -84,7 +84,7 @@ Mục tiêu: điền nội dung cho 113 file sơ đồ có sẵn trong `docs/bus
 | `incidents` | D-24, UC-4.10 |
 | `api_tokens` (token_hash, scopes, expires_at, revoked_at) | UC-7.8, 7.9 |
 | `channel_product_maps` | Nhận đơn sàn (UC-3.3) |
-| `users.order_email_opt_out` | UC-2.11 |
+| `users.order_email_opt_out` | UC-2.12 |
 
 ## 4. Khối lượng và chia việc
 
@@ -112,7 +112,7 @@ Ghi chú: số sơ đồ tuần tự tính cả TT-2.3b (hai khách cùng đặt
 |---|---|--:|---|---|---|
 | TV1 | QT-1 + QT-7 | 21,5 | | | |
 | TV2 | QT-2, trừ phần người giao hàng | 23,5 | | | |
-| TV3 | QT-3 + QT-4 + phần người giao hàng của QT-2 (UC-2.18–2.21, HĐ-2.19, TT-2.21) | 23,75 | | | |
+| TV3 | QT-3 + QT-4 + phần người giao hàng của QT-2 (UC-2.17–2.20, HĐ-2.18, TT-2.20) | 23,75 | | | |
 | TV4 | QT-5 + QT-6 + sơ đồ chung | 21 | | | |
 | TV5 | Luồng màn hình + thiết kế CSDL | 16 | | | |
 

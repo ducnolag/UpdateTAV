@@ -3,8 +3,8 @@ namespace App\Controllers\Admin;
 
 use App\Core\ValidationException;
 use App\Models\Banner;
-use App\Services\BannerService;
-use App\Services\ImageStorage;
+use App\Services\Promotion\BannerService;
+use App\Services\Shared\ImageStorage;
 
 /** Quản lý banner trang chủ và popup quảng cáo (chỉ chủ tiệm). */
 class BannerController extends AdminController

@@ -64,7 +64,7 @@ $menu = [
 ];
 
 // Huy hiệu ở mục "Liên hệ": số tin nhắn khách gửi chưa xử lý
-$newContacts = (new \App\Services\ContactService())->countNew();
+$newContacts = (new \App\Services\Support\ContactService())->countNew();
 
 // Huy hiệu ở mục "Đơn hàng": số đơn chờ xác nhận; đổi màu khi có khách đã báo chuyển khoản
 $pulse = ($orderPulse ?? []) + ['pending' => 0, 'notified' => 0, 'latest_id' => 0];
