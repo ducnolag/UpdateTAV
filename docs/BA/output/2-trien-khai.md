@@ -1274,7 +1274,7 @@ Là khách, tôi muốn mua món giá flash trong khung giờ và thấy số su
 | Ca kiểm thử | Tiêu chí (Cho / Khi / Thì) | Kết quả |
 |---|---|:-:|
 | KT-6.4.2-1 | Cho đợt đang chạy, Thì thẻ món hiện giá flash, đồng hồ đếm ngược và "còn N suất". | ☐ |
-| KT-6.4.2-2 | Cho đặt thành công 2 suất, Thì `sold_qty` tăng 2 và dòng đơn có đơn giá flash. | ☐ |
+| KT-6.4.2-2 | Cho đặt thành công 2 suất, Thì `flash_sale_items.held_qty` của món đó tăng 2 và dòng đơn có đơn giá flash; đơn Hoàn tất thì `held_qty` giảm 2, `used_qty` tăng 2 (D-88, D-92). | ☐ |
 | KT-6.4.2-3 | Cho ngoài khung giờ, Thì món tính giá thường. | ☐ |
 | KT-6.4.2-4 | Cho còn 3 suất, Khi khách đặt 5 suất, Thì từ chối cả dòng, báo "Chỉ còn 3 suất giá flash", không tạo đơn (D-18). | ☐ |
 | KT-6.4.2-5 | Cho đơn có một món flash và một món thường, khách nhập mã giảm 10%, Khi tính tiền, Thì mã và ưu đãi hạng chỉ áp cho món thường (D-18). | ☐ |
@@ -1285,8 +1285,8 @@ Là chủ tiệm, tôi muốn hệ thống không bao giờ bán vượt số su
 | Ca kiểm thử | Tiêu chí (Cho / Khi / Thì) | Kết quả |
 |---|---|:-:|
 | KT-6.4.3-1 | Cho còn 1 suất và hai khách bấm đặt cùng lúc, Thì đúng một đơn được giá flash; khách kia nhận "Món "x" vừa hết suất giá flash…" và không đơn nào được tạo cho khách đó. | ☐ |
-| KT-6.4.3-2 | Cho đơn giữ suất bị huỷ hoặc hết hạn thanh toán, Thì `sold_qty` giảm đúng số suất của đơn, gọi lặp không trả hai lần. | ☐ |
-| KT-6.4.3-3 | Cho khách đã mua đủ giới hạn, Thì báo "Mỗi khách chỉ mua tối đa n suất…". | ☐ |
+| KT-6.4.3-2 | Cho đơn giữ suất bị huỷ hoặc hết hạn thanh toán, Thì `held_qty` giảm đúng số suất của đơn, `used_qty` không đổi, gọi lặp không trả hai lần. | ☐ |
+| KT-6.4.3-3 | Cho khách đặt vượt giới hạn mỗi khách của món, Thì báo "Mỗi khách chỉ mua tối đa n suất…" và không tạo đơn; Cho khách đã mua đủ giới hạn từ các đơn trước, Thì dòng đó tính giá thường, giỏ ghi "Bạn đã mua đủ n suất giá flash của món này nên dòng này tính giá thường." và khách vẫn đặt được (D-92). | ☐ |
 | KT-6.4.3-4 | Cho chạy thử tải 20 phiên đồng thời với quota 5, Thì tổng suất bán ra = 5. | ☐ |
 | KT-6.4.3-5 | Cho món có giới hạn còn 2 phần và đợt flash còn 5 suất, Khi khách đặt 3 suất, Thì bị từ chối vì vượt số phần còn lại; đặt 2 suất thì cả số phần và số suất cùng giảm 2 (D-14, D-18). | ☐ |
 

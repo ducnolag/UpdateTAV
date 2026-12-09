@@ -205,4 +205,4 @@ Khi nhận việc, ghi trạng thái **từng UC** ngay trên issue hoặc bản
 
 **Thứ tự tích hợp đề xuất:** mốc code chung → thống nhất đầu gọi và thay đổi dữ liệu cho các điểm nối → tích hợp đường đi chính (tài khoản, món, giỏ, đơn, kho) → tích hợp giao/COD, hoàn tiền, ticket, flash và báo cáo. Coder có thể làm song song sau khi đã thống nhất dữ liệu vào/ra, lỗi cần xử lý và ai ghi dữ liệu.
 
-**Ngoài phạm vi hoặc chờ quyết định:** Sao lưu web, kết nối sàn thật và xác minh điện thoại bằng SMS không thuộc bản đồ án hiện tại. Q-29 (phương án kỹ thuật SePay) và phần Q-32 chưa chốt (ngoài nhánh đơn sàn đã có D-82) không tự sinh thêm việc hay luật nghiệp vụ.
+**Ngoài phạm vi hoặc chờ quyết định:** Sao lưu web, kết nối sàn thật và xác minh điện thoại bằng SMS không thuộc bản đồ án hiện tại. Q-29 (phương án kỹ thuật SePay) không tự sinh thêm việc hay luật nghiệp vụ. Q-32 đã chốt ở D-82 và D-92: đơn huỷ khi món đã làm thì không tự điều chỉnh kho, chênh lệch xử lý khi kiểm kho (UC-5.6).
