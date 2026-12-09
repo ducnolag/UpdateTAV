@@ -1,0 +1,473 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE svg
+PUBLIC "-//W3C//DTD SVG 1.1//EN"
+       "http://www.w3.org/Graphics/SVG/1.1/DTD/svg11.dtd">
+<svg viewBox="-7 3 631 1705" width="638px" height="1702px" xmlns="http://www.w3.org/2000/svg" version="1.1">
+   <line x1="8" y1="1104" x2="-2" y2="1104" style="stroke:#333;stroke-width:1;"/>
+   <line x1="-2" y1="1084" x2="8" y2="1084" style="stroke:#333;stroke-width:1;"/>
+   <line x1="-2" y1="1104" x2="-2" y2="1084" style="stroke:#333;stroke-width:1;"/>
+   <line x1="0.5" y1="1104" x2="4.0355339059327" y2="1107.5355339059" style="stroke:#333;stroke-width:2;"/>
+   <line x1="0.5" y1="1104" x2="4.0355339059327" y2="1100.4644660941" style="stroke:#333;stroke-width:2;"/>
+   <line x1="3" y1="1084" x2="-0.53553390593274" y2="1087.5355339059" style="stroke:#333;stroke-width:2;"/>
+   <line x1="3" y1="1084" x2="-0.53553390593274" y2="1080.4644660941" style="stroke:#333;stroke-width:2;"/>
+   <line x1="479" y1="387" x2="469" y2="387" style="stroke:#333;stroke-width:1;"/>
+   <line x1="163" y1="736" x2="153" y2="736" style="stroke:#333;stroke-width:1;"/>
+   <line x1="469" y1="387" x2="163" y2="736" style="stroke:#333;stroke-width:1;"/>
+   <line x1="471.5" y1="387" x2="475.03553390593" y2="390.53553390593" style="stroke:#333;stroke-width:2;"/>
+   <line x1="471.5" y1="387" x2="475.03553390593" y2="383.46446609407" style="stroke:#333;stroke-width:2;"/>
+   <line x1="158" y1="736" x2="161.53553390593" y2="739.53553390593" style="stroke:#333;stroke-width:2;"/>
+   <line x1="158" y1="736" x2="161.53553390593" y2="732.46446609407" style="stroke:#333;stroke-width:2;"/>
+   <line x1="479" y1="427" x2="469" y2="427" style="stroke:#333;stroke-width:1;"/>
+   <line x1="359" y1="297" x2="349" y2="297" style="stroke:#333;stroke-width:1;"/>
+   <line x1="469" y1="427" x2="359" y2="297" style="stroke:#333;stroke-width:1;"/>
+   <line x1="471.5" y1="427" x2="475.03553390593" y2="430.53553390593" style="stroke:#333;stroke-width:2;"/>
+   <line x1="471.5" y1="427" x2="475.03553390593" y2="423.46446609407" style="stroke:#333;stroke-width:2;"/>
+   <line x1="354" y1="297" x2="357.53553390593" y2="300.53553390593" style="stroke:#333;stroke-width:2;"/>
+   <line x1="354" y1="297" x2="357.53553390593" y2="293.46446609407" style="stroke:#333;stroke-width:2;"/>
+   <line x1="479" y1="407" x2="469" y2="407" style="stroke:#333;stroke-width:1;"/>
+   <line x1="141" y1="427" x2="131" y2="427" style="stroke:#333;stroke-width:1;"/>
+   <line x1="469" y1="407" x2="141" y2="427" style="stroke:#333;stroke-width:1;"/>
+   <line x1="471.5" y1="407" x2="475.03553390593" y2="410.53553390593" style="stroke:#333;stroke-width:2;"/>
+   <line x1="471.5" y1="407" x2="475.03553390593" y2="403.46446609407" style="stroke:#333;stroke-width:2;"/>
+   <line x1="136" y1="427" x2="139.53553390593" y2="430.53553390593" style="stroke:#333;stroke-width:2;"/>
+   <line x1="136" y1="427" x2="139.53553390593" y2="423.46446609407" style="stroke:#333;stroke-width:2;"/>
+   <line x1="203" y1="922" x2="193" y2="922" style="stroke:#333;stroke-width:1;"/>
+   <line x1="141" y1="427" x2="131" y2="427" style="stroke:#333;stroke-width:1;"/>
+   <line x1="193" y1="922" x2="141" y2="427" style="stroke:#333;stroke-width:1;"/>
+   <line x1="195.5" y1="922" x2="199.03553390593" y2="925.53553390593" style="stroke:#333;stroke-width:2;"/>
+   <line x1="195.5" y1="922" x2="199.03553390593" y2="918.46446609407" style="stroke:#333;stroke-width:2;"/>
+   <line x1="136" y1="427" x2="139.53553390593" y2="430.53553390593" style="stroke:#333;stroke-width:2;"/>
+   <line x1="136" y1="427" x2="139.53553390593" y2="423.46446609407" style="stroke:#333;stroke-width:2;"/>
+   <line x1="203" y1="697" x2="193" y2="697" style="stroke:#333;stroke-width:1;"/>
+   <line x1="163" y1="736" x2="153" y2="736" style="stroke:#333;stroke-width:1;"/>
+   <line x1="193" y1="697" x2="163" y2="736" style="stroke:#333;stroke-width:1;"/>
+   <line x1="195.5" y1="697" x2="199.03553390593" y2="700.53553390593" style="stroke:#333;stroke-width:2;"/>
+   <line x1="195.5" y1="697" x2="199.03553390593" y2="693.46446609407" style="stroke:#333;stroke-width:2;"/>
+   <line x1="158" y1="736" x2="161.53553390593" y2="739.53553390593" style="stroke:#333;stroke-width:2;"/>
+   <line x1="158" y1="736" x2="161.53553390593" y2="732.46446609407" style="stroke:#333;stroke-width:2;"/>
+   <line x1="203" y1="417" x2="193" y2="417" style="stroke:#333;stroke-width:1;"/>
+   <line x1="141" y1="427" x2="131" y2="427" style="stroke:#333;stroke-width:1;"/>
+   <line x1="193" y1="417" x2="141" y2="427" style="stroke:#333;stroke-width:1;"/>
+   <line x1="195.5" y1="417" x2="199.03553390593" y2="420.53553390593" style="stroke:#333;stroke-width:2;"/>
+   <line x1="195.5" y1="417" x2="199.03553390593" y2="413.46446609407" style="stroke:#333;stroke-width:2;"/>
+   <line x1="136" y1="427" x2="139.53553390593" y2="430.53553390593" style="stroke:#333;stroke-width:2;"/>
+   <line x1="136" y1="427" x2="139.53553390593" y2="423.46446609407" style="stroke:#333;stroke-width:2;"/>
+   <line x1="203" y1="397" x2="193" y2="397" style="stroke:#333;stroke-width:1;"/>
+   <line x1="141" y1="427" x2="131" y2="427" style="stroke:#333;stroke-width:1;"/>
+   <line x1="193" y1="397" x2="141" y2="427" style="stroke:#333;stroke-width:1;"/>
+   <line x1="195.5" y1="397" x2="199.03553390593" y2="400.53553390593" style="stroke:#333;stroke-width:2;"/>
+   <line x1="195.5" y1="397" x2="199.03553390593" y2="393.46446609407" style="stroke:#333;stroke-width:2;"/>
+   <line x1="136" y1="427" x2="139.53553390593" y2="430.53553390593" style="stroke:#333;stroke-width:2;"/>
+   <line x1="136" y1="427" x2="139.53553390593" y2="423.46446609407" style="stroke:#333;stroke-width:2;"/>
+   <line x1="203" y1="377" x2="193" y2="377" style="stroke:#333;stroke-width:1;"/>
+   <line x1="141" y1="427" x2="131" y2="427" style="stroke:#333;stroke-width:1;"/>
+   <line x1="193" y1="377" x2="141" y2="427" style="stroke:#333;stroke-width:1;"/>
+   <line x1="195.5" y1="377" x2="199.03553390593" y2="380.53553390593" style="stroke:#333;stroke-width:2;"/>
+   <line x1="195.5" y1="377" x2="199.03553390593" y2="373.46446609407" style="stroke:#333;stroke-width:2;"/>
+   <line x1="136" y1="427" x2="139.53553390593" y2="430.53553390593" style="stroke:#333;stroke-width:2;"/>
+   <line x1="136" y1="427" x2="139.53553390593" y2="423.46446609407" style="stroke:#333;stroke-width:2;"/>
+   <line x1="479" y1="68" x2="469" y2="68" style="stroke:#333;stroke-width:1;"/>
+   <line x1="315" y1="48" x2="305" y2="48" style="stroke:#333;stroke-width:1;"/>
+   <line x1="469" y1="68" x2="315" y2="48" style="stroke:#333;stroke-width:1;"/>
+   <line x1="471.5" y1="68" x2="475.03553390593" y2="71.535533905933" style="stroke:#333;stroke-width:2;"/>
+   <line x1="471.5" y1="68" x2="475.03553390593" y2="64.464466094067" style="stroke:#333;stroke-width:2;"/>
+   <line x1="310" y1="48" x2="313.53553390593" y2="51.535533905933" style="stroke:#333;stroke-width:2;"/>
+   <line x1="310" y1="48" x2="313.53553390593" y2="44.464466094067" style="stroke:#333;stroke-width:2;"/>
+   <line x1="479" y1="88" x2="469" y2="88" style="stroke:#333;stroke-width:1;"/>
+   <line x1="141" y1="427" x2="131" y2="427" style="stroke:#333;stroke-width:1;"/>
+   <line x1="469" y1="88" x2="141" y2="427" style="stroke:#333;stroke-width:1;"/>
+   <line x1="471.5" y1="88" x2="475.03553390593" y2="91.535533905933" style="stroke:#333;stroke-width:2;"/>
+   <line x1="471.5" y1="88" x2="475.03553390593" y2="84.464466094067" style="stroke:#333;stroke-width:2;"/>
+   <line x1="136" y1="427" x2="139.53553390593" y2="430.53553390593" style="stroke:#333;stroke-width:2;"/>
+   <line x1="136" y1="427" x2="139.53553390593" y2="423.46446609407" style="stroke:#333;stroke-width:2;"/>
+   <line x1="203" y1="188" x2="193" y2="188" style="stroke:#333;stroke-width:1;"/>
+   <line x1="141" y1="427" x2="131" y2="427" style="stroke:#333;stroke-width:1;"/>
+   <line x1="193" y1="188" x2="141" y2="427" style="stroke:#333;stroke-width:1;"/>
+   <line x1="195.5" y1="188" x2="199.03553390593" y2="191.53553390593" style="stroke:#333;stroke-width:2;"/>
+   <line x1="195.5" y1="188" x2="199.03553390593" y2="184.46446609407" style="stroke:#333;stroke-width:2;"/>
+   <line x1="136" y1="427" x2="139.53553390593" y2="430.53553390593" style="stroke:#333;stroke-width:2;"/>
+   <line x1="136" y1="427" x2="139.53553390593" y2="423.46446609407" style="stroke:#333;stroke-width:2;"/>
+   <line x1="203" y1="1400" x2="193" y2="1400" style="stroke:#333;stroke-width:1;"/>
+   <line x1="118" y1="1084" x2="108" y2="1084" style="stroke:#333;stroke-width:1;"/>
+   <line x1="193" y1="1400" x2="118" y2="1084" style="stroke:#333;stroke-width:1;"/>
+   <line x1="195.5" y1="1400" x2="199.03553390593" y2="1403.5355339059" style="stroke:#333;stroke-width:2;"/>
+   <line x1="195.5" y1="1400" x2="199.03553390593" y2="1396.4644660941" style="stroke:#333;stroke-width:2;"/>
+   <line x1="113" y1="1084" x2="116.53553390593" y2="1087.5355339059" style="stroke:#333;stroke-width:2;"/>
+   <line x1="113" y1="1084" x2="116.53553390593" y2="1080.4644660941" style="stroke:#333;stroke-width:2;"/>
+   <line x1="203" y1="1191" x2="193" y2="1191" style="stroke:#333;stroke-width:1;"/>
+   <line x1="118" y1="1084" x2="108" y2="1084" style="stroke:#333;stroke-width:1;"/>
+   <line x1="193" y1="1191" x2="118" y2="1084" style="stroke:#333;stroke-width:1;"/>
+   <line x1="195.5" y1="1191" x2="199.03553390593" y2="1194.5355339059" style="stroke:#333;stroke-width:2;"/>
+   <line x1="195.5" y1="1191" x2="199.03553390593" y2="1187.4644660941" style="stroke:#333;stroke-width:2;"/>
+   <line x1="113" y1="1084" x2="116.53553390593" y2="1087.5355339059" style="stroke:#333;stroke-width:2;"/>
+   <line x1="113" y1="1084" x2="116.53553390593" y2="1080.4644660941" style="stroke:#333;stroke-width:2;"/>
+   <line x1="203" y1="1211" x2="193" y2="1211" style="stroke:#333;stroke-width:1;"/>
+   <line x1="118" y1="1084" x2="108" y2="1084" style="stroke:#333;stroke-width:1;"/>
+   <line x1="193" y1="1211" x2="118" y2="1084" style="stroke:#333;stroke-width:1;"/>
+   <line x1="195.5" y1="1211" x2="199.03553390593" y2="1214.5355339059" style="stroke:#333;stroke-width:2;"/>
+   <line x1="195.5" y1="1211" x2="199.03553390593" y2="1207.4644660941" style="stroke:#333;stroke-width:2;"/>
+   <line x1="113" y1="1084" x2="116.53553390593" y2="1087.5355339059" style="stroke:#333;stroke-width:2;"/>
+   <line x1="113" y1="1084" x2="116.53553390593" y2="1080.4644660941" style="stroke:#333;stroke-width:2;"/>
+   <line x1="479" y1="578" x2="469" y2="578" style="stroke:#333;stroke-width:1;"/>
+   <line x1="359" y1="297" x2="349" y2="297" style="stroke:#333;stroke-width:1;"/>
+   <line x1="469" y1="578" x2="359" y2="297" style="stroke:#333;stroke-width:1;"/>
+   <line x1="471.5" y1="578" x2="475.03553390593" y2="581.53553390593" style="stroke:#333;stroke-width:2;"/>
+   <line x1="471.5" y1="578" x2="475.03553390593" y2="574.46446609407" style="stroke:#333;stroke-width:2;"/>
+   <line x1="354" y1="297" x2="357.53553390593" y2="300.53553390593" style="stroke:#333;stroke-width:2;"/>
+   <line x1="354" y1="297" x2="357.53553390593" y2="293.46446609407" style="stroke:#333;stroke-width:2;"/>
+   <line x1="479" y1="538" x2="469" y2="538" style="stroke:#333;stroke-width:1;"/>
+   <line x1="331" y1="1380" x2="321" y2="1380" style="stroke:#333;stroke-width:1;"/>
+   <line x1="469" y1="538" x2="331" y2="1380" style="stroke:#333;stroke-width:1;"/>
+   <line x1="471.5" y1="538" x2="475.03553390593" y2="541.53553390593" style="stroke:#333;stroke-width:2;"/>
+   <line x1="471.5" y1="538" x2="475.03553390593" y2="534.46446609407" style="stroke:#333;stroke-width:2;"/>
+   <line x1="326" y1="1380" x2="329.53553390593" y2="1383.5355339059" style="stroke:#333;stroke-width:2;"/>
+   <line x1="326" y1="1380" x2="329.53553390593" y2="1376.4644660941" style="stroke:#333;stroke-width:2;"/>
+   <line x1="479" y1="558" x2="469" y2="558" style="stroke:#333;stroke-width:1;"/>
+   <line x1="141" y1="427" x2="131" y2="427" style="stroke:#333;stroke-width:1;"/>
+   <line x1="469" y1="558" x2="141" y2="427" style="stroke:#333;stroke-width:1;"/>
+   <line x1="471.5" y1="558" x2="475.03553390593" y2="561.53553390593" style="stroke:#333;stroke-width:2;"/>
+   <line x1="471.5" y1="558" x2="475.03553390593" y2="554.46446609407" style="stroke:#333;stroke-width:2;"/>
+   <line x1="136" y1="427" x2="139.53553390593" y2="430.53553390593" style="stroke:#333;stroke-width:2;"/>
+   <line x1="136" y1="427" x2="139.53553390593" y2="423.46446609407" style="stroke:#333;stroke-width:2;"/>
+   <line x1="479" y1="257" x2="469" y2="257" style="stroke:#333;stroke-width:1;"/>
+   <line x1="163" y1="736" x2="153" y2="736" style="stroke:#333;stroke-width:1;"/>
+   <line x1="469" y1="257" x2="163" y2="736" style="stroke:#333;stroke-width:1;"/>
+   <line x1="471.5" y1="257" x2="475.03553390593" y2="260.53553390593" style="stroke:#333;stroke-width:2;"/>
+   <line x1="471.5" y1="257" x2="475.03553390593" y2="253.46446609407" style="stroke:#333;stroke-width:2;"/>
+   <line x1="158" y1="736" x2="161.53553390593" y2="739.53553390593" style="stroke:#333;stroke-width:2;"/>
+   <line x1="158" y1="736" x2="161.53553390593" y2="732.46446609407" style="stroke:#333;stroke-width:2;"/>
+   <line x1="479" y1="277" x2="469" y2="277" style="stroke:#333;stroke-width:1;"/>
+   <line x1="359" y1="297" x2="349" y2="297" style="stroke:#333;stroke-width:1;"/>
+   <line x1="469" y1="277" x2="359" y2="297" style="stroke:#333;stroke-width:1;"/>
+   <line x1="471.5" y1="277" x2="475.03553390593" y2="280.53553390593" style="stroke:#333;stroke-width:2;"/>
+   <line x1="471.5" y1="277" x2="475.03553390593" y2="273.46446609407" style="stroke:#333;stroke-width:2;"/>
+   <line x1="354" y1="297" x2="357.53553390593" y2="300.53553390593" style="stroke:#333;stroke-width:2;"/>
+   <line x1="354" y1="297" x2="357.53553390593" y2="293.46446609407" style="stroke:#333;stroke-width:2;"/>
+   <line x1="479" y1="237" x2="469" y2="237" style="stroke:#333;stroke-width:1;"/>
+   <line x1="141" y1="427" x2="131" y2="427" style="stroke:#333;stroke-width:1;"/>
+   <line x1="469" y1="237" x2="141" y2="427" style="stroke:#333;stroke-width:1;"/>
+   <line x1="471.5" y1="237" x2="475.03553390593" y2="240.53553390593" style="stroke:#333;stroke-width:2;"/>
+   <line x1="471.5" y1="237" x2="475.03553390593" y2="233.46446609407" style="stroke:#333;stroke-width:2;"/>
+   <line x1="136" y1="427" x2="139.53553390593" y2="430.53553390593" style="stroke:#333;stroke-width:2;"/>
+   <line x1="136" y1="427" x2="139.53553390593" y2="423.46446609407" style="stroke:#333;stroke-width:2;"/>
+   <rect width="86" height="20" x="8" y="18" style="fill:#fff;stroke:black;"/>
+   <text width="86" height="20" x="13" y="32" style="fill:#000;font-weight:bold;" font-family="Arial" font-size="14.5px"> tblBanners</text>
+   <rect width="86" height="20" x="8" y="38" style="fill:none;stroke:black;"/>
+   <text width="86" height="20" x="13" y="52" style="fill:black;" font-family="Arial" font-size="14.5px">id</text>
+   <rect width="86" height="20" x="8" y="58" style="fill:none;stroke:black;"/>
+   <text width="86" height="20" x="13" y="72" style="fill:black;" font-family="Arial" font-size="14.5px">type</text>
+   <rect width="86" height="20" x="8" y="78" style="fill:none;stroke:black;"/>
+   <text width="86" height="20" x="13" y="92" style="fill:black;" font-family="Arial" font-size="14.5px">title</text>
+   <rect width="86" height="20" x="8" y="98" style="fill:none;stroke:black;"/>
+   <text width="86" height="20" x="13" y="112" style="fill:black;" font-family="Arial" font-size="14.5px">image_url</text>
+   <rect width="86" height="20" x="8" y="118" style="fill:none;stroke:black;"/>
+   <text width="86" height="20" x="13" y="132" style="fill:black;" font-family="Arial" font-size="14.5px">link</text>
+   <rect width="86" height="20" x="8" y="138" style="fill:none;stroke:black;"/>
+   <text width="86" height="20" x="13" y="152" style="fill:black;" font-family="Arial" font-size="14.5px">sort_order</text>
+   <rect width="86" height="20" x="8" y="158" style="fill:none;stroke:black;"/>
+   <text width="86" height="20" x="13" y="172" style="fill:black;" font-family="Arial" font-size="14.5px">is_active</text>
+   <rect width="100" height="20" x="8" y="1054" style="fill:#fff;stroke:black;"/>
+   <text width="100" height="20" x="13" y="1068" style="fill:#000;font-weight:bold;" font-family="Arial" font-size="14.5px"> tblCategories</text>
+   <rect width="100" height="20" x="8" y="1074" style="fill:none;stroke:black;"/>
+   <text width="100" height="20" x="13" y="1088" style="fill:black;" font-family="Arial" font-size="14.5px">id</text>
+   <rect width="100" height="20" x="8" y="1094" style="fill:none;stroke:black;"/>
+   <text width="100" height="20" x="13" y="1108" style="fill:black;" font-family="Arial" font-size="14.5px">parent_id</text>
+   <rect width="100" height="20" x="8" y="1114" style="fill:none;stroke:black;"/>
+   <text width="100" height="20" x="13" y="1128" style="fill:black;" font-family="Arial" font-size="14.5px">name</text>
+   <rect width="100" height="20" x="8" y="1134" style="fill:none;stroke:black;"/>
+   <text width="100" height="20" x="13" y="1148" style="fill:black;" font-family="Arial" font-size="14.5px">slug</text>
+   <rect width="100" height="20" x="8" y="1154" style="fill:none;stroke:black;"/>
+   <text width="100" height="20" x="13" y="1168" style="fill:black;" font-family="Arial" font-size="14.5px">image_url</text>
+   <rect width="100" height="20" x="8" y="1174" style="fill:none;stroke:black;"/>
+   <text width="100" height="20" x="13" y="1188" style="fill:black;" font-family="Arial" font-size="14.5px">sort_order</text>
+   <rect width="100" height="20" x="8" y="1194" style="fill:none;stroke:black;"/>
+   <text width="100" height="20" x="13" y="1208" style="fill:black;" font-family="Arial" font-size="14.5px">is_active</text>
+   <rect width="88" height="20" x="8" y="208" style="fill:#fff;stroke:black;"/>
+   <text width="88" height="20" x="13" y="222" style="fill:#000;font-weight:bold;" font-family="Arial" font-size="14.5px"> tblContacts</text>
+   <rect width="88" height="20" x="8" y="228" style="fill:none;stroke:black;"/>
+   <text width="88" height="20" x="13" y="242" style="fill:black;" font-family="Arial" font-size="14.5px">id</text>
+   <rect width="88" height="20" x="8" y="248" style="fill:none;stroke:black;"/>
+   <text width="88" height="20" x="13" y="262" style="fill:black;" font-family="Arial" font-size="14.5px">name</text>
+   <rect width="88" height="20" x="8" y="268" style="fill:none;stroke:black;"/>
+   <text width="88" height="20" x="13" y="282" style="fill:black;" font-family="Arial" font-size="14.5px">email</text>
+   <rect width="88" height="20" x="8" y="288" style="fill:none;stroke:black;"/>
+   <text width="88" height="20" x="13" y="302" style="fill:black;" font-family="Arial" font-size="14.5px">phone</text>
+   <rect width="88" height="20" x="8" y="308" style="fill:none;stroke:black;"/>
+   <text width="88" height="20" x="13" y="322" style="fill:black;" font-family="Arial" font-size="14.5px">message</text>
+   <rect width="88" height="20" x="8" y="328" style="fill:none;stroke:black;"/>
+   <text width="88" height="20" x="13" y="342" style="fill:black;" font-family="Arial" font-size="14.5px">status</text>
+   <rect width="88" height="20" x="8" y="348" style="fill:none;stroke:black;"/>
+   <text width="88" height="20" x="13" y="362" style="fill:black;" font-family="Arial" font-size="14.5px">created_at</text>
+   <rect width="137" height="20" x="479" y="337" style="fill:#fff;stroke:black;"/>
+   <text width="137" height="20" x="484" y="351" style="fill:#000;font-weight:bold;" font-family="Arial" font-size="14.5px"> tblCouponUsages</text>
+   <rect width="137" height="20" x="479" y="357" style="fill:none;stroke:black;"/>
+   <text width="137" height="20" x="484" y="371" style="fill:black;" font-family="Arial" font-size="14.5px">id</text>
+   <rect width="137" height="20" x="479" y="377" style="fill:none;stroke:black;"/>
+   <text width="137" height="20" x="484" y="391" style="fill:black;" font-family="Arial" font-size="14.5px">coupon_id</text>
+   <rect width="137" height="20" x="479" y="397" style="fill:none;stroke:black;"/>
+   <text width="137" height="20" x="484" y="411" style="fill:black;" font-family="Arial" font-size="14.5px">user_id</text>
+   <rect width="137" height="20" x="479" y="417" style="fill:none;stroke:black;"/>
+   <text width="137" height="20" x="484" y="431" style="fill:black;" font-family="Arial" font-size="14.5px">order_id</text>
+   <rect width="137" height="20" x="479" y="437" style="fill:none;stroke:black;"/>
+   <text width="137" height="20" x="484" y="451" style="fill:black;" font-family="Arial" font-size="14.5px">created_at</text>
+   <rect width="145" height="20" x="8" y="706" style="fill:#fff;stroke:black;"/>
+   <text width="145" height="20" x="13" y="720" style="fill:#000;font-weight:bold;" font-family="Arial" font-size="14.5px"> tblCoupons</text>
+   <rect width="145" height="20" x="8" y="726" style="fill:none;stroke:black;"/>
+   <text width="145" height="20" x="13" y="740" style="fill:black;" font-family="Arial" font-size="14.5px">id</text>
+   <rect width="145" height="20" x="8" y="746" style="fill:none;stroke:black;"/>
+   <text width="145" height="20" x="13" y="760" style="fill:black;" font-family="Arial" font-size="14.5px">code</text>
+   <rect width="145" height="20" x="8" y="766" style="fill:none;stroke:black;"/>
+   <text width="145" height="20" x="13" y="780" style="fill:black;" font-family="Arial" font-size="14.5px">description</text>
+   <rect width="145" height="20" x="8" y="786" style="fill:none;stroke:black;"/>
+   <text width="145" height="20" x="13" y="800" style="fill:black;" font-family="Arial" font-size="14.5px">type</text>
+   <rect width="145" height="20" x="8" y="806" style="fill:none;stroke:black;"/>
+   <text width="145" height="20" x="13" y="820" style="fill:black;" font-family="Arial" font-size="14.5px">value</text>
+   <rect width="145" height="20" x="8" y="826" style="fill:none;stroke:black;"/>
+   <text width="145" height="20" x="13" y="840" style="fill:black;" font-family="Arial" font-size="14.5px">min_order</text>
+   <rect width="145" height="20" x="8" y="846" style="fill:none;stroke:black;"/>
+   <text width="145" height="20" x="13" y="860" style="fill:black;" font-family="Arial" font-size="14.5px">max_discount</text>
+   <rect width="145" height="20" x="8" y="866" style="fill:none;stroke:black;"/>
+   <text width="145" height="20" x="13" y="880" style="fill:black;" font-family="Arial" font-size="14.5px">usage_limit</text>
+   <rect width="145" height="20" x="8" y="886" style="fill:none;stroke:black;"/>
+   <text width="145" height="20" x="13" y="900" style="fill:black;" font-family="Arial" font-size="14.5px">per_user_limit</text>
+   <rect width="145" height="20" x="8" y="906" style="fill:none;stroke:black;"/>
+   <text width="145" height="20" x="13" y="920" style="fill:black;" font-family="Arial" font-size="14.5px">used_count</text>
+   <rect width="145" height="20" x="8" y="926" style="fill:none;stroke:black;"/>
+   <text width="145" height="20" x="13" y="940" style="fill:black;" font-family="Arial" font-size="14.5px">new_customer_only</text>
+   <rect width="145" height="20" x="8" y="946" style="fill:none;stroke:black;"/>
+   <text width="145" height="20" x="13" y="960" style="fill:black;" font-family="Arial" font-size="14.5px">points_cost</text>
+   <rect width="145" height="20" x="8" y="966" style="fill:none;stroke:black;"/>
+   <text width="145" height="20" x="13" y="980" style="fill:black;" font-family="Arial" font-size="14.5px">starts_at</text>
+   <rect width="145" height="20" x="8" y="986" style="fill:none;stroke:black;"/>
+   <text width="145" height="20" x="13" y="1000" style="fill:black;" font-family="Arial" font-size="14.5px">ends_at</text>
+   <rect width="145" height="20" x="8" y="1006" style="fill:none;stroke:black;"/>
+   <text width="145" height="20" x="13" y="1020" style="fill:black;" font-family="Arial" font-size="14.5px">is_active</text>
+   <rect width="144" height="20" x="203" y="872" style="fill:#fff;stroke:black;"/>
+   <text width="144" height="20" x="208" y="886" style="fill:#000;font-weight:bold;" font-family="Arial" font-size="14.5px"> tblCustomerEmails</text>
+   <rect width="144" height="20" x="203" y="892" style="fill:none;stroke:black;"/>
+   <text width="144" height="20" x="208" y="906" style="fill:black;" font-family="Arial" font-size="14.5px">id</text>
+   <rect width="144" height="20" x="203" y="912" style="fill:none;stroke:black;"/>
+   <text width="144" height="20" x="208" y="926" style="fill:black;" font-family="Arial" font-size="14.5px">sender_id</text>
+   <rect width="144" height="20" x="203" y="932" style="fill:none;stroke:black;"/>
+   <text width="144" height="20" x="208" y="946" style="fill:black;" font-family="Arial" font-size="14.5px">recipient</text>
+   <rect width="144" height="20" x="203" y="952" style="fill:none;stroke:black;"/>
+   <text width="144" height="20" x="208" y="966" style="fill:black;" font-family="Arial" font-size="14.5px">subject</text>
+   <rect width="144" height="20" x="203" y="972" style="fill:none;stroke:black;"/>
+   <text width="144" height="20" x="208" y="986" style="fill:black;" font-family="Arial" font-size="14.5px">body</text>
+   <rect width="144" height="20" x="203" y="992" style="fill:none;stroke:black;"/>
+   <text width="144" height="20" x="208" y="1006" style="fill:black;" font-family="Arial" font-size="14.5px">status</text>
+   <rect width="144" height="20" x="203" y="1012" style="fill:none;stroke:black;"/>
+   <text width="144" height="20" x="208" y="1026" style="fill:black;" font-family="Arial" font-size="14.5px">created_at</text>
+   <rect width="144" height="20" x="203" y="1032" style="fill:none;stroke:black;"/>
+   <text width="144" height="20" x="208" y="1046" style="fill:black;" font-family="Arial" font-size="14.5px">sent_at</text>
+   <rect width="146" height="20" x="203" y="267" style="fill:#fff;stroke:black;"/>
+   <text width="146" height="20" x="208" y="281" style="fill:#000;font-weight:bold;" font-family="Arial" font-size="14.5px"> tblOrders</text>
+   <rect width="146" height="20" x="203" y="287" style="fill:none;stroke:black;"/>
+   <text width="146" height="20" x="208" y="301" style="fill:black;" font-family="Arial" font-size="14.5px">id</text>
+   <rect width="146" height="20" x="203" y="307" style="fill:none;stroke:black;"/>
+   <text width="146" height="20" x="208" y="321" style="fill:black;" font-family="Arial" font-size="14.5px">code</text>
+   <rect width="146" height="20" x="203" y="327" style="fill:none;stroke:black;"/>
+   <text width="146" height="20" x="208" y="341" style="fill:black;" font-family="Arial" font-size="14.5px">channel_id</text>
+   <rect width="146" height="20" x="203" y="347" style="fill:none;stroke:black;"/>
+   <text width="146" height="20" x="208" y="361" style="fill:black;" font-family="Arial" font-size="14.5px">external_code</text>
+   <rect width="146" height="20" x="203" y="367" style="fill:none;stroke:black;"/>
+   <text width="146" height="20" x="208" y="381" style="fill:black;" font-family="Arial" font-size="14.5px">user_id</text>
+   <rect width="146" height="20" x="203" y="387" style="fill:none;stroke:black;"/>
+   <text width="146" height="20" x="208" y="401" style="fill:black;" font-family="Arial" font-size="14.5px">staff_id</text>
+   <rect width="146" height="20" x="203" y="407" style="fill:none;stroke:black;"/>
+   <text width="146" height="20" x="208" y="421" style="fill:black;" font-family="Arial" font-size="14.5px">shipper_id</text>
+   <rect width="146" height="20" x="203" y="427" style="fill:none;stroke:black;"/>
+   <text width="146" height="20" x="208" y="441" style="fill:black;" font-family="Arial" font-size="14.5px">fulfillment</text>
+   <rect width="146" height="20" x="203" y="447" style="fill:none;stroke:black;"/>
+   <text width="146" height="20" x="208" y="461" style="fill:black;" font-family="Arial" font-size="14.5px">receiver_name</text>
+   <rect width="146" height="20" x="203" y="467" style="fill:none;stroke:black;"/>
+   <text width="146" height="20" x="208" y="481" style="fill:black;" font-family="Arial" font-size="14.5px">phone</text>
+   <rect width="146" height="20" x="203" y="487" style="fill:none;stroke:black;"/>
+   <text width="146" height="20" x="208" y="501" style="fill:black;" font-family="Arial" font-size="14.5px">address</text>
+   <rect width="146" height="20" x="203" y="507" style="fill:none;stroke:black;"/>
+   <text width="146" height="20" x="208" y="521" style="fill:black;" font-family="Arial" font-size="14.5px">zone_id</text>
+   <rect width="146" height="20" x="203" y="527" style="fill:none;stroke:black;"/>
+   <text width="146" height="20" x="208" y="541" style="fill:black;" font-family="Arial" font-size="14.5px">note</text>
+   <rect width="146" height="20" x="203" y="547" style="fill:none;stroke:black;"/>
+   <text width="146" height="20" x="208" y="561" style="fill:black;" font-family="Arial" font-size="14.5px">subtotal</text>
+   <rect width="146" height="20" x="203" y="567" style="fill:none;stroke:black;"/>
+   <text width="146" height="20" x="208" y="581" style="fill:black;" font-family="Arial" font-size="14.5px">promotion_discount</text>
+   <rect width="146" height="20" x="203" y="587" style="fill:none;stroke:black;"/>
+   <text width="146" height="20" x="208" y="601" style="fill:black;" font-family="Arial" font-size="14.5px">coupon_discount</text>
+   <rect width="146" height="20" x="203" y="607" style="fill:none;stroke:black;"/>
+   <text width="146" height="20" x="208" y="621" style="fill:black;" font-family="Arial" font-size="14.5px">shipping_fee</text>
+   <rect width="146" height="20" x="203" y="627" style="fill:none;stroke:black;"/>
+   <text width="146" height="20" x="208" y="641" style="fill:black;" font-family="Arial" font-size="14.5px">shipping_discount</text>
+   <rect width="146" height="20" x="203" y="647" style="fill:none;stroke:black;"/>
+   <text width="146" height="20" x="208" y="661" style="fill:black;" font-family="Arial" font-size="14.5px">channel_fee</text>
+   <rect width="146" height="20" x="203" y="667" style="fill:none;stroke:black;"/>
+   <text width="146" height="20" x="208" y="681" style="fill:black;" font-family="Arial" font-size="14.5px">total</text>
+   <rect width="146" height="20" x="203" y="687" style="fill:none;stroke:black;"/>
+   <text width="146" height="20" x="208" y="701" style="fill:black;" font-family="Arial" font-size="14.5px">coupon_id</text>
+   <rect width="146" height="20" x="203" y="707" style="fill:none;stroke:black;"/>
+   <text width="146" height="20" x="208" y="721" style="fill:black;" font-family="Arial" font-size="14.5px">points_earned</text>
+   <rect width="146" height="20" x="203" y="727" style="fill:none;stroke:black;"/>
+   <text width="146" height="20" x="208" y="741" style="fill:black;" font-family="Arial" font-size="14.5px">payment_method</text>
+   <rect width="146" height="20" x="203" y="747" style="fill:none;stroke:black;"/>
+   <text width="146" height="20" x="208" y="761" style="fill:black;" font-family="Arial" font-size="14.5px">payment_status</text>
+   <rect width="146" height="20" x="203" y="767" style="fill:none;stroke:black;"/>
+   <text width="146" height="20" x="208" y="781" style="fill:black;" font-family="Arial" font-size="14.5px">status</text>
+   <rect width="146" height="20" x="203" y="787" style="fill:none;stroke:black;"/>
+   <text width="146" height="20" x="208" y="801" style="fill:black;" font-family="Arial" font-size="14.5px">cancel_reason</text>
+   <rect width="146" height="20" x="203" y="807" style="fill:none;stroke:black;"/>
+   <text width="146" height="20" x="208" y="821" style="fill:black;" font-family="Arial" font-size="14.5px">created_at</text>
+   <rect width="146" height="20" x="203" y="827" style="fill:none;stroke:black;"/>
+   <text width="146" height="20" x="208" y="841" style="fill:black;" font-family="Arial" font-size="14.5px">updated_at</text>
+   <rect width="137" height="20" x="479" y="18" style="fill:#fff;stroke:black;"/>
+   <text width="137" height="20" x="484" y="32" style="fill:#000;font-weight:bold;" font-family="Arial" font-size="14.5px"> tblPostComments</text>
+   <rect width="137" height="20" x="479" y="38" style="fill:none;stroke:black;"/>
+   <text width="137" height="20" x="484" y="52" style="fill:black;" font-family="Arial" font-size="14.5px">id</text>
+   <rect width="137" height="20" x="479" y="58" style="fill:none;stroke:black;"/>
+   <text width="137" height="20" x="484" y="72" style="fill:black;" font-family="Arial" font-size="14.5px">post_id</text>
+   <rect width="137" height="20" x="479" y="78" style="fill:none;stroke:black;"/>
+   <text width="137" height="20" x="484" y="92" style="fill:black;" font-family="Arial" font-size="14.5px">user_id</text>
+   <rect width="137" height="20" x="479" y="98" style="fill:none;stroke:black;"/>
+   <text width="137" height="20" x="484" y="112" style="fill:black;" font-family="Arial" font-size="14.5px">content</text>
+   <rect width="137" height="20" x="479" y="118" style="fill:none;stroke:black;"/>
+   <text width="137" height="20" x="484" y="132" style="fill:black;" font-family="Arial" font-size="14.5px">is_visible</text>
+   <rect width="137" height="20" x="479" y="138" style="fill:none;stroke:black;"/>
+   <text width="137" height="20" x="484" y="152" style="fill:black;" font-family="Arial" font-size="14.5px">created_at</text>
+   <rect width="102" height="20" x="203" y="18" style="fill:#fff;stroke:black;"/>
+   <text width="102" height="20" x="208" y="32" style="fill:#000;font-weight:bold;" font-family="Arial" font-size="14.5px"> tblPosts</text>
+   <rect width="102" height="20" x="203" y="38" style="fill:none;stroke:black;"/>
+   <text width="102" height="20" x="208" y="52" style="fill:black;" font-family="Arial" font-size="14.5px">id</text>
+   <rect width="102" height="20" x="203" y="58" style="fill:none;stroke:black;"/>
+   <text width="102" height="20" x="208" y="72" style="fill:black;" font-family="Arial" font-size="14.5px">category</text>
+   <rect width="102" height="20" x="203" y="78" style="fill:none;stroke:black;"/>
+   <text width="102" height="20" x="208" y="92" style="fill:black;" font-family="Arial" font-size="14.5px">title</text>
+   <rect width="102" height="20" x="203" y="98" style="fill:none;stroke:black;"/>
+   <text width="102" height="20" x="208" y="112" style="fill:black;" font-family="Arial" font-size="14.5px">slug</text>
+   <rect width="102" height="20" x="203" y="118" style="fill:none;stroke:black;"/>
+   <text width="102" height="20" x="208" y="132" style="fill:black;" font-family="Arial" font-size="14.5px">thumbnail_url</text>
+   <rect width="102" height="20" x="203" y="138" style="fill:none;stroke:black;"/>
+   <text width="102" height="20" x="208" y="152" style="fill:black;" font-family="Arial" font-size="14.5px">excerpt</text>
+   <rect width="102" height="20" x="203" y="158" style="fill:none;stroke:black;"/>
+   <text width="102" height="20" x="208" y="172" style="fill:black;" font-family="Arial" font-size="14.5px">content</text>
+   <rect width="102" height="20" x="203" y="178" style="fill:none;stroke:black;"/>
+   <text width="102" height="20" x="208" y="192" style="fill:black;" font-family="Arial" font-size="14.5px">author_id</text>
+   <rect width="102" height="20" x="203" y="198" style="fill:none;stroke:black;"/>
+   <text width="102" height="20" x="208" y="212" style="fill:black;" font-family="Arial" font-size="14.5px">is_published</text>
+   <rect width="102" height="20" x="203" y="218" style="fill:none;stroke:black;"/>
+   <text width="102" height="20" x="208" y="232" style="fill:black;" font-family="Arial" font-size="14.5px">published_at</text>
+   <rect width="118" height="20" x="203" y="1350" style="fill:#fff;stroke:black;"/>
+   <text width="118" height="20" x="208" y="1364" style="fill:#000;font-weight:bold;" font-family="Arial" font-size="14.5px"> tblProducts</text>
+   <rect width="118" height="20" x="203" y="1370" style="fill:none;stroke:black;"/>
+   <text width="118" height="20" x="208" y="1384" style="fill:black;" font-family="Arial" font-size="14.5px">id</text>
+   <rect width="118" height="20" x="203" y="1390" style="fill:none;stroke:black;"/>
+   <text width="118" height="20" x="208" y="1404" style="fill:black;" font-family="Arial" font-size="14.5px">category_id</text>
+   <rect width="118" height="20" x="203" y="1410" style="fill:none;stroke:black;"/>
+   <text width="118" height="20" x="208" y="1424" style="fill:black;" font-family="Arial" font-size="14.5px">name</text>
+   <rect width="118" height="20" x="203" y="1430" style="fill:none;stroke:black;"/>
+   <text width="118" height="20" x="208" y="1444" style="fill:black;" font-family="Arial" font-size="14.5px">slug</text>
+   <rect width="118" height="20" x="203" y="1450" style="fill:none;stroke:black;"/>
+   <text width="118" height="20" x="208" y="1464" style="fill:black;" font-family="Arial" font-size="14.5px">description</text>
+   <rect width="118" height="20" x="203" y="1470" style="fill:none;stroke:black;"/>
+   <text width="118" height="20" x="208" y="1484" style="fill:black;" font-family="Arial" font-size="14.5px">price</text>
+   <rect width="118" height="20" x="203" y="1490" style="fill:none;stroke:black;"/>
+   <text width="118" height="20" x="208" y="1504" style="fill:black;" font-family="Arial" font-size="14.5px">price_old</text>
+   <rect width="118" height="20" x="203" y="1510" style="fill:none;stroke:black;"/>
+   <text width="118" height="20" x="208" y="1524" style="fill:black;" font-family="Arial" font-size="14.5px">image_url</text>
+   <rect width="118" height="20" x="203" y="1530" style="fill:none;stroke:black;"/>
+   <text width="118" height="20" x="208" y="1544" style="fill:black;" font-family="Arial" font-size="14.5px">image_public_id</text>
+   <rect width="118" height="20" x="203" y="1550" style="fill:none;stroke:black;"/>
+   <text width="118" height="20" x="208" y="1564" style="fill:black;" font-family="Arial" font-size="14.5px">is_combo</text>
+   <rect width="118" height="20" x="203" y="1570" style="fill:none;stroke:black;"/>
+   <text width="118" height="20" x="208" y="1584" style="fill:black;" font-family="Arial" font-size="14.5px">status</text>
+   <rect width="118" height="20" x="203" y="1590" style="fill:none;stroke:black;"/>
+   <text width="118" height="20" x="208" y="1604" style="fill:black;" font-family="Arial" font-size="14.5px">remaining_qty</text>
+   <rect width="118" height="20" x="203" y="1610" style="fill:none;stroke:black;"/>
+   <text width="118" height="20" x="208" y="1624" style="fill:black;" font-family="Arial" font-size="14.5px">sold_count</text>
+   <rect width="118" height="20" x="203" y="1630" style="fill:none;stroke:black;"/>
+   <text width="118" height="20" x="208" y="1644" style="fill:black;" font-family="Arial" font-size="14.5px">rating_avg</text>
+   <rect width="118" height="20" x="203" y="1650" style="fill:none;stroke:black;"/>
+   <text width="118" height="20" x="208" y="1664" style="fill:black;" font-family="Arial" font-size="14.5px">rating_count</text>
+   <rect width="118" height="20" x="203" y="1670" style="fill:none;stroke:black;"/>
+   <text width="118" height="20" x="208" y="1684" style="fill:black;" font-family="Arial" font-size="14.5px">created_at</text>
+   <rect width="139" height="20" x="203" y="1081" style="fill:#fff;stroke:black;"/>
+   <text width="139" height="20" x="208" y="1095" style="fill:#000;font-weight:bold;" font-family="Arial" font-size="14.5px"> tblPromotions</text>
+   <rect width="139" height="20" x="203" y="1101" style="fill:none;stroke:black;"/>
+   <text width="139" height="20" x="208" y="1115" style="fill:black;" font-family="Arial" font-size="14.5px">id</text>
+   <rect width="139" height="20" x="203" y="1121" style="fill:none;stroke:black;"/>
+   <text width="139" height="20" x="208" y="1135" style="fill:black;" font-family="Arial" font-size="14.5px">name</text>
+   <rect width="139" height="20" x="203" y="1141" style="fill:none;stroke:black;"/>
+   <text width="139" height="20" x="208" y="1155" style="fill:black;" font-family="Arial" font-size="14.5px">type</text>
+   <rect width="139" height="20" x="203" y="1161" style="fill:none;stroke:black;"/>
+   <text width="139" height="20" x="208" y="1175" style="fill:black;" font-family="Arial" font-size="14.5px">discount_percent</text>
+   <rect width="139" height="20" x="203" y="1181" style="fill:none;stroke:black;"/>
+   <text width="139" height="20" x="208" y="1195" style="fill:black;" font-family="Arial" font-size="14.5px">target_category_id</text>
+   <rect width="139" height="20" x="203" y="1201" style="fill:none;stroke:black;"/>
+   <text width="139" height="20" x="208" y="1215" style="fill:black;" font-family="Arial" font-size="14.5px">trigger_category_id</text>
+   <rect width="139" height="20" x="203" y="1221" style="fill:none;stroke:black;"/>
+   <text width="139" height="20" x="208" y="1235" style="fill:black;" font-family="Arial" font-size="14.5px">daily_start</text>
+   <rect width="139" height="20" x="203" y="1241" style="fill:none;stroke:black;"/>
+   <text width="139" height="20" x="208" y="1255" style="fill:black;" font-family="Arial" font-size="14.5px">daily_end</text>
+   <rect width="139" height="20" x="203" y="1261" style="fill:none;stroke:black;"/>
+   <text width="139" height="20" x="208" y="1275" style="fill:black;" font-family="Arial" font-size="14.5px">starts_at</text>
+   <rect width="139" height="20" x="203" y="1281" style="fill:none;stroke:black;"/>
+   <text width="139" height="20" x="208" y="1295" style="fill:black;" font-family="Arial" font-size="14.5px">ends_at</text>
+   <rect width="139" height="20" x="203" y="1301" style="fill:none;stroke:black;"/>
+   <text width="139" height="20" x="208" y="1315" style="fill:black;" font-family="Arial" font-size="14.5px">is_active</text>
+   <rect width="88" height="20" x="479" y="488" style="fill:#fff;stroke:black;"/>
+   <text width="88" height="20" x="484" y="502" style="fill:#000;font-weight:bold;" font-family="Arial" font-size="14.5px"> tblReviews</text>
+   <rect width="88" height="20" x="479" y="508" style="fill:none;stroke:black;"/>
+   <text width="88" height="20" x="484" y="522" style="fill:black;" font-family="Arial" font-size="14.5px">id</text>
+   <rect width="88" height="20" x="479" y="528" style="fill:none;stroke:black;"/>
+   <text width="88" height="20" x="484" y="542" style="fill:black;" font-family="Arial" font-size="14.5px">product_id</text>
+   <rect width="88" height="20" x="479" y="548" style="fill:none;stroke:black;"/>
+   <text width="88" height="20" x="484" y="562" style="fill:black;" font-family="Arial" font-size="14.5px">user_id</text>
+   <rect width="88" height="20" x="479" y="568" style="fill:none;stroke:black;"/>
+   <text width="88" height="20" x="484" y="582" style="fill:black;" font-family="Arial" font-size="14.5px">order_id</text>
+   <rect width="88" height="20" x="479" y="588" style="fill:none;stroke:black;"/>
+   <text width="88" height="20" x="484" y="602" style="fill:black;" font-family="Arial" font-size="14.5px">rating</text>
+   <rect width="88" height="20" x="479" y="608" style="fill:none;stroke:black;"/>
+   <text width="88" height="20" x="484" y="622" style="fill:black;" font-family="Arial" font-size="14.5px">comment</text>
+   <rect width="88" height="20" x="479" y="628" style="fill:none;stroke:black;"/>
+   <text width="88" height="20" x="484" y="642" style="fill:black;" font-family="Arial" font-size="14.5px">is_visible</text>
+   <rect width="88" height="20" x="479" y="648" style="fill:none;stroke:black;"/>
+   <text width="88" height="20" x="484" y="662" style="fill:black;" font-family="Arial" font-size="14.5px">created_at</text>
+   <rect width="125" height="20" x="479" y="187" style="fill:#fff;stroke:black;"/>
+   <text width="125" height="20" x="484" y="201" style="fill:#000;font-weight:bold;" font-family="Arial" font-size="14.5px"> tblUserCoupons</text>
+   <rect width="125" height="20" x="479" y="207" style="fill:none;stroke:black;"/>
+   <text width="125" height="20" x="484" y="221" style="fill:black;" font-family="Arial" font-size="14.5px">id</text>
+   <rect width="125" height="20" x="479" y="227" style="fill:none;stroke:black;"/>
+   <text width="125" height="20" x="484" y="241" style="fill:black;" font-family="Arial" font-size="14.5px">user_id</text>
+   <rect width="125" height="20" x="479" y="247" style="fill:none;stroke:black;"/>
+   <text width="125" height="20" x="484" y="261" style="fill:black;" font-family="Arial" font-size="14.5px">coupon_id</text>
+   <rect width="125" height="20" x="479" y="267" style="fill:none;stroke:black;"/>
+   <text width="125" height="20" x="484" y="281" style="fill:black;" font-family="Arial" font-size="14.5px">used_order_id</text>
+   <rect width="125" height="20" x="479" y="287" style="fill:none;stroke:black;"/>
+   <text width="125" height="20" x="484" y="301" style="fill:black;" font-family="Arial" font-size="14.5px">created_at</text>
+   <rect width="123" height="20" x="8" y="397" style="fill:#fff;stroke:black;"/>
+   <text width="123" height="20" x="13" y="411" style="fill:#000;font-weight:bold;" font-family="Arial" font-size="14.5px"> tblUsers</text>
+   <rect width="123" height="20" x="8" y="417" style="fill:none;stroke:black;"/>
+   <text width="123" height="20" x="13" y="431" style="fill:black;" font-family="Arial" font-size="14.5px">id</text>
+   <rect width="123" height="20" x="8" y="437" style="fill:none;stroke:black;"/>
+   <text width="123" height="20" x="13" y="451" style="fill:black;" font-family="Arial" font-size="14.5px">full_name</text>
+   <rect width="123" height="20" x="8" y="457" style="fill:none;stroke:black;"/>
+   <text width="123" height="20" x="13" y="471" style="fill:black;" font-family="Arial" font-size="14.5px">email</text>
+   <rect width="123" height="20" x="8" y="477" style="fill:none;stroke:black;"/>
+   <text width="123" height="20" x="13" y="491" style="fill:black;" font-family="Arial" font-size="14.5px">phone</text>
+   <rect width="123" height="20" x="8" y="497" style="fill:none;stroke:black;"/>
+   <text width="123" height="20" x="13" y="511" style="fill:black;" font-family="Arial" font-size="14.5px">password_hash</text>
+   <rect width="123" height="20" x="8" y="517" style="fill:none;stroke:black;"/>
+   <text width="123" height="20" x="13" y="531" style="fill:black;" font-family="Arial" font-size="14.5px">avatar_url</text>
+   <rect width="123" height="20" x="8" y="537" style="fill:none;stroke:black;"/>
+   <text width="123" height="20" x="13" y="551" style="fill:black;" font-family="Arial" font-size="14.5px">role</text>
+   <rect width="123" height="20" x="8" y="557" style="fill:none;stroke:black;"/>
+   <text width="123" height="20" x="13" y="571" style="fill:black;" font-family="Arial" font-size="14.5px">status</text>
+   <rect width="123" height="20" x="8" y="577" style="fill:none;stroke:black;"/>
+   <text width="123" height="20" x="13" y="591" style="fill:black;" font-family="Arial" font-size="14.5px">tier_id</text>
+   <rect width="123" height="20" x="8" y="597" style="fill:none;stroke:black;"/>
+   <text width="123" height="20" x="13" y="611" style="fill:black;" font-family="Arial" font-size="14.5px">points</text>
+   <rect width="123" height="20" x="8" y="617" style="fill:none;stroke:black;"/>
+   <text width="123" height="20" x="13" y="631" style="fill:black;" font-family="Arial" font-size="14.5px">total_spent</text>
+   <rect width="123" height="20" x="8" y="637" style="fill:none;stroke:black;"/>
+   <text width="123" height="20" x="13" y="651" style="fill:black;" font-family="Arial" font-size="14.5px">email_verified_at</text>
+   <rect width="123" height="20" x="8" y="657" style="fill:none;stroke:black;"/>
+   <text width="123" height="20" x="13" y="671" style="fill:black;" font-family="Arial" font-size="14.5px">created_at</text>
+</svg>
