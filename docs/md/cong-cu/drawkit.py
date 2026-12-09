@@ -302,6 +302,9 @@ def render_usecase(spec, title):
                 col[u] = max(0, min(ps) - 1)
     for u in rest:
         col.setdefault(u, R)
+    if max(col.values(), default=0) >= 2:     # từ 3 cột trở lên: gộp về 2 cột cho vừa khổ dọc, con đứng dưới cha (D-98)
+        for u in col:
+            col[u] = min(col[u], 1)
     ncol = max(col.values(), default=0) + 1
     UW, UH, GAP, CGAP = 170, 46, 40, 100
     STEP = UH + GAP
@@ -371,6 +374,11 @@ def render_usecase(spec, title):
                 mine = {l["actor"] for l in links if l["uc"] == u}
                 ys = [ypos[l["uc"]] for l in links if l["actor"] in mine and l["uc"] in ypos]
             want[u] = sum(ys) / len(ys) if ys else i * STEP
+        for u in cells:                   # con cùng cột chưa có chỗ: đứng ngay sau cha
+            if not any(q in ypos for q in neighbours(u)):
+                ps = [q for q in neighbours(u) if q in cells and q != u]
+                if ps:
+                    want[u] = want[ps[0]] + 1
         place(cells, want, c)
     # cột đầu: dời mỗi use case về giữa nhóm use case nó nối tới ở cột khác (giữ thứ tự, giữ khoảng cách),
     # để các đường «include» / «extend» toả đều lên và xuống, không chụm thành hình quạt dốc
@@ -802,21 +810,45 @@ def fix_page(root, name):
         for (a, b) in segs:
             for (c, d) in drawn:
                 if a[1] == b[1] == c[1] == d[1] or (abs(a[1] - b[1]) < .5 and abs(c[1] - d[1]) < .5 and abs(a[1] - c[1]) < 6):
-                    tot += max(0, min(max(a[0], b[0]), max(c[0], d[0])) - max(min(a[0], b[0]), min(c[0], d[0])))
+                    ov = min(max(a[0], b[0]), max(c[0], d[0])) - max(min(a[0], b[0]), min(c[0], d[0]))
+                    tot += ov + OVL_PAIR if ov > 0 else 0
                 elif abs(a[0] - b[0]) < .5 and abs(c[0] - d[0]) < .5 and abs(a[0] - c[0]) < 6:
-                    tot += max(0, min(max(a[1], b[1]), max(c[1], d[1])) - max(min(a[1], b[1]), min(c[1], d[1])))
+                    ov = min(max(a[1], b[1]), max(c[1], d[1])) - max(min(a[1], b[1]), min(c[1], d[1]))
+                    tot += ov + OVL_PAIR if ov > 0 else 0
         return tot
+
+    OVL_PAIR = CROSS / OVL                 # chạy chồng dù ngắn cũng khó đọc như một chỗ cắt (D-94)
 
     entered, ent_off = {}, {}            # số đường quay lui đã vào mỗi cạnh; độ lệch điểm vào của từng đường
 
     def ent_dy(tid, en):
         k = entered.get((tid, en), 0)
-        if not k or V[tid]["k"] == "dec":
+        if not k or V[tid]["k"] == "dec" or en == "T":
             return 0
         return (-0.25, 0.25, -0.4, 0.4)[min(k, 4) - 1] * V[tid]["h"]
 
     def ent_pen(tid, en):                 # cạnh đã có đường vào: ưu tiên cạnh khác
         return 300 * entered.get((tid, en), 0)
+
+    def swap_fwd(tid, en):
+        """Cạnh en của hình thoi đích đang có nhánh đi xuống, đỉnh dưới còn trống: chuyển nhánh đó xuống đỉnh dưới (D-93)."""
+        if V[tid]["k"] != "dec" or en not in used[tid] or "B" in used[tid]:
+            return None
+        for f, (fx, fen, fpts) in plan.items():
+            if f.get("source") == tid and fx == en and fen == "T" and f not in backs:
+                r = fwd_route(f, V[tid], V[f.get("target")], "B")
+                old, new = polyline(f, fx, fen, fpts), polyline(f, "B", "T", r)
+                return f, r, list(zip(old, old[1:])), list(zip(new, new[1:]))
+        return None
+
+    def cross_sw(segs, sw):
+        if not sw:
+            return crossings(segs)
+        keep = drawn[:]
+        drawn[:] = [x for x in drawn if x not in sw[2]] + sw[3]
+        n = crossings(segs)
+        drawn[:] = keep
+        return n
 
     def back(e, s, t, strict=True):
         """Thử mọi đường vòng X (ra cạnh bên nguồn → dọc → vào cạnh bên đích), lấy đường ngắn nhất không cắt hình."""
@@ -834,17 +866,22 @@ def fix_page(root, name):
                 continue
             ex = "L" if X < s["x"] else "R"
             en = "L" if X < t["x"] else "R"
-            if ex in used[e.get("source")] or (strict and en in used[e.get("target")]):
+            if ex in used[e.get("source")]:
                 continue
+            sw = None
+            if strict and en in used[e.get("target")]:
+                sw = swap_fwd(e.get("target"), en)
+                if not sw:
+                    continue
             tc = t["cy"] + ent_dy(e.get("target"), en)
             p0 = (s["x"] if ex == "L" else s["x"] + s["w"], s["cy"])
             p3 = (t["x"] if en == "L" else t["x"] + t["w"], tc)
             segs = [(p0, (X, s["cy"])), ((X, s["cy"]), (X, tc)), ((X, tc), p3)]
             if any(hits(sg, others) for sg in segs):
                 continue
-            ln = abs(X - p0[0]) + abs(s["cy"] - tc) + abs(X - p3[0]) + CROSS * crossings(segs) + cramped(X, p0) + ent_pen(e.get("target"), en)
+            ln = abs(X - p0[0]) + abs(s["cy"] - tc) + abs(X - p3[0]) + CROSS * cross_sw(segs, sw) + cramped(X, p0) + ent_pen(e.get("target"), en) + (150 if sw else 0)
             if best is None or ln < best[0]:
-                best = (ln, ex, en, [(X, s["cy"]), (X, tc)])
+                best = (ln, ex, en, [(X, s["cy"]), (X, tc)], sw)
         if True:   # thêm đường hai cột rồi lấy đường tốt nhất
             # thử đường hai cột: ra cạnh bên → dọc tới khe giữa hai hàng → ngang → dọc → vào cạnh bên đích
             ys = {v["y"] - 18 for v in V.values()} | {v["y"] + v["h"] + 18 for v in V.values()}
@@ -860,8 +897,11 @@ def fix_page(root, name):
                     if t["x"] <= X2 <= t["x"] + t["w"]:
                         continue
                     en = "L" if X2 < t["x"] else "R"
+                    sw = None
                     if strict and en in used[e.get("target")]:
-                        continue
+                        sw = swap_fwd(e.get("target"), en)
+                        if not sw:
+                            continue
                     tc = t["cy"] + ent_dy(e.get("target"), en)
                     p3 = (t["x"] if en == "L" else t["x"] + t["w"], tc)
                     for Y in ys:
@@ -872,16 +912,34 @@ def fix_page(root, name):
                         segs = list(zip(path, path[1:]))
                         if any(hits(sg, others) for sg in segs):
                             continue
-                        ln = sum(abs(a[0] - b[0]) + abs(a[1] - b[1]) for a, b in segs) + 40 + CROSS * crossings(segs) + cramped(X1, p0) + ent_pen(e.get("target"), en)
+                        ln = sum(abs(a[0] - b[0]) + abs(a[1] - b[1]) for a, b in segs) + 40 + CROSS * cross_sw(segs, sw) + cramped(X1, p0) + ent_pen(e.get("target"), en) + (150 if sw else 0)
                         if best is None or ln < best[0]:
-                            best = (ln, ex, en, pts)
+                            best = (ln, ex, en, pts, sw)
+            # vào đỉnh trên hình đích (D-93): dùng khi hai cạnh bên đã bận hoặc đường bên phải cắt nhiều
+            Y = t["y"] - 18
+            if Y < s["cy"]:
+                for X1 in xs:
+                    if s["x"] <= X1 <= s["x"] + s["w"] or t["x"] - M < X1 < t["x"] + t["w"] + M:
+                        continue
+                    ex = "L" if X1 < s["x"] else "R"
+                    if ex in used[e.get("source")]:
+                        continue
+                    p0 = (s["x"] if ex == "L" else s["x"] + s["w"], s["cy"])
+                    pts = [(X1, s["cy"]), (X1, Y), (t["cx"], Y)]
+                    path = [p0] + pts + [(t["cx"], t["y"])]
+                    segs = list(zip(path, path[1:]))
+                    if any(hits(sg, others) for sg in segs):
+                        continue
+                    ln = sum(abs(a[0] - b[0]) + abs(a[1] - b[1]) for a, b in segs) + 80 + CROSS * crossings(segs)
+                    if best is None or ln < best[0]:
+                        best = (ln, ex, "T", pts, None)
             if best is not None:
-                return best[1], best[2], best[3]
+                return best[1], best[2], best[3], best[4]
             if strict:                    # hết đường: cho phép vào cạnh mà nhánh khác đang đi ra
                 return back(e, s, t, False)
             print(f"  ! {name}: không tìm được đường vòng không cắt hình")
             X = max(v["x"] + v["w"] for v in V.values()) + 30
-            return "R", "R", [(X, s["cy"]), (X, t["cy"])]
+            return "R", "R", [(X, s["cy"]), (X, t["cy"])], None
 
     plan = {}
     # nhánh hình thoi: chia cổng trước
@@ -948,11 +1006,18 @@ def fix_page(root, name):
                     return [(s["cx"], Y), (t["cx"], Y)]
             return None
         p0 = (s["x"] if ex == "L" else s["x"] + s["w"], s["cy"])
+        inward = s["x"] + 2 < t["cx"] < s["x"] + s["w"] - 2      # đích nằm dưới thân hình thoi: rẽ thẳng sẽ cắt hình thoi (D-97)
         segs = [(p0, (t["cx"], s["cy"])), ((t["cx"], s["cy"]), (t["cx"], t["y"]))]
-        if not any(hits(sg, others) for sg in segs):
+        if not inward and not any(hits(sg, others) for sg in segs):
             return [(t["cx"], s["cy"])]
         xs = sorted({v["x"] - 20 for v in others} | {v["x"] + v["w"] + 20 for v in others},
                     key=lambda X: abs(X - p0[0]))
+        if inward:                        # nhánh ngắn ra ngoài rồi vòng xuống dưới hình thoi
+            X = p0[0] - 20 if ex == "L" else p0[0] + 20
+            Y = s["y"] + s["h"] + 18
+            segs = [(p0, (X, s["cy"])), ((X, s["cy"]), (X, Y)), ((X, Y), (t["cx"], Y)), ((t["cx"], Y), (t["cx"], t["y"]))]
+            if Y < t["y"] - 10 and not any(hits(sg, others) for sg in segs):
+                return [(X, s["cy"]), (X, Y), (t["cx"], Y)]
         for X in xs:
             if (ex == "L") != (X < p0[0]):
                 continue
@@ -995,6 +1060,9 @@ def fix_page(root, name):
         p0 = port(s, ex)
         xs = {v["x"] - 20 for v in others} | {v["x"] + v["w"] + 20 for v in others} | {t["cx"]}
         ys = [t["y"] - 18] + [v["y"] - 18 for v in others if s["cy"] < v["y"] < t["y"]]
+        if s["x"] + 2 < t["cx"] < s["x"] + s["w"] - 2:
+            xs.discard(t["cx"])
+            ys = [s["y"] + s["h"] + 18] + ys
         for X in xs:
             if (ex == "L") != (X < p0[0]):
                 continue
@@ -1011,7 +1079,7 @@ def fix_page(root, name):
     for e, (ex, en, pts) in list(plan.items()):
         if ex not in "LR" or en != "T":
             continue
-        drawn[:] = [x for k, v in segs_of.items() if k is not e for x in v]
+        drawn[:] = [x for k, v in segs_of.items() if k.get("target") != e.get("target") for x in v]   # cùng đích: nhập luồng (D-95)
         now = crossings(segs_of[e])
         if not now:
             continue
@@ -1026,19 +1094,138 @@ def fix_page(root, name):
             segs_of[e] = best[2]
     drawn[:] = []
 
+    fwd_drawn = []
     for e, (ex, en, pts) in plan.items():
         pl = polyline(e, ex, en, pts)
-        drawn.extend(zip(pl, pl[1:]))
-    # mũi tên quay lui đặt sau cùng, tránh cắt các đường đã có
-    for e in sorted(backs, key=lambda e: V[e.get("source")]["cy"] - V[e.get("target")]["cy"]):
+        fwd_drawn.extend(zip(pl, pl[1:]))
+    snap = ({k: set(v) for k, v in used.items()}, dict(entered), dict(ent_off), dict(plan))
+
+    def restore(st):
+        used.clear(); used.update({k: set(v) for k, v in st[0].items()})
+        entered.clear(); entered.update(st[1])
+        ent_off.clear(); ent_off.update(st[2])
+        plan.clear(); plan.update(st[3])
+
+    def place_back(e):
         s, t = V[e.get("source")], V[e.get("target")]
-        plan[e] = back(e, s, t)
+        *r, sw = back(e, s, t)
+        plan[e] = tuple(r)
+        if sw:                            # nhánh đi xuống nhường cạnh bên, chuyển xuống đỉnh dưới
+            f = sw[0]
+            used[e.get("target")].discard(plan[f][0]); used[e.get("target")].add("B")
+            plan[f] = ("B", "T", sw[1])
+            drawn[:] = [x for x in drawn if x not in sw[2]] + sw[3]
         used[e.get("source")].add(plan[e][0])
         tid, en_ = e.get("target"), plan[e][1]
         ent_off[e] = ent_dy(tid, en_)
         if ent_off[e] and plan[e][2]:
             plan[e] = (plan[e][0], en_, plan[e][2][:-1] + [(plan[e][2][-1][0], t["cy"] + ent_off[e])])
         entered[(tid, en_)] = entered.get((tid, en_), 0) + 1
+        pl = polyline(e, *plan[e])
+        drawn.extend(zip(pl, pl[1:]))
+
+    def total_cost():
+        """Tổng chỗ cắt / chạy chồng giữa các mũi tên (mỗi cặp tính hai lần) và độ dài."""
+        segs = {e: list(zip(polyline(e, *plan[e])[:-1], polyline(e, *plan[e])[1:])) for e in plan}
+        c = 0.0
+        for e, sg in segs.items():
+            drawn[:] = [x for k, v in segs.items() if k.get("target") != e.get("target") for x in v]   # cùng đích: nhập luồng, không tính chồng
+            c += CROSS * crossings(sg) + sum(abs(a[0] - b[0]) + abs(a[1] - b[1]) for a, b in sg) / 10
+        drawn[:] = []
+        return c
+
+    # mũi tên quay lui đặt sau cùng, tránh cắt các đường đã có; thử vài thứ tự đặt, lấy thứ tự ít cắt nhất (D-93)
+    base = sorted(backs, key=lambda e: V[e.get("source")]["cy"] - V[e.get("target")]["cy"])
+    orders = [base, base[::-1]]
+    for i in range(len(base)):
+        orders.append([base[i]] + base[:i] + base[i + 1:])
+        orders.append(base[:i] + base[i + 1:] + [base[i]])
+    best_state, seen = None, set()
+    for order in orders:
+        key = tuple(id(e) for e in order)
+        if key in seen:
+            continue
+        seen.add(key)
+        restore(snap)
+        drawn[:] = list(fwd_drawn)
+        for e in order:
+            place_back(e)
+        cost = total_cost()
+        if best_state is None or cost < best_state[0] - 1e-6:
+            best_state = (cost, ({k: set(v) for k, v in used.items()}, dict(entered), dict(ent_off), dict(plan)))
+    restore(best_state[1])
+
+    # lượt gỡ: mũi tên đi xuống còn cắt đường khác thì thử đường vòng khác (D-93)
+    def down_routes(e, s, t, ex):
+        others = [v for v in V.values() if v is not s and v is not t]
+        p0 = port(s, ex)
+        if ex != "B":
+            yield from ((pts, sg) for pts, sg in side_routes(e, s, t, ex))
+            return
+        ys = sorted({p0[1] + 18, t["y"] - 18} | {v["y"] - 18 for v in others if p0[1] < v["y"] < t["y"]}
+                    | {v["y"] + v["h"] + 18 for v in others if p0[1] < v["y"] + v["h"] < t["y"]})
+        ys = [Y for Y in ys if p0[1] + 10 <= Y <= t["y"] - 10]
+        xs = sorted({v["x"] - 20 for v in others} | {v["x"] + v["w"] + 20 for v in others})
+        for Y in ys:
+            pts = [(s["cx"], Y), (t["cx"], Y)]
+            path = [p0, *pts, (t["cx"], t["y"])]
+            sg = list(zip(path, path[1:]))
+            if not any(hits(x, others) for x in sg):
+                yield pts, sg
+        for X in xs:
+            for i, Y1 in enumerate(ys):
+                for Y2 in ys[i + 1:]:
+                    pts = [(s["cx"], Y1), (X, Y1), (X, Y2), (t["cx"], Y2)]
+                    path = [p0, *pts, (t["cx"], t["y"])]
+                    sg = list(zip(path, path[1:]))
+                    if not any(hits(x, others) for x in sg):
+                        yield pts, sg
+
+    for _ in range(2):
+        segs_all = {e: list(zip(polyline(e, *plan[e])[:-1], polyline(e, *plan[e])[1:])) for e in plan}
+        changed = False
+        for e in list(plan):
+            ex, en, pts = plan[e]
+            drawn[:] = [x for k, v in segs_all.items() if k.get("target") != e.get("target") for x in v]
+            now = crossings(segs_all[e])
+            if now < 1e-9:
+                continue
+            s, t = V[e.get("source")], V[e.get("target")]
+            if e in backs:
+                st = ({k: set(v) for k, v in used.items()}, dict(entered), dict(ent_off), dict(plan))
+                before = total_cost()
+                used[e.get("source")].discard(ex)
+                entered[(e.get("target"), en)] = max(0, entered.get((e.get("target"), en), 0) - 1)
+                ent_off[e] = 0
+                drawn[:] = [x for k, v in segs_all.items() if k is not e for x in v]
+                place_back(e)
+                if total_cost() < before - 1e-6:
+                    segs_all = {k: list(zip(polyline(k, *plan[k])[:-1], polyline(k, *plan[k])[1:])) for k in plan}
+                    changed = True
+                else:
+                    restore(st)
+                continue
+            if en != "T":
+                continue
+            best = None
+            src = e.get("source")
+            # nhánh hình thoi: thử cả cổng ra khác đang trống (D-93)
+            tries = [ex] + ([p for p in "LBR" if p != ex and p not in used[src]] if s["k"] == "dec" else [])
+            for px in tries:
+                if px == "L" and t["cx"] > s["x"] + s["w"] or px == "R" and t["cx"] < s["x"]:
+                    continue
+                for cand_pts, sg in down_routes(e, s, t, px):
+                    sc = CROSS * crossings(sg) + sum(abs(a[0] - b[0]) + abs(a[1] - b[1]) for a, b in sg) + (0 if px == ex else 30)
+                    if best is None or sc < best[0]:
+                        best = (sc, cand_pts, sg, px)
+            if best and crossings(best[2]) < now - 1e-9:
+                if best[3] != ex:
+                    used[src].discard(ex); used[src].add(best[3])
+                plan[e] = (best[3], en, best[1]); segs_all[e] = best[2]; changed = True
+        if not changed:
+            break
+    drawn[:] = []
+    for e in plan:
         pl = polyline(e, *plan[e])
         drawn.extend(zip(pl, pl[1:]))
 
@@ -1087,12 +1274,40 @@ def fix_page(root, name):
             cands = [(sgn * half, 9), (sgn * half, -9)] if back else                     [(sgn * half, -9), (sgn * (run + half + 4), 22), (sgn * (run - half - 4), 22), (sgn * half, 9),
                      (sgn * (run + half + 4), 40), (sgn * (run - half - 4), 40), (sgn * (run + half + 4), 58)]
             own = set(segs_of[e])
+            lh = 13
             pick = min(cands, key=lambda d: (label_cost(tipx + d[0], tipy + d[1], 2 * half - 10, 13, V, drawn, labels_put, own), cands.index(d)))
-            labels_put.append((tipx + pick[0], tipy + pick[1], 2 * half - 10, 13))
+            val = e.get("value")
+            if label_cost(tipx + pick[0], tipy + pick[1], 2 * half - 10, 13, V, drawn, labels_put, own) and len(val) > 24:
+                # nhãn dài vướng mọi chỗ: thử ngắt hai dòng cho gọn (D-93)
+                sp = [i for i, ch in enumerate(val) if ch == " "]
+                cut = min(sp, key=lambda i: abs(i - len(val) / 2))
+                l1, l2 = val[:cut].rstrip(), val[cut + 1:].lstrip()
+                h2 = max(len(l1), len(l2)) * 2.6 + 6
+                c2 = [(sgn * h2, d[1] if d[1] < 0 else d[1] + 7) if abs(d[0]) == half else (sgn * (run + h2 + 4), d[1] + 7) if abs(d[0]) > run else (sgn * (run - h2 - 4), d[1] + 7) for d in cands]
+                k2 = min(c2, key=lambda d: (label_cost(tipx + d[0], tipy + d[1], 2 * h2 - 10, 26, V, drawn, labels_put, own), c2.index(d)))
+                if label_cost(tipx + k2[0], tipy + k2[1], 2 * h2 - 10, 26, V, drawn, labels_put, own) < label_cost(tipx + pick[0], tipy + pick[1], 2 * half - 10, 13, V, drawn, labels_put, own):
+                    e.set("value", l1 + "<br>" + l2)
+                    pick, half, lh = (k2[0], k2[1] if k2[1] > 0 else k2[1] - 7), h2, 26
+            labels_put.append((tipx + pick[0], tipy + pick[1], 2 * half - 10, lh))
             g.set("x", "-1")
             ET.SubElement(g, "mxPoint", {"x": "%.0f" % pick[0], "y": "%.0f" % pick[1], "as": "offset"})
-            if not label_cost(tipx + pick[0], tipy + pick[1], 2 * half - 10, 13, V, drawn, [], own):
+            if not label_cost(tipx + pick[0], tipy + pick[1], 2 * half - 10, lh, V, drawn, [], own):
                 e.set("style", e.get("style") + "labelBackgroundColor=none;")   # chỗ trống: bỏ nền; có đường đi qua thì giữ nền trắng che đường
+    # khung sơ đồ nới ra nếu nhãn hay đường vượt mép phải / dưới (D-93)
+    frames = [c.find("mxGeometry") for c in root.iter("mxCell") if c.get("vertex") == "1" and "spacingLeft=8" in (c.get("style") or "") and "fillColor=none" in (c.get("style") or "")]
+    if frames:
+        fg = frames[0]
+        right = max([x + w / 2 for x, y, w, h in labels_put] + [max(a[0], b[0]) for sg in drawn for a, b in [sg]], default=0) + 40
+        bottom = max([y + h / 2 for x, y, w, h in labels_put], default=0) + 20
+        fx, fy = float(fg.get("x", 0)), float(fg.get("y", 0))
+        if right > fx + float(fg.get("width")):
+            fg.set("width", "%.0f" % (right - fx))
+        if bottom > fy + float(fg.get("height")):
+            fg.set("height", "%.0f" % (bottom - fy))
+        left = min([x - w / 2 for x, y, w, h in labels_put] + [min(a[0], b[0]) for sg in drawn for a, b in [sg]], default=fx) - 30
+        if left < fx:                     # nhãn tràn mép trái: kéo khung sang trái
+            fg.set("width", "%.0f" % (float(fg.get("width")) + fx - left))
+            fg.set("x", "%.0f" % left)
     return len(plan)
 
 
