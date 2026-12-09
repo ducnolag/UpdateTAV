@@ -49,7 +49,7 @@ Sửa luong-nghiep-vu.md
 
 `kiem_tra.py` báo lỗi khi có `TT-x.y` mà thiếu `HĐ-x.y`.
 
-Sơ đồ lớp (D-70): **một sơ đồ cho toàn hệ thống**, vẽ sau các sơ đồ tuần tự. Lớp thực thể lấy theo bảng `tblXxx`, phương thức lấy từ thông điệp trong sơ đồ tuần tự. Công cụ trong `cong-cu/` chưa sinh sơ đồ lớp.
+Sơ đồ lớp (D-70): **một sơ đồ cho toàn hệ thống**, vẽ sau các sơ đồ tuần tự. Lớp thực thể lấy theo bảng `tblXxx`, phương thức lấy từ thông điệp trong sơ đồ tuần tự. Theo D-94, sơ đồ lớp là một trang UML rút gọn ghi tiếng Việt (tên lớp, tên bảng `tblXxx` in nghiêng, thuộc tính chính, phương thức, bội số), sinh bằng `python docs/md/cong-cu/so_do_lop.py`; sửa nội dung lớp trong file đó rồi chạy lại, không sửa tay `.drawio`.
 
 ### Sơ đồ hoạt động
 
@@ -102,9 +102,9 @@ Cảnh báo "không tìm được đường vòng không cắt hình" khi vẽ l
 
 ## 4. Báo cáo
 
-- Chạy `python docs/md/cong-cu/bao_cao_pdf.py` để xuất `docs/BA/report/Bao-cao-phan-tich-QT1-QT7.pdf`. Sau mục lục và hướng dẫn đọc là cây chức năng; tiếp theo là QT-1 đến QT-7, mỗi QT kết thúc bằng ma trận CRUD; sau phần sơ đồ dùng chung là sơ đồ lớp tổng quan và các trang chi tiết.
-- Cây chức năng sinh từ danh sách QT và UC trong MD, trình bày bằng ô chữ nhật trắng viền đen và đường nối vuông góc. Dùng `bao_cao_pdf.py --cay` nếu chỉ cần sinh lại file `.drawio` trong `docs/business/process/_chung/`. Sơ đồ lớp vẫn lấy từ file `.drawio` riêng.
-- Ma trận CRUD lấy các thao tác từ `ma-tran-CRUD-QTn.md`, bổ sung tên use case từ MD tổng. Trình bày trên A4 dọc, viền đen, nền trắng và chỉ tô xám nhạt hàng tiêu đề. Hàng là bảng dữ liệu hoặc thực thể; cột là mã và tên use case (tối đa 7 cột use case mỗi trang). Chú giải, cách đọc và nguồn nằm ngay dưới bảng. Dấu `*` sau tên thực thể vẫn có nghĩa là chưa có bảng tương ứng trong schema prototype.
+- Chạy `python docs/md/cong-cu/bao_cao_pdf.py` để xuất `docs/BA/report/Bao-cao-phan-tich-QT1-QT7.pdf`. Sau mục lục và hướng dẫn đọc là cây chức năng; tiếp theo là QT-1 đến QT-7, mỗi QT kết thúc bằng ma trận CRUD; sau phần sơ đồ dùng chung là một trang sơ đồ lớp toàn hệ thống. Trình bày theo `docs/BA/input/Huong dan trinh bay bao cao.docx` (D-94): A4 dọc toàn bộ, lề 2 / 2 / 2,5 / 2 cm, Times New Roman 13, số trang giữa chân trang; sơ đồ khổ ngang xoay 90° trong trang. Thêm `--tam <thư mục>` để giữ PDF sơ đồ đã xuất giữa các lần chạy.
+- Cây chức năng sinh từ danh sách QT và UC trong MD, trình bày bằng ô chữ nhật trắng viền đen và đường nối vuông góc. Dùng `bao_cao_pdf.py --cay` nếu chỉ cần sinh lại file `.drawio` trong `docs/business/process/_chung/`. Sơ đồ lớp sinh bằng `so_do_lop.py`.
+- Ma trận CRUD lấy các thao tác từ `ma-tran-CRUD-QTn.md`, bổ sung tên use case từ MD tổng. Trình bày trên A4 dọc, viền đen, nền trắng và chỉ tô xám nhạt hàng tiêu đề. Hàng là bảng dữ liệu hoặc thực thể; cột là mã và tên use case (tối đa 7 cột use case mỗi trang). Dòng ký hiệu nằm dưới bảng ở mọi trang; các ghi chú khác (cách đọc, nguồn, đối chiếu mã) in một lần dưới trang bảng cuối, không vừa thì sang trang "(ghi chú)" ngay sau. Dấu `*` sau tên thực thể vẫn có nghĩa là chưa có bảng tương ứng trong schema prototype.
 - `--png <thư mục>` xuất thêm ảnh PNG từng trang (`<tên file>__<trang>.png`) để chèn vào báo cáo Word.
 
 ## 5. Các file
@@ -117,3 +117,4 @@ Cảnh báo "không tìm được đường vòng không cắt hình" khi vẽ l
 | `cong-cu/ve_so_do.py` | MD → các file `.drawio` trong `docs/business/process/` |
 | `cong-cu/kiem_tra.py` | Kiểm tra MD; `--de`: kiểm tra chỗ đè trên sơ đồ đã vẽ |
 | `cong-cu/bao_cao_pdf.py` | Xuất PDF / PNG và ghép báo cáo PDF |
+| `cong-cu/so_do_lop.py` | Sinh sơ đồ lớp toàn hệ thống (D-94) |

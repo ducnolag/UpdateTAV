@@ -7,10 +7,15 @@ Dùng (chạy ở thư mục gốc repo, sau khi đã chạy ve_so_do.py):
       -> thêm: xuất mỗi trang sơ đồ thành <tên file>__<số trang>.png (dùng cho báo cáo Word)
   python docs/md/cong-cu/bao_cao_pdf.py --ra <file.pdf>   # ghi ra chỗ khác
   python docs/md/cong-cu/bao_cao_pdf.py --cay             # chỉ vẽ lại cây .drawio
+  python docs/md/cong-cu/bao_cao_pdf.py --tam <thư mục>    # giữ PDF sơ đồ đã xuất, lần sau chỉ xuất lại file đã đổi
+
+Trình bày theo docs/BA/input/Huong dan trinh bay bao cao.docx (D-94): A4 dọc toàn bộ, lề trên / dưới / trái / phải
+2 / 2 / 2,5 / 2 cm, Times New Roman, chữ thường 13, số trang ở giữa chân trang (mục lục số La Mã, nội dung số thường).
+Sơ đồ khổ ngang được xoay 90° trong trang dọc khi như thế chữ to hơn.
 
 Cần: pip install pymupdf; draw.io bản cài máy (biến môi trường DRAWIO nếu không ở chỗ mặc định); phông Times New Roman.
 """
-import os, re, subprocess, sys, tempfile
+import html, os, re, subprocess, sys, tempfile
 from pathlib import Path
 from xml.etree import ElementTree
 
@@ -25,17 +30,83 @@ sys.path.insert(0, str(HERE))
 import docmd  # noqa: E402
 import pymupdf as fitz  # noqa: E402
 
-FONTS = {"tr": "C:/Windows/Fonts/times.ttf", "tb": "C:/Windows/Fonts/timesbd.ttf", "ti": "C:/Windows/Fonts/timesi.ttf"}
-A4P, A4L = fitz.paper_rect("a4"), fitz.paper_rect("a4-l")
-M = 40
-FOOT = "Tiệm Ăn Vặt · Phân tích nghiệp vụ QT-1 đến QT-7 · Sinh từ docs/md/luong-nghiep-vu.md"
+FONT_SRC = {"tr": "C:/Windows/Fonts/times.ttf", "tb": "C:/Windows/Fonts/timesbd.ttf", "ti": "C:/Windows/Fonts/timesi.ttf"}
+FONTS = dict(FONT_SRC)     # đổi sang bản đã vá ở prepare_fonts()
+A4P = fitz.paper_rect("a4")
+CM = 72 / 2.54
+ML, MR, MT, MB = 2.5 * CM, 2 * CM, 2 * CM, 2 * CM
+BODY = 13                  # cỡ chữ thường
+LH = 1.2                   # giãn dòng "Single"
+AFTER = 12                 # khoảng cách sau đoạn
+
+
+def prepare_fonts(folder):
+    """Times New Roman dùng chung một hình chữ cho '-' và gạch nối mềm (U+00AD), cho dấu cách và U+00A0:
+    PDF chép / tìm chữ sẽ ra ký tự lạ. Gỡ hai mã đó khỏi bảng mã của bản sao phông rồi dùng bản sao."""
+    from fontTools.ttLib import TTFont
+    for key, src in FONT_SRC.items():
+        font = TTFont(src)
+        for table in font["cmap"].tables:
+            for cp in (0xAD, 0xA0):
+                table.cmap.pop(cp, None)
+        out = Path(folder) / Path(src).name
+        font.save(out)
+        FONTS[key] = str(out)
+
+
+def clean_title(title):
+    """Bỏ mã quyết định (D-xx) khỏi tiêu đề trang in."""
+    return re.sub(r"\s*\(D-\d+\)", "", title).strip()
+
+
+def roman(n):
+    out = ""
+    for v, r in ((1000, "m"), (900, "cm"), (500, "d"), (400, "cd"), (100, "c"), (90, "xc"), (50, "l"), (40, "xl"),
+                 (10, "x"), (9, "ix"), (5, "v"), (4, "iv"), (1, "i")):
+        while n >= v:
+            out += r; n -= v
+    return out
+
+
+NOTE_ID = re.compile(r"^rules(_\d+)?$")    # ô ghi chú trong sơ đồ trạng thái vẽ tay (TTH)
+
+
+def is_tth(tep):
+    return Path(tep).name.startswith("TTH-")
+
+
+def without_notes(src, folder):
+    """Bản sao sơ đồ TTH bỏ các ô ghi chú: PDF in ghi chú thành chữ thường ở trang sau để sơ đồ được to hơn."""
+    tree = ElementTree.parse(src)
+    for root in tree.getroot().iter("root"):
+        for cell in [c for c in root.findall("mxCell") if NOTE_ID.match(c.get("id", ""))]:
+            root.remove(cell)
+    out = Path(folder) / (src.stem + ".khong-ghi-chu.drawio")
+    tree.write(out, encoding="utf-8", xml_declaration=False)
+    return out
+
+
+def tth_notes(tep, pno):
+    """Ghi chú của một trang TTH: [(tiêu đề, [dòng, ...])], theo thứ tự rules, rules_1, rules_2…"""
+    page = ElementTree.parse(PROC / tep).getroot().findall("diagram")[pno]
+    out = []
+    for cell in sorted((c for c in page.iter("mxCell") if NOTE_ID.match(c.get("id", ""))), key=lambda c: c.get("id")):
+        lines = [html.unescape(re.sub(r"<[^>]+>", "", part)).strip()
+                 for part in re.split(r"<br\s*/?>", cell.get("value") or "")]
+        lines = [line for line in lines if line]
+        if lines:
+            out.append((lines[0], lines[1:]))
+    return out
 
 
 def export(files, pdf_dir, png_dir=None):
     for tep in files:
         src = PROC / tep
         out = pdf_dir / (Path(tep).stem + ".pdf")
-        subprocess.run([DRAWIO, "-x", "-f", "pdf", "-a", "--crop", "-o", str(out), str(src)], capture_output=True, timeout=300)
+        if out.exists() and out.stat().st_mtime > src.stat().st_mtime and not png_dir:
+            continue
+        drawn = without_notes(src, pdf_dir) if is_tth(tep) else src
+        subprocess.run([DRAWIO, "-x", "-f", "pdf", "-a", "--crop", "-o", str(out), str(drawn)], capture_output=True, timeout=300)
         if not out.exists():
             raise SystemExit(f"draw.io không xuất được {tep}")
         if png_dir:
@@ -148,119 +219,160 @@ class Report:
     def __init__(self):
         self.doc = fitz.open()
         self.entries = []      # (cấp, tiêu đề, chỉ số trang)
+        self.scales = []       # (UC, tỉ lệ sơ đồ, tỉ lệ đặc tả) để soát chữ quá nhỏ
+        self.font = {k: fitz.Font(fontfile=f) for k, f in FONTS.items()}
 
-    def page(self, landscape=False):
-        r = A4L if landscape else A4P
-        pg = self.doc.new_page(width=r.width, height=r.height)
+    def page(self):
+        pg = self.doc.new_page(width=A4P.width, height=A4P.height)
         for k, f in FONTS.items():
             pg.insert_font(fontname=k, fontfile=f)
         return pg
 
-    @staticmethod
-    def text(pg, x, y, s, size=11, font="tr", color=(0, 0, 0)):
-        pg.insert_textbox(fitz.Rect(x, y - size, pg.rect.width, y + size), s,
-                          fontname=font, fontsize=size, color=color)
+    @property
+    def W(self):
+        return A4P.width - MR
+
+    @property
+    def H(self):
+        return A4P.height - MB
+
+    def text(self, pg, x, y, s, size=BODY, font="tr", color=(0, 0, 0)):
+        pg.insert_text((x, y), s, fontname=font, fontsize=size, color=color)
 
     @staticmethod
-    def box(pg, rect, s, size=11, font="tr", align=0):
-        return pg.insert_textbox(rect, s, fontname=font, fontsize=size, align=align, lineheight=1.25)
+    def box(pg, rect, s, size=BODY, font="tr", align=0, lineheight=LH):
+        return pg.insert_textbox(rect, s, fontname=font, fontsize=size, align=align, lineheight=lineheight)
+
+    def text_height(self, pg, width, text, size, font, lineheight=LH):
+        # Đo đúng theo bộ dàn chữ PDF, không chèn nội dung đo vào trang.
+        height = 4000
+        slack = pg.new_shape().insert_textbox(fitz.Rect(0, 0, width, height), text,
+                                             fontname=font, fontsize=size, lineheight=lineheight)
+        return height - slack
+
+    def paragraphs(self, pg, y, items):
+        """items: [(chữ, cỡ, phông, căn)]; mỗi đoạn cách đoạn sau 12pt. Trả về y sau đoạn cuối."""
+        for s, size, font, align in items:
+            h = self.text_height(pg, self.W - ML, s, size, font)
+            if self.box(pg, fitz.Rect(ML, y, self.W, y + h + 2), s, size, font, align) < 0:
+                raise SystemExit(f"Đoạn không vừa trang: {s[:40]}")
+            y += h + AFTER
+        return y
 
     def header(self, pg, crumb, title):
-        self.text(pg, M, M - 8, crumb, 9, "ti", (0.35, 0.35, 0.35))
-        self.text(pg, M, M + 12, title, 13, "tb")
-        pg.draw_line((M, M + 20), (pg.rect.width - M, M + 20), color=(0.6, 0.6, 0.6), width=0.6)
-        return M + 32
-
-    def reference_header(self, pg, crumb, title):
-        self.text(pg, M, M - 12, crumb, 9, "ti")
-        self.text(pg, M, M + 8, title, 15, "tb")
-        pg.draw_line((M, M + 15), (pg.rect.width - M, M + 15), color=(0.65, 0.65, 0.65), width=0.45)
-        return M + 31
-
-    @staticmethod
-    def text_height(pg, width, text, size, font):
-        # Đo đúng theo bộ dàn chữ PDF, không chèn nội dung đo vào trang.
-        height = 144
-        slack = pg.new_shape().insert_textbox(fitz.Rect(0, 0, width, height), text,
-                                             fontname=font, fontsize=size, lineheight=1.25)
-        return height - slack
+        self.text(pg, ML, MT + 4, crumb, 10, "ti", (0.35, 0.35, 0.35))
+        top = MT + 10
+        h = self.text_height(pg, self.W - ML, title, 14, "tb", 1.15)
+        self.box(pg, fitz.Rect(ML, top, self.W, top + h + 2), title, 14, "tb", 0, 1.15)
+        y = top + h + 4
+        pg.draw_line((ML, y), (self.W, y), color=(0.6, 0.6, 0.6), width=0.6)
+        return y + 10
 
     def mark(self, level, title):
         self.entries.append((level, title, self.doc.page_count - 1))
 
     @staticmethod
-    def place(pg, sdoc, pno, rect, maxscale=1.6):
+    def place(pg, sdoc, pno, rect, maxscale=1.6, rotate=None, wide=False):
+        """Đặt trang sơ đồ vào khung; xoay 90° nếu xoay cho chữ to hơn rõ rệt (hoặc theo rotate)."""
         sr = sdoc[pno].rect
-        s = min(rect.width / sr.width, rect.height / sr.height, maxscale)
-        w, h = sr.width * s, sr.height * s
-        r = fitz.Rect(rect.x0 + (rect.width - w) / 2, rect.y0, rect.x0 + (rect.width + w) / 2, rect.y0 + h)
-        pg.show_pdf_page(r, sdoc, pno)
+        up = min(rect.width / sr.width, rect.height / sr.height, maxscale)
+        rot = min(rect.width / sr.height, rect.height / sr.width, maxscale)
+        if rotate is None:                 # hạn chế xoay hết mức: chỉ xoay khi đặt đứng chữ quá nhỏ (D-100)
+            rotate = rot > up * 1.1 if wide else (up < 0.5 and rot > up * 1.4)   # TT / TTH: nằm ngang được, xoay khi to hơn
+        if rotate:
+            w, h = sr.height * rot, sr.width * rot
+            y0 = rect.y0 + (rect.height - h) / 2
+        else:
+            w, h = sr.width * up, sr.height * up
+            y0 = rect.y0
+        r = fitz.Rect(rect.x0 + (rect.width - w) / 2, y0, rect.x0 + (rect.width + w) / 2, y0 + h)
+        pg.show_pdf_page(r, sdoc, pno, rotate=90 if rotate else 0)
         return r.y1
 
-    def diagram(self, crumb, title, sdoc, pno=0, marks=()):
-        sr = sdoc[pno].rect
-        pg = self.page(landscape=sr.width > sr.height * 1.05)
-        for level, t in marks:
-            self.mark(level, t)
-        y = self.header(pg, crumb, title)
-        self.place(pg, sdoc, pno, fitz.Rect(M, y, pg.rect.width - M, pg.rect.height - M - 14))
+    def area(self, y):
+        return fitz.Rect(ML, y, self.W, self.H - 14)
 
-    def usecase(self, crumb, title, d, marks=()):
-        """Trang 1 của file UC là sơ đồ, trang 2 là đặc tả: đặt chung một trang nếu vừa."""
+    def diagram(self, crumb, title, sdoc, pno=0, marks=()):
         pg = self.page()
         for level, t in marks:
             self.mark(level, t)
         y = self.header(pg, crumb, title)
-        W, H = pg.rect.width, pg.rect.height
+        self.place(pg, sdoc, pno, self.area(y), wide=title.startswith(("TT-", "TTH")))
+
+    def notes(self, crumb, title, notes):
+        """Trang ghi chú đi kèm sơ đồ TTH ở trang trước (chữ thường của báo cáo)."""
+        pg = self.page()
+        y = self.header(pg, crumb, title + " — ghi chú")
+        for head, lines in notes:
+            for s, font, align in [(head, "tb", 0)] + [("– " + line, "tr", 3) for line in lines]:
+                h = self.text_height(pg, self.W - ML, s, BODY, font)
+                if y + h > self.H - 14 or self.box(pg, fitz.Rect(ML, y, self.W, y + h + 2), s, BODY, font, align) < 0:
+                    raise SystemExit(f"Ghi chú {title} không vừa trang")
+                y += h + (2 if font == "tb" else 4)
+            y += AFTER
+
+    def usecase(self, crumb, title, d, marks=()):
+        """Trang 1 của file UC là sơ đồ, trang 2 là đặc tả: luôn đặt chung một trang dọc, không xoay (D-100).
+        Thiếu chỗ thì thu cả hai cùng tỉ lệ để chữ hai phần cùng cỡ."""
+        pg = self.page()
+        for level, t in marks:
+            self.mark(level, t)
+        y = self.header(pg, crumb, title)
+        W = self.W - ML
         r0, r1 = d[0].rect, d[1].rect
-        avail = H - M - 14 - y - 40
-        s1 = min((W - 2 * M) / r1.width, 1.0)
-        s0 = min((W - 2 * M) / r0.width, 1.3, max(0.3, (avail - r1.height * s1) / r0.height))
-        self.text(pg, M, y + 4, "Sơ đồ use case", 10, "tb")
-        if r0.height * s0 + r1.height * s1 <= avail and s0 >= 0.55:
-            y2 = self.place(pg, d, 0, fitz.Rect(M, y + 10, W - M, y + 10 + r0.height * s0), s0)
-            self.text(pg, M, y2 + 18, "Đặc tả use case", 10, "tb")
-            self.place(pg, d, 1, fitz.Rect(M, y2 + 24, W - M, H - M - 14), s1)
-        else:
-            self.place(pg, d, 0, fitz.Rect(M, y + 10, W - M, H - M - 14))
-            self.diagram(crumb, "Đặc tả " + title, d, 1)
+        avail = self.H - 14 - y - 12 - 30          # trừ hai dòng tiêu đề nhỏ
+        c0, c1 = min(W / r0.width, 1.3), min(W / r1.width, 1.0)
+        s0, s1 = c0, c1
+        if r0.height * s0 + r1.height * s1 > avail:
+            # thiếu chỗ: hai phần cùng một tỉ lệ (chữ sơ đồ và chữ đặc tả cùng cỡ), phần nào chạm bề ngang thì giữ ở đó
+            s = avail / (r0.height + r1.height)
+            s0, s1 = min(s, c0), min(s, c1)
+            if s0 < s:
+                s1 = min(c1, (avail - r0.height * s0) / r1.height)
+            elif s1 < s:
+                s0 = min(c0, (avail - r1.height * s1) / r0.height)
+        self.scales.append((title, round(s0, 2), round(s1, 2)))
+        self.text(pg, ML, y + 6, "Sơ đồ use case", 11, "tb")
+        y2 = self.place(pg, d, 0, fitz.Rect(ML, y + 12, self.W, y + 12 + r0.height * s0), s0, False)
+        self.text(pg, ML, y2 + 18, "Đặc tả use case", 11, "tb")
+        self.place(pg, d, 1, fitz.Rect(ML, y2 + 24, self.W, self.H - 14), s1, False)
 
     def function_tree(self, tree):
         title = "Cây chức năng hệ thống Tiệm Ăn Vặt"
-        pg = self.page(landscape=True)
+        pg = self.page()
         self.mark(1, title)
-        y = self.reference_header(pg, "Tổng quan hệ thống", title)
-        end_y = self.place(pg, tree, 0, fitz.Rect(M, y, pg.rect.width - M, pg.rect.height - M - 28))
-        self.box(pg, fitz.Rect(M, end_y + 10, pg.rect.width - M, pg.rect.height - M),
-                 "Cây phân rã theo đặc tả: Hệ thống → Quy trình (QT-1 đến QT-7) → Use case. Nguồn: docs/md/luong-nghiep-vu.md.", 9, "ti")
+        y = self.header(pg, "Tổng quan hệ thống", title)
+        note = "Cây phân rã theo đặc tả: Hệ thống → Quy trình (QT-1 đến QT-7) → Use case."
+        self.box(pg, fitz.Rect(ML, y, self.W, y + 20), note, 11, "ti")
+        self.place(pg, tree, 0, self.area(y + 22))
 
     def crud(self, qt, qname, names):
-        rows, notes, source = read_crud(qt)
+        rows, notes, _ = read_crud(qt)
         header, body = rows[0], rows[1:]
         if len(header) < 2 or len(set(header[1:])) != len(header) - 1 or set(header[1:]) != names.keys():
             raise SystemExit(f"Cột use case của ma trận {qt} không khớp MD tổng")
         title = f"Ma trận CRUD {qt} {qname}"
-        columns = 7
-        rows_per_page = 24
+        columns = 6
         legend = next((n for n in notes if n.startswith("C tạo")), "C tạo · R đọc · U sửa · D xoá.")
         other = [n for n in notes if n != legend]
+        rows_per_page = 26
         for col in range(1, len(header), columns):
             cols = [0, *range(col, min(col + columns, len(header)))]
             for start in range(0, len(body), rows_per_page):
                 page_rows = body[start:start + rows_per_page]
-                row_height = 18 if len(page_rows) > 21 else 20
+                row_height = 18
                 pg = self.page()
                 first = col == 1 and start == 0
                 if first:
                     self.mark(2, title)
-                y = self.reference_header(pg, qt, title + ("" if first else " (tiếp)"))
-                end = pg.rect.width - M
-                label_width = 112
-                step = (end - M - label_width) / (len(cols) - 1)
-                label_sizes = {j: self.text_height(pg, step - 6, names[header[j]], 8, "tr") for j in cols[1:]}
-                head_height = max(34, 18 + max(label_sizes.values()))
+                y = self.header(pg, qt, title + ("" if first else " (tiếp)"))
+                end = self.W
+                label_width = 128
+                step = (end - ML - label_width) / (len(cols) - 1)
+                label_sizes = {j: self.text_height(pg, step - 6, names[header[j]], 9, "tr", 1.1) for j in cols[1:]}
+                head_height = max(34, 20 + max(label_sizes.values()))
                 for i, row in enumerate([header, *page_rows]):
-                    x = M
+                    x = ML
                     height = row_height if i else head_height
                     bg = (0.92, 0.92, 0.92) if i == 0 else (1, 1, 1)
                     for j in cols:
@@ -270,54 +382,80 @@ class Report:
                         if not label:
                             x += width
                             continue
-                        top = y + ((height - 12) / 2 if i or not j else (height - 13 - label_sizes[j]) / 2)
+                        top = y + ((height - 13) / 2 if i or not j else (height - 15 - label_sizes[j]) / 2)
                         inner = fitz.Rect(x + 3, top, x + width - 3, y + height)
-                        fits = self.box(pg, inner, label, 9.5 if i else 10, "tr" if i else "tb", 0 if i and j == 0 else 1)
+                        fits = self.box(pg, inner, label, 10.5 if i else 11, "tr" if i else "tb", 0 if i and j == 0 else 1, 1.1)
                         if i == 0 and j:
-                            inner.y0 += 13
-                            fits = min(fits, self.box(pg, inner, names[label], 8, "tr", 1))
+                            inner.y0 += 15
+                            fits = min(fits, self.box(pg, inner, names[label], 9, "tr", 1, 1.1))
                         if fits < 0:
                             raise SystemExit(f"Ô ma trận {qt} không vừa: {label}")
                         x += width
                     y += height
-                y += 17
-                bottom = pg.rect.height - M
-                for heading, paragraphs in (("Ký hiệu:", [legend]), ("Đọc ma trận:", other)):
-                    self.box(pg, fitz.Rect(M, y, end, bottom), heading, 9.5, "tb")
-                    y += 13
-                    for paragraph in paragraphs:
-                        height = self.text_height(pg, end - M, paragraph, 9.5, "tr")
-                        if self.box(pg, fitz.Rect(M, y, end, bottom), paragraph, 9.5, "tr") < 0:
-                            raise SystemExit(f"Ghi chú ma trận CRUD {qt} không vừa trang")
-                        y += height + 2
-                    y += 8
-                if self.box(pg, fitz.Rect(M, y, end, bottom), f"Nguồn: {source}", 9.5, "ti") < 0:
-                    raise SystemExit(f"Dòng nguồn ma trận CRUD {qt} không vừa trang")
+                y += 16
+                last = col + columns >= len(header) and start + rows_per_page >= len(body)
+                items = [("Ký hiệu: " + legend, 11, "tr", 3)] + ([(n, 11, "tr", 3) for n in other] if last else [])
+                for s, size, font, align in items:
+                    h = self.text_height(pg, end - ML, s, size, font)
+                    if y + h > self.H - 14:          # ghi chú dài: sang trang sau
+                        pg = self.page()
+                        y = self.header(pg, qt, title + " (ghi chú)")
+                    if self.box(pg, fitz.Rect(ML, y, end, y + h + 2), s, size, font, align) < 0:
+                        raise SystemExit(f"Ghi chú ma trận CRUD {qt} không vừa trang")
+                    y += h + 6
 
     def toc_and_footer(self):
-        per = 46
-        n = -(-len(self.entries) // per)
-        for k in range(n):
-            r = A4P
-            pg = self.doc.new_page(pno=1 + k, width=r.width, height=r.height)
+        """Mục lục (số La Mã) chèn sau bìa; nội dung đánh số 1, 2, 3… từ trang Hướng dẫn đọc."""
+        content_first = 1                       # chỉ số trang Hướng dẫn đọc trước khi chèn mục lục
+        lines, pages = [], []
+        top = None
+        for level, title, pidx in self.entries:
+            if top is None or top > self.H - 30:
+                pages.append([]); top = MT + 60
+            if level == 1 and pages[-1]:
+                top += 6
+            pages[-1].append((level, title, pidx, top))
+            top += 18 if level == 1 else 16.5
+        n = len(pages)
+        for k, items in enumerate(pages):
+            pg = self.doc.new_page(pno=1 + k, width=A4P.width, height=A4P.height)
             for f, path in FONTS.items():
                 pg.insert_font(fontname=f, fontfile=path)
-            y = self.header(pg, "Mở đầu", "Mục lục" + (" (tiếp)" if k else ""))
-            for level, title, pidx in self.entries[k * per:(k + 1) * per]:
-                x = M + (level - 1) * 16
+            if k == 0:
+                self.box(pg, fitz.Rect(ML, MT, self.W, MT + 30), "MỤC LỤC", 16, "tb", 1)
+            else:
+                self.box(pg, fitz.Rect(ML, MT, self.W, MT + 30), "MỤC LỤC (tiếp)", 13, "tb", 1)
+            for level, title, pidx, y in items:
+                x = ML + (level - 1) * 18
                 font = "tb" if level == 1 else ("tr" if level == 2 else "ti")
-                size = 11 if level == 1 else 10
-                if level == 1:
-                    y += 4
+                size = 13 if level == 1 else 12
+                num = str(pidx - content_first + 1)
+                nx = self.W - self.font[font].text_length(num, fontsize=size)
+                tw = self.font[font].text_length(title, fontsize=size)
+                if x + tw > nx - 12:
+                    raise SystemExit(f"Mục lục quá dài: {title}")
                 self.text(pg, x, y, title, size, font)
-                self.text(pg, pg.rect.width - M - 20, y, str(pidx + n + 1), size, font)
-                y += 15
+                dot = self.font["tr"].text_length(".", fontsize=size)
+                dots = int((nx - 4 - (x + tw + 4)) / dot)
+                if dots > 0:
+                    leader = "." * dots
+                    self.text(pg, nx - 4 - self.font["tr"].text_length(leader, fontsize=size), y, leader, size, "tr")
+                self.text(pg, nx, y, num, size, font)
+                pg.insert_link({"kind": fitz.LINK_GOTO, "page": pidx + n, "from": fitz.Rect(x, y - size, self.W, y + 4),
+                                "to": fitz.Point(0, 0)})
         toc = [[1, "Mục lục", 2]] + [[lv, t, p + n + 1] for lv, t, p in self.entries]
         for i, pg in enumerate(self.doc):
-            if i:
-                pg.insert_text((M, pg.rect.height - 20), FOOT, fontname="ti", fontsize=8, color=(0.4, 0.4, 0.4))
-                pg.insert_text((pg.rect.width - M - 30, pg.rect.height - 20), f"Trang {i + 1}", fontname="tr", fontsize=8, color=(0.4, 0.4, 0.4))
+            if i == 0:
+                continue
+            label = roman(i) if i <= n else str(i - n)
+            w = self.font["tr"].text_length(label, fontsize=11)
+            pg.insert_text(((A4P.width - w) / 2 + (ML - MR) / 2, A4P.height - MB / 2), label, fontname="tr", fontsize=11)
         self.doc.set_toc(toc)
+        self.doc.set_page_labels([
+            {"startpage": 0, "prefix": "", "style": "", "firstpagenum": 1},
+            {"startpage": 1, "prefix": "", "style": "r", "firstpagenum": 1},
+            {"startpage": n + 1, "prefix": "", "style": "D", "firstpagenum": 1},
+        ])
 
 
 def build(text, blocks, pdf_dir, out):
@@ -326,43 +464,53 @@ def build(text, blocks, pdf_dir, out):
     R = Report()
     upd = re.search(r"^Cập nhật: ([^·\n]+)", text, re.M)
     pg = R.page()
-    W = pg.rect.width
-    R.box(pg, fitz.Rect(M, 150, W - M, 190), "TIỆM ĂN VẶT", 16, "tb", 1)
-    R.box(pg, fitz.Rect(M, 210, W - M, 270), "BÁO CÁO PHÂN TÍCH NGHIỆP VỤ", 24, "tb", 1)
-    R.box(pg, fitz.Rect(M, 280, W - M, 320), "Luồng QT-1 đến QT-7", 16, "tr", 1)
-    R.box(pg, fitz.Rect(M + 40, 340, W - M - 40, 420),
-          "Cây chức năng · Sơ đồ quy trình · Use case và đặc tả · Sơ đồ hoạt động và tuần tự · Ma trận CRUD · Sơ đồ lớp", 12, "ti", 1)
-    R.box(pg, fitz.Rect(M, 560, W - M, 600), "Trạng thái: Bản đề xuất để nhóm rà soát", 12, "tr", 1)
-    R.box(pg, fitz.Rect(M, 585, W - M, 620), "Ngày: " + (upd.group(1).strip() if upd else ""), 12, "tr", 1)
-    R.box(pg, fitz.Rect(M, 620, W - M, 690),
-          "Nguồn: docs/md/luong-nghiep-vu.md và docs/business/process/ (cây chức năng, CRUD, sơ đồ lớp)\n"
-          "Quyết định: docs/BA/decision/quyet-dinh.md", 10, "ti", 1)
+    W = R.W
+    R.box(pg, fitz.Rect(ML, 150, W, 190), "TIỆM ĂN VẶT", 16, "tb", 1)
+    R.box(pg, fitz.Rect(ML, 220, W, 290), "BÁO CÁO PHÂN TÍCH NGHIỆP VỤ", 24, "tb", 1)
+    R.box(pg, fitz.Rect(ML, 290, W, 330), "Quy trình QT-1 đến QT-7", 16, "tr", 1)
+    R.box(pg, fitz.Rect(ML + 30, 350, W - 30, 430),
+          "Cây chức năng · Sơ đồ quy trình · Use case và đặc tả · Sơ đồ hoạt động và tuần tự · Ma trận CRUD · Sơ đồ lớp",
+          13, "ti", 1)
+    if upd:
+        R.box(pg, fitz.Rect(ML, 700, W, 730), "Ngày cập nhật: " + upd.group(1).strip(), 13, "tr", 1)
 
     pg = R.page()
     R.mark(1, "Hướng dẫn đọc")
     y = R.header(pg, "Mở đầu", "Hướng dẫn đọc")
     scope = ", ".join(f"{q} {n} ({sum(1 for c, *_ in items if c.startswith('UC-'))} use case)"
                       for q, n, items in parts if q.startswith("QT-"))
-    guide = (
-        "1. Phạm vi\nSau hướng dẫn đọc là cây chức năng toàn hệ thống, tiếp theo là " + scope + ", phần sơ đồ dùng chung và sơ đồ lớp ở cuối.\n\n"
-        "2. Thứ tự trong mỗi luồng\n"
-        "Sơ đồ hoạt động cấp quy trình (HĐQT-n) → sơ đồ use case tổng (SĐUC-QTn) → từng use case: sơ đồ use case và bảng đặc tả, "
-        "sau đó sơ đồ hoạt động (HĐ-x.y) và sơ đồ tuần tự (TT-x.y) nếu use case đó cần. Ma trận CRUD nằm ở cuối mỗi quy trình.\n\n"
-        "3. Quy ước mã\n"
-        "QT-n: quy trình · UC-x.y: use case · HĐ-x.y / TT-x.y: sơ đồ hoạt động / tuần tự của use case · D-xx: quyết định đã chốt · "
-        "Q-xx: câu hỏi chờ nhóm chốt (xem docs/BA/decision/quyet-dinh.md).\n\n"
-        "4. Ký hiệu\n"
-        "Sơ đồ hoạt động: không chia làn; hình thoi là cổng quyết định, câu hỏi ghi trong hình thoi, nhãn trên mũi tên là câu trả lời. "
-        "Sơ đồ use case: use case chính in đậm; «include» là bước luôn xảy ra, «extend» là bước chỉ xảy ra khi có điều kiện; "
-        "mũi tên tam giác rỗng giữa hai tác nhân là kế thừa (Chủ tiệm làm được mọi việc của Nhân viên). "
-        "Tác nhân chỉ là người hoặc hệ thống bên ngoài; việc chạy theo giờ vẽ thành use case «extend». "
-        "Sơ đồ tuần tự: tác nhân → màn hình (frmXxx) → điều khiển (Controller / Service) → bảng dữ liệu (tblXxx); "
-        "khung alt / opt / break cho nhánh nghiệp vụ; lỗi ghi CSDL chung chỉ vẽ một lần trong TT-MAU.\n\n"
-        "5. Sửa sơ đồ\n"
-        "Không sửa tay file .drawio. Sửa docs/md/luong-nghiep-vu.md rồi chạy lại công cụ (xem docs/md/QUY-TAC.md). "
-        "Cây chức năng được sinh từ danh sách quy trình và use case trong MD. Sơ đồ lớp và hai sơ đồ trạng thái (TTH) dùng file .drawio riêng. Ma trận CRUD lấy thao tác từ file .md của từng quy trình."
-    )
-    R.box(pg, fitz.Rect(M, y + 6, W - M, pg.rect.height - M - 14), guide, 11)
+    guide = [
+        ("1. Phạm vi", "Sau hướng dẫn đọc là cây chức năng toàn hệ thống, tiếp theo là " + scope +
+         ", phần sơ đồ dùng chung và sơ đồ lớp toàn hệ thống ở cuối."),
+        ("2. Thứ tự trong mỗi quy trình",
+         "Sơ đồ hoạt động cấp quy trình (HĐQT-n) → sơ đồ use case tổng (SĐUC-QTn) → từng use case: sơ đồ use case và "
+         "bảng đặc tả, sau đó sơ đồ hoạt động (HĐ-x.y) và sơ đồ tuần tự (TT-x.y) nếu use case đó cần. Ma trận CRUD nằm "
+         "ở cuối mỗi quy trình."),
+        ("3. Quy ước mã",
+         "QT-n: quy trình · UC-x.y: use case · HĐ-x.y / TT-x.y: sơ đồ hoạt động / tuần tự của use case · "
+         "D-xx: quyết định nhóm đã chốt · Q-xx: câu hỏi chờ nhóm chốt."),
+        ("4. Ký hiệu",
+         "Sơ đồ hoạt động: không chia làn; hình thoi là cổng quyết định, câu hỏi ghi trong hình thoi, nhãn trên mũi tên "
+         "là câu trả lời. Sơ đồ use case: use case chính in đậm; «include» là bước luôn xảy ra, «extend» là bước chỉ "
+         "xảy ra khi có điều kiện; mũi tên tam giác rỗng giữa hai tác nhân là kế thừa (Chủ tiệm làm được mọi việc của "
+         "Nhân viên). Tác nhân chỉ là người hoặc hệ thống bên ngoài; việc chạy theo giờ vẽ thành use case «extend». "
+         "Sơ đồ tuần tự: tác nhân → màn hình (frmXxx) → điều khiển (Controller / Service) → bảng dữ liệu (tblXxx); "
+         "khung alt / opt / break cho nhánh nghiệp vụ; lỗi ghi CSDL chung chỉ vẽ một lần trong TT-MAU. "
+         "Sơ đồ lớp: mỗi lớp gồm tên, thuộc tính và phương thức nghiệp vụ; nét liền là liên kết kèm bội số ở hai đầu, "
+         "nét đứt là liên hệ theo luồng nghiệp vụ chưa chốt bội số."),
+        ("5. Cách đọc sơ đồ khổ ngang",
+         "Báo cáo in toàn bộ trên giấy A4 dọc. Sơ đồ có khổ ngang được xoay 90° trong trang; xoay giấy theo chiều kim "
+         "đồng hồ để đọc, tiêu đề trang vẫn nằm ở đầu trang."),
+    ]
+    items = []
+    for head, body in guide:
+        items += [(head, BODY, "tb", 0), (body, BODY, "tr", 3)]
+    y = y + 4
+    for s, size, font, align in items:
+        h = R.text_height(pg, W - ML, s, size, font)
+        if R.box(pg, fitz.Rect(ML, y, W, y + h + 2), s, size, font, align) < 0:
+            raise SystemExit("Hướng dẫn đọc không vừa trang")
+        y += h + (2 if font == "tb" else AFTER)
 
     with open_pdf(FUNCTION_TREE) as tree:
         R.function_tree(tree)
@@ -377,7 +525,8 @@ def build(text, blocks, pdf_dir, out):
             first = False
             uc = [b for b in blk if b.kind == "use-case"]
             if code.startswith("UC-") and uc:
-                R.usecase(crumb, f"{code} {name}", open_pdf(uc[0].tep), marks=head + [(2, f"{code} {name}")])
+                t = clean_title(f"{code} {name}")
+                R.usecase(crumb, t, open_pdf(uc[0].tep), marks=head + [(2, t)])
             for b in blk:
                 if b.kind in ("use-case",) and code.startswith("UC-"):
                     continue
@@ -388,11 +537,14 @@ def build(text, blocks, pdf_dir, out):
                 title = b.head.get("tieu-de", b.ma)
                 if b.kind == "trang-thai":
                     title = f"{code} {name}" + (f" ({b.page[1]})" if d.page_count > 1 else "")
-                elif b.page[1] and d.page_count > 1:
+                elif b.page[1] and d.page_count > 1 and b.page[1] not in title:
                     title += f" ({b.page[1]})"
+                title = clean_title(title)
                 lvl = 3 if code.startswith("UC-") else 2
                 mk = head + ([(lvl, title)] if (b.page[0] == 1 or not code.startswith("UC-")) else [])
                 R.diagram(crumb, title, d, pno, marks=mk)
+                if is_tth(b.tep):
+                    R.notes(crumb, title, tth_notes(b.tep, pno))
                 head = []
         if qt.startswith("QT-"):
             R.crud(qt, qname, {code: name for code, name, _ in items if code.startswith("UC-")})
@@ -412,6 +564,8 @@ def build(text, blocks, pdf_dir, out):
     out.parent.mkdir(parents=True, exist_ok=True)
     R.doc.save(out, garbage=4, deflate=True)
     print(f"{R.doc.page_count} trang, {len(R.entries)} mục -> {out}")
+    nho = sorted(R.scales, key=lambda x: min(x[1], x[2]))[:5]
+    print("UC thu nhỏ nhất (sơ đồ, đặc tả):", nho)
 
 
 def main(argv):
@@ -428,8 +582,11 @@ def main(argv):
         return
     files = sorted({b.tep for b in blocks if b.kind != "dac-ta"} | {FUNCTION_TREE, CLASS_DIAGRAM})
     with tempfile.TemporaryDirectory() as tmp:
-        export(files, Path(tmp), png)
-        build(text, blocks, Path(tmp), out)
+        prepare_fonts(tmp)
+        keep = Path(argv[argv.index("--tam") + 1]) if "--tam" in argv else Path(tmp)
+        keep.mkdir(parents=True, exist_ok=True)
+        export(files, keep, png)
+        build(text, blocks, keep, out)
 
 
 if __name__ == "__main__":
