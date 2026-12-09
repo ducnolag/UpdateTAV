@@ -17,6 +17,17 @@ $hours = $shop['open'] . ' – ' . $shop['close'];
 $zoneNames = array_map(static function ($z) { return $z->name; }, $zones);
 $deliveryTime = theme('home.order_band.delivery_time');   // '' = ẩn dòng thời gian giao
 $shopPhoto    = theme_img('home.shop_band.photo');
+// Một dòng phụ dưới tiêu đề lớn: thời gian giao (chủ tiệm đặt) và các quận đang giao
+$bandLine = implode(' · ', array_filter([$deliveryTime, implode(', ', $zoneNames)], static function ($s) { return $s !== ''; }));
+// Một dòng phụ của khối ưu đãi, đếm từ dữ liệu thật
+$dealParts = [];
+if ($coupons) {
+    $dealParts[] = count($coupons) . ' mã giảm giá';
+}
+if ($promotions) {
+    $dealParts[] = count($promotions) . ' chương trình';
+}
+$dealLine = implode(' và ', $dealParts) . ' đang chạy';
 
 // Ảnh trình chiếu đầu tiên là phần tử lớn nhất màn hình đầu (LCP): tải trước, ưu tiên cao
 $heroSizes = '(min-width: 1100px) 1100px, 100vw';
@@ -86,36 +97,27 @@ page_meta([
     </div>
   <?php endif ?>
 
-  <div class="order-band">
-    <div class="wrap order-band__inner">
-      <h1 class="order-band__title" id="heroTitle"><?= e(theme('home.order_band.title')) ?></h1>
-      <ul class="order-band__facts">
-        <li><?= $shop['isOpen'] ? 'Đang nhận đơn' : 'Đang đóng cửa' ?>, mở <?= e($hours) ?></li>
-        <?php if ($zoneNames): ?><li>Giao <?= e(implode(', ', $zoneNames)) ?></li><?php endif ?>
-        <?php if ($deliveryTime !== ''): ?><li><?= e($deliveryTime) ?></li><?php endif ?>
-      </ul>
-      <a class="btn btn--dark btn--lg order-band__cta" href="/san-pham"><?= e(theme('home.order_band.cta')) ?></a>
-    </div>
-  </div>
+  <?php /* Dải chữ dưới banner đã bỏ theo yêu cầu; giữ tiêu đề trang cho trình đọc màn hình và công cụ tìm kiếm */ ?>
+  <h1 class="sr-only" id="heroTitle"><?= e(theme('home.order_band.title')) ?></h1>
 </section>
 
 <?php if ($menu): ?>
-<section class="section" aria-labelledby="catTitle">
+<section class="section cats-section" aria-labelledby="catTitle">
   <div class="wrap">
-    <div class="section__head">
+    <div class="section__head section__head--center">
       <h2 class="h2" id="catTitle"><?= e(theme('home.menu.title')) ?></h2>
-      <a class="link-arrow" href="/san-pham">Xem cả thực đơn</a>
     </div>
     <ul class="cats">
       <?php foreach ($menu as $item): ?>
         <li>
           <a class="cat" href="<?= e($item['category']->url()) ?>">
-            <span class="cat__img"><?= img($item['image'], '', ['sizes' => '(min-width: 1240px) 232px, (min-width: 640px) 19vw, 44vw']) ?></span>
+            <span class="cat__img"><?= img($item['image'], '', ['sizes' => '(min-width: 1240px) 200px, (min-width: 640px) 17vw, 30vw']) ?></span>
             <span class="cat__name"><?= e($item['category']->name) ?></span>
           </a>
         </li>
       <?php endforeach ?>
     </ul>
+    <p class="section__foot"><a class="link-arrow" href="/san-pham">Xem cả thực đơn</a></p>
   </div>
 </section>
 <?php endif ?>
@@ -125,9 +127,9 @@ page_meta([
   <div class="wrap">
     <div class="section__head">
       <h2 class="h2" id="bestTitle"><?= e(theme('home.best.title')) ?></h2>
-      <a class="link-arrow only-desktop" href="/san-pham?sap-xep=ban-chay">Xem thêm</a>
+      <a class="link-arrow" href="/san-pham?sap-xep=ban-chay">Xem thêm</a>
     </div>
-    <div class="p-grid">
+    <div class="p-grid scroller">
       <?php foreach ($bestSellers as $p): ?>
         <?php View::partial('partials/product_card', ['p' => $p, 'hasOptions' => isset($withOptions[$p->id])]) ?>
       <?php endforeach ?>
@@ -152,11 +154,12 @@ page_meta([
 </section>
 
 <?php if ($coupons || $promotions): ?>
-<section class="section" aria-labelledby="dealTitle">
-  <div class="wrap">
-    <div class="section__head">
+<section class="section section--alt" aria-labelledby="dealTitle">
+  <div class="wrap deals-layout<?= $coupons ? '' : ' deals-layout--solo' ?>">
+    <div class="deals-layout__intro">
       <h2 class="h2" id="dealTitle"><?= e(theme('home.deals.title')) ?></h2>
-      <a class="link-arrow" href="/khuyen-mai">Tất cả ưu đãi</a>
+      <p class="deals-layout__sub"><?= e($dealLine) ?></p>
+      <a class="btn" href="/khuyen-mai">Xem tất cả ưu đãi</a>
     </div>
     <?php if ($coupons): ?>
     <div class="deals scroller">
@@ -176,17 +179,6 @@ page_meta([
       <?php endforeach ?>
     </div>
     <?php endif ?>
-    <?php if ($promotions): ?>
-    <ul class="promo-rows">
-      <?php foreach ($promotions as $promo): ?>
-        <li>
-          <span class="promo-rows__name"><?= e($promo['name']) ?></span>
-          <span class="promo-rows__what"><?= e($promo['summary']) ?></span>
-          <span class="promo-rows__when"><?= $promo['window'] !== null ? e($promo['window']) : 'Cả ngày' ?><?= $promo['isNow'] ? ' · đang áp dụng' : '' ?></span>
-        </li>
-      <?php endforeach ?>
-    </ul>
-    <?php endif ?>
   </div>
 </section>
 <?php endif ?>
@@ -194,17 +186,19 @@ page_meta([
 <section class="shop-band" aria-labelledby="shopTitle">
   <?php if ($shopPhoto !== ''): ?><?= img($shopPhoto, '', ['sizes' => '100vw', 'class' => 'shop-band__bg']) ?><?php endif ?>
   <div class="wrap shop-band__inner">
+    <div class="shop-band__text">
     <h2 class="shop-band__title" id="shopTitle"><?= e(theme('home.shop_band.title')) ?></h2>
-    <p><?= e(rtrim(theme('home.shop_band.text'), '. ')) ?><?= $zones && !array_filter($zones, static function ($z) { return $z->shippingFee > 0; }) ? ', và hiện tiệm miễn phí giao ở cả ' . e(count($zones)) . ' quận' : '' ?>.</p>
-    <dl class="shop-band__facts">
-      <div><dt>Giờ nhận đơn</dt><dd><?= e($hours) ?><?= $shop['overnight'] ? ' sáng hôm sau' : '' ?>, cả lễ, Tết</dd></div>
-      <?php if ($zoneNames): ?><div><dt>Khu vực giao</dt><dd><?= e(implode(', ', $zoneNames)) ?></dd></div><?php endif ?>
-      <?php if ($shop['address'] !== ''): ?><div><dt>Địa chỉ</dt><dd><a href="https://www.google.com/maps/search/?api=1&amp;query=<?= e(rawurlencode($shop['address'])) ?>" target="_blank" rel="noopener"><?= e($shop['address']) ?></a></dd></div><?php endif ?>
-    </dl>
+    <p><?= e(theme('home.shop_band.text')) ?></p>
     <div class="shop-band__actions">
       <a class="btn btn--lg" href="/gioi-thieu">Về tiệm</a>
       <?php if ($shop['phone'] !== ''): ?><a class="btn btn--lg shop-band__ghost" href="tel:<?= e($shop['phone']) ?>">Gọi <?= e($shop['phone']) ?></a><?php endif ?>
     </div>
+    </div>
+    <dl class="shop-band__facts">
+      <div><dt>Giờ nhận đơn</dt><dd><?= e($hours) ?> hằng ngày</dd></div>
+      <?php if ($zoneNames): ?><div><dt>Khu vực giao</dt><dd><?= e(implode(', ', $zoneNames)) ?></dd></div><?php endif ?>
+      <?php if ($shop['address'] !== ''): ?><div><dt>Địa chỉ</dt><dd><a href="https://www.google.com/maps/search/?api=1&amp;query=<?= e(rawurlencode($shop['address'])) ?>" target="_blank" rel="noopener"><?= e($shop['address']) ?></a></dd></div><?php endif ?>
+    </dl>
   </div>
 </section>
 

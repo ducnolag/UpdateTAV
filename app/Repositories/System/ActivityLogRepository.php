@@ -41,12 +41,12 @@ class ActivityLogRepository extends AdminRepository
         return (int) Database::run("SELECT COUNT(*) FROM activity_logs l WHERE $where", $params)->fetchColumn();
     }
 
-    /** @return array<int, string> id => họ tên của những người có thể xuất hiện trong nhật ký (nhân viên, chủ tiệm). */
+    /** @return array<int, string> id => họ tên của những người có thể xuất hiện trong nhật ký (tài khoản nội bộ, xem User::INTERNAL_ROLES). */
     public function actors(): array
     {
         return Database::run(
             "SELECT id, full_name FROM users
-              WHERE role IN ('staff', 'owner') OR id IN (SELECT DISTINCT user_id FROM activity_logs WHERE user_id IS NOT NULL)
+              WHERE role IN ('staff', 'warehouse', 'shipper', 'owner') OR id IN (SELECT DISTINCT user_id FROM activity_logs WHERE user_id IS NOT NULL)
               ORDER BY full_name"
         )->fetchAll(\PDO::FETCH_KEY_PAIR);
     }

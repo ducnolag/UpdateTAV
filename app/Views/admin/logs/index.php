@@ -16,6 +16,11 @@ $entities = [
     'product' => 'Sản phẩm', 'category' => 'Danh mục', 'coupon' => 'Mã giảm giá', 'promotion' => 'Khuyến mãi',
     'user' => 'Tài khoản', 'membership_tier' => 'Hạng thành viên', 'settings' => 'Cấu hình',
     'delivery_zone' => 'Khu vực giao hàng', 'sales_channel' => 'Kênh bán',
+    'order' => 'Đơn hàng', 'channel_summary' => 'Tổng kết sàn', 'cod_handover' => 'Phiếu bàn giao COD',
+    'banner' => 'Banner', 'post' => 'Bài viết', 'post_comment' => 'Bình luận', 'contact' => 'Liên hệ', 'review' => 'Đánh giá',
+    'supplier' => 'Nhà cung cấp', 'ingredient' => 'Nguyên liệu', 'purchase_order' => 'Phiếu nhập kho', 'stock_count' => 'Phiếu kiểm kho',
+    'stock_request' => 'Yêu cầu nhập hàng', 'change_request' => 'Yêu cầu thay đổi kho', 'tag' => 'Nhãn món',
+    'theme' => 'Giao diện', 'api_key' => 'Khoá API',
 ];
 $filtered = $userId !== null || $from !== null || $to !== null;
 ?>
@@ -71,7 +76,8 @@ $filtered = $userId !== null || $from !== null || $to !== null;
                 <?php foreach ($logs as $log): ?>
                     <tr>
                         <td class="nowrap"><?= e(date('d/m/Y H:i:s', strtotime($log->createdAt))) ?></td>
-                        <td><?= $log->userName !== null ? e($log->userName) : '<span class="muted">' . ($log->ip === 'cli' ? 'Dòng lệnh' : 'Đã xoá') . '</span>' ?></td>
+                        <?php // Thao tác chạy bằng lệnh trên máy chủ: IP ghi "cli", tên người làm để trống (UC-7.6) ?>
+                        <td><?= $log->userName !== null ? e($log->userName) : ($log->ip === 'cli' ? '' : '<span class="muted">Đã xoá</span>') ?></td>
                         <td><?= e(ActivityLog::label($log->action)) ?></td>
                         <td class="nowrap">
                             <?php if ($log->entity !== null): ?>

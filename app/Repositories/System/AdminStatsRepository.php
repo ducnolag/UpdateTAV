@@ -29,6 +29,8 @@ class AdminStatsRepository extends AdminRepository
      * Số đơn, doanh thu và phí sàn theo ngày và kênh trong khoảng [from, to] (ngày tính theo lúc đặt đơn).
      *  - Kênh của tiệm (web, tại quầy): đơn đã hoàn tất.
      *  - Sàn: tổng kết ngày; ngày nào chưa có tổng kết thì lấy các đơn sàn hoàn tất được ghi chi tiết.
+     *    Với tổng kết ngày, fee = phí sàn + khoản khấu trừ khác, để "thực nhận" = doanh thu - fee khớp công thức
+     *    tiền nhận của UC-3.2 (doanh thu - phí sàn - khấu trừ khác).
      *
      * @return array[] day ('Y-m-d'), channel_id, orders, revenue, fee, source ('orders' | 'summary')
      */
@@ -45,7 +47,7 @@ class AdminStatsRepository extends AdminRepository
                          WHERE s.channel_id = o.channel_id AND s.summary_date = DATE(o.created_at)))
               GROUP BY DATE(o.created_at), o.channel_id
              UNION ALL
-             SELECT s.summary_date, s.channel_id, s.order_count, s.gross_revenue, s.channel_fee, 'summary'
+             SELECT s.summary_date, s.channel_id, s.order_count, s.gross_revenue, s.channel_fee + s.other_deduction, 'summary'
                FROM channel_daily_summaries s JOIN sales_channels c ON c.id = s.channel_id
               WHERE c.type = 'platform' AND s.summary_date BETWEEN ? AND ?
               ORDER BY day, channel_id",
@@ -104,6 +106,100 @@ class AdminStatsRepository extends AdminRepository
               WHERE created_at >= ? AND created_at < DATE_ADD(?, INTERVAL 1 DAY)
               GROUP BY status',
             [$from . ' 00:00:00', $to]
+        )->fetchAll(\PDO::FETCH_KEY_PAIR);
+        return array_map('intval', $rows);
+    }
+
+    // ------------------------------------------------------------------
+    // Giá vốn món lúc bán và khoản đã hoàn (UC-7.5, D-69, D-89)
+    // ------------------------------------------------------------------
+
+    /**
+     * Giá vốn của các đơn hoàn tất được ghi chi tiết = số lượng bán x giá vốn món lúc bán (order_items.unit_cost).
+     * Dòng chưa có giá vốn lúc bán (món khi ấy chưa có định mức) thì tạm tính theo định mức và giá vốn bình quân
+     * hiện tại; món đến nay vẫn chưa khai báo định mức thì không tính được và được đếm vào "missing".
+     *
+     * @return array{cogs: int, lines: int, missing: int} missing: số món khác nhau chưa tính được giá vốn
+     */
+    public function costOfCompleted(string $from, string $to): array
+    {
+        $row = Database::run(
+            "SELECT COALESCE(SUM(i.quantity * COALESCE(i.unit_cost, rc.cost)), 0) AS cogs,
+                    COUNT(*) AS line_count,
+                    COUNT(DISTINCT CASE WHEN i.unit_cost IS NULL AND rc.cost IS NULL
+                                        THEN COALESCE(CONCAT('#', i.product_id), i.product_name) END) AS missing
+               FROM order_items i
+               JOIN orders o ON o.id = i.order_id
+               LEFT JOIN (SELECT pi.product_id, ROUND(SUM(pi.quantity * g.avg_cost)) AS cost
+                            FROM product_ingredients pi JOIN ingredients g ON g.id = pi.ingredient_id
+                           GROUP BY pi.product_id) rc ON rc.product_id = i.product_id
+              WHERE o.status = 'completed'
+                AND o.created_at >= ? AND o.created_at < DATE_ADD(?, INTERVAL 1 DAY)",
+            [$from . ' 00:00:00', $to]
+        )->fetch();
+
+        return ['cogs' => (int) $row['cogs'], 'lines' => (int) $row['line_count'], 'missing' => (int) $row['missing']];
+    }
+
+    /**
+     * Ghi giá vốn món lúc bán cho các dòng của một đơn còn trống giá vốn: giá vốn một phần = tổng (định mức x giá vốn
+     * bình quân của nguyên liệu) tại thời điểm gọi. Món chưa có định mức thì giữ NULL.
+     */
+    public function snapshotItemCosts(int $orderId): void
+    {
+        Database::run(
+            'UPDATE order_items i
+               JOIN (SELECT pi.product_id, ROUND(SUM(pi.quantity * g.avg_cost)) AS cost
+                       FROM product_ingredients pi JOIN ingredients g ON g.id = pi.ingredient_id
+                      GROUP BY pi.product_id) rc ON rc.product_id = i.product_id
+                SET i.unit_cost = rc.cost
+              WHERE i.order_id = ? AND i.unit_cost IS NULL',
+            [$orderId]
+        );
+    }
+
+    /**
+     * Khoản ĐÃ hoàn cho khách của chính nhóm đơn hoàn tất đặt trong khoảng ngày (D-89). Không gồm khoản đang chờ hoàn
+     * và khoản hoàn của đơn huỷ.
+     *
+     * Điểm nối với sổ hoàn tiền của cụm thanh toán: bảng `refunds` có các cột order_id, amount, status
+     * (dòng đã chuyển tiền cho khách có status = 'refunded'). Bảng chưa có thì trả 0.
+     */
+    public function refundedOfCompleted(string $from, string $to): int
+    {
+        if (!$this->hasRefundLedger()) {
+            return 0;
+        }
+        return (int) Database::run(
+            "SELECT COALESCE(SUM(r.amount), 0)
+               FROM refunds r JOIN orders o ON o.id = r.order_id
+              WHERE r.status = 'refunded' AND o.status = 'completed'
+                AND o.created_at >= ? AND o.created_at < DATE_ADD(?, INTERVAL 1 DAY)",
+            [$from . ' 00:00:00', $to]
+        )->fetchColumn();
+    }
+
+    /** Đã có sổ hoàn tiền (bảng refunds đủ 3 cột order_id, amount, status) hay chưa. */
+    public function hasRefundLedger(): bool
+    {
+        $columns = (int) Database::run(
+            "SELECT COUNT(*) FROM information_schema.COLUMNS
+              WHERE TABLE_SCHEMA = DATABASE() AND TABLE_NAME = 'refunds' AND COLUMN_NAME IN ('order_id', 'amount', 'status')"
+        )->fetchColumn();
+        return $columns === 3;
+    }
+
+    /**
+     * Số đơn đặt HÔM NAY theo kênh bán, mọi trạng thái (ô "số đơn theo kênh" ở trang Tổng quan, UC-7.11).
+     *
+     * @return array<int, int> id kênh => số đơn
+     */
+    public function todayOrdersByChannel(): array
+    {
+        $rows = Database::run(
+            'SELECT channel_id, COUNT(*) FROM orders
+              WHERE created_at >= CURDATE() AND created_at < DATE_ADD(CURDATE(), INTERVAL 1 DAY)
+              GROUP BY channel_id'
         )->fetchAll(\PDO::FETCH_KEY_PAIR);
         return array_map('intval', $rows);
     }

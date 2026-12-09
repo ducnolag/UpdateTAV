@@ -1,4 +1,10 @@
 <?php
+/**
+ * Trang Đăng nhập / Đăng ký (hai bảng trên cùng một trang), chỉ hiện cho người chưa đăng nhập.
+ *
+ * @var string $panel         'login' | 'register'
+ * @var bool   $loginCaptcha  form đăng nhập phải hiện captcha (từ lần sai thứ 3, UC-1.2)
+ */
 use App\Core\View;
 $isRegister = ($panel ?? 'login') === 'register';
 page_meta(['title' => $isRegister ? 'Đăng ký' : 'Đăng nhập']);
@@ -13,7 +19,7 @@ $eye = static function (string $target): string {
     <a class="auth-tab" href="/dang-ky" role="tab" id="tabRegister" aria-controls="panelRegister" aria-selected="<?= $isRegister ? 'true' : 'false' ?>" data-panel="register">Đăng ký</a>
   </div>
 
-  <!-- ĐĂNG NHẬP -->
+  <!-- ĐĂNG NHẬP (UC-1.2) -->
   <section id="panelLogin" role="tabpanel" aria-labelledby="tabLogin"<?= $isRegister ? ' hidden' : '' ?>>
     <h1 class="h2 auth-title">Chào bạn quay lại</h1>
     <a class="btn btn--ghost btn--block google-btn" href="/dang-nhap/google">Đăng nhập với Google</a>
@@ -22,7 +28,7 @@ $eye = static function (string $target): string {
       <?= csrf_field() ?>
       <div class="field">
         <label class="label" for="loginEmail">Email</label>
-        <input class="input" id="loginEmail" type="email" name="email" value="<?= e(old('email')) ?>" required autocomplete="email" inputmode="email">
+        <input class="input" id="loginEmail" type="email" name="email" value="<?= e(old('email')) ?>" required maxlength="150" autocomplete="email" inputmode="email">
       </div>
       <div class="field">
         <div class="label-row"><label class="label" for="loginPassword">Mật khẩu</label><a class="link small" href="/quen-mat-khau">Quên mật khẩu?</a></div>
@@ -31,13 +37,14 @@ $eye = static function (string $target): string {
           <?= $eye('loginPassword') ?>
         </div>
       </div>
+      <?php if (!empty($loginCaptcha)) View::partial('shared/captcha', ['key' => 'login', 'id' => 'loginCaptcha']); ?>
       <?php if (!$isRegister) View::partial('auth/_messages'); ?>
       <button class="btn btn--lg btn--block" type="submit">Đăng nhập</button>
     </form>
     <p class="auth-switch">Chưa có tài khoản? <a class="link" href="/dang-ky" data-panel="register">Đăng ký</a></p>
   </section>
 
-  <!-- ĐĂNG KÝ -->
+  <!-- ĐĂNG KÝ (UC-1.1) -->
   <section id="panelRegister" role="tabpanel" aria-labelledby="tabRegister"<?= $isRegister ? '' : ' hidden' ?>>
     <h1 class="h2 auth-title">Tạo tài khoản</h1>
     <a class="btn btn--ghost btn--block google-btn" href="/dang-nhap/google">Đăng ký với Google</a>
@@ -46,27 +53,36 @@ $eye = static function (string $target): string {
       <?= csrf_field() ?>
       <div class="field">
         <label class="label" for="regName">Họ và tên</label>
-        <input class="input" id="regName" type="text" name="full_name" value="<?= e(old('full_name')) ?>" required maxlength="100" autocomplete="name">
+        <input class="input" id="regName" type="text" name="full_name" value="<?= e(old('full_name')) ?>" required minlength="2" maxlength="100" autocomplete="name">
       </div>
       <div class="field">
         <label class="label" for="regEmail">Email</label>
-        <input class="input" id="regEmail" type="email" name="email" value="<?= e(old('reg_email')) ?>" required autocomplete="email" inputmode="email">
+        <input class="input" id="regEmail" type="email" name="email" value="<?= e(old('reg_email')) ?>" required maxlength="150" autocomplete="email" inputmode="email" aria-describedby="regEmailHint">
+        <p class="hint" id="regEmailHint">Tiệm gửi thư kích hoạt tới email này.</p>
       </div>
       <div class="field">
         <label class="label" for="regPhone">Số điện thoại</label>
-        <input class="input" id="regPhone" type="tel" name="phone" value="<?= e(old('phone')) ?>" required pattern="0[0-9]{9}" inputmode="tel" autocomplete="tel" aria-describedby="regPhoneHint">
+        <input class="input" id="regPhone" type="tel" name="phone" value="<?= e(old('phone')) ?>" required pattern="0[0-9]{9}" maxlength="10" inputmode="tel" autocomplete="tel" aria-describedby="regPhoneHint">
         <p class="hint" id="regPhoneHint">10 chữ số, bắt đầu bằng 0.</p>
       </div>
       <div class="field">
         <label class="label" for="rePassword">Mật khẩu</label>
         <div class="input-wrap">
-          <input class="input" type="password" name="password" id="rePassword" required minlength="8" autocomplete="new-password" aria-describedby="rePasswordHint">
+          <input class="input" type="password" name="password" id="rePassword" required minlength="8" maxlength="72" autocomplete="new-password" aria-describedby="rePasswordHint">
           <?= $eye('rePassword') ?>
         </div>
-        <p class="hint" id="rePasswordHint">Từ 8 ký tự, có cả chữ và số.</p>
+        <p class="hint" id="rePasswordHint">8–72 ký tự, có cả chữ và số.</p>
       </div>
+      <div class="field">
+        <label class="label" for="rePasswordConfirm">Nhập lại mật khẩu</label>
+        <div class="input-wrap">
+          <input class="input" type="password" name="password_confirm" id="rePasswordConfirm" required minlength="8" maxlength="72" autocomplete="new-password">
+          <?= $eye('rePasswordConfirm') ?>
+        </div>
+      </div>
+      <?php View::partial('shared/captcha', ['key' => 'register', 'id' => 'regCaptcha']) ?>
       <?php if ($isRegister) View::partial('auth/_messages'); ?>
-      <button class="btn btn--lg btn--block" type="submit">Tạo tài khoản</button>
+      <button class="btn btn--lg btn--block" type="submit">Đăng ký</button>
     </form>
     <p class="auth-switch">Đã có tài khoản? <a class="link" href="/dang-nhap" data-panel="login">Đăng nhập</a></p>
   </section>

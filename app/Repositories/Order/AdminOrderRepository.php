@@ -26,7 +26,8 @@ class AdminOrderRepository extends AdminRepository
     // ------------------------------------------------------------------
 
     /**
-     * Một trang đơn hàng. Thứ tự cố định: đơn khách đã báo chuyển khoản lên đầu (việc cần làm ngay), rồi mới nhất trước.
+     * Một trang đơn hàng. Thứ tự cố định: đơn "Giao thất bại" ở đầu danh sách (UC-2.19), rồi đơn khách đã báo chuyển khoản
+     * (việc cần làm ngay), rồi mới nhất trước. Đơn kèm tên người giao của quán (nếu có).
      *
      * @param array $filter xem filter()
      * @return array<int, array{order: Order, notified_at: ?string, payment_state: ?string}>
@@ -36,14 +37,16 @@ class AdminOrderRepository extends AdminRepository
         [$where, $params] = $this->filter($filter, true);
         $rows = Database::run(
             'SELECT o.*, ch.code AS channel_code, ch.name AS channel_name, st.full_name AS staff_name,
+                    sh.full_name AS shipper_name, sh.phone AS shipper_phone,
                     p.customer_notified_at AS notified_at, p.status AS payment_state,
-                    ' . self::AWAITING . ' AS awaiting
+                    ' . self::AWAITING . " AS awaiting, (o.status = 'failed') AS delivery_failed
                FROM orders o
                JOIN sales_channels ch ON ch.id = o.channel_id
                LEFT JOIN users st ON st.id = o.staff_id
-               ' . self::LATEST_PAYMENT_JOIN . "
+               LEFT JOIN users sh ON sh.id = o.shipper_id
+               " . self::LATEST_PAYMENT_JOIN . "
               WHERE $where
-              ORDER BY awaiting DESC, o.id DESC
+              ORDER BY delivery_failed DESC, awaiting DESC, o.id DESC
               LIMIT ? OFFSET ?",
             array_merge($params, [$limit, $offset])
         )->fetchAll();
@@ -132,18 +135,20 @@ class AdminOrderRepository extends AdminRepository
     // Một đơn
     // ------------------------------------------------------------------
 
-    /** Đơn kèm tên khu vực, mã giảm giá, kênh bán, nhân viên và tài khoản khách. */
+    /** Đơn kèm tên khu vực, mã giảm giá, kênh bán, nhân viên, tài khoản khách và người giao của quán. */
     public function find(int $id): ?Order
     {
         $row = Database::run(
             'SELECT o.*, z.name AS zone_name, c.code AS coupon_code, ch.code AS channel_code, ch.name AS channel_name,
-                    st.full_name AS staff_name, cu.full_name AS customer_name, cu.email AS customer_email
+                    st.full_name AS staff_name, cu.full_name AS customer_name, cu.email AS customer_email,
+                    sh.full_name AS shipper_name, sh.phone AS shipper_phone
                FROM orders o
                JOIN sales_channels ch ON ch.id = o.channel_id
                LEFT JOIN delivery_zones z ON z.id = o.zone_id
                LEFT JOIN coupons c ON c.id = o.coupon_id
                LEFT JOIN users st ON st.id = o.staff_id
                LEFT JOIN users cu ON cu.id = o.user_id
+               LEFT JOIN users sh ON sh.id = o.shipper_id
               WHERE o.id = ?',
             [$id]
         )->fetch();
@@ -196,23 +201,37 @@ class AdminOrderRepository extends AdminRepository
     // ------------------------------------------------------------------
 
     /**
-     * Số liệu cho huy hiệu ở menu và thanh "Có đơn mới" (một câu truy vấn, gọi mỗi ~20 giây).
+     * Số liệu cho huy hiệu ở menu và thanh "Đơn mới" (một câu truy vấn, gọi theo chu kỳ của tham số admin_order_pulse_seconds).
      *
-     * @return array{pending: int, notified: int, latest_id: int}
+     * @return array{pending: int, notified: int, latest_id: int, failed: int, platform_cancel_id: int, platform_cancel_code: string}
      *         pending: đơn đang "Chờ xác nhận"; notified: đơn khách đã báo chuyển khoản, chờ kiểm tra tiền;
-     *         latest_id: id lớn nhất trong các đơn do khách tự đặt (đơn nhân viên nhập tại quầy không tính là "đơn mới")
+     *         latest_id: id lớn nhất trong các đơn TỰ VỀ: đơn khách đặt trên website và đơn sàn nhận tự động (UC-3.3).
+     *                    Đơn nhân viên nhập tại quầy hay ghi tay đơn sàn không tính là "đơn mới", kể cả khi đơn quầy có gắn tài khoản khách (UC-3.1);
+     *         failed: đơn đang "Giao thất bại" chờ nhân viên xử lý (UC-2.19);
+     *         platform_cancel_id / platform_cancel_code: lần sàn báo huỷ đơn gần nhất (id dòng platform_order_events và mã đơn),
+     *                    để trang quản trị báo nhân viên dừng làm món (UC-3.3); 0 / '' khi chưa có
      */
     public function pulse(): array
     {
         $row = Database::run(
             "SELECT (SELECT COUNT(*) FROM orders WHERE status = 'pending') AS pending,
-                    (SELECT COUNT(*) FROM orders o " . self::LATEST_PAYMENT_JOIN . ' WHERE ' . self::AWAITING . ') AS notified,
-                    (SELECT COALESCE(MAX(id), 0) FROM orders WHERE user_id IS NOT NULL) AS latest_id'
+                    (SELECT COUNT(*) FROM orders o " . self::LATEST_PAYMENT_JOIN . ' WHERE ' . self::AWAITING . ") AS notified,
+                    GREATEST(
+                        (SELECT COALESCE(MAX(o.id), 0) FROM orders o JOIN sales_channels c ON c.id = o.channel_id WHERE c.code = 'web'),
+                        (SELECT COALESCE(MAX(id), 0) FROM orders WHERE via_api = 1)
+                    ) AS latest_id,
+                    (SELECT COUNT(*) FROM orders WHERE status = 'failed') AS failed,
+                    (SELECT COALESCE(MAX(id), 0) FROM platform_order_events WHERE direction = 'in' AND type = 'cancelled') AS platform_cancel_id,
+                    (SELECT o.code FROM platform_order_events e JOIN orders o ON o.id = e.order_id
+                      WHERE e.direction = 'in' AND e.type = 'cancelled' ORDER BY e.id DESC LIMIT 1) AS platform_cancel_code"
         )->fetch();
         return [
-            'pending'   => (int) $row['pending'],
-            'notified'  => (int) $row['notified'],
-            'latest_id' => (int) $row['latest_id'],
+            'pending'              => (int) $row['pending'],
+            'notified'             => (int) $row['notified'],
+            'latest_id'            => (int) $row['latest_id'],
+            'failed'               => (int) $row['failed'],
+            'platform_cancel_id'   => (int) $row['platform_cancel_id'],
+            'platform_cancel_code' => (string) ($row['platform_cancel_code'] ?? ''),
         ];
     }
 

@@ -4,6 +4,7 @@
  * @var int     $orderCount
  * @var array[] $addresses  receiver_name, phone, address_line, zone_name, is_default
  * @var bool    $hasGoogle
+ * @var bool    $restricted  true: người xem là nhân viên (email đã che bớt; không có tổng chi tiêu, liên kết Google, nút Khoá / Mở khoá)
  */
 $login = [];
 if ($customer->hasPassword) {
@@ -19,6 +20,7 @@ if ($hasGoogle) {
         <p><?= e($customer->email) ?></p>
     </div>
     <div class="page-head__actions">
+        <?php if (!$restricted): ?>
         <form class="inline-form" method="post" action="/admin/khach-hang/<?= e($customer->id) ?>/khoa"
             <?php if (!$customer->isLocked()): ?>
               data-confirm="Khoá tài khoản &quot;<?= e($customer->fullName) ?>&quot;? Khách sẽ không đăng nhập được cho tới khi bạn mở khoá."
@@ -32,6 +34,7 @@ if ($hasGoogle) {
                 <?= $customer->isLocked() ? 'Mở khoá tài khoản' : 'Khoá tài khoản' ?>
             </button>
         </form>
+        <?php endif ?>
         <a class="btn" href="/admin/khach-hang"><i class="fa-solid fa-arrow-left"></i> Về danh sách</a>
     </div>
 </div>
@@ -45,10 +48,12 @@ if ($hasGoogle) {
         <span class="stat__icon"><i class="fa-solid fa-star"></i></span>
         <span><span class="stat__value"><?= e(number_format($customer->points, 0, ',', '.')) ?></span><span class="stat__label">Điểm đang có</span></span>
     </div>
+    <?php if (!$restricted): ?>
     <div class="stat">
         <span class="stat__icon"><i class="fa-solid fa-coins"></i></span>
         <span><span class="stat__value" style="font-size:18px"><?= e(money($customer->totalSpent)) ?></span><span class="stat__label">Tổng chi tiêu (đơn hoàn tất)</span></span>
     </div>
+    <?php endif ?>
     <div class="stat">
         <span class="stat__icon"><i class="fa-solid fa-receipt"></i></span>
         <span><span class="stat__value"><?= e(number_format($orderCount, 0, ',', '.')) ?></span><span class="stat__label">Đơn hàng đã đặt</span></span>
@@ -66,12 +71,15 @@ if ($hasGoogle) {
                 <?php if (!$customer->emailVerified): ?><span class="badge badge--amber">Chưa xác thực</span><?php endif ?>
             </dd>
             <dt>Số điện thoại</dt><dd><?= $customer->phone ? e($customer->phone) : '—' ?></dd>
-            <dt>Cách đăng nhập</dt><dd><?= $login ? e(implode(', ', $login)) : '—' ?></dd>
+            <?php if (!$restricted): ?>
+                <dt>Liên kết Google</dt><dd><?= $hasGoogle ? 'Đã liên kết' : 'Chưa liên kết' ?></dd>
+                <dt>Cách đăng nhập</dt><dd><?= $login ? e(implode(', ', $login)) : '—' ?></dd>
+            <?php endif ?>
             <dt>Ngày đăng ký</dt><dd><?= e(date('d/m/Y H:i', strtotime($customer->createdAt))) ?></dd>
             <dt>Trạng thái</dt>
             <dd>
                 <?php if ($customer->isLocked()): ?>
-                    <span class="badge badge--red">Đã khoá</span>
+                    <span class="badge badge--red">Bị khoá</span>
                 <?php else: ?>
                     <span class="badge badge--green">Hoạt động</span>
                 <?php endif ?>
@@ -105,3 +113,6 @@ if ($hasGoogle) {
         </div>
     <?php endif ?>
 </div>
+
+<?php // QT-4 (UC-4.7, UC-4.8, UC-4.11): "Tặng mã", "Trả lời qua email", lịch sử chăm sóc khách, quyền bình luận ?>
+<?php App\Core\View::partial('admin/gifts/_customer_panel', ['customer' => $customer, 'restricted' => $restricted]) ?>

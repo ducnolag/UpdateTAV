@@ -19,6 +19,7 @@ require dirname(__DIR__) . '/app/bootstrap.php';
 
 use App\Core\Database;
 use App\Services\System\DatabaseBackupService;
+use App\Services\System\MigrationService;
 
 $errors = $warnings = 0;
 
@@ -123,6 +124,23 @@ if ($pdo !== null) {
         $fail('Thiếu ' . count($missing) . '/' . count($expected) . ' bảng so với database/schema.sql: ' . implode(', ', $missing));
     } else {
         $ok('Đủ ' . count($expected) . ' bảng theo database/schema.sql');
+    }
+
+    // Lược đồ = database/schema.sql + các file trong database/migrations/ (bảng, cột thêm sau nằm ở đó).
+    // Còn file chưa áp nghĩa là mã nguồn mới hơn CSDL: website có thể lỗi ở các màn hình dùng cột / bảng mới.
+    try {
+        $migration = (new MigrationService())->status();
+        if ($migration['pending']) {
+            $fail('Còn ' . count($migration['pending']) . ' file cập nhật CSDL chưa áp (' . implode(', ', $migration['pending'])
+                . '). Sao lưu rồi chạy: php bin/migrate.php');
+        } else {
+            $ok('Đã áp đủ ' . count($migration['applied']) . ' file cập nhật CSDL trong database/migrations');
+        }
+        if ($migration['invalid']) {
+            $warn('File trong database/migrations đặt tên sai quy ước NNN_<mo-dun>_<mo-ta>.sql nên không được áp: ' . implode(', ', $migration['invalid']));
+        }
+    } catch (Throwable $e) {
+        $fail('Không đọc được trạng thái cập nhật CSDL: ' . $e->getMessage());
     }
 
     try {

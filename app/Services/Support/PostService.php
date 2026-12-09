@@ -2,30 +2,24 @@
 namespace App\Services\Support;
 
 
-use App\Services\Shared\AdminInput;
-use App\Core\ValidationException;
 use App\Models\Post;
-use App\Models\PostComment;
-use App\Repositories\Support\PostCommentRepository;
 use App\Repositories\Support\PostRepository;
+use App\Services\System\Settings;
 
-/** Tin tức phía khách: danh sách theo chuyên mục, chi tiết bài, bình luận của khách đã đăng nhập. */
+/** Tin tức phía khách (UC-4.5): danh sách theo chuyên mục, chi tiết bài. Bình luận nằm ở CommentService. */
 class PostService
 {
-    public const PER_PAGE = 6;
-
-    public const COMMENT_MIN_LENGTH = 2;
-    public const COMMENT_MAX_LENGTH = 1000;
-    /** Mỗi tài khoản chỉ được gửi một bình luận trong khoảng này (giây). */
-    public const COMMENT_INTERVAL = 30;
+    /** Số bài mỗi trang ở /tin-tuc (tham số news_per_page, mặc định 6). */
+    public static function perPage(): int
+    {
+        return max(1, min(60, Settings::int('news_per_page')));
+    }
 
     private PostRepository $posts;
-    private PostCommentRepository $comments;
 
-    public function __construct(?PostRepository $posts = null, ?PostCommentRepository $comments = null)
+    public function __construct(?PostRepository $posts = null)
     {
-        $this->posts    = $posts ?? new PostRepository();
-        $this->comments = $comments ?? new PostCommentRepository();
+        $this->posts = $posts ?? new PostRepository();
     }
 
     /**
@@ -41,11 +35,11 @@ class PostService
         $category   = $categories[$categorySlug] ?? null;
 
         $total      = $this->posts->countPublished($now, $category);
-        $totalPages = max(1, (int) ceil($total / self::PER_PAGE));
+        $totalPages = max(1, (int) ceil($total / self::perPage()));
         $page       = min(max(1, $page), $totalPages);
 
         return [
-            'posts'        => $total === 0 ? [] : $this->posts->published($now, $category, self::PER_PAGE, ($page - 1) * self::PER_PAGE),
+            'posts'        => $total === 0 ? [] : $this->posts->published($now, $category, self::perPage(), ($page - 1) * self::perPage()),
             'total'        => $total,
             'page'         => $page,
             'totalPages'   => $totalPages,
@@ -83,37 +77,6 @@ class PostService
     public function related(Post $post, int $limit = 3): array
     {
         return $this->posts->related($post->id, $post->category, $this->now(), $limit);
-    }
-
-    /** @return PostComment[] */
-    public function comments(Post $post): array
-    {
-        return $this->comments->visibleOfPost($post->id);
-    }
-
-    /**
-     * Khách đã đăng nhập gửi bình luận. Bình luận hiện ngay; chủ tiệm ẩn/xoá ở trang quản trị nếu cần.
-     *
-     * @param mixed $content giá trị thô từ form
-     * @return Post bài viết vừa bình luận (để quay lại đúng trang)
-     */
-    public function addComment(string $slug, int $userId, $content): Post
-    {
-        $post = $this->findPublished($slug);
-        if ($post === null) {
-            throw new ValidationException('Bài viết không tồn tại hoặc đã bị gỡ.');
-        }
-        $text = AdminInput::multiline($content, 'nội dung bình luận', self::COMMENT_MAX_LENGTH);
-        // Gộp các dòng trống liên tiếp để một bình luận không chiếm cả màn hình
-        $text = (string) preg_replace("/\n{3,}/", "\n\n", $text);
-        if (mb_strlen($text) < self::COMMENT_MIN_LENGTH) {
-            throw new ValidationException('Bình luận phải có ít nhất ' . self::COMMENT_MIN_LENGTH . ' ký tự.');
-        }
-        if ($this->comments->hasRecentByUser($userId, self::COMMENT_INTERVAL)) {
-            throw new ValidationException('Bạn vừa gửi bình luận. Vui lòng đợi ' . self::COMMENT_INTERVAL . ' giây rồi gửi tiếp.');
-        }
-        $this->comments->insert($post->id, $userId, $text);
-        return $post;
     }
 
     private function now(): string

@@ -5,18 +5,26 @@ use App\Core\Auth;
 use App\Core\Controller;
 use App\Core\ValidationException;
 use App\Models\PriceBreakdown;
+use App\Services\Order\CartSelectionException;
 use App\Services\Order\CheckoutService;
 
 /**
  * Bước thanh toán. Request chỉ mang lựa chọn của khách (cách nhận hàng, địa chỉ, phương thức, mã giảm giá, ghi chú);
  * mọi trường giá, phí, tổng tiền nếu có trong request đều bị bỏ qua - CheckoutService tính lại từ CSDL.
+ *
+ * Đặt một phần giỏ (UC-2.4): /thanh-toan?chon=1 (và ô ẩn chon=1 của form) chỉ tính / đặt các dòng khách đã tích ở giỏ hàng;
+ * /thanh-toan không có tham số luôn là đặt cả giỏ.
  */
 class CheckoutController extends Controller
 {
     /** Các trường của form được điền lại sau khi gửi lỗi (không có trường tiền nào). */
     private const FORM_FIELDS = [
-        'fulfillment', 'address_id', 'receiver_name', 'phone', 'zone_id', 'address_line', 'save_address', 'note', 'payment_method',
+        'fulfillment', 'address_id', 'receiver_name', 'phone', 'zone_id', 'address_line', 'save_address', 'table_number',
+        'note', 'payment_method',
     ];
+
+    private const PARTIAL_URL = '/thanh-toan?chon=1';
+    private const CART_SELECT_URL = '/gio-hang?chon=1';
 
     private CheckoutService $checkout;
 
@@ -28,9 +36,10 @@ class CheckoutController extends Controller
     /** Trang thanh toán; với "Accept: application/json" thì trả bản tính thử theo cách nhận hàng / khu vực đang chọn. */
     public function show(): void
     {
-        $userId = Auth::id();
+        $userId  = Auth::id();
+        $partial = $this->isPartial($_GET);
         if ($this->wantsJson()) {
-            $preview = $this->checkout->preview($userId, $this->selectionInput($_GET));
+            $preview = $this->checkout->preview($userId, $this->selectionInput($_GET), false, $partial);
             $this->json(['ok' => true, 'summary' => $this->summaryPayload($preview['quote'], $preview['selection'])]);
             return;
         }
@@ -42,11 +51,18 @@ class CheckoutController extends Controller
             'zone_id'     => old('zone_id'),
         ]) : [];
 
-        $data = $this->checkout->page($userId, $input);
-        if (!$data['lines']) {
-            flash('error', $data['unavailable']
-                ? 'Các món trong giỏ hiện không đặt được. Vui lòng chọn món khác.'
-                : 'Giỏ hàng đang trống. Hãy chọn món trước khi thanh toán.');
+        $data = $this->checkout->page($userId, $input, $partial);
+        if ($partial && $data['selectionMissing']) {
+            // D-81: không tự chuyển sang đặt cả giỏ; khách về giỏ chọn lại
+            flash('error', 'Các món bạn đã chọn không còn trong giỏ hàng. Vui lòng chọn lại món muốn thanh toán.');
+            redirect(self::CART_SELECT_URL);
+        }
+        if (!$data['lines'] && !$data['unavailable']) {
+            flash('error', 'Giỏ hàng đang trống. Hãy chọn món trước khi thanh toán.');
+            redirect('/gio-hang');
+        }
+        if (!$data['lines'] && !$partial) {
+            flash('error', 'Các món trong giỏ hiện không đặt được. Vui lòng chọn món khác.');
             redirect('/gio-hang');
         }
         $this->view('checkout/index', $data + ['title' => 'Thanh toán']);
@@ -55,12 +71,16 @@ class CheckoutController extends Controller
     /** Đặt hàng. Thành công thì chuyển tới trang đơn (đơn chuyển khoản sẽ thấy mã QR ở đó). */
     public function place(): void
     {
+        $partial = $this->isPartial($_POST);
         try {
-            $order = $this->checkout->placeOrder(Auth::id(), $_POST);
+            $order = $this->checkout->placeOrder(Auth::id(), $_POST, $partial);
+        } catch (CartSelectionException $e) {
+            flash('error', $e->getMessage());
+            redirect(self::CART_SELECT_URL);
         } catch (ValidationException $e) {
             flash('error', $e->getMessage());
             $this->keepFormInput();
-            redirect('/thanh-toan');
+            redirect($partial ? self::PARTIAL_URL : '/thanh-toan');
         }
 
         flash('success', 'Đặt hàng thành công! Mã đơn của bạn là ' . $order->code . '.');
@@ -76,6 +96,7 @@ class CheckoutController extends Controller
     public function coupon(): void
     {
         $userId    = Auth::id();
+        $partial   = $this->isPartial($_POST);
         $selection = $this->selectionInput($_POST);
         $ok        = true;
 
@@ -85,7 +106,7 @@ class CheckoutController extends Controller
         } else {
             $code = is_string($_POST['coupon_code'] ?? null) ? $_POST['coupon_code'] : '';
             try {
-                $this->checkout->applyCoupon($userId, $code, $selection);
+                $this->checkout->applyCoupon($userId, $code, $selection, $partial);
                 $message = 'Đã áp dụng mã ' . strtoupper(trim($code)) . '.';
             } catch (ValidationException $e) {
                 $ok      = false;
@@ -94,7 +115,7 @@ class CheckoutController extends Controller
         }
 
         if ($this->wantsJson()) {
-            $preview = $this->checkout->preview($userId, $selection);
+            $preview = $this->checkout->preview($userId, $selection, false, $partial);
             $this->json([
                 'ok'      => $ok,
                 'message' => $message,
@@ -104,10 +125,16 @@ class CheckoutController extends Controller
         }
         flash($ok ? 'success' : 'error', $message);
         $this->keepFormInput();
-        redirect('/thanh-toan');
+        redirect($partial ? self::PARTIAL_URL : '/thanh-toan');
     }
 
     // ---------- Dùng chung ----------
+
+    /** Request thuộc chế độ đặt một phần giỏ (UC-2.4). */
+    private function isPartial(array $source): bool
+    {
+        return ($source['chon'] ?? null) === '1';
+    }
 
     /** Bảng tóm tắt dạng JSON để trang cập nhật mà không tải lại. */
     private function summaryPayload(PriceBreakdown $quote, array $selection): array
@@ -127,6 +154,8 @@ class CheckoutController extends Controller
             'coupon_label'  => $quote->coupon ? $quote->coupon->valueLabel() : null,
             'coupon_error'  => $quote->couponError,
             'zone_selected' => $selection['zone_id'] !== null,
+            // Khu vực của địa chỉ đã chọn ngừng giao (D-73): trang báo lý do và khoá nút "Đặt hàng"
+            'block'         => $selection['block'],
         ];
     }
 

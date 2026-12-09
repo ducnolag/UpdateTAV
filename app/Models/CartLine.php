@@ -25,6 +25,27 @@ class CartLine
     /** false: món tạm hết hoặc lựa chọn không còn hợp lệ - vẫn hiển thị nhưng không tính tiền. */
     public bool $available = true;
     public ?string $unavailableReason = null;
+    /** Số phần còn bán của món lúc đọc giỏ (D-14); null: món không giới hạn số phần. */
+    public ?int $portionLeft = null;
+    /** Giá gốc của món (products.price hoặc giá riêng của kênh), chưa cộng phụ thu lựa chọn. */
+    public int $basePrice = 0;
+
+    // ----- Flash sale (UC-6.4): do FlashSaleService::applyToLines() điền cho giỏ hàng trên website -----
+    /** Dòng đang tính giá flash: id dòng flash_sale_items; null: dòng giá thường. */
+    public ?int $flashItemId = null;
+    /** Giá thường của một phần (để hiện gạch ngang cạnh giá flash); null khi dòng không có giá flash. */
+    public ?int $regularUnitPrice = null;
+    /** Số suất giá flash còn lại của món lúc đọc giỏ. */
+    public ?int $flashRemaining = null;
+    /** Giờ kết thúc đợt flash ('Y-m-d H:i:s'). */
+    public ?string $flashEndsAt = null;
+    /** Điều khách cần biết về giá flash của dòng này (chỉ còn N suất, quá giới hạn mỗi khách, đã mua đủ suất...). */
+    public ?string $flashNote = null;
+
+    public function isFlash(): bool
+    {
+        return $this->flashItemId !== null;
+    }
 
     public static function makeKey(int $productId, string $choiceIds): string
     {

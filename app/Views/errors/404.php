@@ -1,7 +1,7 @@
 <?php page_meta(['title' => 'Không tìm thấy trang', 'css' => ['/css/content.css'], 'noindex' => true]); ?>
 <section class="wrap error-page">
   <p class="error-page__code" aria-hidden="true">404</p>
-  <h1 class="h1">Không tìm thấy trang này</h1>
+  <h1 class="h1">Không tìm thấy trang</h1>
   <p class="lead">Trang bạn tìm không tồn tại hoặc đã chuyển đi. Thử tìm món, hoặc quay lại thực đơn.</p>
   <form class="error-page__search" action="/san-pham" method="get" role="search">
     <label class="sr-only" for="notFoundSearch">Tìm món</label>

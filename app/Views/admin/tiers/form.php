@@ -27,9 +27,10 @@ $isBase = $isEdit && $tier->isBase();
             <div class="field">
                 <label for="min_spent">Tổng chi tiêu tối thiểu (đ) <span class="req">*</span></label>
                 <input class="input input--num" type="number" id="min_spent" name="min_spent" min="0" step="1" required
+                       max="<?= e(App\Services\System\Settings::int('tier_min_spent_max')) ?>"
                        <?= $isBase ? 'readonly' : '' ?> value="<?= e($val('min_spent', $tier->minSpent ?? '')) ?>">
                 <span class="field__hint">
-                    <?= $isBase ? 'Hạng nền luôn bắt đầu từ 0đ để khách mới đăng ký có hạng.' : 'Khách đã chi từ mức này trở lên sẽ đạt hạng.' ?>
+                    <?= $isBase ? 'Hạng nền luôn bắt đầu từ 0đ để khách mới đăng ký có hạng.' : 'Khách đã chi từ mức này trở lên sẽ đạt hạng. Không trùng mức của hạng khác.' ?>
                 </span>
             </div>
             <div class="field">

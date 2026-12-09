@@ -5,7 +5,7 @@ use App\Core\Database;
 
 /**
  * Mọi câu lệnh SQL của giỏ hàng: đọc món và lựa chọn để tính giá,
- * đọc/ghi bảng cart_items (giỏ của thành viên). Giỏ của khách nằm trong session, không qua đây.
+ * đọc/ghi bảng cart_items (giỏ của tài khoản) và guest_carts / guest_cart_items (giỏ của khách vãng lai, D-02).
  */
 class CartRepository
 {
@@ -24,7 +24,7 @@ class CartRepository
         }
         $rows = Database::run(
             // Món thuộc danh mục đã tắt được coi như đã ẩn (không trả về), giống trang sản phẩm
-            'SELECT p.id, p.name, p.slug, p.price, p.image_url, p.status
+            'SELECT p.id, p.name, p.slug, p.price, p.image_url, p.status, p.portion_left
                FROM products p JOIN categories c ON c.id = p.category_id
               WHERE c.is_active = 1 AND p.id IN (' . $this->placeholders($ids) . ')',
             array_values($ids)
@@ -84,15 +84,16 @@ class CartRepository
     }
 
     // ------------------------------------------------------------------
-    // Giỏ của thành viên (bảng cart_items)
+    // Các dòng của giỏ. $owner = ['user', id tài khoản] (bảng cart_items) hoặc ['guest', id giỏ khách] (bảng guest_cart_items)
     // ------------------------------------------------------------------
 
     /** @return array[] Các dòng theo thứ tự thêm vào giỏ: product_id, choice_ids, quantity, note. */
-    public function linesOfUser(int $userId): array
+    public function linesOf(array $owner): array
     {
+        [$table, $column, $id] = $this->scope($owner);
         return Database::run(
-            'SELECT product_id, choice_ids, quantity, note FROM cart_items WHERE user_id = ? ORDER BY id',
-            [$userId]
+            "SELECT product_id, choice_ids, quantity, note FROM $table WHERE $column = ? ORDER BY id",
+            [$id]
         )->fetchAll();
     }
 
@@ -100,43 +101,100 @@ class CartRepository
      * Thêm dòng mới, hoặc cộng dồn số lượng nếu dòng (món + lựa chọn) đã có; không vượt quá $maxQuantity.
      * Ghi chú mới (nếu có) thay ghi chú cũ.
      */
-    public function increaseLine(int $userId, int $productId, string $choiceIds, int $quantity, ?string $note, int $maxQuantity): void
+    public function increaseLine(array $owner, int $productId, string $choiceIds, int $quantity, ?string $note, int $maxQuantity): void
     {
+        [$table, $column, $id] = $this->scope($owner);
         Database::run(
-            'INSERT INTO cart_items (user_id, product_id, choice_ids, quantity, note)
+            "INSERT INTO $table ($column, product_id, choice_ids, quantity, note)
              VALUES (?, ?, ?, LEAST(?, ?), ?)
              ON DUPLICATE KEY UPDATE
                  quantity = LEAST(quantity + VALUES(quantity), ?),
-                 note     = COALESCE(VALUES(note), note)',
-            [$userId, $productId, $choiceIds, $quantity, $maxQuantity, $note, $maxQuantity]
+                 note     = COALESCE(VALUES(note), note)",
+            [$id, $productId, $choiceIds, $quantity, $maxQuantity, $note, $maxQuantity]
         );
     }
 
-    public function setQuantity(int $userId, int $productId, string $choiceIds, int $quantity): void
+    public function setQuantity(array $owner, int $productId, string $choiceIds, int $quantity): void
     {
+        [$table, $column, $id] = $this->scope($owner);
         Database::run(
-            'UPDATE cart_items SET quantity = ? WHERE user_id = ? AND product_id = ? AND choice_ids = ?',
-            [$quantity, $userId, $productId, $choiceIds]
+            "UPDATE $table SET quantity = ? WHERE $column = ? AND product_id = ? AND choice_ids = ?",
+            [$quantity, $id, $productId, $choiceIds]
         );
     }
 
-    public function deleteLine(int $userId, int $productId, string $choiceIds): void
+    public function deleteLine(array $owner, int $productId, string $choiceIds): void
     {
+        [$table, $column, $id] = $this->scope($owner);
         Database::run(
-            'DELETE FROM cart_items WHERE user_id = ? AND product_id = ? AND choice_ids = ?',
-            [$userId, $productId, $choiceIds]
+            "DELETE FROM $table WHERE $column = ? AND product_id = ? AND choice_ids = ?",
+            [$id, $productId, $choiceIds]
         );
     }
 
-    public function clear(int $userId): void
+    public function clear(array $owner): void
     {
-        Database::run('DELETE FROM cart_items WHERE user_id = ?', [$userId]);
+        [$table, $column, $id] = $this->scope($owner);
+        Database::run("DELETE FROM $table WHERE $column = ?", [$id]);
     }
 
-    /** Chạy nhiều câu lệnh trong một giao dịch: lỗi ở bất kỳ câu nào thì huỷ tất cả. */
+    /** Tên bảng và cột chủ giỏ là hằng trong mã (không lấy từ request). @return array{0: string, 1: string, 2: int} */
+    private function scope(array $owner): array
+    {
+        return $owner[0] === 'guest'
+            ? ['guest_cart_items', 'cart_id', (int) $owner[1]]
+            : ['cart_items', 'user_id', (int) $owner[1]];
+    }
+
+    // ------------------------------------------------------------------
+    // Giỏ của khách vãng lai (D-02): cookie giữ mã ngẫu nhiên, bảng guest_carts chỉ lưu bản băm của mã
+    // ------------------------------------------------------------------
+
+    /** Id giỏ khách theo bản băm của mã trong cookie; giỏ đổi lần cuối trước $notBefore coi như đã hết hạn (null). */
+    public function guestCartId(string $tokenHash, string $notBefore): ?int
+    {
+        $id = Database::run(
+            'SELECT id FROM guest_carts WHERE token_hash = ? AND updated_at >= ?',
+            [$tokenHash, $notBefore]
+        )->fetchColumn();
+        return $id === false ? null : (int) $id;
+    }
+
+    public function createGuestCart(string $tokenHash, string $now): int
+    {
+        Database::run('INSERT INTO guest_carts (token_hash, created_at, updated_at) VALUES (?, ?, ?)', [$tokenHash, $now, $now]);
+        return (int) Database::pdo()->lastInsertId();
+    }
+
+    /** Ghi mốc "vừa đổi giỏ" để tính hạn giữ giỏ. */
+    public function touchGuestCart(int $cartId, string $now): void
+    {
+        Database::run('UPDATE guest_carts SET updated_at = ? WHERE id = ?', [$now, $cartId]);
+    }
+
+    /** Xoá giỏ khách (các dòng xoá theo khoá ngoại). */
+    public function deleteGuestCart(int $cartId): void
+    {
+        Database::run('DELETE FROM guest_carts WHERE id = ?', [$cartId]);
+    }
+
+    /** Dọn các giỏ khách đã quá hạn giữ (mỗi lần tối đa $limit giỏ để request của khách không bị chậm). */
+    public function purgeGuestCarts(string $before, int $limit = 200): void
+    {
+        Database::run('DELETE FROM guest_carts WHERE updated_at < ? ORDER BY id LIMIT ?', [$before, $limit]);
+    }
+
+    /**
+     * Chạy nhiều câu lệnh trong một giao dịch: lỗi ở bất kỳ câu nào thì huỷ tất cả.
+     * Nếu đang ở trong một giao dịch khác thì chạy chung giao dịch đó (không mở lồng).
+     */
     public function transaction(callable $work): void
     {
         $pdo = Database::pdo();
+        if ($pdo->inTransaction()) {
+            $work();
+            return;
+        }
         $pdo->beginTransaction();
         try {
             $work();

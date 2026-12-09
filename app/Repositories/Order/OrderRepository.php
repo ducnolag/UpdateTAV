@@ -12,10 +12,12 @@ use App\Models\SalesChannel;
  */
 class OrderRepository
 {
-    private const SELECT = 'SELECT o.*, z.name AS zone_name, c.code AS coupon_code
+    /** Đơn kèm tên khu vực, mã giảm giá và tên / số điện thoại người giao của quán (trang đơn của khách hiện khi "Đang giao"). */
+    private const SELECT = 'SELECT o.*, z.name AS zone_name, c.code AS coupon_code, sh.full_name AS shipper_name, sh.phone AS shipper_phone
                               FROM orders o
                               LEFT JOIN delivery_zones z ON z.id = o.zone_id
-                              LEFT JOIN coupons c ON c.id = o.coupon_id';
+                              LEFT JOIN coupons c ON c.id = o.coupon_id
+                              LEFT JOIN users sh ON sh.id = o.shipper_id';
 
     /**
      * Chạy $work trong một giao dịch: lỗi ở bất kỳ bước nào thì huỷ tất cả.
@@ -308,6 +310,86 @@ class OrderRepository
               WHERE u.id = ?',
             [$userId]
         );
+    }
+
+    // ------------------------------------------------------------------
+    // Giao hàng: giao xong, giao lại, bom hàng (UC-2.18, UC-2.19)
+    // ------------------------------------------------------------------
+
+    public function setDeliveredAt(int $orderId, string $now): void
+    {
+        Database::run('UPDATE orders SET delivered_at = ? WHERE id = ?', [$now, $orderId]);
+    }
+
+    /** Mức giảm phí giao tối đa của mã freeship đang áp cho đơn; 0 nếu đơn không dùng mã giảm phí giao. */
+    public function freeShippingValueOfOrder(int $orderId): int
+    {
+        return (int) Database::run(
+            "SELECT c.value FROM orders o JOIN coupons c ON c.id = o.coupon_id AND c.type = 'free_shipping'
+              WHERE o.id = ? AND o.shipping_discount > 0",
+            [$orderId]
+        )->fetchColumn();
+    }
+
+    /** Ghi địa chỉ giao mới của đơn kèm phí giao, phần giảm phí giao và tổng tiền đã tính lại. */
+    public function updateDeliveryAddress(int $orderId, string $address, ?int $zoneId, int $shippingFee, int $shippingDiscount, int $total): void
+    {
+        Database::run(
+            'UPDATE orders SET address = ?, zone_id = ?, shipping_fee = ?, shipping_discount = ?, total = ? WHERE id = ?',
+            [$address, $zoneId, $shippingFee, $shippingDiscount, $total, $orderId]
+        );
+    }
+
+    /** Ghi "phí giao phát sinh tiệm chịu" của đơn (đơn đã thanh toán giao lại sang khu vực phí cao hơn, UC-2.19). */
+    public function setExtraShippingCost(int $orderId, int $amount): void
+    {
+        Database::run('UPDATE orders SET extra_shipping_cost = ? WHERE id = ?', [$amount, $orderId]);
+    }
+
+    /**
+     * Đơn giao thất bại về "Đang chuẩn bị" để phân công lại: tăng số lần giao lại, bỏ người giao (kể cả thông tin tài xế ngoài
+     * của lần giao trước; phí thuê đã ghi thì giữ) và lý do thất bại cũ.
+     */
+    public function startRedelivery(int $orderId): void
+    {
+        Database::run(
+            "UPDATE orders
+                SET status = 'preparing', redelivery_count = redelivery_count + 1,
+                    shipper_id = NULL, external_driver = 0, external_carrier = NULL, external_driver_name = NULL,
+                    external_driver_phone = NULL, failure_reason = NULL, failure_note = NULL
+              WHERE id = ?",
+            [$orderId]
+        );
+    }
+
+    /**
+     * Ghi 1 lần bom hàng của đơn vào tài khoản khách kèm lý do (D-74). Mỗi đơn chỉ ghi được một lần
+     * (khoá duy nhất customer_no_shows.order_id).
+     *
+     * @return bool false nếu đơn này đã được ghi bom hàng trước đó
+     */
+    public function recordNoShow(int $userId, int $orderId, string $reason, ?int $recordedBy, string $now): bool
+    {
+        $inserted = Database::run(
+            'INSERT IGNORE INTO customer_no_shows (user_id, order_id, reason, recorded_by, created_at) VALUES (?, ?, ?, ?, ?)',
+            [$userId, $orderId, mb_substr($reason, 0, 255), $recordedBy, $now]
+        )->rowCount() === 1;
+        if ($inserted) {
+            Database::run('UPDATE users SET no_show_count = no_show_count + 1 WHERE id = ?', [$userId]);
+        }
+        return $inserted;
+    }
+
+    /** Đơn này đã được ghi bom hàng chưa. */
+    public function hasNoShow(int $orderId): bool
+    {
+        return (bool) Database::run('SELECT 1 FROM customer_no_shows WHERE order_id = ?', [$orderId])->fetchColumn();
+    }
+
+    /** Số lần bom hàng đã ghi vào tài khoản khách (D-25: từ 2 lần trở lên thì lần sau phải trả trước). */
+    public function noShowCountOf(int $userId): int
+    {
+        return (int) Database::run('SELECT no_show_count FROM users WHERE id = ?', [$userId])->fetchColumn();
     }
 
     // ------------------------------------------------------------------

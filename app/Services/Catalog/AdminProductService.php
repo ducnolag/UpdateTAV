@@ -4,6 +4,7 @@ namespace App\Services\Catalog;
 
 use App\Services\Shared\ImageStorage;
 use App\Services\System\ActivityLog;
+use App\Services\System\Settings;
 use App\Services\Shared\AdminInput;
 use App\Core\ValidationException;
 use App\Models\Product;
@@ -11,8 +12,10 @@ use App\Models\SalesChannel;
 use App\Repositories\Catalog\AdminProductRepository;
 
 /**
- * Nghiệp vụ quản lý sản phẩm ở trang quản trị: danh sách, thêm/sửa/xoá,
- * nhóm lựa chọn (Độ cay, Size...), giá riêng theo sàn và bật/tắt "tạm hết".
+ * Nghiệp vụ quản lý sản phẩm ở trang quản trị (UC-5.1): danh sách, thêm/sửa/xoá, nhóm lựa chọn (Độ cay, Size...),
+ * giá riêng theo sàn, nhãn gắn trên món (UC-5.2), mã món (SKU, xem ProductSkuService).
+ * Trạng thái: chủ tiệm chỉ chọn mở bán ("Đang bán") hay "Đang ẩn"; "Tạm hết" do hệ thống tự chuyển theo tồn nguyên liệu
+ * (InventoryService::refreshAvailability), không ai bật tay (D-57, D-79).
  */
 class AdminProductService
 {
@@ -34,19 +37,37 @@ class AdminProductService
         'hidden'    => 'Đang ẩn',
     ];
 
-    // Giới hạn để form không vượt quá số trường PHP nhận trong một request (max_input_vars)
-    public const MAX_GROUPS            = 10;
-    public const MAX_CHOICES_PER_GROUP = 20;
+    /** Trạng thái chủ tiệm chọn được ở form: mở bán hoặc ẩn. "Tạm hết" không chọn tay. */
+    public const FORM_STATUSES = [
+        'available' => 'Đang bán',
+        'hidden'    => 'Đang ẩn',
+    ];
 
     private const MAX_DELTA = 10000000;
 
     private AdminProductRepository $repo;
     private ImageStorage $images;
+    private ProductTagService $tags;
+    private ProductSkuService $skus;
 
-    public function __construct(?AdminProductRepository $repo = null, ?ImageStorage $images = null)
+    public function __construct(?AdminProductRepository $repo = null, ?ImageStorage $images = null, ?ProductTagService $tags = null)
     {
         $this->repo   = $repo ?? new AdminProductRepository();
         $this->images = $images ?? new ImageStorage();
+        $this->tags   = $tags ?? new ProductTagService();
+        $this->skus   = new ProductSkuService($this->repo);
+    }
+
+    /** Số nhóm lựa chọn tối đa mỗi món (tham số product_max_option_groups; trần 10 để form không vượt max_input_vars). */
+    public static function maxGroups(): int
+    {
+        return min(10, max(1, Settings::int('product_max_option_groups')));
+    }
+
+    /** Số lựa chọn tối đa mỗi nhóm (tham số product_max_choices_per_group; trần 20). */
+    public static function maxChoices(): int
+    {
+        return min(20, max(1, Settings::int('product_max_choices_per_group')));
     }
 
     // ------------------------------------------------------------------
@@ -136,8 +157,8 @@ class AdminProductService
     // ------------------------------------------------------------------
 
     /**
-     * @param array      $input category_id, name, slug, description, price, price_old, is_combo, status,
-     *                          options[] (nhóm lựa chọn), channel_prices[id kênh]
+     * @param array      $input sku (mã món; để trống: tự sinh mã kế tiếp theo danh mục), category_id, name, slug, description,
+     *                          price, price_old, is_combo, status, options[] (nhóm lựa chọn), channel_prices[id kênh], tags[] (id nhãn)
      * @param array|null $file  $_FILES['image']
      */
     public function create(array $input, ?array $file): int
@@ -145,6 +166,7 @@ class AdminProductService
         $data    = $this->validateProduct($input, null);
         $groups  = $this->validateOptions($input['options'] ?? [], $data['price'], []);
         $prices  = $this->validateChannelPrices($input['channel_prices'] ?? []);
+        $tagIds  = $this->tags->validateSelection($input['tags'] ?? null);
 
         // Chỉ lưu ảnh sau khi mọi dữ liệu khác đã hợp lệ, để form lỗi không để lại file thừa
         $image = ImageStorage::hasUpload($file) ? $this->images->store($file, 'products') : null;
@@ -153,20 +175,23 @@ class AdminProductService
 
         try {
             // Giao dịch: sản phẩm, các nhóm lựa chọn và giá theo kênh hoặc lưu đủ, hoặc không lưu gì
-            $id = $this->repo->transaction(function () use ($data, $groups, $prices): int {
+            $id = $this->repo->transaction(function () use (&$data, $groups, $prices, $tagIds): int {
+                // Mã món để trống: sinh mã kế tiếp theo danh mục (khoá dòng danh mục để không trùng số)
+                $data['sku'] ??= $this->skus->nextFor($data['category_id']);
                 $id = $this->repo->insert($data);
                 $this->syncOptions($id, $groups, []);
                 $this->syncChannelPrices($id, $prices);
+                $this->tags->sync($id, $tagIds);
                 return $id;
             });
         } catch (\Throwable $e) {
             if ($image) {
                 $this->images->delete($image['url'], $image['public_id']);
             }
-            throw $e;
+            throw $this->skuConflict($e) ?? $e;
         }
 
-        ActivityLog::record('product.create', 'product', $id, $data['name'] . ' - ' . money($data['price']));
+        ActivityLog::record('product.create', 'product', $id, $data['sku'] . ' - ' . $data['name'] . ' - ' . money($data['price']));
         return $id;
     }
 
@@ -178,6 +203,7 @@ class AdminProductService
         $data   = $this->validateProduct($input, $product);
         $groups = $this->validateOptions($input['options'] ?? [], $data['price'], $existing);
         $prices = $this->validateChannelPrices($input['channel_prices'] ?? []);
+        $tagIds = $this->tags->validateSelection($input['tags'] ?? null);
 
         $image = ImageStorage::hasUpload($file) ? $this->images->store($file, 'products') : null;
         $data['image_url']       = $product->imageUrl;
@@ -191,16 +217,23 @@ class AdminProductService
         }
 
         try {
-            $this->repo->transaction(function () use ($id, $data, $groups, $prices, $existing): void {
+            $this->repo->transaction(function () use ($id, &$data, $groups, $prices, $existing, $tagIds): void {
+                // Món cũ chưa có mã mà ô mã để trống: sinh mã kế tiếp theo danh mục
+                $data['sku'] ??= $this->skus->nextFor($data['category_id']);
                 $this->repo->update($id, $data);
                 $this->syncOptions($id, $groups, $existing);
                 $this->syncChannelPrices($id, $prices);
+                $this->tags->sync($id, $tagIds);
+                // Món đang mở bán: hệ thống xét lại "Đang bán" / "Tạm hết" theo tồn nguyên liệu trong định mức (D-57)
+                if ($data['status'] !== 'hidden') {
+                    (new InventoryService())->refreshAvailability([], [$id]);
+                }
             });
         } catch (\Throwable $e) {
             if ($image) {
                 $this->images->delete($image['url'], $image['public_id']);
             }
-            throw $e;
+            throw $this->skuConflict($e) ?? $e;
         }
         // Ảnh cũ chỉ xoá sau khi CSDL đã trỏ sang ảnh mới
         if ($data['image_url'] !== $product->imageUrl) {
@@ -208,17 +241,20 @@ class AdminProductService
         }
 
         $detail = $data['name'];
+        if ($data['sku'] !== $product->sku) {
+            $detail .= ' - mã món ' . ($product->sku ?? '(chưa có)') . ' -> ' . $data['sku'];
+        }
         if ($data['price'] !== $product->price) {
             $detail .= ' - giá ' . money($product->price) . ' -> ' . money($data['price']);
         }
-        if ($data['status'] !== $product->status) {
-            $detail .= ' - ' . self::STATUSES[$data['status']];
+        if (($data['status'] === 'hidden') !== ($product->status === 'hidden')) {
+            $detail .= ' - ' . ($data['status'] === 'hidden' ? 'Đang ẩn' : 'mở bán lại');
         }
         ActivityLog::record('product.update', 'product', $id, $detail);
     }
 
     // ------------------------------------------------------------------
-    // Xoá / đổi trạng thái
+    // Xoá
     // ------------------------------------------------------------------
 
     /**
@@ -243,27 +279,18 @@ class AdminProductService
         return 'deleted';
     }
 
-    /** Bật/tắt nhanh "tạm hết" từ danh sách. Chỉ đổi qua lại giữa Đang bán và Tạm hết; món đang ẩn phải sửa trong form. */
-    public function setAvailability(int $id, string $status): Product
-    {
-        if ($status !== 'available' && $status !== 'sold_out') {
-            throw new ValidationException('Trạng thái không hợp lệ.');
-        }
-        $product = $this->mustFind($id);
-        if ($product->status === 'hidden') {
-            throw new ValidationException('Sản phẩm đang ẩn. Chủ tiệm cần mở bán lại trong trang sửa sản phẩm.');
-        }
-        if ($product->status !== $status) {
-            $this->repo->setStatus($id, $status);
-            $product->status = $status;
-            ActivityLog::record('product.status', 'product', $id, $product->name . ' -> ' . self::STATUSES[$status]);
-        }
-        return $product;
-    }
-
     // ------------------------------------------------------------------
     // Kiểm tra dữ liệu
     // ------------------------------------------------------------------
+
+    /** Hai người lưu trùng một mã món cùng lúc: chỉ mục duy nhất chặn lại, đổi thành thông báo cho người dùng. */
+    private function skuConflict(\Throwable $e): ?ValidationException
+    {
+        if ($e instanceof \PDOException && $e->getCode() === '23000' && strpos($e->getMessage(), 'uq_products_sku') !== false) {
+            return new ValidationException('Mã món vừa được dùng cho món khác. Vui lòng kiểm tra lại mã món rồi lưu lại.');
+        }
+        return null;
+    }
 
     private function mustFind(int $id): Product
     {
@@ -289,7 +316,12 @@ class AdminProductService
             throw new ValidationException('Giá cũ (giá gạch ngang) phải lớn hơn giá bán. Để trống nếu món không giảm giá.');
         }
 
+        // Mã món: gõ tay thì kiểm tra dạng và trùng; để trống thì giữ mã đang có, chưa có thì tự sinh trong giao dịch lưu
+        $sku = $this->skus->fromForm($input['sku'] ?? null, $current === null ? null : $current->id)
+            ?? ($current === null ? null : $current->sku);
+
         return [
+            'sku'         => $sku,
             'category_id' => $categoryId,
             'name'        => $name,
             'slug'        => $slug,
@@ -297,8 +329,21 @@ class AdminProductService
             'price'       => $price,
             'price_old'   => $priceOld,
             'is_combo'    => AdminInput::bool($input['is_combo'] ?? null),
-            'status'      => AdminInput::choice($input['status'] ?? null, array_keys(self::STATUSES), 'trạng thái'),
+            'status'      => $this->statusFromForm($input['status'] ?? null, $current),
         ];
+    }
+
+    /**
+     * Trạng thái lưu theo lựa chọn ở form: "Đang ẩn" hoặc mở bán. Mở bán một món đang "Tạm hết" thì giữ "Tạm hết"
+     * (chỉ hệ thống chuyển giữa Đang bán và Tạm hết theo tồn, xem update()); món mới hoặc món đang ẩn mở bán lại là "Đang bán".
+     */
+    private function statusFromForm($value, ?Product $current): string
+    {
+        $choice = AdminInput::choice($value, array_keys(self::FORM_STATUSES), 'trạng thái');
+        if ($choice === 'available' && $current !== null && $current->status === 'sold_out') {
+            return 'sold_out';
+        }
+        return $choice;
     }
 
     /**
@@ -334,8 +379,10 @@ class AdminProductService
         if (!is_array($raw)) {
             return [];
         }
-        if (count($raw) > self::MAX_GROUPS) {
-            throw new ValidationException('Mỗi sản phẩm có tối đa ' . self::MAX_GROUPS . ' nhóm lựa chọn.');
+        $maxGroups  = self::maxGroups();
+        $maxChoices = self::maxChoices();
+        if (count($raw) > $maxGroups) {
+            throw new ValidationException('Mỗi sản phẩm có tối đa ' . $maxGroups . ' nhóm lựa chọn.');
         }
 
         $stale    = 'Nhóm lựa chọn đã thay đổi ở nơi khác. Vui lòng tải lại trang rồi sửa lại.';
@@ -360,8 +407,8 @@ class AdminProductService
             if (!is_array($rawChoices) || count($rawChoices) === 0) {
                 throw new ValidationException('Nhóm "' . $name . '" phải có ít nhất một lựa chọn.');
             }
-            if (count($rawChoices) > self::MAX_CHOICES_PER_GROUP) {
-                throw new ValidationException('Nhóm "' . $name . '" có tối đa ' . self::MAX_CHOICES_PER_GROUP . ' lựa chọn.');
+            if (count($rawChoices) > $maxChoices) {
+                throw new ValidationException('Nhóm "' . $name . '" có tối đa ' . $maxChoices . ' lựa chọn.');
             }
 
             $choices   = [];

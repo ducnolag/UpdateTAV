@@ -36,11 +36,12 @@ class ProductRepository
     /**
      * Một trang danh sách món đang hiển thị, lọc theo danh mục và từ khoá.
      * @param string[] $terms Các từ cần tìm; món phải chứa đủ mọi từ trong tên hoặc mô tả.
+     * @param int|null $tagId Chỉ lấy món đang gắn nhãn này (UC-5.2: khách lọc theo nhãn)
      * @return Product[]
      */
-    public function search(?int $categoryId, array $terms, string $sort, int $limit, int $offset): array
+    public function search(?int $categoryId, array $terms, string $sort, int $limit, int $offset, ?int $tagId = null): array
     {
-        [$where, $params] = $this->listingFilter($categoryId, $terms);
+        [$where, $params] = $this->listingFilter($categoryId, $terms, $tagId);
         // ORDER BY không dùng tham số được nên chỉ lấy từ bảng cố định ở trên
         $orderBy = self::SORTS[$sort] ?? self::SORTS['moi-nhat'];
 
@@ -63,9 +64,9 @@ class ProductRepository
     }
 
     /** Tổng số món khớp bộ lọc, dùng để tính số trang. */
-    public function countMatching(?int $categoryId, array $terms): int
+    public function countMatching(?int $categoryId, array $terms, ?int $tagId = null): int
     {
-        [$where, $params] = $this->listingFilter($categoryId, $terms);
+        [$where, $params] = $this->listingFilter($categoryId, $terms, $tagId);
 
         return (int) Database::run(
             "SELECT COUNT(*)
@@ -150,10 +151,18 @@ class ProductRepository
     }
 
     /** Điều kiện WHERE dùng chung cho danh sách và câu đếm: [chuỗi điều kiện, tham số]. */
-    private function listingFilter(?int $categoryId, array $terms): array
+    private function listingFilter(?int $categoryId, array $terms, ?int $tagId = null): array
     {
         $where  = ["p.status <> 'hidden'", 'c.is_active = 1'];
         $params = [];
+
+        if ($tagId !== null) {
+            // Nhãn gắn tay: theo product_tags. Nhãn "Combo" (tags.source = 'combo'): theo ô "Đây là combo" của món (products.is_combo)
+            $where[]  = "(EXISTS (SELECT 1 FROM product_tags pt WHERE pt.product_id = p.id AND pt.tag_id = ?)
+                          OR (p.is_combo = 1 AND EXISTS (SELECT 1 FROM tags t WHERE t.id = ? AND t.source = 'combo')))";
+            $params[] = $tagId;
+            $params[] = $tagId;
+        }
 
         if ($categoryId !== null) {
             $where[]  = 'p.category_id = ?';

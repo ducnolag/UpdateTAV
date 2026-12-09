@@ -3,12 +3,19 @@
 /** @var int                   $subtotal     tạm tính (chỉ gồm các dòng còn bán được) */
 /** @var bool                  $canCheckout  có ít nhất một dòng còn bán được */
 /** @var int                   $maxQuantity  số lượng tối đa của một dòng */
+/** @var bool                  $selectMode   UC-2.4: đang ở chế độ chọn một phần giỏ để thanh toán (/gio-hang?chon=1) */
+/** @var string[]              $selected     khoá các dòng đã tích ở lần chọn trước (nhớ trong phiên) */
+/** @var array|null            $orderBlock   lý do chưa đặt hàng được: ngoài giờ nhận đơn hoặc tiệm tắt kênh web (null: đặt được) */
 $success = flash('success');
 $error   = flash('error');
 $count   = 0;
 foreach ($lines as $line) {
     $count += $line->quantity;
 }
+// Ngoài giờ nhận đơn hoặc tiệm tắt kênh web: khoá nút Thanh toán ngay ở giỏ (máy chủ vẫn chặn ở /thanh-toan); khách vẫn sửa giỏ được
+$closed     = $orderBlock !== null;
+$selectMode = !empty($selectMode);
+$selected   = $selected ?? [];
 page_meta(['title' => 'Giỏ hàng', 'css' => ['/css/cart.css'], 'js' => ['/js/cart.js'], 'noindex' => true]);
 ?>
 <div class="page-head page-head--slim">
@@ -28,6 +35,14 @@ page_meta(['title' => 'Giỏ hàng', 'css' => ['/css/cart.css'], 'js' => ['/js/c
 
   <div class="cart-layout">
     <section class="cart-lines" id="cartItems" aria-label="Món trong giỏ">
+      <?php if ($selectMode): ?>
+        <!-- UC-2.4 Đặt một phần giỏ: tích các món muốn đặt rồi bấm "Thanh toán"; món không tích ở lại giỏ -->
+        <p class="cart-pick-bar"><span>Tích các món bạn muốn thanh toán trước. Món không tích vẫn ở lại giỏ.</span>
+          <a class="link" href="/gio-hang">Thôi chọn</a></p>
+      <?php elseif (count($lines) >= 2): ?>
+        <p class="cart-pick-bar"><span>Chỉ muốn đặt vài món trong giỏ?</span>
+          <a class="link" href="/gio-hang?chon=1">Chọn món để thanh toán</a></p>
+      <?php endif ?>
       <?php if (!$lines): ?>
         <div class="empty">
           <?= icon('shopping-bag') ?>
@@ -44,12 +59,25 @@ page_meta(['title' => 'Giỏ hàng', 'css' => ['/css/cart.css'], 'js' => ['/js/c
             <?= img($line->imageUrl, '', ['sizes' => '96px', 'width' => 96, 'height' => 96]) ?>
           </a>
           <div class="cart-item__info">
+            <?php if ($selectMode): ?>
+              <label class="check cart-item__pick">
+                <input type="checkbox" name="lines[]" value="<?= e($line->key) ?>" form="pickCheckoutForm"
+                       <?= $line->available && in_array($line->key, $selected, true) ? 'checked' : '' ?><?= $line->available ? '' : ' disabled' ?>>
+                <span><?= $line->available ? 'Thanh toán món này' : 'Món này hiện không đặt được' ?></span>
+              </label>
+            <?php endif ?>
             <h2 class="cart-item__name"><a class="item-name" href="<?= e($productUrl) ?>"><?= e($line->name) ?></a></h2>
             <?php foreach ($line->options as $option): ?>
               <p class="cart-item__meta"><?= e($option['name']) ?>: <strong><?= e($option['value']) ?></strong></p>
             <?php endforeach ?>
             <?php if ($line->note !== null): ?><p class="cart-item__meta">Ghi chú: <?= e($line->note) ?></p><?php endif ?>
-            <p class="cart-item__meta">Đơn giá <span class="item-price num"><?= e(money($line->unitPrice)) ?></span></p>
+            <p class="cart-item__meta">Đơn giá <span class="item-price num"><?= e(money($line->unitPrice)) ?></span><?php if ($line->isFlash()): ?>
+              <s class="price-old"><?= e(money((int) $line->regularUnitPrice)) ?></s> <span class="badge badge--err">Giá flash</span><?php endif ?></p>
+            <?php if ($line->isFlash()): ?>
+              <?php \App\Core\View::partial('partials/flash_tag', ['flash' => ['remaining' => (int) $line->flashRemaining, 'ends_ts' => (int) strtotime((string) $line->flashEndsAt)]]) ?>
+            <?php endif ?>
+            <!-- UC-6.4: điều khách cần biết về giá flash của dòng (chỉ còn N suất, quá giới hạn mỗi khách...); cart.js cập nhật khi đổi số lượng -->
+            <p class="flash-note item-flash-note"<?= $line->flashNote === null ? ' hidden' : '' ?>><?= e((string) $line->flashNote) ?></p>
             <?php if (!$line->available): ?>
               <p class="cart-item__warn"><?= e($line->unavailableReason) ?></p>
             <?php endif ?>
@@ -92,8 +120,22 @@ page_meta(['title' => 'Giỏ hàng', 'css' => ['/css/cart.css'], 'js' => ['/js/c
       <h2 class="card__title" id="summaryTitle">Tóm tắt</h2>
       <div class="sum-row"><span>Tạm tính</span><strong class="price num" id="subtotal"><?= e(money($subtotal)) ?></strong></div>
       <p class="hint cart-summary__note">Phí giao theo quận và mã giảm giá được tính ở bước thanh toán.</p>
-      <a class="btn btn--lg btn--block<?= $canCheckout ? '' : ' is-disabled' ?>" id="checkoutBtn" href="/thanh-toan"
-         <?= $canCheckout ? '' : 'aria-disabled="true"' ?>>Thanh toán</a>
+      <?php if ($closed): ?>
+        <!-- Không có href nên không đi tiếp được; lớp is-closed giữ nút ở dạng khoá kể cả khi cart.js gỡ is-disabled -->
+        <a class="btn btn--lg btn--block is-disabled is-closed" id="checkoutBtn" role="link" aria-disabled="true">Thanh toán</a>
+        <p class="closed-note"><?= icon('clock') ?><span><?= e($orderBlock['note']) ?></span></p>
+      <?php elseif ($selectMode): ?>
+        <!-- UC-2.4: gửi các dòng đã tích (ô chọn nằm ở từng món, gắn với form này bằng thuộc tính form) -->
+        <form method="post" action="/gio-hang/thanh-toan" id="pickCheckoutForm">
+          <?= csrf_field() ?>
+          <button type="submit" class="btn btn--lg btn--block<?= $canCheckout ? '' : ' is-disabled' ?>" id="checkoutBtn"
+                  <?= $canCheckout ? '' : 'aria-disabled="true"' ?>>Thanh toán</button>
+        </form>
+        <p class="hint cart-summary__note">Chỉ thanh toán các món đã tích. <a class="link" href="/thanh-toan">Thanh toán cả giỏ</a></p>
+      <?php else: ?>
+        <a class="btn btn--lg btn--block<?= $canCheckout ? '' : ' is-disabled' ?>" id="checkoutBtn" href="/thanh-toan"
+           <?= $canCheckout ? '' : 'aria-disabled="true"' ?>>Thanh toán</a>
+      <?php endif ?>
       <ul class="cart-summary__facts">
         <li>Có mã giảm giá? Nhập ở trang thanh toán</li>
         <li>Chọn giao tận nơi hay tự đến lấy ở bước sau</li>

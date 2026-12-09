@@ -5,11 +5,23 @@
  * @var array  $shop     shop_info()
  * @var array  $info     phone2, map, facebook, instagram, tiktok
  * @var string $honeypot tên ô bẫy chống spam
+ * @var array{min: int, max: int} $limits  độ dài nội dung (tham số cấu hình)
+ * @var App\Models\User|null $account  tài khoản đang đăng nhập (điền sẵn họ tên, email, số điện thoại)
  */
 use App\Core\View;
 
 $error   = flash('contact_error');
 $success = flash('contact_success');
+$errors  = flash('contact_errors');
+$errors  = is_array($errors) ? $errors : [];
+$account = $account ?? null;
+// Lỗi của từng ô (UC-4.4 bước 5): in ngay dưới ô đó
+$fieldError = static function (string $key) use ($errors): string {
+    return isset($errors[$key]) ? '<p class="field-error" id="contact-' . e($key) . '-error" role="alert">' . e($errors[$key]) . '</p>' : '';
+};
+$invalid = static function (string $key) use ($errors): string {
+    return isset($errors[$key]) ? ' aria-invalid="true"' : '';
+};
 $phone2Label = preg_replace('/^(1[89]00)(\d+)$/', '$1-$2', $info['phone2']);
 page_meta([
     'title'       => 'Liên hệ',
@@ -28,31 +40,50 @@ page_meta([
   <section class="card contact-form" id="lien-he-form" aria-labelledby="formTitle">
     <h2 class="card__title" id="formTitle">Gửi tin nhắn</h2>
     <?php if ($error): ?><div class="alert alert--err" role="alert"><span><?= e($error) ?></span></div><?php endif ?>
+    <?php if ($errors): ?><div class="alert alert--err" role="alert"><span>Vui lòng kiểm tra lại các ô được đánh dấu bên dưới.</span></div><?php endif ?>
     <?php if ($success): ?><div class="alert alert--ok" id="successMsg" role="status"><span><?= e($success) ?></span></div><?php endif ?>
 
-    <form id="contactForm" method="post" action="/lien-he" class="stack-form">
+    <form id="contactForm" method="post" action="/lien-he" class="stack-form" novalidate>
       <?= csrf_field() ?>
       <div class="field-row field-row--2">
         <div class="field">
           <label class="label" for="contact-name">Họ và tên</label>
-          <input class="input" type="text" id="contact-name" name="name" required minlength="2" maxlength="100" autocomplete="name" value="<?= e(old('name')) ?>">
+          <input class="input" type="text" id="contact-name" name="name" required minlength="2" maxlength="100" autocomplete="name"
+                 value="<?= e(old('name', $account !== null ? (string) $account->fullName : '')) ?>"<?= $invalid('name') ?>>
+          <?= $fieldError('name') ?>
         </div>
         <div class="field">
           <label class="label" for="contact-email">Email</label>
-          <input class="input" type="email" id="contact-email" name="email" required maxlength="150" autocomplete="email" inputmode="email" value="<?= e(old('email')) ?>">
+          <input class="input" type="email" id="contact-email" name="email" required maxlength="150" autocomplete="email" inputmode="email"
+                 value="<?= e(old('email', $account !== null ? (string) $account->email : '')) ?>"<?= $invalid('email') ?>>
+          <?= $fieldError('email') ?>
+        </div>
+      </div>
+      <div class="field-row field-row--2">
+        <div class="field">
+          <label class="label" for="contact-phone">Số điện thoại <span class="opt-label">(không bắt buộc)</span></label>
+          <input class="input" type="tel" id="contact-phone" name="phone" pattern="0[0-9]{9}" maxlength="10" inputmode="tel" autocomplete="tel"
+                 aria-describedby="contactPhoneHint" value="<?= e(old('phone', $account !== null ? (string) ($account->phone ?? '') : '')) ?>"<?= $invalid('phone') ?>>
+          <p class="hint" id="contactPhoneHint">10 chữ số, bắt đầu bằng 0.</p>
+          <?= $fieldError('phone') ?>
+        </div>
+        <div class="field">
+          <label class="label" for="contact-order">Mã đơn liên quan <span class="opt-label">(không bắt buộc)</span></label>
+          <input class="input" type="text" id="contact-order" name="order_code" maxlength="20" autocomplete="off" autocapitalize="characters"
+                 aria-describedby="contactOrderHint" value="<?= e(old('order_code')) ?>"<?= $invalid('order_code') ?>>
+          <p class="hint" id="contactOrderHint">Hỏi về đơn hàng thì ghi mã đơn để tiệm tra nhanh hơn.</p>
+          <?= $fieldError('order_code') ?>
         </div>
       </div>
       <div class="field">
-        <label class="label" for="contact-phone">Số điện thoại <span class="opt-label">(không bắt buộc)</span></label>
-        <input class="input" type="tel" id="contact-phone" name="phone" pattern="0[0-9]{9}" maxlength="10" inputmode="tel" autocomplete="tel"
-               aria-describedby="contactPhoneHint" value="<?= e(old('phone')) ?>">
-        <p class="hint" id="contactPhoneHint">10 chữ số, bắt đầu bằng 0.</p>
-      </div>
-      <div class="field">
         <label class="label" for="contact-message">Nội dung</label>
-        <textarea class="textarea" id="contact-message" name="message" rows="5" required minlength="10" maxlength="2000" aria-describedby="contactMessageHint"><?= e(old('message')) ?></textarea>
-        <p class="hint" id="contactMessageHint">Ít nhất 10 ký tự. Hỏi về đơn hàng thì ghi kèm mã đơn.</p>
+        <textarea class="textarea" id="contact-message" name="message" rows="5" required minlength="<?= e($limits['min']) ?>" maxlength="<?= e($limits['max']) ?>"
+                  aria-describedby="contactMessageHint"<?= $invalid('message') ?>><?= e(old('message')) ?></textarea>
+        <p class="hint" id="contactMessageHint">Từ <?= e($limits['min']) ?> đến <?= e(number_format($limits['max'], 0, ',', '.')) ?> ký tự.</p>
+        <?= $fieldError('message') ?>
       </div>
+      <?php View::partial('shared/captcha', ['key' => App\Services\Support\ContactService::CAPTCHA_KEY]) ?>
+      <?= $fieldError('captcha') ?>
       <!-- Ô bẫy chống spam: người dùng thật không nhìn thấy nên để trống -->
       <div class="hp-field" aria-hidden="true">
         <label for="contact-<?= e($honeypot) ?>">Không điền ô này</label>

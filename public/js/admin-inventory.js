@@ -1,4 +1,4 @@
-// Màn hình Kho: thêm/bỏ dòng ở phiếu nhập và định mức, tính thành tiền tạm (máy chủ tính lại khi lưu),
+// Màn hình Kho: thêm/bỏ dòng ở phiếu nhập, yêu cầu nhập hàng và định mức, tính thành tiền tạm (máy chủ tính lại khi lưu),
 // lọc nhanh bảng theo tên. Không có JS thì form vẫn gửi được với các dòng có sẵn.
 (function () {
   'use strict';
@@ -63,6 +63,14 @@
     });
     body.addEventListener('input', recalc);
     recalc();
+  });
+
+  // Phiếu nhập: chọn một yêu cầu nhập hàng đã duyệt thì mở lại form với nhà cung cấp và các dòng dự kiến của yêu cầu đó
+  // (chỉ ở form tạo mới; không có JS thì vẫn chọn và gửi được, chỉ là không điền sẵn dòng)
+  document.querySelectorAll('select[data-request-url]').forEach(select => {
+    select.addEventListener('change', () => {
+      if (select.value) window.location.href = select.dataset.requestUrl + encodeURIComponent(select.value);
+    });
   });
 
   // Lọc bảng theo tên (định mức món)

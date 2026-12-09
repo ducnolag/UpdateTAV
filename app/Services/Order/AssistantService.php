@@ -6,19 +6,27 @@ use App\Services\Catalog\CatalogService;
 use App\Services\System\Settings;
 use App\Services\Promotion\OfferService;
 use App\Models\Product;
+use App\Repositories\Catalog\AssistantMenuRepository;
 use App\Repositories\Catalog\MenuRepository;
 use App\Repositories\Promotion\PricingRepository;
 
 /**
- * Trợ lý trả lời tự động cho khung chat: nhận câu hỏi tiếng Việt (có dấu hoặc không dấu),
+ * Trợ lý trả lời tự động cho khung chat (UC-2.10): nhận câu hỏi tiếng Việt (có dấu hoặc không dấu),
  * nhận ra ý định bằng từ khoá rồi trả lời từ dữ liệu thật (cấu hình cửa hàng, khu vực giao, phương thức
- * thanh toán, ưu đãi trong CSDL). Không nhận ra thì tìm món theo tên. Không bao giờ tự bịa thông tin:
- * thiếu dữ liệu thì mời khách gọi số điện thoại của tiệm.
+ * thanh toán, ưu đãi trong CSDL). Không nhận ra thì tìm món theo tên và khoảng giá ("món cay dưới 40k").
+ *
+ *  - Chỉ gợi ý món đang bán (không ẩn, không "Tạm hết").
+ *  - Không có món phù hợp: gợi ý món bán chạy.
+ *  - Không hiểu câu hỏi: trả lời mặc định kèm số điện thoại tiệm và link Liên hệ.
+ * Không bao giờ tự bịa thông tin. Độ dài câu hỏi và số thẻ món là tham số vận hành (config/settings/qt6_noi_dung.php).
  */
 class AssistantService
 {
-    public const MAX_QUESTION_LENGTH = 200;
-    public const MAX_PRODUCTS = 5;
+    /** Số từ khoá tối đa đem đi tìm món (cùng mức với trang thực đơn). */
+    private const MAX_SEARCH_TERMS = 6;
+
+    /** Giá lớn nhất còn coi là giá món khi đọc "dưới 40k" (tránh số điện thoại, mã đơn bị hiểu thành giá). */
+    private const MAX_PRICE = 100000000;
 
     /** Ý định => các cụm từ khoá (đã bỏ dấu). Thứ tự quan trọng: ý định cụ thể đứng trước. */
     private const INTENTS = [
@@ -39,11 +47,36 @@ class AssistantService
         'bao', 'nhieu', 'gia', 'con', 'hay', 'nay', 'do', 'kia', 'xem', 'hoi', 've', 'loai', 'cai', 'mot', 'it',
     ];
 
-    private CatalogService $catalog;
+    /** Đơn vị tiền đi sau con số: 'k', 'nghìn', 'ngàn' nhân 1.000; 'đ', 'đồng', 'vnd' giữ nguyên (đã bỏ dấu). */
+    private const PRICE_UNITS = ['k' => 1000, 'nghin' => 1000, 'ngan' => 1000, 'd' => 1, 'dong' => 1, 'vnd' => 1];
 
-    public function __construct(?CatalogService $catalog = null)
+    /**
+     * Cụm từ so sánh giá đứng TRƯỚC con số (đã bỏ dấu) => [đầu khoảng giá, có lấy cả mức đó không].
+     * Cụm hai từ đứng trước cụm một từ để "nhỏ hơn" không bị hiểu thành "hơn".
+     */
+    private const PRICE_BEFORE = [
+        'nho hon'   => ['max', false], 'it hon'    => ['max', false], 're hon'  => ['max', false], 'thap hon' => ['max', false],
+        'khong qua' => ['max', true],  'toi da'    => ['max', true],
+        'lon hon'   => ['min', false], 'cao hon'   => ['min', false],
+        'it nhat'   => ['min', true],  'toi thieu' => ['min', true],
+        'duoi'      => ['max', false],
+        'tren'      => ['min', false], 'hon'       => ['min', false],
+        'tu'        => ['min', true],
+    ];
+
+    /** Cụm từ so sánh giá đứng SAU con số: "40k trở xuống", "30k trở lên". */
+    private const PRICE_AFTER = [
+        'tro xuong' => ['max', true], 'do lai' => ['max', true], 'do xuong' => ['max', true],
+        'tro len'   => ['min', true], 'do len' => ['min', true],
+    ];
+
+    private CatalogService $catalog;
+    private AssistantMenuRepository $menu;
+
+    public function __construct(?CatalogService $catalog = null, ?AssistantMenuRepository $menu = null)
     {
         $this->catalog = $catalog ?? new CatalogService();
+        $this->menu    = $menu ?? new AssistantMenuRepository();
     }
 
     /**
@@ -53,16 +86,22 @@ class AssistantService
     public function answer(string $question): array
     {
         $question = mb_check_encoding($question, 'UTF-8') ? trim((string) preg_replace('/\s+/u', ' ', $question)) : '';
-        $question = mb_substr($question, 0, self::MAX_QUESTION_LENGTH);
+        $question = mb_substr($question, 0, max(1, Settings::int('assistant_question_max_length')));
         if ($question === '') {
             return $this->reply('Bạn muốn hỏi gì về Tiệm ạ? Ví dụ: giờ mở cửa, phí ship, mã giảm giá, hoặc tên món bạn đang thèm.');
         }
+
+        // "dưới 40k", "từ 20k đến 40k"...: khách đang tìm món theo giá
+        [$price, $words] = $this->parsePrice($question);
 
         $text    = ' ' . self::normalize($question) . ' ';
         $answers = [];
         $links   = [];
         $products = [];
         foreach (self::INTENTS as $intent => $keywords) {
+            if ($intent === 'menu' && $price !== null) {
+                continue;      // "món gì dưới 30k": tìm món theo giá chứ không liệt kê món bán chạy
+            }
             foreach ($keywords as $keyword) {
                 if (strpos($text, ' ' . $keyword . ' ') !== false) {
                     $part      = $this->{'intent' . ucfirst($intent)}();
@@ -79,11 +118,11 @@ class AssistantService
         if ($answers) {
             return [
                 'answer'   => implode("\n\n", $answers),
-                'products' => array_slice($products, 0, self::MAX_PRODUCTS),
+                'products' => array_slice($products, 0, $this->maxProducts()),
                 'links'    => $this->uniqueLinks($links),
             ];
         }
-        return $this->searchProducts($question);
+        return $this->searchProducts($words, $price);
     }
 
     /**
@@ -286,49 +325,228 @@ class AssistantService
                 $links[] = ['label' => $category->name, 'url' => $category->url()];
             }
         }
-        $products = array_map([$this, 'productCard'], $this->catalog->bestSellers(self::MAX_PRODUCTS));
+        // Chỉ gợi ý món đang bán: bỏ món ẩn và món "Tạm hết"
+        $products = array_map([$this, 'productCard'], $this->menu->bestSellers($this->maxProducts()));
         return $this->part('Đây là những món bán chạy nhất của Tiệm. Bạn xem thêm theo từng danh mục nhé:', $links, $products);
     }
 
     // ------------------------------------------------------------------
 
-    /** Không nhận ra ý định: tìm món theo các từ có nghĩa trong câu hỏi. */
-    private function searchProducts(string $question): array
+    /**
+     * Không nhận ra ý định: tìm món đang bán theo các từ có nghĩa trong câu hỏi và khoảng giá (nếu khách nêu).
+     *  - Có món khớp: trả lời kèm thẻ món.
+     *  - Không có món khớp: gợi ý món bán chạy.
+     *  - Câu hỏi không có từ nào để tìm và không nêu giá (không hiểu câu hỏi): trả lời mặc định kèm số điện thoại và link Liên hệ.
+     *
+     * @param string[] $words các từ của câu hỏi (đã bỏ phần nói về giá)
+     * @param array{min: ?int, minInclusive: bool, max: ?int, maxInclusive: bool}|null $price
+     */
+    private function searchProducts(array $words, ?array $price): array
     {
-        $phone    = Settings::get('store_phone');
-        $keywords = $this->keywords($question);
-        if ($keywords !== '') {
-            $found = $this->catalog->listProducts(null, $keywords, CatalogService::DEFAULT_SORT, 1);
-            if ($found['products']) {
-                $products = array_map([$this, 'productCard'], array_slice($found['products'], 0, self::MAX_PRODUCTS));
-                $more     = $found['total'] > count($products) ? ' (còn ' . ($found['total'] - count($products)) . ' món khác)' : '';
-                return [
-                    'answer'   => 'Mình tìm thấy ' . $found['total'] . ' món phù hợp với "' . $keywords . '"' . $more . ':',
-                    'products' => $products,
-                    'links'    => [['label' => 'Xem tất cả kết quả', 'url' => '/san-pham?' . http_build_query(['q' => $keywords])]],
-                ];
-            }
+        $terms = array_slice($this->keywords($words), 0, self::MAX_SEARCH_TERMS);
+        if (!$terms && $price === null) {
+            return $this->unknown();
         }
-        return $this->reply(
-            'Xin lỗi, mình chưa có câu trả lời cho câu hỏi này. Bạn xem thực đơn hoặc gọi ' . $phone . ' để tiệm hỗ trợ trực tiếp nhé.',
-            [
+        $limit  = $this->maxProducts();
+        $phrase = implode(' ', $terms);
+        // Mô tả điều kiện tìm để khách biết trợ lý hiểu câu hỏi thế nào: giá dưới 40.000₫, phù hợp với "cay"
+        $criteria = trim(($price !== null ? ' ' . $this->priceLabel($price) : '') . ($terms ? ' phù hợp với "' . $phrase . '"' : ''));
+
+        $total = $this->menu->count($terms, $price);
+        $found = $total > 0 ? $this->menu->search($terms, $price, $limit) : [];
+        if (!$found && count($terms) > 1) {
+            // Không món nào chứa đủ mọi từ: lấy món có tên chứa ít nhất hai từ của câu hỏi ("mì cay có mấy cấp độ")
+            $found = $this->menu->searchByName($terms, $price, $limit, 2);
+            $total = count($found);
+        }
+        if ($found) {
+            $products = array_map([$this, 'productCard'], $found);
+            $more     = $total > count($products) ? ' (còn ' . ($total - count($products)) . ' món khác)' : '';
+            $links    = $terms ? [['label' => 'Xem tất cả kết quả', 'url' => '/san-pham?' . http_build_query(['q' => $phrase])]]
+                               : [['label' => 'Xem thực đơn', 'url' => '/san-pham']];
+            return [
+                'answer'   => 'Mình tìm thấy ' . $total . ' món đang bán ' . $criteria . $more . ':',
+                'products' => $products,
+                'links'    => $links,
+            ];
+        }
+
+        // Không có món phù hợp: gợi ý món bán chạy (cũng chỉ lấy món đang bán)
+        $best = array_map([$this, 'productCard'], $this->menu->bestSellers($limit));
+        if (!$best) {
+            return $this->unknown();
+        }
+        return [
+            'answer'   => 'Mình chưa tìm thấy món nào ' . $criteria . '. Bạn tham khảo các món bán chạy của Tiệm nhé:',
+            'products' => $best,
+            'links'    => [
                 ['label' => 'Xem thực đơn', 'url' => '/san-pham'],
-                ['label' => 'Gọi ' . $phone, 'url' => 'tel:' . $phone],
-            ]
+                ['label' => 'Liên hệ', 'url' => '/lien-he'],
+            ],
+        ];
+    }
+
+    /** Không hiểu câu hỏi: câu trả lời mặc định kèm số điện thoại tiệm và link Liên hệ. */
+    private function unknown(): array
+    {
+        $phone = Settings::get('store_phone');
+        $links = [['label' => 'Liên hệ', 'url' => '/lien-he']];
+        if ($phone !== '') {
+            $links[] = ['label' => 'Gọi ' . $phone, 'url' => 'tel:' . $phone];
+        }
+        $links[] = ['label' => 'Xem thực đơn', 'url' => '/san-pham'];
+        return $this->reply(
+            'Xin lỗi, mình chưa hiểu câu hỏi này. Bạn ' . ($phone !== '' ? 'gọi ' . $phone . ' hoặc ' : '')
+            . 'nhắn cho tiệm ở trang Liên hệ để được hỗ trợ trực tiếp nhé.',
+            $links
         );
     }
 
-    /** Giữ nguyên các từ gốc (có dấu) trừ từ đệm, để tìm theo tên món. */
-    private function keywords(string $question): string
+    /** Số thẻ món tối đa trong một câu trả lời (tham số vận hành). */
+    private function maxProducts(): int
     {
-        $words = preg_split('/[^\p{L}\p{N}]+/u', $question, -1, PREG_SPLIT_NO_EMPTY) ?: [];
-        $kept  = [];
+        return max(1, Settings::int('assistant_max_products'));
+    }
+
+    /**
+     * Các từ gốc (có dấu) để tìm theo tên món, bỏ từ đệm.
+     * @param string[] $words
+     * @return string[]
+     */
+    private function keywords(array $words): array
+    {
+        $kept = [];
         foreach ($words as $word) {
             if (!in_array(self::normalize($word), self::STOP_WORDS, true)) {
-                $kept[] = $word;
+                $kept[] = mb_substr($word, 0, 50);
             }
         }
-        return mb_substr(implode(' ', $kept), 0, 100);
+        return $kept;
+    }
+
+    /**
+     * Đọc khoảng giá khách nêu trong câu hỏi: "dưới 40k", "không quá 40.000đ", "trên 30 nghìn", "từ 20k đến 40k",
+     * "40k trở xuống". Con số chỉ được coi là giá khi đi kèm từ so sánh; số trần không đơn vị (ví dụ "dưới 40")
+     * hiểu là nghìn đồng.
+     *
+     * @return array{0: array{min: ?int, minInclusive: bool, max: ?int, maxInclusive: bool}|null, 1: string[]}
+     *         [khoảng giá hoặc null, các từ còn lại của câu hỏi sau khi bỏ phần nói về giá]
+     */
+    private function parsePrice(string $question): array
+    {
+        // "40.000" / "40,000" -> "40000" trước khi tách từ
+        $text  = (string) preg_replace('/(?<=\d)[.,](?=\d{3}(?!\d))/', '', $question);
+        $words = preg_split('/[^\p{L}\p{N}]+/u', $text, -1, PREG_SPLIT_NO_EMPTY) ?: [];
+        $norm  = array_map([self::class, 'normalize'], $words);
+        $count = count($words);
+
+        $price = ['min' => null, 'minInclusive' => true, 'max' => null, 'maxInclusive' => true];
+        $used  = [];
+        $apply = static function (array $bound, int $amount) use (&$price): void {
+            [$side, $inclusive] = $bound;
+            $price[$side]               = $amount;
+            $price[$side . 'Inclusive'] = $inclusive;
+        };
+
+        for ($i = 0; $i < $count; $i++) {
+            // Từ so sánh đứng trước con số: thử cụm hai từ rồi tới một từ
+            $bound  = null;
+            $length = 0;
+            foreach ([2, 1] as $size) {
+                $phrase = implode(' ', array_slice($norm, $i, $size));
+                if ($i + $size <= $count && isset(self::PRICE_BEFORE[$phrase])) {
+                    $bound  = self::PRICE_BEFORE[$phrase];
+                    $length = $size;
+                    break;
+                }
+            }
+            if ($bound !== null) {
+                $at = $i + $length;
+                while ($at < $count && in_array($norm[$at], ['gia', 'muc', 'khoang', 'tam'], true)) {
+                    $at++;      // "dưới mức 40k", "trên khoảng 30k"
+                }
+                $amount = $this->amountAt($norm, $at);
+                if ($amount === null) {
+                    continue;   // "trên web", "từ hôm qua": không phải nói về giá
+                }
+                $apply($bound, $amount[0]);
+                $end = $at + $amount[1];
+                // "từ 20k đến 40k": phần sau "đến" là mức trên
+                if ($bound[0] === 'min' && $end < $count && in_array($norm[$end], ['den', 'toi'], true)) {
+                    $upper = $this->amountAt($norm, $end + 1);
+                    if ($upper !== null) {
+                        $apply(['max', true], $upper[0]);
+                        $end += 1 + $upper[1];
+                    }
+                }
+                for ($k = $i; $k < $end; $k++) {
+                    $used[$k] = true;
+                }
+                $i = $end - 1;
+                continue;
+            }
+
+            // Từ so sánh đứng sau con số: "40k trở xuống"
+            $amount = $this->amountAt($norm, $i);
+            if ($amount !== null) {
+                $after = implode(' ', array_slice($norm, $i + $amount[1], 2));
+                if (isset(self::PRICE_AFTER[$after])) {
+                    $apply(self::PRICE_AFTER[$after], $amount[0]);
+                    $end = $i + $amount[1] + 2;
+                    for ($k = $i; $k < $end; $k++) {
+                        $used[$k] = true;
+                    }
+                    $i = $end - 1;
+                }
+            }
+        }
+
+        if ($price['min'] === null && $price['max'] === null) {
+            return [null, $words];
+        }
+        return [$price, array_values(array_diff_key($words, $used))];
+    }
+
+    /**
+     * Số tiền bắt đầu ở từ thứ $at: "40k", "40 nghìn", "40000đ", "40000", "40" (hiểu là 40 nghìn).
+     * @param string[] $norm các từ đã bỏ dấu
+     * @return array{0: int, 1: int}|null [số tiền (đồng), số từ đã dùng]; null nếu không phải số tiền
+     */
+    private function amountAt(array $norm, int $at): ?array
+    {
+        if (!isset($norm[$at]) || !preg_match('/^(\d{1,9})([a-z]*)$/', $norm[$at], $m)) {
+            return null;
+        }
+        $number = (int) $m[1];
+        $unit   = $m[2];
+        $taken  = 1;
+        if ($unit === '' && isset($norm[$at + 1], self::PRICE_UNITS[$norm[$at + 1]])) {
+            $unit  = $norm[$at + 1];
+            $taken = 2;
+        }
+        if ($unit !== '' && !isset(self::PRICE_UNITS[$unit])) {
+            return null;        // "7up", "2x": không phải tiền
+        }
+        if ($unit === '' && $number < 10) {
+            return null;        // "hơn 2 món", "từ 3 người": số nhỏ không đơn vị không coi là giá
+        }
+        $amount = $number * ($unit === '' ? 1 : self::PRICE_UNITS[$unit]);
+        if ($amount < 1000) {
+            $amount *= 1000;    // "dưới 40", "40đ": khách nói theo nghìn đồng
+        }
+        return $amount > 0 && $amount <= self::MAX_PRICE ? [$amount, $taken] : null;
+    }
+
+    /** Câu mô tả khoảng giá: "giá dưới 40.000₫", "giá từ 20.000₫ đến 40.000₫". */
+    private function priceLabel(array $price): string
+    {
+        if ($price['min'] !== null && $price['max'] !== null) {
+            return 'giá từ ' . money($price['min']) . ' đến ' . money($price['max']);
+        }
+        if ($price['max'] !== null) {
+            return ($price['maxInclusive'] ? 'giá không quá ' : 'giá dưới ') . money($price['max']);
+        }
+        return ($price['minInclusive'] ? 'giá từ ' : 'giá trên ') . money($price['min']);
     }
 
     /** @return array{name: string, url: string, price: int, image: ?string} */

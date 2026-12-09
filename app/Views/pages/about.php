@@ -45,8 +45,8 @@ page_meta([
       <h2 class="h2" id="placeTitle"><?= e(theme('about.place.title')) ?></h2>
       <p class="lead"><?= e(theme('about.place.lead')) ?></p>
       <ul class="about-facts">
-        <li>Mở <?= e($shop['open']) ?> – <?= e($shop['close']) ?> mỗi ngày, kể cả lễ, Tết</li>
-        <?php if ($shop['address'] !== ''): ?><li><?= e($shop['address']) ?></li><?php endif ?>
+        <li><?= icon('clock') ?><span>Mở <?= e($shop['open']) ?> – <?= e($shop['close']) ?> hằng ngày</span></li>
+        <?php if ($shop['address'] !== ''): ?><li><?= icon('map-pin') ?><span><?= e($shop['address']) ?></span></li><?php endif ?>
       </ul>
     </div>
     <?php if ($placePhoto !== ''): ?>

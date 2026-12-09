@@ -102,15 +102,16 @@ class AdminUserRepository extends AdminRepository
     }
 
     // ------------------------------------------------------------------
-    // Nhân viên / chủ tiệm
+    // Tài khoản nội bộ: nhân viên, nhân viên kho, người giao hàng, chủ tiệm
     // ------------------------------------------------------------------
 
+    // Danh sách vai trò phải khớp với App\Models\User::INTERNAL_ROLES
     private const STAFF_SELECT = "SELECT u.id, u.full_name, u.email, u.phone, u.role, u.status, u.created_at,
                                          s.position, s.hourly_wage, s.hired_at
                                     FROM users u LEFT JOIN staff_profiles s ON s.user_id = u.id
-                                   WHERE u.role IN ('staff', 'owner')";
+                                   WHERE u.role IN ('staff', 'warehouse', 'shipper', 'owner')";
 
-    /** @return StaffMember[] Chủ tiệm đứng trước, rồi tới nhân viên theo tên. */
+    /** @return StaffMember[] Chủ tiệm đứng trước, rồi tới các tài khoản nội bộ khác theo tên. */
     public function allStaff(): array
     {
         $rows = Database::run(self::STAFF_SELECT . " ORDER BY u.role = 'owner' DESC, u.full_name, u.id")->fetchAll();
@@ -131,7 +132,7 @@ class AdminUserRepository extends AdminRepository
         )->fetchColumn();
     }
 
-    /** Tạo tài khoản nhân viên/chủ tiệm đã xác thực email (chủ tiệm tự tạo nên không cần gửi mã). */
+    /** Tạo tài khoản nội bộ (một trong 4 vai trò) đã xác thực email (chủ tiệm tự tạo nên không cần gửi mã). */
     public function insertStaff(string $fullName, string $email, ?string $phone, string $passwordHash, string $role): int
     {
         Database::run(

@@ -6,8 +6,8 @@ use App\Core\ValidationException;
 use App\Services\Order\AdminOrderService;
 
 /**
- * Giao dịch ngân hàng chưa khớp (tiền đã về nhưng hệ thống không tự nhận ra đơn nào, ví dụ khách ghi sai nội dung):
- * nhân viên xem danh sách và gắn từng giao dịch vào đơn đang chờ tiền.
+ * Giao dịch chưa khớp (UC-2.15): tiền đã về nhưng hệ thống không tự ghi cho đơn nào (khách ghi sai nội dung, chuyển thiếu,
+ * tiền về sau hạn hoặc khi đơn đã huỷ). Nhân viên xem danh sách và gắn từng giao dịch vào đơn đang chờ tiền.
  */
 class BankTransactionController extends AdminController
 {
@@ -35,6 +35,6 @@ class BankTransactionController extends AdminController
         } catch (ValidationException $e) {
             $this->fail(self::BASE, $e->getMessage());
         }
-        $this->done(self::BASE, 'Đã gắn giao dịch vào đơn ' . $order->code . ' và xác nhận thanh toán. Đơn đang ở "' . $order->statusLabel() . '".');
+        $this->done(self::BASE, 'Đã xác nhận thanh toán: giao dịch được gắn vào đơn ' . $order->code . '. Đơn đang ở "' . $order->statusLabel() . '".');
     }
 }

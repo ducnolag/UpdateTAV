@@ -12,15 +12,14 @@ use App\Services\System\Settings;
  */
 class AssistantController extends Controller
 {
-    /** Mỗi phiên hỏi tối đa ASK_MAX câu trong ASK_WINDOW giây. */
-    private const ASK_MAX    = 20;
+    /** Khoảng thời gian tính giới hạn câu hỏi: một phút (UC-2.10). Số câu mỗi phút là tham số assistant_rate_limit_per_minute. */
     private const ASK_WINDOW = 60;
 
     /** GET /api/tro-ly?q=... */
     public function ask(): void
     {
         header('Cache-Control: no-store');
-        if (!RateLimiter::attemptInSession('assistant', self::ASK_MAX, self::ASK_WINDOW)) {
+        if (!$this->allowAsk()) {
             $this->json([
                 'answer'   => 'Bạn hỏi hơi nhanh, đợi một chút rồi hỏi tiếp nhé. Cần gấp thì gọi ' . Settings::get('store_phone') . ' ạ.',
                 'products' => [],
@@ -51,6 +50,22 @@ class AssistantController extends Controller
         header_remove('Expires');
         header('Cache-Control: private, max-age=60');
         $this->json((new AssistantService())->menu());
+    }
+
+    /**
+     * Còn được hỏi không: mỗi khách tối đa N câu mỗi phút (N là tham số vận hành, D-27).
+     * Tính theo phiên của trình duyệt và theo địa chỉ IP, để công cụ gửi dồn dập không giữ cookie phiên cũng bị chặn.
+     */
+    private function allowAsk(): bool
+    {
+        $max   = max(1, Settings::int('assistant_rate_limit_per_minute'));
+        $ipKey = 'assistant:' . client_ip();
+        if (RateLimiter::tooMany($ipKey, $max, self::ASK_WINDOW)
+            || !RateLimiter::attemptInSession('assistant', $max, self::ASK_WINDOW)) {
+            return false;
+        }
+        RateLimiter::hit($ipKey, self::ASK_WINDOW);
+        return true;
     }
 
     private function query(string $key): string

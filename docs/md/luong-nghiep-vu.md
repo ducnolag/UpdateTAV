@@ -147,7 +147,7 @@ Hệ thống có **4 vai trò nội bộ** (D-12): Chủ tiệm (Admin), Nhân v
 
 ## QT-1 Tài khoản và truy cập
 
-> **QT-1 Tài khoản và truy cập đã CHỐT (D-50, 07/12/2026; sửa có mở khoá ở D-66).** Không sửa nội dung QT-1: luồng, nhánh, nhãn, câu chữ, đặc tả, quy tắc, tác nhân, use case. Chỉ được **nối dây cho gọn**: đổi thứ tự khai báo dòng / thứ tự nhánh trong khối sơ đồ (không đổi đích, nhãn hay câu chữ) để bớt đường cắt, nhãn đè, rồi vẽ lại. Muốn đổi nội dung phải được người chốt đồng ý và ghi quyết định D-xx mới mở khoá trước. Xem `QUY-TAC.md` mục 0.
+> **QT-1 Tài khoản và truy cập đã CHỐT (D-50, 07/12/2026; sửa có mở khoá ở D-66, D-92).** Không sửa nội dung QT-1: luồng, nhánh, nhãn, câu chữ, đặc tả, quy tắc, tác nhân, use case. Chỉ được **nối dây cho gọn**: đổi thứ tự khai báo dòng / thứ tự nhánh trong khối sơ đồ (không đổi đích, nhãn hay câu chữ) để bớt đường cắt, nhãn đè, rồi vẽ lại. Muốn đổi nội dung phải được người chốt đồng ý và ghi quyết định D-xx mới mở khoá trước. Xem `QUY-TAC.md` mục 0.
 
 **Mục đích:** Mọi người dùng vào hệ thống qua cùng một cửa: tạo tài khoản, đăng nhập, lấy lại mật khẩu, giữ thông tin cá nhân.  
 **Tác nhân:** Khách vãng lai, Khách hàng, Nhân viên, Nhân viên kho, Người giao hàng, Chủ tiệm (Admin) · Google, Gmail
@@ -701,13 +701,13 @@ Luồng chính:
 1. Tác nhân bấm "Quên mật khẩu", nhập email và captcha, bấm "Gửi mã"
 2. Hệ thống kiểm tra captcha và giới hạn gửi mã
 3. Hệ thống kiểm tra email có tài khoản đang hoạt động thì tạo mã 6 số, lưu bản mã hoá, gửi thư qua Gmail
-4. Hệ thống báo "Nếu email này đã đăng ký, mã đặt lại mật khẩu đã được gửi…"
-5. Tác nhân nhập mã 6 số
-6. Hệ thống kiểm tra mã đúng và còn hạn
-7. Tác nhân nhập mật khẩu mới và nhập lại mật khẩu mới
+4. Hệ thống mở trang nhập mã (/quen-mat-khau/xac-nhan), báo "Nếu email này đã đăng ký, mã đặt lại mật khẩu đã được gửi…"
+5. Tác nhân nhập mã 6 số, bấm "Xác nhận mã"
+6. Hệ thống kiểm tra mã đúng và còn hạn, mở trang đặt mật khẩu mới (/quen-mat-khau/mat-khau-moi)
+7. Tác nhân nhập mật khẩu mới và nhập lại mật khẩu mới, bấm "Đổi mật khẩu"
 8. Hệ thống kiểm tra mật khẩu mới hợp lệ và hai lần nhập khớp, băm và lưu mật khẩu mới, huỷ mã, coi email là đã xác minh
 9. Hệ thống mở khoá đăng nhập bằng mật khẩu nếu tài khoản đang bị khoá do sai nhiều lần (D-33)
-10. Hệ thống chuyển về trang đăng nhập để tác nhân đăng nhập lại
+10. Hệ thống chuyển về trang đăng nhập, báo "Đã đổi mật khẩu. Bạn hãy đăng nhập bằng mật khẩu mới."
 Luồng phụ:
 - Tại bước 1, tác nhân đang đăng nhập: hệ thống không hiện form, báo "Bạn đang đăng nhập. Nếu quên mật khẩu, hãy đăng xuất rồi dùng Quên mật khẩu." (kèm email đang dùng), có nút "Đăng xuất" và "Về trang chủ"; bấm "Đăng xuất" thì đăng xuất (UC-1.7) và mở lại trang Quên mật khẩu, quay lại bước 1; bấm "Về trang chủ" thì kết thúc (D-49)
 - Tại bước 2, captcha sai: hệ thống báo "Mã captcha không đúng.", đổi captcha mới, quay lại bước 1
@@ -718,9 +718,11 @@ Luồng phụ:
 - Tại bước 6, mã sai và còn lượt: hệ thống báo "Mã không đúng. Bạn còn n lần thử.", quay lại bước 5
 - Tại bước 6, sai đủ 5 lần: hệ thống huỷ mã, báo "Bạn đã nhập sai 5 lần. Vui lòng bấm Gửi lại mã."; tác nhân bấm "Gửi lại mã", nhập lại captcha, quay lại bước 2
 - Tại bước 6, mã hết hạn: hệ thống báo "Mã đã hết hạn. Vui lòng bấm Gửi lại mã."; tác nhân bấm "Gửi lại mã", nhập lại captcha, quay lại bước 2
-- Tại bước 8, mật khẩu mới không đủ mạnh hoặc hai lần nhập không khớp: hệ thống báo "Mật khẩu cần 8–72 ký tự, có cả chữ và số." hoặc "Hai mật khẩu nhập không khớp.", quay lại bước 7
+- Tại bước 8, mật khẩu mới không đủ mạnh hoặc hai lần nhập không khớp: hệ thống báo "Mật khẩu cần 8–72 ký tự, có cả chữ và số." hoặc "Hai mật khẩu nhập không khớp.", ở lại trang đặt mật khẩu mới, mã không bị huỷ, quay lại bước 7
+- Tại bước 8, mã đã hết hạn hoặc đã bị mã mới thay trong lúc nhập mật khẩu: hệ thống quay về trang nhập mã, báo "Mã đã hết hạn. Vui lòng bấm Gửi lại mã."; tác nhân bấm "Gửi lại mã", nhập lại captcha, quay lại bước 2
 Quy tắc:
 - Mã hạn 10 phút, dùng một lần, sai tối đa 5 lần; có mã mới thì mã cũ hết hiệu lực
+- Nhập mã và đặt mật khẩu mới là hai trang riêng: chỉ mở được trang đặt mật khẩu mới sau khi nhập đúng mã; mã chỉ bị huỷ khi đã lưu mật khẩu mới, khi sai đủ số lần hoặc khi có mã mới thay
 - Gửi lại cách nhau ít nhất 60 giây, tối đa 5 mã mỗi giờ; mỗi lần gửi (kể cả gửi lại) đều nhập captcha
 - Mật khẩu mới 8–72 ký tự, có cả chữ và số
 - Chỉ lưu bản mã hoá của mã; gửi thư qua Gmail (theo đề xuất Q-10)
@@ -749,18 +751,18 @@ R3? Email thuộc tài khoản nào? => [Tài khoản đang hoạt động] A6 ;
 A4: Hệ thống không gửi thư, vẫn báo "Nếu email đã đăng ký, mã đã được gửi" => KẾT THÚC
 A5: Hệ thống gửi thư báo tài khoản đang bị khoá (không gửi mã), vẫn báo "Nếu email đã đăng ký, mã đã được gửi" => KẾT THÚC
 A6: Hệ thống tạo mã 6 số hạn 10 phút, gửi thư qua Gmail, báo "Nếu email đã đăng ký, mã đã được gửi" => A7
-A7: Người dùng nhập mã 6 số => R4
+A7: Người dùng nhập mã 6 số ở trang nhập mã, bấm "Xác nhận mã" => R4
 R4? Mã nhập vào thế nào? => [Mã đúng, còn hạn] A11 ; [Mã hết hạn] A10 ; [Mã sai] R5
 R5? Còn lượt thử không? => [Sai đủ 5 lần] A9 ; [Còn lượt thử] A8
 A8: Hệ thống báo "Mã không đúng. Bạn còn n lần thử." => A7
 A9: Hệ thống huỷ mã, báo "Bạn đã nhập sai 5 lần. Vui lòng bấm Gửi lại mã." => A12
 A10: Hệ thống báo "Mã đã hết hạn. Vui lòng bấm Gửi lại mã." => A12
 A12: Người dùng bấm "Gửi lại mã", nhập lại captcha (email giữ nguyên) => R1
-A11: Người dùng nhập mật khẩu mới và nhập lại mật khẩu mới => R6
-R6? Mật khẩu mới có hợp lệ và khớp không? => [Mật khẩu hợp lệ] A14 ; [Mật khẩu không khớp / yếu] A13
-A13: Hệ thống báo lỗi mật khẩu mới => A11
+A11: Người dùng nhập mật khẩu mới và nhập lại ở trang đặt mật khẩu mới => R6
+R6? Mật khẩu mới có hợp lệ và khớp không? => [Mật khẩu hợp lệ] A14 ; [Mật khẩu không khớp / yếu] A13 ; [Mã đã hết hạn lúc lưu] A10
+A13: Hệ thống báo lỗi mật khẩu mới, ở lại trang đặt mật khẩu mới => A11
 A14: Hệ thống lưu mật khẩu mới, huỷ mã, mở khoá đăng nhập nếu đang khoá (D-33) => A15
-A15: Hệ thống chuyển về trang đăng nhập => KẾT THÚC
+A15: Hệ thống chuyển về trang đăng nhập, báo "Đã đổi mật khẩu. Bạn hãy đăng nhập bằng mật khẩu mới." => KẾT THÚC
 ```
 
 ```tuan-tu
@@ -785,18 +787,25 @@ tblUsers = entity: tblUsers
 8. PasswordResetService -> MailService: Gửi thư chứa mã 6 số
 9. PasswordResetService -> MailService: Gửi thư báo tài khoản đang bị khoá
 10. AuthController --> frmQuenMatKhau: "Nếu email này đã đăng ký, mã đặt lại mật khẩu đã được gửi…"
-11. nctk -> frmQuenMatKhau: Nhập mã 6 số, mật khẩu mới, nhập lại
-12. frmQuenMatKhau -> AuthController: Gửi mã và mật khẩu mới
-13. AuthController -> PasswordResetService: resetPassword(email, ma, matKhauMoi)
+11. nctk -> frmQuenMatKhau: Nhập mã 6 số ở trang nhập mã, bấm Xác nhận mã
+12. frmQuenMatKhau -> AuthController: Gửi mã
+13. AuthController -> PasswordResetService: verifyCode(email, ma)
 14. PasswordResetService -> tblPasswordResets: Kiểm tra mã đúng, còn hạn; sai thì tăng số lần sai
 15. PasswordResetService --> AuthController: Mã sai (còn n lần) / sai đủ 5 lần / hết hạn
 16. AuthController --> frmQuenMatKhau: Báo lỗi mã, mời nhập lại hoặc bấm Gửi lại mã
-17. PasswordResetService -> tblUsers: Băm, lưu mật khẩu mới, mở khoá đăng nhập bằng mật khẩu
-18. PasswordResetService -> tblPasswordResets: Huỷ mã đã dùng
-19. AuthController --> frmQuenMatKhau: Chuyển về trang đăng nhập
+17. AuthController --> frmQuenMatKhau: Mở trang đặt mật khẩu mới
+18. nctk -> frmQuenMatKhau: Nhập mật khẩu mới, nhập lại, bấm Đổi mật khẩu
+19. frmQuenMatKhau -> AuthController: Gửi mật khẩu mới
+20. AuthController -> PasswordResetService: resetPassword(email, maDaXacNhan, matKhauMoi, nhapLai)
+21. PasswordResetService --> AuthController: Mật khẩu yếu / hai lần nhập không khớp
+22. AuthController --> frmQuenMatKhau: Báo "Mật khẩu cần 8–72 ký tự, có cả chữ và số." hoặc "Hai mật khẩu nhập không khớp."
+23. PasswordResetService -> tblUsers: Băm, lưu mật khẩu mới, mở khoá đăng nhập bằng mật khẩu
+24. PasswordResetService -> tblPasswordResets: Huỷ mã đã dùng
+25. AuthController --> frmQuenMatKhau: Chuyển về trang đăng nhập, báo "Đã đổi mật khẩu…"
 khung alt 7-9: Tài khoản đang hoạt động | else 9: Tài khoản bị chủ tiệm khoá
-khung alt 15-18: Mã sai hoặc hết hạn | else 17: Mã đúng, còn hạn
-ghi chú: Đang đăng nhập mà mở trang Quên mật khẩu: không hiện form, mời đăng xuất (D-49). Captcha sai: báo "Mã captcha không đúng." (dừng ở bước 3). Vượt giới hạn gửi (5 mã / giờ, cách nhau 60 giây): báo "Bạn đã yêu cầu mã quá nhiều lần…" (dừng ở bước 5). Email không có tài khoản: không gửi thư, vẫn báo như bước 10 và kết thúc (D-46). Mật khẩu mới yếu hoặc không khớp: kiểm tra ngay ở form, báo lỗi, không gửi đi. Gửi lại mã: lặp lại từ bước 1 với email giữ nguyên. Lỗi ghi CSDL: xem TT-MAU.
+khung alt 15-25: Mã sai hoặc hết hạn | else 17: Mã đúng, còn hạn
+khung alt 21-25: Mật khẩu mới yếu hoặc không khớp | else 23: Mật khẩu mới hợp lệ
+ghi chú: Đang đăng nhập mà mở trang Quên mật khẩu: không hiện form, mời đăng xuất (D-49). Captcha sai: báo "Mã captcha không đúng." (dừng ở bước 3). Vượt giới hạn gửi (5 mã / giờ, cách nhau 60 giây): báo "Bạn đã yêu cầu mã quá nhiều lần…" (dừng ở bước 5). Email không có tài khoản: không gửi thư, vẫn báo như bước 10 và kết thúc (D-46). Nhập mã (/quen-mat-khau/xac-nhan) và đặt mật khẩu mới (/quen-mat-khau/mat-khau-moi) là hai trang riêng; mật khẩu mới yếu hoặc không khớp thì ở lại trang đặt mật khẩu mới, mã không bị huỷ. Mã hết hạn hoặc bị mã mới thay trong lúc nhập mật khẩu: quay về trang nhập mã, báo "Mã đã hết hạn. Vui lòng bấm Gửi lại mã.". Gửi lại mã: lặp lại từ bước 1 với email giữ nguyên. Lỗi ghi CSDL: xem TT-MAU.
 ```
 
 ### UC-1.5 Quản lý sổ địa chỉ
@@ -983,8 +992,8 @@ Kết quả: Phiên đăng nhập kết thúc, tác nhân trở thành khách v�
 2. Khách thanh toán cả giỏ mặc định (UC-2.3), hoặc vào chế độ chọn một phần và tích các dòng muốn đặt (UC-2.4, D-77). Khách chưa đăng nhập thì đăng nhập (UC-1.2); chưa có tài khoản thì đăng ký, kích hoạt qua email (UC-1.1), đăng nhập (UC-1.2) rồi bấm Thanh toán lại (D-54).
 3. Hệ thống kiểm tra giờ nhận đơn khi mở trang thanh toán. Khách chọn địa chỉ từ sổ (sổ trống thì thêm địa chỉ), đến lấy hoặc tại quán. Với giao tận nơi, hệ thống kiểm tra khu vực sau khi chọn địa chỉ. Khách có thể áp mã, xem phí và chọn cách trả tiền. Khi bấm Đặt hàng, hệ thống kiểm tra lại giờ, khu vực (nếu giao tận nơi) và tình trạng món trước khi tạo đơn (UC-2.3, D-73).
 4. Trả tiền: COD (UC-2.6), chuyển khoản VietQR (UC-2.5) hoặc VNPAY (UC-2.7). Tiền về đủ → gửi mail biên nhận (UC-2.8). Quá hạn chưa trả → đơn tự huỷ.
-5. Nhân viên xác nhận giao dịch khi cần (UC-2.15). Khi xử lý đơn (UC-2.14), đơn đã xác nhận sau khi khớp tiền đi thẳng sang chuẩn bị; đơn COD còn Chờ xác nhận thì nhân viên xác nhận trước. Chỉ đơn giao tận nơi mới phân công người giao (UC-2.17) và giao hàng (UC-2.18); đến lấy hoặc tại quán thì hoàn tất tại quầy. Hoàn tất thì trừ kho và gửi thư mời đánh giá (UC-4.1); điểm chỉ cộng khi đánh giá từ 3 sao được duyệt (UC-4.9). Mỗi lần đổi trạng thái khách nhận email (UC-2.12). Đơn chuyển khoản chưa nhận được tiền: nhân viên gọi khách xác nhận rồi xử lý tiếp hoặc huỷ (D-44).
-6. Giao thất bại → nhân viên xử lý đơn giao thất bại (UC-2.19): giao lại hoặc kết thúc đơn, đồng thời mở sự cố (UC-4.10) (D-44). Cuối ca người giao nộp tiền COD (UC-2.20).
+5. Nhân viên xác nhận giao dịch khi cần (UC-2.15). Khi xử lý đơn (UC-2.14), đơn đã xác nhận sau khi khớp tiền đi thẳng sang chuẩn bị; đơn COD còn Chờ xác nhận thì nhân viên xác nhận trước. Chỉ đơn giao tận nơi mới phân công người giao (UC-2.17) và giao hàng (UC-2.18); không có người giao nào làm ca thì tiệm đặt tài xế ngoài (Grab, ShopeeFood, Be…) và nhân viên ghi kết quả giao thay (D-92); đến lấy hoặc tại quán thì hoàn tất tại quầy. Hoàn tất thì trừ kho và gửi thư mời đánh giá (UC-4.1); điểm chỉ cộng khi đánh giá từ 3 sao được duyệt (UC-4.9). Mỗi lần đổi trạng thái khách nhận email (UC-2.12). Đơn chuyển khoản chưa nhận được tiền: nhân viên gọi khách xác nhận rồi xử lý tiếp hoặc huỷ (D-44).
+6. Giao thất bại → nhân viên xử lý đơn giao thất bại (UC-2.19): giao lại hoặc kết thúc đơn, đồng thời mở sự cố (UC-4.10) (D-44). Cuối ca người giao nộp tiền COD (UC-2.20); nộp lệch thì hệ thống mở sự cố (UC-4.10).
 7. Khách theo dõi trạng thái trên trang đơn và qua email (UC-2.12, gồm cả nhận thông báo trạng thái đơn, D-37), xem lại đơn (UC-2.11), huỷ khi tiệm chưa nhận hoặc đặt lại đơn cũ (UC-2.13).
 8. Đơn đã trả tiền mà bị huỷ → nhân viên hoàn tiền; in hoá đơn khi cần (UC-2.16).
 
@@ -1189,6 +1198,7 @@ Luồng chính:
 6. Hệ thống tính lại đơn giá và tạm tính theo giá hiện tại
 7. Khi khách vãng lai đăng nhập, hệ thống gộp giỏ vào giỏ của tài khoản
 Luồng phụ:
+- Tại bước 2, món có giới hạn số phần và đã hết phần (D-14): hệ thống báo "Món này đã hết phần nên hiện không đặt được.", không thêm vào giỏ
 - Tại bước 3, giỏ đã đủ 50 dòng: hệ thống báo xoá bớt
 - Tại bước 3, vượt 50 phần: hệ thống báo "Mỗi món chỉ đặt tối đa 50 phần"
 - Tại bước 6, món đổi sang tạm hết: dòng vẫn hiện, ghi "Món này đang tạm hết hàng.", chỉ được xoá
@@ -1196,8 +1206,8 @@ Luồng phụ:
 - Tại bước 6, món đã hết hoặc tuỳ chọn không còn phục vụ (tiệm vừa tắt): dòng ghi "không đặt được"; khách xoá dòng rồi thêm lại với tuỳ chọn khác
 Quy tắc:
 - Giỏ lưu trong CSDL; khách vãng lai giữ giỏ bằng cookie mã ngẫu nhiên, CSDL chỉ lưu bản băm của mã (D-02)
-- Giỏ khách vãng lai giữ 30 ngày; giỏ không lưu giá
-- Tối đa 50 dòng, mỗi dòng tối đa 50 phần, ghi chú tối đa 255 ký tự
+- Giỏ khách vãng lai giữ 30 ngày kể từ lần đổi giỏ gần nhất (mỗi lần đổi giỏ thì gia hạn; tham số `cart_guest_days`), quá hạn thì bị xoá; giỏ không lưu giá
+- Tối đa 50 dòng (tham số `cart_max_lines`), mỗi dòng tối đa 50 phần (tham số `cart_max_quantity_per_line`), ghi chú tối đa 255 ký tự
 - Tuỳ chọn sai nếu không thuộc món, chọn ít hơn mức tối thiểu hoặc nhiều hơn mức tối đa của nhóm, thiếu mục bắt buộc, hoặc tuỳ chọn đã tắt (D-73)
 - Tạm tính chỉ cộng dòng còn đặt được; nút "Thanh toán" chỉ bật khi có ít nhất 1 dòng đặt được
 - Chọn món trong giỏ để thanh toán: xem UC-2.4 – Đặt một phần giỏ hàng.
@@ -1263,13 +1273,13 @@ Luồng chính:
 1. Tác nhân bấm "Thanh toán" trong giỏ
 2. Hệ thống kiểm tra tác nhân đã đăng nhập (D-19), mở /thanh-toan và kiểm tra giờ nhận đơn (D-73)
 3. Hệ thống kiểm tra sổ địa chỉ: có địa chỉ thì chọn sẵn "Giao tận nơi" và địa chỉ mặc định
-4. Tác nhân chọn địa chỉ trong sổ, "địa chỉ khác", "Đến lấy tại tiệm" hoặc "Tại quán (lấy tại quầy)"; vào từ mã QR ở quầy / bàn thì hệ thống chọn sẵn "Tại quán"
+4. Tác nhân chọn địa chỉ trong sổ, "địa chỉ khác", "Đến lấy tại tiệm" hoặc "Tại quán (lấy tại quầy)"; vào từ mã QR ở quầy / bàn (đường dẫn /san-pham?nhan=tai-quan, mã QR in riêng cho bàn thì kèm &ban=<số bàn>) thì hệ thống chọn sẵn "Tại quán" và điền sẵn số bàn
 5. Nếu giao tận nơi, hệ thống kiểm tra khu vực của địa chỉ đã chọn (D-73); hệ thống tính lại bảng tiền: khuyến mãi tự động, ưu đãi hạng, phí giao theo khu vực
 6. Tác nhân nhập mã giảm giá (tuỳ chọn) và bấm "Áp dụng"
 7. Hệ thống kiểm tra mã; hợp lệ thì trừ tiền vào bảng tiền
 8. Tác nhân chọn phương thức thanh toán, bấm "Đặt hàng"
 9. Hệ thống kiểm tra lại giờ nhận đơn; nếu giao tận nơi thì kiểm tra lại cả khu vực giao (D-73). Nếu hợp lệ, hệ thống tạo đơn trong một giao dịch:
-   a. Từng món còn bán, trừ suất còn lại nếu món có giới hạn (D-14)
+   a. Từng món còn bán, trừ số phần còn bán (`products.portion_left`) nếu món có giới hạn (D-14)
    b. Tính lại toàn bộ tiền, giữ lượt mã giảm giá
    c. Tạo đơn "Chờ xác nhận", lưu giá từng món tại lúc đặt, chỉ xoá các dòng đã đặt (UC-2.4)
 10. Hệ thống báo mã đơn, mở trang đơn và gửi thư xác nhận
@@ -1279,17 +1289,21 @@ Luồng phụ:
 - Tại bước 2, chưa có tài khoản: tác nhân đăng ký, bấm liên kết kích hoạt trong thư, đăng nhập (UC-1.1, UC-1.2; D-48, D-49); giỏ được gộp vào tài khoản; tác nhân mở giỏ, quay lại bước 1 (D-54)
 - Tại bước 3, sổ địa chỉ trống: hệ thống mở form thêm địa chỉ ngay tại trang, lưu vào sổ (UC-1.5) rồi chọn địa chỉ đó
 - Tại bước 7, mã không hợp lệ / không đủ điều kiện: hệ thống báo lý do, giữ nguyên bảng tiền; khách sửa mã hoặc bỏ mã, quay lại bước 6
-- Tại bước 9, món vừa hết: hệ thống báo "Món … trong giỏ hiện không đặt được"; tác nhân sửa giỏ (UC-2.2), quay lại bước 1
-- Tại bước 9, hai người cùng đặt món chỉ còn 1 phần: người sau nhận "Món … vừa hết hàng" (TT-2.3b); tác nhân sửa giỏ, quay lại bước 1
+- Tại bước 9, trong giỏ có món đã không còn đặt được từ trước khi bấm (tạm hết, bị ẩn, tuỳ chọn đã tắt): hệ thống báo "Món … trong giỏ hiện không đặt được. Vui lòng xoá món này khỏi giỏ hàng rồi đặt lại."; tác nhân sửa giỏ (UC-2.2), quay lại bước 1
+- Tại bước 9, hai người cùng đặt món chỉ còn 1 phần: người sau nhận "Món … vừa hết hàng. Bạn sửa giỏ hàng rồi đặt lại nhé." (TT-2.3b); tác nhân sửa giỏ, quay lại bước 1
+- Tại bước 9, đặt nhiều hơn số phần còn bán của món: hệ thống báo "Món … chỉ còn N phần. Bạn giảm số lượng trong giỏ rồi đặt lại nhé."; tác nhân sửa giỏ, quay lại bước 1
 - Tại bước 9, mã vừa hết lượt: hệ thống báo "Hãy gỡ mã rồi đặt lại"
 - Tại bước 2, ngoài giờ nhận đơn: báo ngay khi mở trang thanh toán, khoá nút "Đặt hàng" (D-73)
 - Sau khi chọn địa chỉ ở bước 4, nếu giao tận nơi và khu vực ngừng giao: báo lý do, khoá nút "Đặt hàng"; khách có thể chọn lại địa chỉ, đến lấy hoặc tại quán (D-73)
 - Tại bước 9, nếu vừa hết giờ hoặc khu vực vừa ngừng giao: báo lý do và không tạo đơn (D-73)
+- Chủ tiệm đang tắt kênh bán web (UC-7.4): giỏ hàng khoá nút "Thanh toán", trang thanh toán khoá nút "Đặt hàng" và báo "Tiệm đang tạm ngừng nhận đơn trên website. Bạn vui lòng gọi … để đặt món hoặc quay lại sau nhé."; vừa tắt lúc khách bấm đặt (bước 9) thì báo câu này và không tạo đơn
+- Tại bước 8, khách đã bị ghi bom hàng tới ngưỡng: không chọn được COD / "Trả tại quầy", phải trả trước (UC-2.6, D-25)
 Quy tắc:
 - Thứ tự tính: khuyến mãi tự động → ưu đãi hạng → mã giảm giá → phí giao theo khu vực; tổng không âm
 - Một mã mỗi đơn; mã đơn dạng TAV + 8 ký tự; ghi chú đơn tối đa 500 ký tự; sổ địa chỉ tối đa 10
 - Giờ nhận đơn mặc định 10:30–04:00; khu vực giao, phí giao là tham số cấu hình, mặc định 15.000đ mỗi khu vực (D-27)
-- Đơn "Tại quán" không phí giao, số bàn tuỳ chọn, COD hiện là "Trả tại quầy"; là đơn website nên được đánh giá và nhận thưởng như đơn khác (D-11)
+- Đơn "Tại quán" (`orders.fulfillment = dine_in`) không phí giao, số bàn tuỳ chọn (`orders.table_number`, tối đa 20 ký tự), không bắt buộc số điện thoại, COD hiện là "Trả tại quầy"; là đơn website nên được đánh giá và nhận thưởng như đơn khác (D-11)
+- Số phần còn bán chỉ trừ khi đặt trên website; bán tại quầy (UC-3.1) và đơn sàn không trừ số phần còn bán
 Kết quả: Đơn được tạo ở trạng thái Chờ xác nhận với giá, phí, ưu đãi chốt tại lúc đặt; khách nhận thư xác nhận
 ```
 
@@ -1318,8 +1332,8 @@ A8: Hệ thống trừ tiền mã vào bảng tiền => A9
 A9: Khách chọn cách trả tiền, bấm "Đặt hàng" => R5
 R5? Khi bấm đặt, giờ nhận đơn và khu vực giao còn hợp lệ không? => [Ngoài giờ / khu vực ngừng giao] A10 ; [Trong giờ, giao được hoặc không giao tận nơi] R6
 A10: Hệ thống báo lý do, không tạo đơn => KẾT THÚC
-R6? Món trong đơn còn đủ không? => [Món hết / hết suất] A11 ; [Còn đủ] A12
-A11: Hệ thống báo "Món … vừa hết hàng", khách sửa giỏ (UC-2.2) => A1
+R6? Món trong đơn còn đủ không? => [Món không đặt được / vừa hết / không đủ phần] A11 ; [Còn đủ] A12
+A11: Hệ thống báo "Món … hiện không đặt được", "Món … vừa hết hàng" hoặc "Món … chỉ còn N phần"; khách sửa giỏ (UC-2.2) => A1
 A12: Hệ thống tạo đơn "Chờ xác nhận", xoá các dòng đã đặt => A13
 A13: Hệ thống gửi thư xác nhận, mở trang đơn => R7
 R7? Khách chọn cách trả tiền nào? => [Trả trước] A14 ; [COD / trả tại quầy] A15
@@ -1348,9 +1362,9 @@ tblCartItems = entity: tblCartItems
 4. CheckoutService -> CheckoutService: Kiểm tra lại giờ nhận đơn; đơn giao tận nơi kiểm tra thêm khu vực
 5. CheckoutService --> CheckoutController: Báo ngoài giờ / khu vực ngừng giao; không tạo đơn
 6. CheckoutService -> tblCartItems: Lấy các dòng giỏ đã chọn
-7. CheckoutService -> tblProducts: Kiểm tra món còn bán, trừ suất có điều kiện
-8. tblProducts --> CheckoutService: Món hết / hết suất
-9. CheckoutService --> CheckoutController: Lỗi "Món … vừa hết hàng"
+7. CheckoutService -> tblProducts: Kiểm tra món còn bán, trừ số phần còn bán có điều kiện
+8. tblProducts --> CheckoutService: Món không còn đặt được / vừa hết / không đủ phần
+9. CheckoutService --> CheckoutController: Lỗi "Món … trong giỏ hiện không đặt được" / "Món … vừa hết hàng" / "Món … chỉ còn N phần"
 10. CheckoutService -> PricingService: Tính khuyến mãi, ưu đãi hạng, mã, phí giao
 11. PricingService -> tblCoupons: Kiểm tra và giữ lượt mã
 12. tblCoupons --> PricingService: Mã hết lượt
@@ -1363,9 +1377,9 @@ tblCartItems = entity: tblCartItems
 19. CheckoutController --> frmThanhToan: Chuyển tới trang đơn / bước trả tiền
 20. frmThanhToan --> kh: Hiện mã đơn
 khung break 5-5: Ngoài giờ / khu vực ngừng giao
-khung break 8-9: Món hết / hết suất
+khung break 8-9: Món không còn đặt được / vừa hết / không đủ phần
 khung break 12-13: Mã hết lượt
-ghi chú: Lỗi ghi CSDL / rollback chung: xem _chung/TT-MAU.
+ghi chú: Bước 8–9: món đã không đặt được từ trước khi bấm (tạm hết, bị ẩn, tuỳ chọn đã tắt) báo "Món … trong giỏ hiện không đặt được"; tranh phần cuối báo "Món … vừa hết hàng" (TT-2.3b); đặt nhiều hơn số phần còn bán báo "Món … chỉ còn N phần". Chủ tiệm tắt kênh bán web thì bước 4–5 báo "Tiệm đang tạm ngừng nhận đơn trên website…" và không tạo đơn. Lỗi ghi CSDL / rollback chung: xem _chung/TT-MAU.
 ```
 
 ```tuan-tu
@@ -1391,7 +1405,7 @@ tblOrders = entity: tblOrders
 11. CheckoutService -> tblProducts: Đơn A bị huỷ / quá hạn: trả lại suất (+1)
 khung alt 3-10: Lệnh của A tới trước | else 7: Lệnh của B tới sau
 khung opt 11-11: Đơn A huỷ hoặc quá hạn
-ghi chú: portion_left để trống = không giới hạn (bỏ qua kiểm tra). Flash sale dùng chung cơ chế. Lỗi ghi CSDL / rollback chung: xem _chung/TT-MAU.
+ghi chú: portion_left để trống = không giới hạn (bỏ qua kiểm tra). Đặt nhiều hơn số phần còn lại (còn N ≥ 1 phần): báo "Món X chỉ còn N phần". Flash sale dùng chung cơ chế. Lỗi ghi CSDL / rollback chung: xem _chung/TT-MAU.
 ```
 
 ### UC-2.4 Đặt một phần giỏ hàng
@@ -1593,10 +1607,11 @@ Luồng phụ:
 - Đơn đến lấy tại tiệm hoặc tại quán: khách trả tại quầy ("Trả tại quầy"), đơn hoàn tất ngay sau bước chuẩn bị
 - Khách huỷ khi đơn còn "Chờ xác nhận" (UC-2.13)
 - Lỗi lúc đặt (món vừa hết, ngoài giờ, khu vực ngừng giao): như UC-2.3
+- Tại bước 1, khách đã bị ghi bom hàng từ 2 lần: trang thanh toán không có lựa chọn COD / "Trả tại quầy", báo "Tài khoản của bạn đã có n lần không nhận hàng nên đơn mới cần thanh toán trước, không chọn được trả tiền khi nhận hàng."; khách chọn VietQR hoặc VNPAY (UC-2.5, UC-2.7)
 Quy tắc:
 - Luôn có sẵn, không cần cấu hình; đơn COD được xử lý ngay, không chờ tiền
-- Tiền coi như đã thu khi đơn hoàn tất; người giao nộp tiền về quầy ở UC-2.20
-- Khách bom hàng nhiều lần thì bắt trả trước (D-25)
+- Tiền coi như đã thu khi đơn hoàn tất; người giao nộp tiền về quầy ở UC-2.20; đơn đi tài xế ngoài thì quầy nhận tiền từ tài xế khi hoàn tất đơn (UC-2.17)
+- Khách bom hàng từ 2 lần (tham số `cod_block_no_show_count`) thì bắt trả trước, áp cho cả COD của đơn giao tận nơi và "Trả tại quầy" của đơn đến lấy / tại quán (D-25)
 Kết quả: Đơn COD đi tiếp quy trình xử lý; tiền được ghi nhận khi đơn hoàn tất
 ```
 
@@ -1736,7 +1751,7 @@ Luồng chính:
 1. Hệ thống ghi nhận đơn đã thanh toán
 2. Hệ thống đưa đơn vào danh sách chờ gửi thư
 3. Sau khi việc ghi nhận tiền đã lưu xong, hệ thống dựng thư: mã đơn, số tiền, phương thức, thời điểm trả, link xem đơn
-4. Hệ thống đính kèm hoá đơn, gửi qua Gmail tới email tài khoản khách, đồng thời gửi một bản sao cho chủ tiệm (khách không thấy địa chỉ này)
+4. Hệ thống đính kèm hoá đơn (file HTML), gửi qua Gmail tới email tài khoản khách, đồng thời gửi một bản sao cho chủ tiệm (khách không thấy địa chỉ này)
 5. Tác nhân nhận thư "Thanh toán thành công - đơn …"
 Luồng phụ:
 - Tại bước 3, ghi nhận tiền bị huỷ: không gửi
@@ -1746,6 +1761,7 @@ Quy tắc:
 - Chỉ gửi khi tiền đã ghi xong; lỗi gửi thư không bao giờ làm hỏng thanh toán
 - Địa chỉ nhận bản sao lấy theo cấu hình, trống thì dùng email cửa hàng; bản sao ẩn với khách (D-35)
 - Đơn COD hoàn tất: chưa có thư biên nhận; dịch vụ gửi thư theo đề xuất Q-10
+- Hoá đơn đính kèm là file HTML (hoa-don-<mã đơn>.html), cùng nội dung với hoá đơn in khổ 80 mm (UC-2.16), không phải PDF; không có nút gửi lại thư biên nhận, khách xem lại đơn trên web
 Kết quả: Khách có thư biên nhận kèm hoá đơn; chủ tiệm có bản sao
 ```
 
@@ -1761,7 +1777,7 @@ R1? Việc ghi nhận tiền đã lưu xong chưa? => [Ghi nhận tiền bị hu
 A3: Hệ thống không gửi thư => KẾT THÚC
 R2? Đơn có tài khoản kèm email không? => [Không có tài khoản / email] A3 ; [Có email] A4
 A4: Hệ thống dựng thư: mã đơn, số tiền, phương thức, thời điểm trả, link xem đơn => A5
-A5: Hệ thống đính kèm hoá đơn, gửi qua Gmail cho khách và bản sao ẩn cho chủ tiệm => R3
+A5: Hệ thống đính kèm hoá đơn (file HTML), gửi qua Gmail cho khách và bản sao ẩn cho chủ tiệm => R3
 R3? Gmail có gửi được thư không? => [Gửi lỗi] A6 ; [Gửi được] A7
 A6: Hệ thống ghi nhật ký "Không gửi được thư biên nhận…"; đơn vẫn là đã thanh toán => KẾT THÚC
 A7: Khách nhận thư "Thanh toán thành công - đơn …" => KẾT THÚC
@@ -1792,7 +1808,7 @@ gm = actor: Gmail
 7. MailService -> tblUsers: Lấy email tài khoản khách
 8. MailService -> tblSettings: Lấy địa chỉ nhận bản sao (trống thì email cửa hàng)
 9. MailService -> InvoiceService: Tạo hoá đơn của đơn
-10. InvoiceService --> MailService: File hoá đơn
+10. InvoiceService --> MailService: File hoá đơn HTML
 11. MailService -> gm: Gửi thư kèm hoá đơn cho khách, bản sao ẩn cho chủ tiệm
 12. gm -> kh: Thư "Thanh toán thành công - đơn …"
 13. MailService -> tblMailQueue: Đánh dấu đã gửi
@@ -2163,12 +2179,13 @@ Luồng phụ:
 - Luồng huỷ: trước khi hoàn tất, tác nhân nhập lý do (3–200 ký tự) rồi bấm "Huỷ đơn"; đơn đã thanh toán thì nhắc hoàn tiền (UC-2.16)
 - Tại bước 4, đơn chuyển khoản chưa có tiền: hệ thống báo "chưa nhận được tiền nên chưa thể xử lý tiếp"; tác nhân gọi khách xác nhận: khách đã chuyển thì đối chiếu và xác nhận giao dịch (UC-2.15) rồi xử lý tiếp; khách chưa chuyển hoặc không liên lạc được thì huỷ đơn kèm lý do (D-44)
 - Tại bước 4, đơn giao tận nơi chưa có người giao: không cho sang "Đang giao"
+- Đơn đi tài xế ngoài (UC-2.17): tài xế ngoài không có tài khoản nên tác nhân bấm thay "Đang giao", "Hoàn tất" hoặc ghi "Giao thất bại" kèm lý do ở trang quản trị; đơn COD chưa thanh toán thì phải tích "Đã nhận đủ … từ tài xế" mới hoàn tất được, chưa tích thì báo "Đơn COD đi tài xế ngoài: hãy xác nhận đã nhận đủ … từ tài xế trước khi bấm "Hoàn tất"."; hệ thống ghi số tiền, người nhận và thời điểm nhận lên đơn (`orders.cod_received_amount`, `cod_received_by`, `cod_received_at`) (D-92)
 - Tại bước 5, hai người cùng bấm: người sau nhận lỗi "Không thể chuyển đơn từ … sang …"
 - Đơn đang giao bị người giao báo "Giao thất bại" (UC-2.18): đơn luôn sang xử lý đơn giao thất bại (UC-2.19) và mở sự cố (UC-4.10) (D-44)
 - Tự huỷ đơn quá hạn thanh toán (không có tác nhân riêng): áp điều kiện UC-2.5; trả lượt mã, suất món và suất flash còn giữ (D-36, D-88). Đơn Hoàn tất mới chuyển suất flash từ còn giữ sang đã dùng, kể cả COD.
 Quy tắc:
 - Chỉ đi tới, không quay lui; Hoàn tất và Đã huỷ là trạng thái cuối (riêng Giao thất bại xử lý ở UC-2.19)
-- Người giao báo kết quả giao ở UC-2.18
+- Người giao của quán báo kết quả giao ở UC-2.18, nhân viên không bấm thay; chỉ đơn đi tài xế ngoài mới do nhân viên ghi kết quả
 - Đơn hoàn tất không cộng điểm; điểm chỉ trao khi đánh giá từ 3 sao được duyệt (UC-4.9, D-09); trừ kho đúng 1 lần mỗi đơn
 - 20 đơn mỗi trang; kiểm tra đơn mới mỗi 20 giây
 Kết quả: Đơn đi tới Hoàn tất (đã trừ kho, đã mời đánh giá) hoặc Đã huỷ kèm lý do; mọi bước có lịch sử
@@ -2189,8 +2206,8 @@ A4: Nhân viên đối chiếu, xác nhận giao dịch (UC-2.15) => R3
 R3? Có tìm thấy tiền không? => [Tìm thấy tiền] A5 ; [Không thấy tiền] A11
 A5: Nhân viên xác nhận nếu đơn còn chờ, rồi chuyển "Đang chuẩn bị" => R4
 R4? Khách nhận hàng theo cách nào? => [Giao tận nơi] A6 ; [Đến lấy / tại quán] A9
-A6: Nhân viên phân công người giao (UC-2.17) => A7
-A7: Người giao giao đơn, báo kết quả (UC-2.18) => R5
+A6: Nhân viên phân công người giao hoặc chuyển tài xế ngoài (UC-2.17) => A7
+A7: Người giao giao đơn, báo kết quả (UC-2.18); tài xế ngoài thì nhân viên ghi kết quả thay => R5
 R5? Giao có thành công không? => [Giao thành công] A10 ; [Giao thất bại] A8
 A8: Xử lý đơn giao thất bại, mở sự cố (UC-2.19, 4.10) => KẾT THÚC
 A9: Nhân viên bấm "Hoàn tất" khi khách nhận tại quầy => A10
@@ -2233,7 +2250,7 @@ tblUsers = entity: tblUsers
 16. OrderService --> ao: Lỗi "Không thể chuyển đơn từ … sang …"
 17. ao --> frmQuanLyDonHang: Hiển thị lỗi, tải lại đơn
 khung alt 6-17: Trạng thái hợp lệ | else 16: Sai trạng thái / người khác đã bấm
-ghi chú: Trạng thái, trừ kho và tổng chi tiêu nằm trong cùng một giao dịch; sau khi lưu xong mới gửi thư mời đánh giá (UC-2.12, UC-4.1); mỗi đơn chỉ trừ kho một lần. Lỗi ghi CSDL giữa chừng: huỷ toàn bộ giao dịch và báo lỗi chung (xem TT-MAU), không vẽ lại ở đây.
+ghi chú: Trạng thái, trừ kho và tổng chi tiêu nằm trong cùng một giao dịch; sau khi lưu xong mới gửi thư mời đánh giá (UC-2.12, UC-4.1); mỗi đơn chỉ trừ kho một lần. Đơn COD đi tài xế ngoài: bước 5 kiểm tra thêm nhân viên đã xác nhận nhận đủ tiền từ tài xế, bước 6 ghi thêm số tiền, người nhận và thời điểm nhận lên đơn (D-92). Lỗi ghi CSDL giữa chừng: huỷ toàn bộ giao dịch và báo lỗi chung (xem TT-MAU), không vẽ lại ở đây.
 ```
 
 ### UC-2.15 Nhân viên xác nhận giao dịch
@@ -2376,7 +2393,7 @@ Luồng phụ:
 - Tại bước 4, chưa rõ kết quả: ghi "Chờ đối soát", vẫn giữ hạn mức, không chi lại. Nếu đối soát xác nhận chưa chi thì huỷ khoản giữ; nếu xác nhận thành công thì ghi "Đã hoàn". Xác nhận lặp không ghi sổ lần hai
 Quy tắc:
 - Hệ thống chỉ ghi sổ, không tự chuyển tiền
-- Số còn được hoàn = số thực trả đã xác minh − đã hoàn − đang giữ (gồm chờ đối soát); tính chung UC-2.16 và UC-4.10 (D-86). Đơn sàn hoàn qua sàn, không chi thêm tại tiệm. Ghi chú tối đa 200 ký tự
+- Số còn được hoàn = số thực trả đã xác minh − đã hoàn − đang giữ (gồm chờ đối soát); tính chung UC-2.16 và UC-4.10 (D-86). Đơn đã huỷ: số thực trả tính cả tiền đã về tài khoản tiệm cho đơn mà chưa ghi nhận là thanh toán (D-93). Đơn sàn hoàn qua sàn, không chi thêm tại tiệm. Ghi chú tối đa 200 ký tự
 - In được cho mọi trạng thái đơn; tên tiệm, số điện thoại, chân trang lấy từ cấu hình
 Kết quả: Khoản hoàn được ghi theo kết quả thực tế trong sổ chung, hoặc hoá đơn được in
 ```
@@ -2411,11 +2428,13 @@ uc: u1 = Xem người giao đang làm ca và số đơn đang cầm
 uc: u2 = Kiểm tra giới hạn 3 đơn / người
 uc: u3 = Đổi người giao
 uc: u4 = Ghi nhật ký phân công
+uc: u5 = Chuyển sang tài xế ngoài
 nv -- m
 m include u1
 m include u2
 m include u4
 u3 extend m
+u5 extend m
 cta kế thừa nv
 ```
 
@@ -2435,13 +2454,16 @@ Luồng chính:
 Luồng phụ:
 - Tại bước 4, người giao đã đủ 3 đơn: "Người này đang giao đủ số đơn cho phép."
 - Trước khi người giao lấy hàng, tác nhân đổi được sang người khác; đã lấy hàng thì không đổi được nữa
-- Không có ai làm ca: tác nhân chuyển đơn sang tài xế ngoài hoặc báo khách đến lấy
+- Không có ai làm ca: tiệm đặt một tài xế ngoài (Grab, ShopeeFood, Be…); tác nhân chọn hãng (bắt buộc), ghi tên tài xế, số điện thoại và phí thuê (bổ sung, sửa được cho tới trước khi đơn hoàn tất), bấm "Chuyển sang tài xế ngoài"; hệ thống ghi đơn đi tài xế ngoài và ghi nhật ký. Đang có người giao làm ca thì báo "Đang có người giao làm ca. Hãy phân công cho người giao của quán." (D-92)
+- Đơn đi tài xế ngoài: tài xế không có tài khoản nên nhân viên bấm các bước giao thay ở trang quản trị (UC-2.14); đơn COD thì tài xế thu hộ rồi đưa tiền cho quầy, nhân viên phải xác nhận số tiền đã nhận khi hoàn tất đơn
 Quy tắc:
 - Chỉ đơn giao tận nơi của web cần phân công; đơn đến lấy và đơn sàn không cần (D-05)
 - Đơn chưa có người giao thì không sang "Đang giao" được
 - Mỗi người giao cầm tối đa 3 đơn chưa giao xong (D-25)
 - Mọi lần phân công / đổi người được ghi nhật ký
-Kết quả: Đơn có đúng một người giao; người giao thấy đơn trên trang Giao hàng
+- Tài xế ngoài lưu trên đơn (`orders.external_carrier`, `external_driver_name`, `external_driver_phone`) và trên từng lượt giao (`delivery_assignments.carrier`, `driver_name`, `driver_phone`, `driver_fee`); phí thuê tài xế (`orders.external_driver_fee`) là chi phí của tiệm, không cộng vào tổng tiền của khách (D-92)
+- Tiền COD tài xế ngoài thu hộ về thẳng quầy (`orders.cod_received_amount`, `cod_received_by`, `cod_received_at`), không qua bàn giao tiền COD (UC-2.20)
+Kết quả: Đơn có đúng một người giao của quán hoặc một tài xế ngoài; người giao của quán thấy đơn trên trang Giao hàng
 ```
 
 ### UC-2.18 Nhận và giao đơn
@@ -2607,8 +2629,8 @@ Luồng phụ:
 - Tại bước 3, khách từ chối nhận, không liên lạc được hoặc đã hết lượt giao lại: tác nhân bấm "Kết thúc đơn", nhập lý do; đơn "Đã huỷ", trả riêng lượt mã, suất món và suất flash còn giữ (D-88); khách đã trả tiền thì sang hoàn tiền (UC-2.16)
 - Tại bước 3, khi kết thúc đơn, tác nhân chọn lỗi do khách hay không: lỗi do khách (từ chối nhận đơn COD, không liên lạc được dù số điện thoại đúng) thì hệ thống ghi 1 lần bom hàng vào tài khoản khách kèm lý do; lỗi do tiệm hoặc người giao thì không ghi (D-42, D-74)
 - Tại bước 4, đã giao lại đủ 2 lần: chỉ còn "Kết thúc đơn"
-- Khách đổi địa chỉ: tác nhân sửa địa chỉ trước khi giao lại; khác khu vực thì tính lại phí giao
-- Hàng hỏng khi quay về: ghi hao hụt trong kiểm kho (UC-5.6); cách ghi hao hụt món đã làm khi huỷ đơn chưa chốt (Q-32)
+- Khách đổi địa chỉ: tác nhân sửa địa chỉ trước khi giao lại; khác khu vực: đơn chưa thanh toán thì tính lại phí giao và tổng tiền; đơn đã thanh toán thì giữ nguyên tổng tiền của khách, phần phí giao tăng thêm tiệm chịu và được ghi riêng trên đơn (`orders.extra_shipping_cost`) (D-92)
+- Món đã làm mà đơn kết thúc (bom hàng, hàng hỏng khi quay về): tiệm chịu, hệ thống không tự điều chỉnh kho; chênh lệch được xử lý khi kiểm kho (UC-5.6) (D-92)
 Quy tắc:
 - Lý do kết thúc bắt buộc 3–200 ký tự
 - Mỗi đơn giao lại tối đa 2 lần (D-25)
@@ -2629,7 +2651,7 @@ A3: Nhân viên gọi khách xác nhận => R1
 R1? Khách còn nhận đơn không? => [Khách còn nhận] R2 ; [Từ chối / không liên lạc được] A7
 R2? Đơn còn lượt giao lại không (tối đa 2)? => [Còn lượt] R3 ; [Hết lượt] A7
 R3? Khách có đổi địa chỉ không? => [Đổi địa chỉ] A4 ; [Giữ địa chỉ] A5
-A4: Nhân viên sửa địa chỉ; khác khu vực thì tính lại phí giao => A5
+A4: Nhân viên sửa địa chỉ; khác khu vực: đơn chưa trả tiền thì tính lại phí giao, đơn đã trả tiền thì tiệm chịu phần chênh => A5
 A5: Nhân viên bấm "Giao lại": đơn về "Đang chuẩn bị" => A6
 A6: Nhân viên phân công lại người giao (UC-2.17) => KẾT THÚC
 A7: Nhân viên bấm "Kết thúc đơn", nhập lý do => A8
@@ -2664,7 +2686,7 @@ tblUsers = entity: tblUsers
 9. ao -> OrderService: redeliver(orderId, diaChiMoi)
 10. OrderService -> tblOrders: Khoá dòng đơn, kiểm tra còn lượt giao lại (tối đa 2)
 11. OrderService -> PricingService: Tính lại phí giao theo khu vực mới
-12. OrderService -> tblOrders: Ghi địa chỉ, phí giao; tăng số lần giao lại; về "Đang chuẩn bị"
+12. OrderService -> tblOrders: Ghi địa chỉ, phí giao (đơn đã trả tiền: ghi phí phát sinh tiệm chịu); tăng số lần giao lại; về "Đang chuẩn bị"
 13. OrderService -> tblOrderStatusHistory: Ghi lịch sử "Giao lại"
 14. ao --> frmQuanLyDonHang: Đơn về "Đang chuẩn bị", chờ phân công lại (UC-2.17)
 15. nv -> frmQuanLyDonHang: Bấm "Kết thúc đơn", nhập lý do
@@ -2679,7 +2701,7 @@ tblUsers = entity: tblUsers
 khung alt 7-23: Khách còn nhận, còn lượt giao lại | else 15: Khách từ chối / không liên lạc được / hết lượt
 khung opt 11-11: Đổi địa chỉ sang khu vực khác
 khung opt 22-22: Nhân viên xác định lỗi do khách (D-74)
-ghi chú: Sự cố "Giao thất bại" (UC-4.10) đã được mở lúc người giao báo thất bại (TT-2.18), mọi đơn giao thất bại đều có sự cố (D-44). Đã giao lại đủ 2 lần thì trang chỉ còn nút "Kết thúc đơn" (D-25). Lý do kết thúc 3–200 ký tự, sai thì báo ngay ở form. Khách bom hàng từ 2 lần trở lên thì lần sau bắt buộc trả trước (D-25). Hàng hỏng khi quay về ghi hao hụt ở kiểm kho (UC-5.6). Lỗi ghi CSDL: xem TT-MAU.
+ghi chú: Sự cố "Giao thất bại" (UC-4.10) đã được mở lúc người giao báo thất bại (TT-2.18), mọi đơn giao thất bại đều có sự cố (D-44). Đã giao lại đủ 2 lần thì trang chỉ còn nút "Kết thúc đơn" (D-25). Lý do kết thúc 3–200 ký tự, sai thì báo ngay ở form. Khách bom hàng từ 2 lần trở lên thì lần sau bắt buộc trả trước (D-25). Đổi sang khu vực khác: đơn chưa thanh toán thì tính lại phí giao và tổng tiền; đơn đã thanh toán thì giữ nguyên tổng tiền của khách, phần phí giao tăng thêm ghi vào extra_shipping_cost do tiệm chịu (D-92). Món đã làm mà đơn kết thúc: tiệm chịu, không tự điều chỉnh kho, chênh lệch xử lý khi kiểm kho (UC-5.6) (D-92). Lỗi ghi CSDL: xem TT-MAU.
 ```
 
 ### UC-2.20 Bàn giao tiền COD
@@ -2721,11 +2743,12 @@ Luồng chính:
 7. Chủ tiệm xem lịch sử bàn giao và số tiền còn treo ở trang Thống kê (UC-7.5)
 Luồng phụ:
 - Tại bước 5, hai nhân viên cùng bấm cho một người: lần sau báo "Các đơn này đã được bàn giao."
-- Tại bước 4, tiền thiếu / thừa: bắt buộc ghi số chênh lệch và lý do; thiếu thì chủ tiệm xử lý sau
+- Tại bước 4, tiền thiếu / thừa: bắt buộc ghi lý do chênh lệch (hệ thống tự tính số chênh lệch); phiếu lệch tiền thì hệ thống tự mở sự cố "Lệch tiền COD người giao nộp" ở UC-4.10 để tiệm đối chiếu; thiếu thì chủ tiệm xử lý sau (D-92)
 - Người giao nghỉ việc còn giữ tiền: không khoá được tài khoản cho tới khi bàn giao hết
 Quy tắc:
 - Mỗi đơn chỉ bàn giao một lần (cod_handover_orders)
 - Đơn COD tính là đã thanh toán khi người giao báo giao thành công; tiền chỉ về quỹ khi quầy bấm "Đã nhận"
+- Đơn COD đi tài xế ngoài không vào trang Tiền COD: quầy nhận tiền trực tiếp từ tài xế khi hoàn tất đơn (UC-2.14, UC-2.17)
 Kết quả: Tiền COD được nhận về quầy, mỗi đơn bàn giao đúng một lần, chênh lệch có lý do
 ```
 
@@ -2746,8 +2769,8 @@ R2? Các đơn còn chưa bàn giao không? => [Có đơn vừa được bàn gi
 A7: Hệ thống báo "Các đơn này đã được bàn giao." => KẾT THÚC
 A8: Hệ thống ghi phiếu bàn giao (người nhận, thời điểm, chênh lệch); các đơn sang "Đã bàn giao" => A9
 A9: Hệ thống báo "Đã nhận tiền COD", in phiếu => R3
-R3? Phiếu có thiếu tiền không? => [Phiếu thiếu tiền] A10 ; [Không thiếu] KẾT THÚC
-A10: Chủ tiệm xem tiền còn treo ở trang Thống kê (UC-7.5), xử lý sau => KẾT THÚC
+R3? Phiếu có lệch tiền không? => [Phiếu lệch tiền] A10 ; [Không lệch] KẾT THÚC
+A10: Hệ thống mở sự cố lệch tiền COD (UC-4.10); thiếu thì chủ tiệm xem tiền còn treo ở trang Thống kê (UC-7.5), xử lý sau => KẾT THÚC
 ```
 
 ```tuan-tu
@@ -2782,12 +2805,12 @@ tblCodHandoverOrders = entity: tblCodHandoverOrders
 18. ac --> frmTienCOD: "Các đơn này đã được bàn giao."
 khung alt 12-18: Mọi đơn chưa bàn giao | else 17: Có đơn đã bàn giao (người khác vừa bấm)
 khung opt 12-12: Lệch tiền
-ghi chú: CodHandoverController / CodHandoverService là lớp mới (chưa có trong code). Khoá duy nhất trên mã đơn ở tblCodHandoverOrders bảo đảm mỗi đơn bàn giao đúng một lần. Lỗi ghi CSDL giữa chừng: huỷ toàn bộ giao dịch và báo lỗi chung (xem TT-MAU), không vẽ lại ở đây.
+ghi chú: Phiếu lệch tiền (thiếu hoặc thừa): sau bước 14 hệ thống tự mở sự cố "Lệch tiền COD người giao nộp" (UC-4.10). Khoá duy nhất trên mã đơn ở tblCodHandoverOrders bảo đảm mỗi đơn bàn giao đúng một lần. Lỗi ghi CSDL giữa chừng: huỷ toàn bộ giao dịch và báo lỗi chung (xem TT-MAU), không vẽ lại ở đây.
 ```
 
 ## QT-3 Bán tại quầy và kênh sàn
 
-> **QT-3 Bán tại quầy và kênh sàn đã CHỐT (D-53, 07/12/2026; sửa có mở khoá ở D-67).** Không sửa nội dung QT-3: luồng, nhánh, nhãn, câu chữ, đặc tả, quy tắc, tác nhân, use case. Chỉ được **nối dây cho gọn**: đổi thứ tự khai báo dòng / thứ tự nhánh trong khối sơ đồ (không đổi đích, nhãn hay câu chữ) để bớt đường cắt, nhãn đè, rồi vẽ lại. Muốn đổi nội dung phải được người chốt đồng ý và ghi quyết định D-xx mới mở khoá trước. Xem `QUY-TAC.md` mục 0.
+> **QT-3 Bán tại quầy và kênh sàn đã CHỐT (D-53, 07/12/2026; sửa có mở khoá ở D-67, D-92).** Không sửa nội dung QT-3: luồng, nhánh, nhãn, câu chữ, đặc tả, quy tắc, tác nhân, use case. Chỉ được **nối dây cho gọn**: đổi thứ tự khai báo dòng / thứ tự nhánh trong khối sơ đồ (không đổi đích, nhãn hay câu chữ) để bớt đường cắt, nhãn đè, rồi vẽ lại. Muốn đổi nội dung phải được người chốt đồng ý và ghi quyết định D-xx mới mở khoá trước. Xem `QUY-TAC.md` mục 0.
 
 **Mục đích:** Ghi nhận doanh thu ngoài website: khách mua trực tiếp và đơn từ các sàn giao đồ ăn.  
 **Tác nhân:** Nhân viên, Chủ tiệm (Admin) · Hệ thống sàn (GrabFood, ShopeeFood) (gửi đơn qua API)
@@ -2922,6 +2945,8 @@ Quy tắc:
 - Số điện thoại không được xác minh, không bắt buộc duy nhất (D-47); điểm có thể gắn nhầm tài khoản, chấp nhận vì ở quầy chỉ cộng điểm, không dùng điểm hay ưu đãi (D-52). Xác minh qua SMS và cấm trùng số làm sau (Q-30)
 - Đơn tại quầy không đánh giá; đơn sàn không tích điểm, không đánh giá (D-11, D-28)
 - Nhật ký ghi nhân viên nào gắn tài khoản nào vào đơn để tra soát (đề xuất)
+- Ở trang chi tiết đơn, nhân viên chỉ thấy email che bớt của tài khoản gắn vào đơn; chủ tiệm thấy đủ (D-69)
+- Bán tại quầy và đơn sàn ghi tay không trừ số phần còn bán của món (`products.portion_left`, D-14): số phần chỉ trừ khi khách đặt trên website (UC-2.3)
 - Đơn đã lưu là Hoàn tất, không xoá; sai sót xử lý qua hoàn tiền / in hoá đơn (UC-2.16) (đề xuất)
 - Lưu đơn ghi nhiều bảng trong một giao dịch (đơn, dòng món, kho, sổ điểm): xem TT-3.1
 Kết quả: Đơn tại quầy hoặc đơn sàn ghi tay được lưu ở trạng thái Hoàn tất, kho được trừ; đơn quầy có gắn tài khoản được cộng điểm
@@ -3029,24 +3054,27 @@ Luồng chính:
 5. Tác nhân nhập số liệu lấy từ báo cáo sàn:
    a. Số đơn, doanh thu bán hàng
    b. Phí sàn (bỏ trống thì hệ thống tự tính theo % phí của sàn)
-   c. Khoản khấu trừ khác (đề xuất)
-   d. Số tiền sàn thực trả, ghi chú
+   c. Khoản khấu trừ khác của sàn (bỏ trống là 0)
+   d. Số tiền sàn thực trả (bỏ trống: chưa đối soát), ghi chú
 6. Hệ thống kiểm tra dữ liệu
 7. Hệ thống lưu (mỗi sàn mỗi ngày một dòng, nhập lại là ghi đè), ghi người nhập và thời điểm
-8. Hệ thống so số đơn và doanh thu vừa nhập với các đơn của sàn đó đã ghi trong ngày (đơn nhận qua API ở UC-3.3 và đơn ghi tay ở UC-3.1)
+8. Hệ thống so số đơn và doanh thu vừa nhập với các đơn của sàn đó đã ghi trong ngày (đơn nhận qua API ở UC-3.3 và đơn ghi tay ở UC-3.1), nếu ngày đó có ít nhất một đơn của sàn đã ghi
 9. Hệ thống báo tiền tiệm thực nhận, chênh lệch đối soát và chênh lệch với đơn đã ghi nếu có
 Luồng phụ:
 - Tại bước 6, ngày ở tương lai: "Ngày tổng kết không được ở tương lai."
-- Tại bước 6, có doanh thu mà 0 đơn: "số đơn phải từ 1 trở lên"
-- Tại bước 6, phí lớn hơn doanh thu: báo lỗi, giữ số đã nhập
-- Sàn không có đơn trong ngày: tác nhân nhập 0 đơn, 0 doanh thu để phân biệt với ô chưa nhập (đề xuất)
+- Tại bước 6, có doanh thu mà 0 đơn: "Đã có doanh thu thì số đơn phải từ 1 trở lên."
+- Tại bước 6, phí lớn hơn doanh thu: báo "Phí sàn không được lớn hơn doanh thu.", giữ số đã nhập
+- Tại bước 6, khấu trừ khác lớn hơn doanh thu trừ phí sàn (tiền tiệm thực nhận bị âm): báo "Khoản khấu trừ khác (…) lớn hơn doanh thu trừ phí sàn (…) nên tiền tiệm thực nhận bị âm. Hãy kiểm tra lại doanh thu, phí sàn và khoản khấu trừ khác.", giữ số đã nhập
+- Sàn không có đơn trong ngày: tác nhân nhập 0 đơn, 0 doanh thu để phân biệt với ô chưa nhập
+- Tại bước 8, ngày đó tiệm chưa ghi đơn chi tiết nào của sàn (chỉ nhập tổng kết): hệ thống không so, ô ghi "Chưa ghi đơn chi tiết", không đánh dấu "lệch"
 - Nhập nhầm: tác nhân xoá dòng tổng kết, ô trở lại "còn thiếu"
 - Tại bước 8, số đơn hoặc doanh thu lệch với đơn đã ghi: hệ thống đánh dấu ô "lệch" và hiện danh sách đơn đã ghi để chủ tiệm kiểm tra (có thể sót đơn ghi tay, nhập nhầm số); chủ tiệm sửa số thì quay lại bước 3, thiếu đơn thì ghi tay ở UC-3.1
 Quy tắc:
-- Tiền nhận = doanh thu − phí sàn − khấu trừ khác; chênh lệch = thực trả − tiền nhận (âm là sàn trả thiếu)
+- Tiền nhận = doanh thu − phí sàn − khấu trừ khác (`channel_daily_summaries.other_deduction`), không được âm; chênh lệch = thực trả − tiền nhận (âm là sàn trả thiếu)
 - Doanh thu bán hàng và tiền sàn thực trả là hai số khác nhau, không gộp
-- Chênh lệch với đơn đã ghi = số đơn / doanh thu nhập − số đơn / doanh thu của các đơn sàn đã ghi trong ngày (không tính đơn đã huỷ); chỉ để cảnh báo, không chặn lưu
+- Chênh lệch với đơn đã ghi = số đơn / doanh thu nhập − số đơn / doanh thu của các đơn sàn đã ghi trong ngày (không tính đơn đã huỷ); chỉ so khi ngày đó có đơn của sàn đã ghi; chỉ để cảnh báo, không chặn lưu
 - Số đơn 0–10.000. Tổng kết không tạo đơn, không trừ kho
+- Lời nhắc "chưa nhập tổng kết" ở Tổng quan chỉ nhắc ngày đã qua (không tính hôm nay) của sàn đang bật, trong 7 ngày gần nhất (tham số `summary_remind_days`); quá số ngày này thì thôi nhắc
 - Số liệu dùng cho thống kê doanh thu đa kênh ở UC-7.5
 Kết quả: Tổng kết của sàn trong ngày được lưu; tiền thực nhận, chênh lệch đối soát và chênh lệch với đơn đã ghi hiển thị cho chủ tiệm
 ```
@@ -3064,7 +3092,8 @@ R1? Số liệu nhập có hợp lệ không? => [Số liệu sai] A4 ; [Số li
 A4: Hệ thống báo lỗi, giữ số đã nhập => A3
 A5: Hệ thống lưu tổng kết, tính tiền thực nhận => A6
 A6: Hệ thống so với các đơn sàn đã ghi trong ngày => R2
-R2? Số tổng kết có khớp đơn đã ghi và tiền sàn trả không? => [Có chênh lệch] A7 ; [Số tổng kết khớp] KẾT THÚC
+R2? Số tổng kết có khớp đơn đã ghi và tiền sàn trả không? => [Có chênh lệch] A7 ; [Số tổng kết khớp] KẾT THÚC ; [Chưa ghi đơn chi tiết] A9
+A9: Hệ thống không so, ghi ô "Chưa ghi đơn chi tiết", không đánh dấu lệch => KẾT THÚC
 A7: Hệ thống đánh dấu ô lệch, hiện chênh lệch và các đơn đã ghi => R3
 R3? Chủ tiệm có sửa lại số tổng kết không? => [Sửa lại số tổng kết] A3 ; [Giữ nguyên, kiểm tra đơn] A8
 A8: Chủ tiệm kiểm tra, ghi tay đơn còn thiếu (UC-3.1) (D-67) => KẾT THÚC
@@ -3103,13 +3132,13 @@ Tác nhân: Hệ thống sàn GrabFood, ShopeeFood qua API (chính); Nhân viên
 Điều kiện đầu vào: Tiệm đã cấu hình kết nối với sàn (bản đồ án: "sàn giả lập", D-06); món của tiệm đã gắn mã món trên sàn
 Luồng chính:
 1. Khách đặt món trên ứng dụng của sàn
-2. Tác nhân (sàn) gửi đơn tới địa chỉ nhận đơn của tiệm (webhook) kèm bằng chứng xác thực (chữ ký hoặc mã truy cập, tuỳ sàn)
+2. Tác nhân (sàn) gửi đơn tới địa chỉ nhận đơn của tiệm (webhook, /webhook/san/<mã kênh sàn>) kèm bằng chứng xác thực (chữ ký hoặc mã truy cập, tuỳ sàn)
 3. Hệ thống xác thực đơn theo cách của sàn đó (D-51)
 4. Hệ thống kiểm tra mã đơn sàn chưa có trong hệ thống
 5. Hệ thống đối chiếu món theo mã món trên sàn
 6. Hệ thống tạo đơn: kênh = sàn, mã đơn sàn, giá và phí sàn theo dữ liệu sàn gửi
 7. Trang quản trị báo đơn mới
-8. Nhân viên bấm nhận đơn, làm món
+8. Nhân viên bấm "Nhận đơn", làm món; làm xong bấm "Sẵn sàng"
 9. Hệ thống báo lại trạng thái cho sàn (đã nhận, đã sẵn sàng)
 10. Tài xế sàn đến lấy món (D-05); nhân viên bấm "Đã giao tài xế"
 11. Hệ thống chuyển đơn sang Hoàn tất, trừ kho theo định mức (dùng chung bước hoàn tất của UC-2.14; đơn sàn không cộng điểm, không mời đánh giá)
@@ -3118,7 +3147,8 @@ Luồng phụ:
 - Tại bước 4, sàn gửi lặp mã đơn đã có: hệ thống bỏ qua, không tạo đơn thứ hai
 - Tại bước 5, món trên sàn chưa gắn với món của tiệm: tạo đơn kèm cảnh báo để nhân viên ghép tay
 - Tại bước 8–9 (trước khi tài xế lấy món), sàn báo huỷ đơn: hệ thống huỷ đơn, báo nhân viên dừng làm món; đơn chưa trừ kho nên không phải trả kho; luồng kết thúc
-- Sàn báo huỷ khi đơn đã Hoàn tất: hệ thống không huỷ, ghi nhật ký để chủ tiệm đối soát ở UC-3.2 (đề xuất)
+- Sàn báo huỷ khi đơn đã Hoàn tất: hệ thống không huỷ, ghi nhật ký để chủ tiệm đối soát ở UC-3.2
+- Nhân viên bấm nút chung của trang Đơn hàng (chuyển trạng thái, huỷ đơn ở UC-2.14) cho đơn sàn nhận tự động: hệ thống từ chối, báo "Đơn … nhận tự động từ sàn: chỉ xử lý bằng các nút "Nhận đơn", "Sẵn sàng", "Đã giao tài xế" của đơn sàn; tiệm không tự đổi trạng thái hay huỷ đơn này (đơn chỉ huỷ khi sàn báo huỷ)."
 - Chưa kết nối API: nhân viên ghi tay đơn sàn ở UC-3.1
 Quy tắc:
 - Xác thực đơn từ sàn: địa chỉ nhận đơn của tiệm để công khai trên mạng, nên mỗi đơn phải kèm bằng chứng do chính sàn gửi, để chặn đơn giả. Mỗi sàn một cách, nằm trong bộ kết nối của sàn đó (D-51)
@@ -3127,8 +3157,9 @@ Quy tắc:
 - ShopeeFood: qua phần mềm trung gian (như Sapo), xác thực theo quy định của phần mềm đó
 - Cách xác thực thật của GrabFood / ShopeeFood lấy theo tài liệu đối tác khi được cấp quyền
 - Mỗi mã đơn sàn chỉ tạo một đơn
+- Tiệm không tự đổi trạng thái hay huỷ đơn sàn nhận tự động: đơn chỉ đi theo ba nút "Nhận đơn" → "Sẵn sàng" → "Đã giao tài xế" (chưa bấm "Sẵn sàng" thì chưa bấm được "Đã giao tài xế") và chỉ huỷ khi sàn báo huỷ; các nút chung của UC-2.14 bị từ chối ở máy chủ, không chỉ ẩn trên giao diện (D-92)
 - Mỗi sàn là một bộ kết nối riêng dùng chung một giao diện; thêm sàn không sửa phần xử lý đơn
-- Bản đồ án dùng sàn giả lập gửi đơn mẫu đúng định dạng; API thật khi tiệm được sàn cấp quyền (GrabFood: đăng ký đối tác; ShopeeFood: qua phần mềm trung gian như Sapo) (D-06)
+- Bản đồ án dùng sàn giả lập gửi đơn mẫu đúng định dạng (hiện mới có bộ kết nối sàn giả lập, chữ ký HMAC-SHA256); API thật khi tiệm được sàn cấp quyền (GrabFood: đăng ký đối tác; ShopeeFood: qua phần mềm trung gian như Sapo) (D-06)
 Kết quả: Đơn sàn được tạo một lần trong hệ thống với đúng kênh và mã đơn sàn; sàn nhận được trạng thái từ tiệm; đơn giao cho tài xế được ghi Hoàn tất và trừ kho, đơn bị sàn huỷ được huỷ
 ```
 
@@ -3149,7 +3180,7 @@ A6: Hệ thống tạo đơn: kênh = sàn, mã đơn sàn, giá và phí sàn =
 R3? Mọi món đã gắn với món của tiệm chưa? => [Có món chưa gắn] A7 ; [Mọi món đã gắn] A8
 A7: Hệ thống gắn cảnh báo để nhân viên ghép tay món chưa gắn => A8
 A8: Hệ thống trả "đã nhận" cho sàn; trang quản trị báo đơn mới => A9
-A9: Nhân viên bấm nhận đơn, làm món => A10
+A9: Nhân viên bấm "Nhận đơn", làm món; làm xong bấm "Sẵn sàng" => A10
 A10: Hệ thống báo lại trạng thái cho sàn (đã nhận, đã sẵn sàng) => R4
 R4? Sàn có huỷ đơn trước khi tài xế lấy món không? => [Sàn huỷ đơn] A11 ; [Tài xế đến lấy món] A12
 A11: Hệ thống huỷ đơn, báo nhân viên dừng làm món => KẾT THÚC
@@ -3210,7 +3241,7 @@ khung break 4-5: Xác thực thất bại
 khung alt 8-17: Mã đơn sàn đã có | else 9: Đơn mới
 khung opt 14-14: Có món chưa gắn
 khung alt 24-32: Sàn huỷ đơn | else 28: Tài xế đến lấy món
-ghi chú: Bản đồ án: "Sàn" là sàn giả lập (D-06), xác thực bằng chữ ký HMAC; sàn thật xác thực theo cách riêng (D-51). Hoàn tất đơn dùng chung bước hoàn tất của TT-2.14 (đơn sàn không cộng điểm, không mời đánh giá); mỗi đơn chỉ trừ kho một lần. Lỗi ghi CSDL chung xem TT-MAU.
+ghi chú: Bản đồ án: "Sàn" là sàn giả lập (D-06), xác thực bằng chữ ký HMAC; sàn thật xác thực theo cách riêng (D-51). Địa chỉ nhận đơn là /webhook/san/<mã kênh sàn>; sàn chưa bật kết nối, nội dung quá lớn (tham số platform_webhook_max_kb) hoặc sai định dạng thì từ chối, không tạo đơn. Đơn sàn nhận tự động chỉ đi theo "Nhận đơn" → "Sẵn sàng" → "Đã giao tài xế"; các nút chuyển trạng thái, huỷ đơn chung của UC-2.14 bị từ chối (D-92). Hoàn tất đơn dùng chung bước hoàn tất của TT-2.14 (đơn sàn không cộng điểm, không mời đánh giá); mỗi đơn chỉ trừ kho một lần. Lỗi ghi CSDL chung xem TT-MAU.
 ```
 
 ## QT-4 Sau bán và chăm sóc khách hàng
@@ -3225,7 +3256,7 @@ ghi chú: Bản đồ án: "Sàn" là sàn giả lập (D-06), xác thực bằn
 3. Đánh giá 1–2 sao → nhân viên liên hệ khách, giải quyết vấn đề, mời đánh giá lại và đề xuất quà (UC-4.9). Khách đồng ý thì đánh giá lại trong 7 ngày kể từ lần gửi đánh giá đầu tiên, sửa hay xoá không đặt lại mốc (UC-4.2, D-31, D-74), hệ thống tự duyệt lại: đạt 3–5 sao, không từ cấm thì hiện và khách nhận quà đánh giá lại; quà theo cách chủ tiệm chọn: mã nhân viên tặng / nâng cấp (UC-4.8) hoặc mức thưởng riêng (UC-7.4). Khách không đồng ý thì đánh giá vẫn hiện như cũ, không quà, để minh bạch (D-29, D-32). Khách cũng có thể tự xoá đánh giá 1–2 sao của mình; nhân viên không xoá đánh giá, chỉ ẩn đánh giá vi phạm (D-39). Chỉ đánh giá 1–2 sao được sửa, xoá, đánh giá lại; đánh giá từ 3 sao thì không (D-31).
 4. Khách tích điểm từ thưởng đánh giá được duyệt (tự động hoặc nhân viên cho hiện) và quà đánh giá lại (đơn web hoàn tất không tự cộng điểm), đổi điểm lấy mã giảm giá (UC-4.3).
 5. Khách có thể gửi liên hệ (UC-4.4; hệ thống gửi email xác nhận đã nhận, D-41) và bình luận dưới tin tức chủ tiệm đăng (UC-4.5); nhân viên duyệt bình luận chờ xem lại, trả lời, ẩn bình luận vi phạm, chủ tiệm khoá quyền bình luận khi khách spam (UC-4.11, D-68). Có liên hệ thì nhân viên tiếp nhận (UC-4.6) và trả lời bằng email CSKH (UC-4.7); không có thì bỏ qua bước này.
-6. Sự cố của đơn web, đơn quầy hoặc đơn sàn → nhân viên tạo ticket (khách không cần tài khoản), kiểm tra sự cố đúng hay sai, xử lý theo loại sự cố (giao thất bại / bom hàng, sai thiếu món, món lỗi / hoàn trả, tiền về cho đơn đã huỷ; D-42), chỉ đóng ticket khi đã khắc phục xong; khách theo dõi trạng thái (UC-4.10, D-74). Sự cố không cần đơn hoàn tất: đơn giao thất bại (UC-2.19), đơn quầy, đơn sàn vào thẳng bước này (D-75).
+6. Sự cố của đơn web, đơn quầy hoặc đơn sàn → nhân viên tạo ticket (khách không cần tài khoản), kiểm tra sự cố đúng hay sai, xử lý theo loại sự cố (giao thất bại / bom hàng, sai thiếu món, món lỗi / hoàn trả, tiền về cho đơn đã huỷ; D-42), chỉ đóng ticket khi đã khắc phục xong; khách theo dõi trạng thái (UC-4.10, D-74). Sự cố không cần đơn hoàn tất: đơn giao thất bại (UC-2.19), đơn quầy, đơn sàn vào thẳng bước này (D-75). Phiếu nộp tiền COD lệch (UC-2.20) thì hệ thống tự mở sự cố nội bộ "Lệch tiền COD người giao nộp" để tiệm đối chiếu, không gắn khách (D-93).
 
 **Điểm rẽ nhánh cần thể hiện:** Nhận xét có từ cấm khi gửi: sửa lại hoặc vẫn gửi. · Hệ thống tự duyệt theo số sao và từ cấm. · Đánh giá chứa từ cấm: nhân viên cho hiện hoặc giữ ẩn. · Đánh giá 1–2 sao: liên hệ khách; khách đồng ý đánh giá lại / không đồng ý (đánh giá vẫn hiện) / khách tự xoá. · Việc sau bán bắt đầu từ đơn web hoàn tất hay từ sự cố của đơn bất kỳ. · Khách có gửi liên hệ hay không. · Bình luận vướng từ cấm: nhân viên cho hiện hoặc giữ ẩn. · Đánh giá lại đạt hay không đạt 3–5 sao, không từ cấm. · Không đủ điểm / mã đổi đã hết. · Sự cố không đúng bị từ chối. · Loại sự cố quyết định cách xử lý (D-42). · Giao thất bại: lỗi do khách mới ghi bom hàng. · Sự cố cần hoàn tiền: đơn sàn hoàn qua sàn; đơn web, quầy chọn hình thức hoàn. · Giao lại / giao bù thất bại: xử lý tiếp, chưa đóng ticket.
 
@@ -3355,6 +3386,7 @@ Luồng phụ:
 - Tại bước 3, chọn 1–2 sao: hệ thống ghi ngay dưới ô sao "Đánh giá 1–2 sao không nhận thưởng.", khách gửi như bình thường (D-40)
 - Tại bước 4, đơn chưa hoàn tất: "Đánh giá sau khi nhận món…"
 - Tại bước 4, đơn đã đánh giá: "Bạn đã đánh giá đơn <mã> rồi." (đánh giá 1–2 sao còn hạn thì sửa, đánh giá lại ở UC-4.2)
+- Gửi lại sau khi đã xoá đánh giá 1–2 sao (còn hạn): là đánh giá lại, đi như các bước trên và tự duyệt như lần đầu nhưng không có thưởng đánh giá; từ 3 sao báo "Cảm ơn bạn đã đánh giá lại đơn <mã>."; 1–2 sao thì vào lại danh sách cần liên hệ (D-09, D-93)
 - Tại bước 4, hết hạn: lần đầu quá 7 ngày kể từ khi đơn hoàn tất, hoặc đã xoá đánh giá mà quá 7 ngày kể từ lần gửi đầu: "Đã hết hạn đánh giá đơn này." (D-74)
 - Tại bước 4, nhận xét chứa từ cấm: chưa gửi; hệ thống tô sáng từ bị vướng, báo "Nhận xét có từ ngữ không phù hợp: <từ>. Sửa lại để đánh giá hiện ngay và nhận thưởng, hoặc vẫn gửi để tiệm xem lại (chưa có thưởng đến khi tiệm cho hiện)."; khách chọn "Sửa lại" (quay lại bước 3) hoặc "Vẫn gửi": hệ thống lưu, chưa hiện, chưa thưởng, đưa vào danh sách cần xử lý (UC-4.9), báo "Đánh giá của bạn sẽ được tiệm xem lại trước khi hiện." (D-30)
 - Tại bước 6, tác nhân bấm "Quay lại": giữ nội dung, chưa gửi
@@ -3365,7 +3397,7 @@ Quy tắc:
 - Sao nguyên 1–5; nhận xét tối đa 1000 ký tự
 - Hệ thống tự duyệt, không chờ người duyệt: không chứa từ cấm thì hiện ngay; từ 3 sao kèm thưởng; 1–2 sao không thưởng và đồng thời vào danh sách cần xử lý (D-32); chứa từ cấm (khách chọn "Vẫn gửi") thì chưa hiện, vào danh sách cần xử lý (D-23)
 - Không gợi ý khách liên hệ nhân viên trước khi đánh giá; việc liên hệ làm sau ở UC-4.9 (D-40)
-- Chỉ đánh giá từ 3 sao được duyệt (tự động hoặc nhân viên cho hiện) mới nhận thưởng (điểm, quà / mã); mỗi đơn nhận thưởng một lần (D-09)
+- Chỉ đánh giá từ 3 sao được duyệt (tự động hoặc nhân viên cho hiện) mới nhận thưởng (điểm, quà / mã); mỗi đơn nhận thưởng một lần (D-09); thưởng đánh giá chỉ trao cho lần gửi đầu tiên của đơn, bản sửa hoặc bản gửi lại sau khi xoá không có thưởng này (D-93)
 - Cách tính điểm thưởng do chủ tiệm chọn ở UC-7.4: theo giá trị đơn (mặc định 10.000đ = 1 điểm, tính trên số khách thực trả) hoặc số điểm cố định mỗi đánh giá (D-10)
 - Kiểm tra từ cấm trước khi gửi: chỉ báo đúng từ bị vướng, không công khai cả danh sách từ cấm; so khớp theo nguyên từ, không phân biệt chữ hoa, chữ thường (D-30)
 - Chỉ đánh giá 1–2 sao được sửa, xoá, đánh giá lại, trong 7 ngày kể từ lần gửi đánh giá đầu tiên của đơn (tham số cấu hình); sửa, xoá không đặt lại mốc; đánh giá từ 3 sao không sửa, xoá, đánh giá lại được (D-31, D-74)
@@ -3395,7 +3427,7 @@ A9: Hệ thống lưu, đưa vào danh sách cần xử lý (UC-4.9), báo tiệ
 A10: Khách xác nhận chính sách thưởng => A11
 A11: Hệ thống tự duyệt theo số sao => R5
 R5? Đánh giá mấy sao? => [3–5 sao] A12 ; [1–2 sao] A13
-A12: Hệ thống hiện đánh giá, trao thưởng, báo số điểm nhận => KẾT THÚC
+A12: Hệ thống hiện đánh giá; lần gửi đầu của đơn thì trao thưởng, báo số điểm nhận => KẾT THÚC
 A13: Hệ thống hiện đánh giá (không thưởng), đưa vào danh sách cần liên hệ (UC-4.9), báo tiệm sẽ liên hệ => KẾT THÚC
 ```
 
@@ -3426,10 +3458,10 @@ tblPointTransactions = entity: tblPointTransactions
 9. frmDonHang -> ReviewController: Gửi kiểm tra trước
 10. ReviewController -> ReviewService: precheck(sao, nhanXet)
 11. ReviewService -> tblSettings: Lấy danh sách từ cấm
-12. ReviewService --> ReviewController: Các từ bị vướng
+12. ReviewService --> ReviewController: Các từ bị vướng (rỗng nếu không có)
 13. ReviewController --> frmDonHang: Tô sáng từ bị vướng, hỏi "Sửa lại" / "Vẫn gửi"
-14. frmDonHang --> kh: Hỏi xác nhận chính sách thưởng
-15. kh -> frmDonHang: Bấm "Xác nhận gửi" (hoặc "Vẫn gửi")
+14. ReviewController --> frmDonHang: Hỏi xác nhận chính sách thưởng
+15. kh -> frmDonHang: Bấm "Vẫn gửi" (có từ cấm) hoặc "Xác nhận gửi" (không có từ cấm)
 16. frmDonHang -> ReviewController: Gửi đánh giá + mã CSRF
 17. ReviewController -> ReviewService: submit(orderId, userId, sao, nhanXet)
 18. ReviewService -> tblOrders: Khoá dòng đơn, kiểm tra lại chưa đánh giá
@@ -3443,10 +3475,10 @@ tblPointTransactions = entity: tblPointTransactions
 26. ReviewController --> frmDonHang: "Cảm ơn bạn! Bạn nhận được X điểm."
 27. ReviewService -> tblReviews: Vào danh sách cần liên hệ (UC-4.9, D-32), không thưởng
 28. ReviewController --> frmDonHang: "Cảm ơn bạn đã góp ý. Tiệm sẽ liên hệ để hỗ trợ."
-khung opt 12-13: Nhận xét có từ cấm
+khung alt 13-14: Nhận xét có từ cấm | else 14: Không có từ cấm
 khung alt 19-28: Có từ cấm, khách chọn "Vẫn gửi" | else 21: Không có từ cấm
 khung alt 23-28: 3–5 sao | else 27: 1–2 sao
-ghi chú: Đơn chưa hoàn tất: "Đánh giá sau khi nhận món…"; đơn đã đánh giá: "Bạn đã đánh giá đơn <mã> rồi."; hết hạn (lần đầu quá 7 ngày từ khi hoàn tất, gửi lại sau khi xoá quá 7 ngày từ lần gửi đầu): "Đã hết hạn đánh giá đơn này." (dừng ở bước 4–5, D-74). Sai dữ liệu: báo lỗi, giữ nội dung. Chọn 1–2 sao thì form ghi ngay "Đánh giá 1–2 sao không nhận thưởng." (D-40). Khách bấm "Sửa lại" thì quay về bước 8; bấm "Quay lại" ở hộp xác nhận thì chưa gửi. Lưu đánh giá, cộng điểm, ghi sổ điểm nằm trong cùng một giao dịch; mỗi đơn nhận thưởng một lần (D-09). Lỗi ghi CSDL: xem TT-MAU.
+ghi chú: Đơn chưa hoàn tất: "Đánh giá sau khi nhận món…"; đơn đã đánh giá: "Bạn đã đánh giá đơn <mã> rồi."; hết hạn (lần đầu quá 7 ngày từ khi hoàn tất, gửi lại sau khi xoá quá 7 ngày từ lần gửi đầu): "Đã hết hạn đánh giá đơn này." (dừng ở bước 4–5, D-74). Sai dữ liệu: báo lỗi, giữ nội dung. Chọn 1–2 sao thì form ghi ngay "Đánh giá 1–2 sao không nhận thưởng." (D-40). Khách bấm "Sửa lại" thì quay về bước 8; bấm "Quay lại" ở hộp xác nhận thì chưa gửi. Khách bấm "Vẫn gửi" thì gửi thẳng, không qua hộp xác nhận chính sách thưởng (đánh giá chưa hiện, chưa có thưởng). Gửi lại sau khi xoá: tự duyệt như trên nhưng không trao thưởng (bỏ bước 23–25), báo "Cảm ơn bạn đã đánh giá lại đơn <mã>." (D-93). Lưu đánh giá, cộng điểm, ghi sổ điểm nằm trong cùng một giao dịch; mỗi đơn nhận thưởng một lần, chỉ cho lần gửi đầu (D-09). Lỗi ghi CSDL: xem TT-MAU.
 ```
 
 ### UC-4.2 Sửa, xoá đánh giá (khách tự làm)
@@ -3484,18 +3516,19 @@ Luồng chính:
 4. Hệ thống lưu bản mới, gỡ bản cũ khỏi trang món, tự duyệt lại như UC-4.1 (số sao, từ cấm), tính lại điểm món
 5. Hệ thống báo "Đã cập nhật đánh giá." (bản mới vào danh sách cần xử lý thì báo tiệm sẽ xem lại)
 Luồng phụ:
-- Tại bước 3, bấm "Xoá": hệ thống hỏi "Xoá đánh giá này? Bạn có thể đánh giá lại đơn này đến <hạn> (7 ngày kể từ lần gửi đầu)."; đồng ý thì gỡ khỏi mọi món, tính lại điểm, ghi ai xoá và lúc nào; khách đánh giá lại được trong hạn cũ (UC-4.1), không đặt lại mốc (D-74)
+- Tại bước 3, bấm "Xoá": hệ thống hỏi "Xoá đánh giá này? Bạn có thể đánh giá lại đơn này đến <hạn> (7 ngày kể từ lần gửi đầu)."; đồng ý thì gỡ khỏi mọi món, tính lại điểm, ghi ai xoá và lúc nào; việc tiệm đang liên hệ tự đóng, quà đang giữ chờ bị huỷ; khách đánh giá lại được trong hạn cũ (UC-4.1), không đặt lại mốc (D-74); bản gửi lại không có thưởng đánh giá và không có quà đánh giá lại (D-93)
 - Tại bước 2, đánh giá từ 3 sao: ẩn nút, báo "Đánh giá từ 3 sao không sửa, xoá được."
 - Tại bước 2, đánh giá 1–2 sao đã quá 7 ngày: ẩn nút, báo "Đã hết hạn sửa đánh giá (7 ngày)."
 - Tại bước 4, quán đang liên hệ về đánh giá này (UC-4.9): việc xử lý tự chuyển "xong"
 - Tại bước 3, nhận xét mới chứa từ cấm: chưa lưu; hệ thống tô sáng từ bị vướng, cho chọn "Sửa lại" hoặc "Vẫn lưu" như UC-4.1 (D-30)
 - Tại bước 4, nhân viên đã ghi "Khách đồng ý đánh giá lại", bản mới từ 3 sao và không chứa từ cấm: hệ thống hiện đánh giá, trao quà đánh giá lại, đóng việc xử lý, báo "Cảm ơn bạn! Bạn nhận được <quà>."
 - Tại bước 4, nhân viên đã ghi "Khách đồng ý đánh giá lại" mà bản mới vẫn 1–2 sao, không chứa từ cấm: bản mới hiện thay bản cũ, không quà, đóng việc xử lý; chứa từ cấm thì vào lại danh sách cần xử lý
-- Tại bước 4, khách tự sửa khi tiệm chưa xử lý xong: tự duyệt như UC-4.1; bản mới đạt thì hiện nhưng không có quà đánh giá lại
+- Tại bước 4, khách tự sửa khi tiệm chưa xử lý xong (chưa ghi "Khách đồng ý đánh giá lại"): tự duyệt như UC-4.1; bản mới đạt thì hiện nhưng không có thưởng đánh giá và không có quà đánh giá lại; việc tiệm đang liên hệ tự chuyển "xong", quà đang giữ chờ bị huỷ (D-93)
 Quy tắc:
 - Chỉ chủ đánh giá tự sửa / xoá được
 - Đánh giá 1–2 sao không nhận thưởng nhưng được sửa, xoá, đánh giá lại trong hạn 7 ngày. Quà đánh giá lại chỉ trao khi nhân viên đã xử lý, ghi "Khách đồng ý đánh giá lại" (UC-4.9) và bản mới từ 3 sao, không chứa từ cấm; quà theo cách chủ tiệm chọn ở UC-7.4: mã nhân viên tặng / nâng cấp lúc xử lý (mặc định) hoặc mức thưởng riêng (D-29)
 - Chỉ đánh giá 1–2 sao được sửa, xoá, đánh giá lại, trong 7 ngày kể từ lần gửi đánh giá đầu tiên của đơn (tham số cấu hình); sửa, xoá rồi gửi lại không đặt lại mốc; đánh giá từ 3 sao không sửa, xoá, đánh giá lại được (D-31, D-74); mỗi đơn chỉ nhận thưởng một lần
+- Mọi bản gửi sau lần gửi đầu của đơn (bản sửa, hoặc bản gửi lại sau khi xoá) là đánh giá lại: không có thưởng đánh giá thường của UC-4.1; chỉ có quà đánh giá lại khi đủ điều kiện ở trên (D-09, D-29, D-93)
 - Giữ dấu vết sửa, xoá để quán tra cứu
 Kết quả: Đánh giá được sửa (tự duyệt lại) hoặc gỡ khỏi các món; dấu vết được lưu
 ```
@@ -3515,7 +3548,7 @@ R2? Khách muốn sửa hay xoá? => [Bấm "Xoá"] A5 ; [Bấm "Sửa"] A7
 A5: Hệ thống hỏi "Xoá đánh giá này? Bạn có thể đánh giá lại đơn này đến <hạn> (7 ngày kể từ lần gửi đầu)." => R3
 R3? Khách có đồng ý xoá không? => [Không xoá] A14 ; [Đồng ý xoá] A6
 A14: Hệ thống đóng hộp hỏi, giữ nguyên đánh giá => KẾT THÚC
-A6: Hệ thống gỡ đánh giá khỏi mọi món, tính lại điểm, ghi ai xoá và lúc nào => KẾT THÚC
+A6: Hệ thống gỡ đánh giá khỏi mọi món, tính lại điểm, ghi ai xoá và lúc nào; việc tiệm đang liên hệ tự đóng, quà giữ chờ bị huỷ => KẾT THÚC
 A7: Khách đổi số sao hoặc nhận xét, bấm "Lưu" => R4
 R4? Nhận xét mới có từ cấm không? => [Có từ cấm] A8 ; [Không có từ cấm] A9
 A8: Hệ thống tô sáng từ bị vướng, cho chọn "Sửa lại" hoặc "Vẫn lưu" (D-30) => R5
@@ -3523,7 +3556,7 @@ R5? Khách chọn gì? => [Sửa lại] A7 ; [Vẫn lưu] A13
 A9: Hệ thống lưu bản mới, gỡ bản cũ, tự duyệt lại như UC-4.1, tính lại điểm món => R6
 R6? Nhân viên đã ghi "Khách đồng ý đánh giá lại" chưa (UC-4.9)? => [Chưa ghi] A10 ; [Đã ghi đồng ý] R7
 R7? Bản mới được mấy sao? => [Từ 3 sao] A11 ; [Vẫn 1–2 sao] A12
-A10: Hệ thống báo "Đã cập nhật đánh giá."; việc tiệm đang liên hệ (nếu có) tự chuyển "xong", không có quà => KẾT THÚC
+A10: Hệ thống báo "Đã cập nhật đánh giá."; việc tiệm đang liên hệ (nếu có) tự chuyển "xong"; không có thưởng đánh giá, không có quà đánh giá lại => KẾT THÚC
 A11: Hệ thống hiện đánh giá, trao quà đánh giá lại, đóng việc xử lý, báo "Cảm ơn bạn! Bạn nhận được <quà>." => KẾT THÚC
 A12: Hệ thống hiện bản mới thay bản cũ, không quà, đóng việc xử lý => KẾT THÚC
 A13: Hệ thống lưu bản mới nhưng chưa hiện, đưa vào danh sách cần xử lý, báo tiệm sẽ xem lại (D-30) => KẾT THÚC
@@ -3574,7 +3607,7 @@ Luồng phụ:
 - Tại bước 6, mã hết lượt hoặc hết hạn: "Mã <CODE> hiện không còn mở đổi điểm."
 - Tại bước 6, đã đổi đủ số lần: "Bạn đã đổi mã <CODE> đủ N lần…"
 Quy tắc:
-- Điểm chỉ có từ thưởng đánh giá được duyệt (UC-4.1, 4.9), đơn tại quầy gắn tài khoản (UC-3.1, D-28) và hoàn tiền sự cố bằng điểm (UC-4.10); đơn hoàn tất không tự cộng điểm; điểm không hết hạn
+- Điểm chỉ có từ thưởng đánh giá được duyệt (UC-4.1, 4.9), quà đánh giá lại theo mức thưởng riêng (UC-4.2, D-29), đơn tại quầy gắn tài khoản (UC-3.1, D-28) và hoàn tiền sự cố bằng điểm (UC-4.10); đơn hoàn tất không tự cộng điểm; điểm không hết hạn
 - Cách tính điểm thưởng do chủ tiệm chọn ở UC-7.4: theo giá trị đơn (mặc định 10.000đ = 1 điểm, tính trên số khách thực trả) hoặc số điểm cố định mỗi đánh giá (D-10)
 - Không trừ quá số dư; bấm hai lần cùng lúc vẫn trừ đúng
 - Mã đổi điểm chỉ dùng khi có trong ví, không dùng ở quầy; đơn dùng mã bị huỷ thì mã quay về ví, điểm không hoàn
@@ -3797,7 +3830,7 @@ Luồng chính:
 Luồng phụ:
 - Tại bước 5, chưa đăng nhập: bấm "Đăng nhập để bình luận", đăng nhập bằng mật khẩu hoặc Google (UC-1.2, UC-1.3), xong quay lại đúng ô bình luận
 - Tại bước 5, tài khoản bị khoá quyền bình luận: không hiện ô nhập, báo "Bạn tạm thời không thể bình luận."; khách vẫn mua hàng bình thường
-- Tại bước 4, bài không tồn tại hoặc chưa đăng: trang "Không tìm thấy bài viết"
+- Tại bước 4, bài không tồn tại, chưa tới giờ đăng hoặc đã gỡ: trang 404 có tiêu đề "Không tìm thấy bài viết" kèm câu "Bài viết không tồn tại hoặc đã bị gỡ."
 - Tại bước 6, sai độ dài, gửi quá nhanh ("Bạn vừa gửi bình luận. Vui lòng đợi 30 giây rồi gửi tiếp."), trùng bình luận vừa gửi trong 10 phút, có đường link, hoặc đã đủ số bình luận cho phép: báo lý do, giữ nội dung, quay lại bước 5
 - Tại bước 6, có từ cấm: chưa lưu; hệ thống tô sáng từ bị vướng, cho chọn "Sửa lại" (quay lại bước 5) hoặc "Vẫn gửi": lưu nhưng chưa hiện, vào danh sách chờ xem lại, báo "Bình luận sẽ hiện sau khi tiệm xem lại." (như đánh giá, D-30, D-62)
 - Tại bước 7, bình luận đã sửa đủ 3 lần, quá 24 giờ kể từ khi gửi hoặc tiệm đã trả lời: ẩn nút "Sửa", báo "Bình luận này không sửa được nữa. Bạn vẫn có thể xoá."
@@ -4148,7 +4181,7 @@ Luồng chính:
 1. Tác nhân mở "Đánh giá" (/admin/danh-gia), mặc định mở "Danh sách cần xử lý" (đánh giá 1–2 sao đang hiện, cần liên hệ khách; đánh giá chứa từ cấm bị chặn)
 2. Hệ thống liệt kê đánh giá; lọc theo lý do chặn, số sao, từ khoá
 3. Với đánh giá bị chặn do từ cấm mà nội dung thực ra đúng mực, tác nhân bấm "Cho hiện"
-4. Hệ thống hiện đánh giá ở trang các món, tính lại điểm món; đánh giá từ 3 sao chưa nhận thưởng thì trao thưởng theo cách tính đang cấu hình, ghi sổ điểm và nhật ký
+4. Hệ thống hiện đánh giá ở trang các món, tính lại điểm món; bản gửi lần đầu của đơn từ 3 sao chưa nhận thưởng thì trao thưởng theo cách tính đang cấu hình, ghi sổ điểm và nhật ký
 5. Với đánh giá 1–2 sao, tác nhân bấm "Xử lý"; hệ thống hiện đơn, email, điện thoại khách
 6. Tác nhân liên hệ khách (gọi điện / UC-4.7), xin lỗi, giải quyết vấn đề của khách
 7. Tác nhân mời khách đánh giá lại và đề xuất quà theo cách chủ tiệm chọn ở UC-7.4: mã tặng / nâng cấp giữ chờ đánh giá lại (UC-4.8) hoặc mức thưởng riêng
@@ -4165,7 +4198,7 @@ Luồng phụ:
 Quy tắc:
 - Hệ thống tự duyệt (D-23, D-32): không chứa từ cấm thì hiện ngay; đánh giá 1–2 sao vẫn hiện để minh bạch và đồng thời vào danh sách cần xử lý để nhân viên liên hệ; chứa từ cấm thì chưa hiện, vào danh sách cần xử lý; không có bước chờ người duyệt
 - Danh sách từ cấm do chủ tiệm cấu hình ở UC-7.4
-- Chỉ đánh giá từ 3 sao được duyệt (tự động hoặc nhân viên cho hiện) mới nhận thưởng; mỗi đơn nhận thưởng một lần (D-09)
+- Chỉ đánh giá từ 3 sao được duyệt (tự động hoặc nhân viên cho hiện) mới nhận thưởng; mỗi đơn nhận thưởng một lần, chỉ cho lần gửi đầu của đơn; bản sửa, bản gửi lại được cho hiện thì không có thưởng này (D-09, D-93)
 - Quà đánh giá lại (D-29): chỉ trao khi nhân viên đã xử lý, khách đồng ý đánh giá lại và bản mới từ 3 sao, không chứa từ cấm; quà theo cách chủ tiệm chọn ở UC-7.4: mã nhân viên tặng / nâng cấp lúc xử lý (mặc định) hoặc mức thưởng riêng
 - Khách không đồng ý đánh giá lại: đánh giá 1–2 sao vẫn hiện như cũ, không quà, để bảo đảm minh bạch (D-29, D-32)
 - Nhân viên và chủ tiệm không xoá đánh giá, chỉ ẩn đánh giá vi phạm kèm lý do; đánh giá xấu mà không vi phạm thì luôn hiện (D-39)
@@ -4183,7 +4216,7 @@ A1: Nhân viên mở danh sách đánh giá cần xử lý => R1
 R1? Đánh giá vào danh sách vì lý do gì? => [Bị chặn do từ cấm] R2 ; [1–2 sao (đang hiện)] A4
 R2? Nội dung có vi phạm thật không? => [Vi phạm thật] A2 ; [Lọc nhầm] A3
 A2: Bấm "Giữ ẩn" kèm lý do; khách thấy lý do; nhân viên không xoá đánh giá (D-39) => KẾT THÚC
-A3: Bấm "Cho hiện": hiện đánh giá; từ 3 sao thì trao thưởng => KẾT THÚC
+A3: Bấm "Cho hiện": hiện đánh giá; lần gửi đầu từ 3 sao thì trao thưởng => KẾT THÚC
 A4: Nhân viên liên hệ khách, xin lỗi (UC-4.7) => R3
 R3? Có liên lạc được khách không? => [Liên lạc được] A5 ; [Không liên lạc được] A11
 A5: Giải quyết vấn đề, mời đánh giá lại trong hạn 7 ngày, đề xuất quà (mã chờ UC-4.8 / thưởng riêng) => A6
@@ -4246,7 +4279,7 @@ tblActivityLogs = entity: tblActivityLogs
 28. ReviewService -> tblActivityLogs: Ghi nhật ký
 29. ar --> frmDanhGia: Cập nhật danh sách
 khung alt 9-14: Lọc nhầm: "Cho hiện" | else 14: Vi phạm thật: "Giữ ẩn"
-khung opt 11-13: Từ 3 sao, đơn chưa nhận thưởng
+khung opt 11-13: Lần gửi đầu từ 3 sao, đơn chưa nhận thưởng
 khung alt 24-27: Liên lạc được | else 27: Không liên lạc được
 khung alt 24-26: Khách đồng ý đánh giá lại | else 25: Khách không đồng ý / tự xoá đánh giá
 ghi chú: Khách đánh giá lại (UC-4.2): hệ thống tự duyệt lại bản mới; từ 3 sao, không chứa từ cấm thì hiện, trao quà đánh giá lại (mã chờ vào ví hoặc mức thưởng riêng theo UC-7.4), đóng việc; vẫn 1–2 sao thì hiện bản mới, không quà, huỷ mã chờ; chứa từ cấm thì ẩn, vào lại danh sách (D-29). Không liên lạc được 3 lần trong 7 ngày thì chủ tiệm quyết. Đánh giá đang hiện phát hiện vi phạm: bấm "Ẩn" kèm lý do, đi như nhánh "Giữ ẩn" và tính lại điểm món. Nhân viên không xoá đánh giá (D-39); thưởng đã trao không thu hồi. Hết hạn đánh giá lại (7 ngày kể từ lần gửi đầu) mà khách chưa đánh giá lại: hệ thống tự đóng việc, huỷ mã chờ (D-75). Lỗi ghi CSDL: xem TT-MAU.
@@ -4304,6 +4337,7 @@ Luồng chính:
 Luồng phụ:
 - Tại bước 1, tiền về cho đơn đã huỷ: hệ thống tự tạo ticket; tác nhân mở ticket tự tạo và sang bước 4. SePay báo lặp cùng giao dịch thì không tạo ticket mới, không hoàn trùng (D-74, D-83)
 - Tại bước 1, đơn giao thất bại: dùng ticket do luồng giao thất bại ở QT-2 mở (D-44). Nếu ticket "Giao thất bại" đang mở thì ghi tiếp vào ticket đó và sang bước 4, không tạo lại (D-83)
+- Tại bước 1, phiếu nộp tiền COD lệch (UC-2.20): hệ thống tự mở ticket loại "Lệch tiền COD người giao nộp", ghi số tiền thiếu / thừa; ticket không gắn đơn, không gắn khách (việc nội bộ, khách không thấy). Tác nhân đối chiếu với người giao ở bước 4, ghi kết luận rồi đóng ticket ở bước 8; không lập khoản hoàn trên ticket này (D-93)
 - Tại bước 4, sự cố không đúng: đóng ticket "Từ chối" kèm lý do, khách thấy lý do
 - Tại bước 5a, lỗi không do khách (tiệm ghi sai địa chỉ, số điện thoại; người giao trễ, giao nhầm…): huỷ đơn, không ghi bom hàng (D-74)
 - Tại bước 6, đơn sàn: tiệm không hoàn tiền; tác nhân ghi kết quả sàn đã xử lý cho khách vào kết luận (D-74)
@@ -4317,11 +4351,11 @@ Quy tắc:
 - Mỗi ticket gắn tối đa một đơn; một đơn có thể có nhiều ticket; đóng rồi không mở lại
 - Nhận sự cố cho đơn web, đơn quầy, đơn sàn; khách không cần tài khoản. Khách có tài khoản xem ticket ở "Sự cố của tôi"; khách không có tài khoản nhận kết quả qua số điện thoại / email ghi trên ticket, không tra ticket bằng mã đơn (D-74)
 - Trạng thái: Mới → Đang xử lý → (Chờ chuyển tiền) → Đã giải quyết / Từ chối; khách xem được mọi trạng thái; chỉ đóng "Đã giải quyết" khi đã khắc phục xong (khách đã nhận món giao lại / giao bù, tiền đã hoàn) (D-74)
-- Số tiền còn được hoàn = số khách thực trả đã xác minh − đã hoàn − đang giữ (gồm chờ đối soát), tính chung mọi ticket và UC-2.16. Kiểm tra và giữ khoản trong cùng giao dịch dưới khoá theo đơn (D-86)
+- Số tiền còn được hoàn = số khách thực trả đã xác minh − đã hoàn − đang giữ (gồm chờ đối soát), tính chung mọi ticket và UC-2.16. Kiểm tra và giữ khoản trong cùng giao dịch dưới khoá theo đơn (D-86). Với đơn đã huỷ, số thực trả tính cả tiền đã về tài khoản tiệm cho đơn mà chưa ghi nhận là thanh toán (giao dịch chưa khớp gắn với đơn), để hoàn được khoản "tiền về cho đơn đã huỷ" (D-93)
 - Chỉ chủ tiệm chuyển khoản hoàn tiền; hệ thống chỉ ghi sổ
 - Hình thức hoàn do nhân viên chọn theo yêu cầu của khách; hoàn điểm, hoàn mã chỉ cho khách có tài khoản; tỷ lệ quy đổi ra điểm là tham số cấu hình, mặc định 1 điểm = 1.000đ (D-27)
 - Đơn sàn hoàn tiền qua sàn, tiệm không hoàn thêm (D-74)
-- Loại sự cố theo D-24, cách xử lý từng loại theo D-42; mọi loại đều qua bước kiểm tra đúng / sai trước
+- Loại sự cố theo D-24, cách xử lý từng loại theo D-42; mọi loại đều qua bước kiểm tra đúng / sai trước. Thêm loại "Lệch tiền COD người giao nộp": chỉ hệ thống tự mở, nhân viên không chọn được khi tạo ticket (D-93)
 - Chỉ ghi bom hàng khi nhân viên xác định lỗi do khách, kèm lý do; mỗi đơn ghi tối đa một lần; khách bom hàng từ 2 lần trở lên thì lần sau phải trả trước (D-25, D-74)
 Kết quả: Ticket được xử lý đến khi khắc phục xong rồi đóng; khách theo dõi được; không ghi bom hàng, không hoàn tiền trùng; có dấu vết ai làm gì
 ```
@@ -4332,14 +4366,16 @@ tieu-de: HĐ-4.10 Xử lý sự cố
 tep: QT-4-sau-ban-va-cham-soc-khach-hang/so-do-hoat-dong/HD-4.10-xu-ly-su-co.drawio
 ---
 BẮT ĐẦU => A1
-A1: Khách báo sự cố (đơn web, quầy, sàn), nhân viên phát hiện, hoặc hệ thống tự mở (giao thất bại, tiền về cho đơn đã huỷ) => R14
+A1: Khách báo sự cố (đơn web, quầy, sàn), nhân viên phát hiện, hoặc hệ thống tự mở (giao thất bại, tiền về cho đơn đã huỷ, lệch tiền COD) => R14
 R14? Đã có ticket đang mở cho cùng sự cố chưa? => [Đã có ticket] A21 ; [Chưa có ticket] A2
 A21: Nhân viên mở ticket đã có, bổ sung thông tin nếu cần (D-83) => A4
 A2: Nhân viên tạo ticket: loại, mô tả, nguồn; khách không có tài khoản thì ghi số điện thoại / email (D-74) => A3
 A3: Hệ thống lưu ticket "Mới"; khách có tài khoản thấy ở "Sự cố của tôi" => A4
 A4: Nhân viên kiểm tra sự cố (đơn, lịch sử giao, ảnh khách gửi), xác định bên chịu lỗi => R1
-R1? Sự cố có đúng không? => [Sự cố đúng] R2 ; [Sự cố không đúng] A5
+R1? Sự cố có đúng không? => [Sự cố đúng] R16 ; [Sự cố không đúng] A5
 A5: Đóng ticket "Từ chối" kèm lý do => KẾT THÚC
+R16? Sự cố có gắn với một đơn hàng không? => [Sự cố của một đơn] R2 ; [Lệch tiền COD, không gắn đơn] A25
+A25: Tiệm đối chiếu với người giao, ghi nguyên nhân; không lập khoản hoàn (D-93) => A15
 R2? Sự cố thuộc loại nào (D-42)? => [Sai, thiếu, lỗi món / hoàn trả] R4 ; [Tiền về cho đơn đã huỷ] A10 ; [Giao thất bại / bom hàng] A6
 A6: Nhân viên liên hệ khách => R3
 R3? Khách còn nhận đơn không? => [Từ chối / không liên lạc được / hết lượt] R10 ; [Khách còn nhận] A7
@@ -4427,7 +4463,7 @@ Luồng phụ:
 - Tại bước 3, trùng đường dẫn: "Đường dẫn "x" đã được bài viết khác dùng."; quay lại bước 2
 - Tại bước 5, bình luận vi phạm giới hạn hoặc có từ cấm: xử lý như HĐ-4.5
 - Tại bước 8, tài khoản spam nhiều lần: chủ tiệm bấm "Khoá bình luận" kèm lý do; khách không gửi, sửa được bình luận nhưng vẫn xoá được bình luận của mình và vẫn mua hàng bình thường; chủ tiệm "Mở khoá" khi muốn (D-62)
-- Tại bước 4, bài chưa đăng: khách mở thấy "Bài viết không tồn tại hoặc đã bị gỡ."
+- Tại bước 4, bài chưa tới giờ đăng, còn là nháp hoặc đã gỡ: khách mở thấy trang 404 có tiêu đề "Không tìm thấy bài viết" kèm câu "Bài viết không tồn tại hoặc đã bị gỡ." (như UC-4.5)
 Quy tắc:
 - Tiêu đề 3–200 ký tự; nội dung 10–60.000 ký tự, chữ thuần
 - Khách chỉ thấy bài đã đăng và tới giờ
@@ -4554,15 +4590,16 @@ Tác nhân: Chủ tiệm (Admin)
 Luồng chính:
 1. Tác nhân vào "Sản phẩm", bấm "Thêm"
 2. Hệ thống hiển thị form:
-   a. Danh mục, tên, mô tả
-   b. Giá bán, giá cũ, ảnh
-   c. Nhóm lựa chọn, giá riêng từng sàn
+   a. Mã món, danh mục, tên, mô tả
+   b. Giá bán, giá cũ, số phần còn bán, ảnh
+   c. Nhóm lựa chọn, giá riêng từng sàn, ô "Đây là combo"
 3. Tác nhân nhập và bấm Lưu
-4. Hệ thống kiểm tra, lưu ảnh, ghi món, ghi nhật ký và báo "Đã thêm sản phẩm."
+4. Hệ thống kiểm tra, lưu ảnh, ghi món (mã món để trống thì tự sinh theo danh mục), ghi nhật ký và báo "Đã thêm sản phẩm."
 5. Khi đổi giá hàng loạt: tác nhân chọn danh mục, tăng/giảm theo % hoặc số tiền, bấm "Xem trước"
 6. Hệ thống hiển thị giá cũ / giá mới; tác nhân bấm "Áp dụng", hệ thống đổi tất cả một lần
 Luồng phụ:
 - Xoá món đã có trong đơn: không xoá hẳn mà chuyển "Đang ẩn"
+- Tại bước 4, mã món đã có món khác dùng: "Mã món "x" đã được dùng cho món khác. Vui lòng nhập mã khác hoặc để trống để hệ thống tự sinh."
 - Tại bước 6, giá đổi sau khi xem trước: "Giá sản phẩm đã thay đổi sau khi xem trước…"
 - Tại bước 6, có món ra giá ≤ 0: báo không áp dụng được
 - Tồn một nguyên liệu trong định mức của món không đủ cho một phần (sau khi trừ kho, UC-5.4): hệ thống tự chuyển món sang "Tạm hết"; nhập hàng hoặc kiểm kho được duyệt làm tồn đủ lại thì hệ thống tự chuyển về "Đang bán" (D-57)
@@ -4570,6 +4607,8 @@ Quy tắc:
 - Trạng thái: Đang bán, Tạm hết (khách thấy nhưng không đặt), Đang ẩn
 - Chỉ chuyển giữa "Đang bán" và "Tạm hết" theo mức đủ nguyên liệu cho một phần; không ai bật tay, không tự mở món "Đang ẩn". Món chưa khai báo định mức thì không tự chuyển "Tạm hết" (D-57, D-79).
 - Giá cũ phải lớn hơn giá bán; tối đa 10 nhóm lựa chọn, mỗi nhóm 20 lựa chọn
+- Mã món (SKU, `products.sku`): duy nhất, 2–20 ký tự gồm chữ không dấu, số, dấu gạch ngang; để trống thì hệ thống tự sinh = tiền tố theo tên danh mục (Mì Cay → MC, Mì Trộn → MT, Ăn Vặt → AV, Ăn Kèm → AK, Nước Uống → NU; không lấy được thì SP) + số thứ tự 3 chữ số (MC001…). Mã món dùng để tìm món ở quản trị, ở file CSV bảng giá (UC-5.7), file xuất CSV (UC-7.10) và Web API (UC-7.9); mã đã đặt không tự đổi khi món chuyển danh mục (D-92)
+- Số phần còn bán để trống là không giới hạn; có số thì đơn đặt trên website trừ dần, đơn huỷ được trả lại (D-14, UC-2.3)
 - Ảnh JPG/PNG/WebP, tối đa 3 MB
 - Giá hàng loạt làm tròn theo 0/500/1.000đ, đổi hết hoặc không đổi món nào
 Kết quả: Thực đơn được cập nhật đúng; đơn cũ giữ tên và giá lúc đặt
@@ -4609,10 +4648,12 @@ Luồng chính:
 Luồng phụ:
 - Tại bước 4, nhãn không tồn tại: "Nhãn không hợp lệ. Vui lòng tải lại trang."
 - Thêm tag trùng tên: "Tag "x" đã tồn tại."
+- Tại bước 4, chọn quá số nhãn cho phép: "Mỗi món gắn tối đa 3 nhãn."
 Quy tắc:
 - Tên nhãn 2–30 ký tự
-- Thứ tự hiển thị: "Tạm hết" > "-X%" > nhãn đặt tay
-- Danh sách nhãn cố định, tối đa 3 nhãn / món, khách lọc được (D-16)
+- Thứ tự hiển thị: "Tạm hết" > "-X%" > nhãn đặt tay; các nhãn đặt tay xếp theo thứ tự chủ tiệm đặt (`tags.sort_order`), dùng cho cả thanh lọc thực đơn của khách
+- Danh sách nhãn cố định do chủ tiệm quản lý ở trang Nhãn món (/admin/nhan), tối đa 3 nhãn gắn tay / món (tham số `product_max_tags`), khách lọc được (D-16); nhãn ban đầu: Bán chạy, Món mới, Combo (D-92)
+- Nhãn "Combo" đi theo ô "Đây là combo" của món (`products.is_combo`, `tags.source = combo`): không gắn tay, không tính vào số nhãn tối đa, không xoá được (vẫn đổi được tên và thứ tự) (D-92)
 Kết quả: Món hiện đúng nhãn trên trang khách
 ```
 
@@ -4662,6 +4703,7 @@ Quy tắc:
 - Danh mục cha hợp lệ: không được là chính danh mục đó hoặc một danh mục con, cháu của nó (tránh danh mục lồng vào chính mình) (D-57)
 - Tắt danh mục thì mọi món trong đó ẩn với khách
 - Khuyến mãi đặt ở danh mục cha áp cho danh mục con trực tiếp
+- Danh mục ban đầu của thực đơn, theo thứ tự: Mì Trộn, Mì Cay, Ăn Vặt, Ăn Kèm, Nước Uống ("Đồ Uống" đổi tên hiển thị thành "Nước Uống", giữ đường dẫn `douong` để liên kết cũ không gãy) (D-92)
 Kết quả: Danh mục được lưu và hiện đúng vị trí trong cây
 ```
 
@@ -4948,6 +4990,7 @@ Luồng phụ:
 - Tại bước 6, giá đổi sau lúc xem trước: yêu cầu xem lại
 Quy tắc:
 - File tối đa 1 MB, mã hoá UTF-8; giá là số nguyên dương
+- File mẫu có 4 cột "Mã món", "Tên món", "Giá hiện tại", "Giá mới"; "Mã món" là mã riêng của món (SKU, `products.sku`, ví dụ MC001; UC-5.1), không phân biệt hoa thường; thiếu mã, mã không tồn tại hoặc mã bị lặp là dòng lỗi (D-92)
 - Có một dòng lỗi thì không áp dụng dòng nào
 Kết quả: Giá các món được cập nhật cùng lúc, có nhật ký
 ```
@@ -5128,6 +5171,7 @@ Quy tắc:
 - Chỉ khi duyệt hệ thống mới đổi số liệu kho (D-43)
 - Khi áp phiếu nhập, kiểm tra dưới khoá rằng yêu cầu liên kết vẫn Đã duyệt; nếu đã đóng, không áp và báo lỗi. Ghi trạng thái Đã nhập hàng cùng giao dịch áp phiếu (D-87).
 - Đổi giá món do chủ tiệm tự làm (UC-5.1, UC-5.7) nên không qua duyệt
+- Kết quả duyệt / từ chối báo cho người lập bằng thông báo nội bộ, ghi ở bảng thông báo dùng chung `notifications` và hiện ở chuông trên thanh đầu trang quản trị; bấm thông báo thì mở đúng chứng từ. Chủ tiệm tự lập thì không tự báo cho mình (D-92)
 Kết quả: Yêu cầu được duyệt và áp dụng theo loại hoặc bị từ chối kèm lý do; người lập được báo. Yêu cầu mua được duyệt chỉ đổi trạng thái, không phát sinh tồn hoặc sổ kho.
 ```
 
@@ -5191,7 +5235,7 @@ tblNotifications = entity: tblNotifications
 19. InventoryService -> tblProducts: Cập nhật Tạm hết / Đang bán, không tự mở món Đang ẩn (D-57, D-79)
 20. ApprovalService -> tblChangeRequests: Ghi "Đã duyệt", người duyệt, thời điểm
 21. ApprovalService -> tblActivityLogs: Ghi nhật ký
-22. ApprovalService -> tblNotifications: Báo người lập kết quả (kèm lý do nếu từ chối)
+22. ApprovalService -> tblNotifications: Báo người lập kết quả qua chuông quản trị (kèm lý do nếu từ chối)
 23. ApprovalController --> frmYeuCauChoDuyet: Báo đã duyệt / đã từ chối
 khung alt 10-23: Đã có người xử lý | else 11: Còn "Chờ duyệt"
 khung alt 12-21: Từ chối | else 13: Duyệt
@@ -5204,7 +5248,7 @@ ghi chú: Duyệt yêu cầu mua chỉ đổi trạng thái, không đổi tồn
 
 ## QT-6 Khuyến mãi và nội dung
 
-> **QT-6 Khuyến mãi và nội dung đã CHỐT (D-63, 08/12/2026; sửa có mở khoá ở D-64, D-65, D-68).** Không sửa nội dung QT-6: luồng, nhánh, nhãn, câu chữ, đặc tả, quy tắc, tác nhân, use case. Chỉ được **nối dây cho gọn**: đổi thứ tự khai báo dòng / thứ tự nhánh trong khối sơ đồ (không đổi đích, nhãn hay câu chữ) để bớt đường cắt, nhãn đè, rồi vẽ lại. Muốn đổi nội dung phải được người chốt đồng ý và ghi quyết định D-xx mới mở khoá trước. Xem `QUY-TAC.md` mục 0.
+> **QT-6 Khuyến mãi và nội dung đã CHỐT (D-63, 08/12/2026; sửa có mở khoá ở D-64, D-65, D-68, D-92).** Không sửa nội dung QT-6: luồng, nhánh, nhãn, câu chữ, đặc tả, quy tắc, tác nhân, use case. Chỉ được **nối dây cho gọn**: đổi thứ tự khai báo dòng / thứ tự nhánh trong khối sơ đồ (không đổi đích, nhãn hay câu chữ) để bớt đường cắt, nhãn đè, rồi vẽ lại. Muốn đổi nội dung phải được người chốt đồng ý và ghi quyết định D-xx mới mở khoá trước. Xem `QUY-TAC.md` mục 0.
 
 **Mục đích:** Kéo khách mua nhiều hơn bằng ưu đãi và nội dung quảng bá.  
 **Tác nhân:** Chủ tiệm (Admin) · Khách vãng lai, Khách hàng hưởng ưu đãi
@@ -5400,12 +5444,13 @@ Luồng chính:
 5. Hệ thống báo "Đã thêm hạng thành viên."
 Luồng phụ:
 - Tại bước 3, đổi mức hạng nền khác 0: "Hạng nền phải giữ mức chi tiêu tối thiểu là 0đ."
-- Tại bước 3, trùng mức chi tiêu: báo lỗi
+- Tại bước 3, trùng mức chi tiêu: "Đã có hạng khác dùng mức chi tiêu tối thiểu X."
 - Xoá hạng nền: không cho; xoá hạng khác: khách về hạng thấp hơn gần nhất
 Quy tắc:
 - Hạng của khách = hạng có mức chi tiêu lớn nhất không vượt tổng chi tiêu
 - Ưu đãi hạng = (tiền hàng − khuyến mãi tự động) × %, làm tròn xuống, chặn bởi chiết khấu tối đa
-- Mức chi tiêu 0–2 tỷ, không trùng; % từ 0–100
+- Mức chi tiêu 0–2 tỷ, không trùng (khoá duy nhất trên `membership_tiers.min_spent`); % từ 0–100
+- Hạng chỉ xếp cho tài khoản khách hàng; tài khoản nhân viên, chủ tiệm không xếp hạng
 - Đơn tại quầy không áp ưu đãi hạng, kể cả khi gắn tài khoản (D-28)
 Kết quả: Bảng hạng được cập nhật, mọi khách được xếp đúng hạng
 ```
@@ -5445,7 +5490,7 @@ Luồng chính:
 1. Chủ tiệm tạo đợt gồm:
    a. Tên, giờ bắt đầu / kết thúc
    b. Món kèm giá flash
-   c. Số suất, giới hạn mỗi khách
+   c. Số suất và giới hạn mỗi khách của từng món (giới hạn để trống là không giới hạn)
 2. Hệ thống kiểm tra và lưu đợt
 3. Trang khách hiển thị giá flash, đồng hồ đếm ngược, "còn N suất"
 4. Khách thêm vào giỏ và bấm Đặt hàng
@@ -5454,12 +5499,19 @@ Luồng chính:
 7. Đơn Hoàn tất thì suất flash còn giữ chuyển thành đã dùng, kể cả COD. Đơn huỷ hợp lệ trước khi hoàn tất thì chỉ trả suất còn giữ đúng một lần (D-88)
 Luồng phụ:
 - Tại bước 2, giá flash không nhỏ hơn giá thường hoặc món nằm trong hai đợt chồng giờ: báo lỗi
-- Tại bước 5, hết suất: "Món "x" vừa hết suất giá flash. Giá hiện tại là Y…", không tự đổi giá thường
-- Tại bước 5, vượt giới hạn: "Mỗi khách chỉ mua tối đa n suất…"
-- Đặt ngoài khung giờ: món tính giá thường
+- Tại bước 2, giới hạn mỗi khách lớn hơn số suất: "Giới hạn mỗi khách … không được lớn hơn số suất."
+- Tại bước 5, hết hẳn suất: "Món "x" vừa hết suất giá flash. Giá hiện tại là Y…", không tự đổi giá thường
+- Tại bước 5, còn suất nhưng đặt nhiều hơn số suất còn lại: "Chỉ còn N suất giá flash của món "x". Bạn giảm số lượng rồi đặt lại nhé.", không tạo đơn (D-18)
+- Tại bước 5, đặt vượt giới hạn: "Mỗi khách chỉ mua tối đa n suất giá flash của món "x"… Bạn giảm số lượng rồi đặt lại nhé."
+- Khách đã mua đủ giới hạn của món từ các đơn trước: dòng đó tính giá thường, không giữ suất, giỏ ghi "Bạn đã mua đủ n suất giá flash của món này nên dòng này tính giá thường."; khách vẫn đặt được
+- Đặt ngoài khung giờ: món tính giá thường. Khách đã thấy giá flash ở trang thanh toán mà lúc bấm Đặt hàng đợt vừa kết thúc: "Giá flash của món "x" vừa kết thúc. Giá hiện tại là Y…", không tự đổi giá thường
+- Chủ tiệm xoá đợt đã có đơn đặt theo giá flash: "Đợt này đã có đơn đặt theo giá flash nên không xoá được. Muốn dừng đợt, hãy sửa giờ kết thúc."
 Quy tắc:
 - Giá flash > 0 và nhỏ hơn giá thường; số suất ≥ 1
-- Còn N suất = tổng suất − suất đang giữ − suất đã dùng; giữ, dùng và trả suất cùng giao dịch với chuyển trạng thái tương ứng (D-88)
+- Số suất và giới hạn mỗi khách đặt theo từng món của đợt (`flash_sale_items.quantity`, `flash_sale_items.per_customer_limit`); một món chỉ chọn một lần trong đợt, mỗi đợt tối đa 50 món
+- Còn N suất = tổng suất − suất đang giữ − suất đã dùng (`flash_sale_items.quantity` − `held_qty` − `used_qty`); giữ, dùng và trả suất cùng giao dịch với chuyển trạng thái tương ứng (D-88)
+- Đợt không có nút bật / tắt: trạng thái theo giờ (Chưa bắt đầu, Đang chạy, Đã kết thúc); muốn dừng đợt thì sửa giờ kết thúc. Món đã có khách đặt theo giá flash thì không bỏ khỏi đợt được; số suất không sửa xuống dưới số đã giữ và đã dùng
+- Giá flash chỉ áp cho đơn đặt trên website; bán tại quầy và đơn sàn theo giá niêm yết (D-28)
 - Không cộng khuyến mãi tự động trên dòng flash
 - Đặt vượt số suất còn lại: từ chối cả dòng, báo "Chỉ còn N suất giá flash" (D-18)
 - Mã giảm giá và ưu đãi hạng không áp lên dòng flash; món thường trong cùng đơn vẫn được áp (D-18)
@@ -5473,7 +5525,7 @@ tieu-de: HĐ-6.4 Module flash sale
 tep: QT-6-khuyen-mai-va-noi-dung/so-do-hoat-dong/HD-6.4-module-flash-sale.drawio
 ---
 BẮT ĐẦU => A1
-A1: Chủ tiệm tạo đợt: giờ, món, giá flash, số suất, giới hạn => R1
+A1: Chủ tiệm tạo đợt: giờ, món, giá flash, số suất và giới hạn từng món => R1
 R1? Dữ liệu đợt có hợp lệ không? => [Dữ liệu đợt sai] A2 ; [Dữ liệu đợt hợp lệ] A3
 A2: Hệ thống báo lỗi (giá, số suất, chồng giờ) => A1
 A3: Hệ thống lưu đợt => A4
@@ -5481,10 +5533,12 @@ A4: Trang khách hiện giá flash, đếm ngược, "còn N suất" => A5
 A5: Khách thêm vào giỏ, bấm Đặt hàng => R2
 R2? Đang trong khung giờ flash không? => [Ngoài khung giờ] A6 ; [Trong khung giờ] R3
 A6: Hệ thống tính giá thường => KẾT THÚC
-R3? Khách còn trong giới hạn mỗi người không? => [Vượt giới hạn] A7 ; [Trong giới hạn] R4
-A7: Báo "Mỗi khách chỉ mua tối đa n suất" => KẾT THÚC
-R4? Còn suất flash không? => [Hết suất] A8 ; [Còn suất] A9
+R3? Khách còn trong giới hạn mỗi người không? => [Đã mua đủ giới hạn từ trước] A12 ; [Đặt vượt giới hạn] A7 ; [Trong giới hạn] R4
+A12: Dòng tính giá thường, giỏ ghi "Bạn đã mua đủ n suất giá flash", vẫn đặt được => KẾT THÚC
+A7: Báo "Mỗi khách chỉ mua tối đa n suất", không tạo đơn => KẾT THÚC
+R4? Còn đủ suất flash không? => [Hết hẳn suất] A8 ; [Còn suất nhưng đặt nhiều hơn] A13 ; [Còn đủ suất] A9
 A8: Báo "Món vừa hết suất giá flash", không tự đổi giá => KẾT THÚC
+A13: Báo "Chỉ còn N suất giá flash", từ chối cả dòng => KẾT THÚC
 A9: Hệ thống giữ suất, tính giá flash, tạo đơn => R5
 R5? Đơn kết thúc thế nào? => [Huỷ hợp lệ trước hoàn tất] A10 ; [Đơn Hoàn tất] A11
 A10: Hệ thống trả suất flash còn giữ đúng một lần => KẾT THÚC
@@ -5510,7 +5564,7 @@ tblOrderItems = entity: tblOrderItems
 4. CheckoutService -> FlashSaleService: Giữ suất món flash (cùng giao dịch tạo đơn)
 5. FlashSaleService -> tblFlashSaleItems: Khoá dòng món flash, đọc số suất, đã giữ
 6. FlashSaleService -> tblOrderItems: Đếm suất khách đã mua trong đợt
-7. FlashSaleService -> FlashSaleService: Kiểm tra trong khung giờ, còn suất, chưa vượt giới hạn
+7. FlashSaleService -> FlashSaleService: Kiểm tra trong khung giờ, giới hạn mỗi khách, số suất còn lại
 8. FlashSaleService -> tblFlashSaleItems: Tăng số suất đã giữ
 9. FlashSaleService --> CheckoutService: Giá flash của các dòng
 10. CheckoutService -> tblOrders: Tạo đơn hàng
@@ -5518,15 +5572,15 @@ tblOrderItems = entity: tblOrderItems
 12. CheckoutService --> CheckoutController: Mã đơn
 13. CheckoutController --> frmThanhToan: Chuyển tới trang đơn vừa đặt
 14. FlashSaleService --> CheckoutService: Từ chối dòng flash, không tạo đơn
-15. CheckoutService --> CheckoutController: Lỗi: món vừa hết suất / quá n suất
+15. CheckoutService --> CheckoutController: Lỗi: vừa hết suất / chỉ còn N suất / quá giới hạn mỗi khách
 16. CheckoutController --> frmThanhToan: Hiển thị lỗi, giữ nguyên giỏ
 17. CheckoutService -> FlashSaleService: Trả suất flash còn giữ đúng một lần khi huỷ hợp lệ
 18. FlashSaleService -> tblFlashSaleItems: Bỏ giữ, tăng suất khả dụng
 19. CheckoutService -> FlashSaleService: Chuyển suất còn giữ thành đã dùng khi đơn Hoàn tất
 20. FlashSaleService -> tblFlashSaleItems: Giảm đang giữ, tăng đã dùng; không tăng suất khả dụng
-khung alt 8-16: Giữ được suất | else 14: Hết suất / vượt giới hạn mỗi khách
+khung alt 8-16: Giữ được suất | else 14: Hết suất / không đủ suất / vượt giới hạn mỗi khách
 khung alt 17-20: Huỷ hợp lệ trước khi hoàn tất | else 19: Đơn Hoàn tất, kể cả COD
-ghi chú: Ngoài khung giờ: món tính giá thường, không đi qua FlashSaleService. Lỗi ghi CSDL giữa chừng: huỷ toàn bộ giao dịch và báo lỗi chung (xem TT-MAU), không vẽ lại ở đây.
+ghi chú: Ngoài khung giờ: món tính giá thường, không giữ suất. Khách đã mua đủ giới hạn của món từ trước: dòng đó tính giá thường kèm lời giải thích trong giỏ, không giữ suất, đơn vẫn tạo được. Hết hẳn suất báo "Món … vừa hết suất giá flash…"; còn suất nhưng đặt nhiều hơn báo "Chỉ còn N suất giá flash…". Lỗi ghi CSDL giữa chừng: huỷ toàn bộ giao dịch và báo lỗi chung (xem TT-MAU), không vẽ lại ở đây.
 ```
 
 ### UC-6.5 Quản lý banner và giao diện
@@ -5569,7 +5623,7 @@ Luồng phụ:
 - Tại bước 6, favicon không vuông: "Ảnh phải là ảnh vuông…"
 Quy tắc:
 - Ảnh banner bắt buộc khi thêm; liên kết bắt đầu bằng "/" hoặc https://, tối đa 255 ký tự
-- Popup hiện tối đa 1 lần/ngày, không hiện ở trang mua hàng
+- Popup hiện tối đa 1 lần/ngày trên một trình duyệt (tham số `popup_max_per_day`, mặc định 1), không hiện ở trang mua hàng, tài khoản
 - Logo PNG/WebP rộng 100–3000 px; favicon vuông 32–512 px; không nhận SVG
 Kết quả: Trang khách hiện banner, popup, chữ và ảnh mới
 ```
@@ -5605,12 +5659,17 @@ Luồng chính:
 1. Tác nhân bấm link ở menu hoặc chân trang (Giới thiệu, Chính sách, Hướng dẫn mua hàng, Khuyến mãi)
 2. Hệ thống hiển thị trang tương ứng
 3. Với trang Khuyến mãi, hệ thống tự liệt kê các chương trình và mã đang chạy
-4. Chủ tiệm sửa nội dung các trang này trong quản trị
+4. Chủ tiệm sửa tiêu đề, mô tả và nội dung các trang Chính sách, Hướng dẫn ở mục "Trang thông tin" (/admin/trang-thong-tin), bấm Lưu; hệ thống báo "Đã lưu trang thông tin. Website đã cập nhật."
 Luồng phụ:
 - Tại bước 2, trang không tồn tại: trang 404 có link về trang chủ
+- Tại bước 4, bấm "Khôi phục mặc định": trang dùng lại tiêu đề, mô tả và nội dung gốc, báo "Đã khôi phục nội dung mặc định."
+- Tại bước 4, để trống nội dung: "Vui lòng nhập nội dung trang."
 Quy tắc:
 - Chỉ hiện chương trình còn hiệu lực
 - Mỗi trang có tiêu đề và mô tả riêng để tìm kiếm Google
+- Phần chủ tiệm đã sửa lưu ở bảng `content_pages` (mỗi trang một dòng theo `page_key`); phần chưa sửa dùng nội dung mặc định, tự lấy số liệu hiện tại của tiệm (khu vực và phí giao, giờ mở cửa, phương thức thanh toán đang bật)
+- Nội dung đã sửa được lọc HTML cả lúc lưu lẫn lúc hiển thị; tiêu đề 3–100 ký tự, mô tả tối đa 300 ký tự
+- Trang Giới thiệu và Khuyến mãi sửa ở mục "Giao diện" (UC-6.5), không nằm ở mục "Trang thông tin"
 Kết quả: Khách đọc được thông tin tiệm trước khi mua
 ```
 
@@ -5940,8 +5999,10 @@ Luồng phụ:
 Quy tắc:
 - Chỉ tính đơn đã hoàn tất, theo ngày đặt; khoảng ngày tối đa 366 ngày (dùng chung với UC-7.10)
 - Top 10 món theo số lượng và theo doanh thu
-- Công thức (D-69, D-89): doanh thu trước hoàn = tổng tiền khách đã trả của nhóm đơn hoàn tất (sau giảm giá); hiện riêng khoản đã hoàn của chính nhóm đó và doanh thu sau hoàn = trước hoàn − đã hoàn. Không trừ khoản đang chờ hoặc khoản hoàn của đơn huỷ. Lãi gộp ước tính = doanh thu sau hoàn − giá vốn (số lượng bán × giá vốn món lúc bán). Phí sàn và tiền thực nhận hiện riêng; tỉ lệ huỷ = số đơn huỷ / tổng số đơn đặt trong khoảng × 100%.
+- Công thức (D-69, D-89): doanh thu trước hoàn = tổng tiền khách đã trả của nhóm đơn hoàn tất (sau giảm giá); hiện riêng khoản đã hoàn của chính nhóm đó và doanh thu sau hoàn = trước hoàn − đã hoàn. Không trừ khoản đang chờ hoặc khoản hoàn của đơn huỷ. Lãi gộp ước tính = doanh thu sau hoàn − giá vốn (số lượng bán × giá vốn món lúc bán). "Phí sàn và khấu trừ" và tiền thực nhận hiện riêng; tỉ lệ huỷ = số đơn huỷ / tổng số đơn đặt trong khoảng × 100%.
 - Mỗi sàn mỗi ngày chỉ lấy một nguồn số liệu, ưu tiên tổng kết ngày
+- Kênh sàn: tiền thực nhận = doanh thu − phí sàn − khấu trừ khác (`channel_daily_summaries.channel_fee`, `other_deduction`), khớp tiền nhận ở UC-3.2 (D-92)
+- Giá vốn món lúc bán ghi ở `order_items.unit_cost` khi tạo đơn (định mức × giá vốn bình quân nguyên liệu lúc đó), không sửa lại về sau; dòng đơn cũ chưa có thì tạm tính theo định mức và giá vốn bình quân hiện tại (D-92)
 Kết quả: Chủ tiệm thấy số liệu kinh doanh theo khoảng ngày đã chọn
 ```
 
@@ -6671,6 +6732,8 @@ Chép nguyên từ `docs/BA/decision/quyet-dinh.md` mục 1.
 | D-89 | **Mở khoá giới hạn QT-7 cho UC-7.5:** tách doanh thu trước hoàn của đơn hoàn tất, khoản đã hoàn thuộc cùng nhóm đơn và doanh thu sau hoàn. Không trừ khoản chờ hoàn; lãi gộp ước tính = doanh thu sau hoàn − giá vốn. Khoản hoàn của đơn huỷ không trừ vào doanh thu đơn hoàn tất. Đồng bộ xong giữ trạng thái chốt. | 08/12/2026 | Người dùng chốt | D-69, D-71 |
 | D-90 | **Chốt tài liệu cả 7 quy trình QT-1 đến QT-7** theo bản hiện tại sau D-89, bao gồm QT-5 và thay trạng thái tạm chốt của QT-2, QT-4. Giữ nguyên đặc tả, sơ đồ tổng và sơ đồ con, ma trận CRUD và phần tương ứng trong báo cáo PDF. Giữ các giới hạn bố cục theo `docs/md/QUY-TAC.md` mục 0. Muốn sửa ngoài phần được phép, người dùng phải đồng ý và có quyết định mở khoá mới ghi rõ phạm vi trước khi sửa. Không xác nhận đã triển khai hoặc đã giải quyết các câu hỏi còn mở. | 08/12/2026 | Người dùng yêu cầu chốt cả 7 QT | D-50, D-53, D-63, D-71, D-76, D-78, D-79, D-86–D-89 |
 | D-91 | **Mở khoá giới hạn để đối chiếu tài liệu:** chỉ đồng bộ CRUD của UC-1.1, 1.2; UC-2.8, 2.16, 2.19 (dẫn chiếu hoàn tiền); UC-3.1, 3.3; UC-4.9, 4.10; UC-5.7; UC-6.4; UC-7.5, 7.9; bổ sung thuộc tính `tblSettings` và chú giải ánh xạ tên lớp–CRUD trong sơ đồ lớp chung; cập nhật các trang CRUD, sơ đồ lớp và chỉ mục PDF nếu cần. Giữ nguyên cây chức năng, đặc tả, sơ đồ luồng, mã use case và schema; cập nhật xong giữ trạng thái chốt. | 08/12/2026 | Người dùng yêu cầu sửa các điểm đã rà | D-70, D-86, D-89, D-90 |
+| D-92 | **Mở khoá giới hạn QT-1, QT-2, QT-3, QT-5, QT-6, QT-7 để đồng bộ tài liệu với mã đã triển khai** (không mở QT-4). Chỉ sửa đặc tả và sơ đồ con nêu dưới đây cho khớp mã; không đổi mã use case, không đánh số lại, không đổi sơ đồ tổng (HĐQT, SĐUC). (1) **QT-1:** UC-1.4, HĐ-1.4, TT-1.4: đặt lại mật khẩu đi qua hai trang riêng (nhập mã trước, mã đúng mới sang trang nhập mật khẩu mới); mã hết hạn hoặc bị thay trong lúc nhập mật khẩu thì quay về trang nhập mã. (2) **QT-2:** phần tổng quan (bước 5, 6); UC-2.2 (giỏ khách vãng lai giữ 30 ngày, giới hạn số dòng và số lượng mỗi dòng, món hết phần); UC-2.3, HĐ-2.3, TT-2.3, TT-2.3b (đơn "Tại quán" theo mã QR và số bàn, số phần còn bán, tạm ngừng nhận đơn trên website, không chọn được COD khi bom hàng tới ngưỡng); UC-2.6 (chặn COD theo số lần bom hàng, tiền COD của đơn đi tài xế ngoài); UC-2.8, HĐ-2.8, TT-2.8 (hoá đơn đính kèm là file HTML, không có nút gửi lại); UC-2.14, HĐ-2.14, TT-2.14 (đơn đi tài xế ngoài do nhân viên bấm thay kết quả giao; đơn COD phải xác nhận đã nhận đủ tiền từ tài xế, ghi ở `orders.cod_received_amount`, `cod_received_by`, `cod_received_at`); UC-2.17 (thêm use case con "Chuyển sang tài xế ngoài" khi không có người giao của quán đang làm ca: ghi hãng, tên, số điện thoại tài xế, phí thuê; bỏ lựa chọn "báo khách đến lấy"); UC-2.19, HĐ-2.19, TT-2.19 (giao lại đổi khu vực: đơn chưa thanh toán tính lại phí giao; đơn đã thanh toán giữ nguyên tổng tiền, tiệm chịu phần phí thêm, ghi ở `orders.extra_shipping_cost`); UC-2.20, HĐ-2.20, TT-2.20 (phiếu nộp COD lệch tiền, thiếu hoặc thừa, thì hệ thống tự mở sự cố "Lệch tiền COD người giao nộp" ở UC-4.10; đơn đi tài xế ngoài không vào trang Tiền COD); ma trận CRUD QT-2 (ghi chú `guest_carts*`, `guest_cart_items*` của UC-2.2). (3) **QT-3:** UC-3.1 (email khách che bớt ở chi tiết đơn; đơn quầy không trừ số phần còn bán); UC-3.2, HĐ-3.2 (khoản khấu trừ khác `channel_daily_summaries.other_deduction`, nhánh "Chưa ghi đơn chi tiết", các câu báo lỗi, tham số nhắc nhập tổng kết); UC-3.3, HĐ-3.3, TT-3.3 (địa chỉ webhook theo mã kênh sàn; tiệm không tự đổi trạng thái hay huỷ đơn sàn; chỉ có bộ kết nối sàn giả lập); ma trận CRUD QT-3 (UC-3.1, UC-3.3 không tạo dòng `payments`). (4) **QT-5:** UC-5.1 (mã món `products.sku`, số phần còn bán, ô "Đây là combo"); UC-5.2 (mỗi món tối đa 3 nhãn, trang quản lý nhãn; nhãn tạo sẵn ban đầu là Bán chạy, Món mới, Combo thay cho danh sách ví dụ ở D-16; nhãn Combo tự gắn theo ô combo của món); UC-5.3 (danh mục ban đầu, "Nước Uống"); UC-5.7 (cột "Mã món" là mã SKU); UC-5.9, TT-5.9 (thông báo nội bộ `notifications` cho người lập yêu cầu); ma trận CRUD QT-5 (thêm `tags*`, `product_tags*`, `notifications*`). (5) **QT-6:** UC-6.3 (câu báo trùng mức chi tiêu; hạng chỉ xếp cho tài khoản khách hàng); UC-6.4, HĐ-6.4, TT-6.4 (số suất và giới hạn mỗi khách đặt theo từng món của đợt; suất tính bằng `flash_sale_items.held_qty`, `used_qty`; tách hai câu báo "vừa hết suất giá flash" và "Chỉ còn N suất giá flash"; khách đã mua đủ giới hạn thì dòng đó tính giá thường kèm lời giải thích và vẫn đặt được; đợt đã có đơn thì không xoá được); UC-6.5 (tham số số lần hiện popup mỗi ngày); UC-6.6 (chủ tiệm sửa trang Chính sách, Hướng dẫn ở mục "Trang thông tin", lưu ở `content_pages`, có "Khôi phục mặc định"); ma trận CRUD QT-6 (thêm `flash_sales*`, `content_pages*`; UC-6.4 không dùng `promotions`); ca kiểm thử KT-6.4.2-2, KT-6.4.3-2, KT-6.4.3-3 trong `2-trien-khai.md`. (6) **QT-7:** UC-7.5 (kênh sàn hiện "Phí sàn và khấu trừ", tiền thực nhận = doanh thu − phí sàn − khấu trừ khác; giá vốn lấy theo `order_items.unit_cost` ghi lúc bán). (7) **Chốt phần còn lại của Q-32:** đơn huỷ hoặc giao thất bại khi món đã làm (bom hàng, khách huỷ, tiệm huỷ lúc đang chuẩn bị) thì tiệm chịu; hệ thống không tự điều chỉnh kho, không áp đề xuất tự ghi xuất kho hao hụt theo định mức của Q-32; chênh lệch tồn xử lý khi kiểm kho UC-5.6, cùng hướng D-82. Phần tóm tắt tương ứng trong `1-tai-lieu.md` sửa theo. Vẽ lại các sơ đồ con bị đổi và xuất lại báo cáo PDF. Đồng bộ xong giữ trạng thái chốt. | 09/12/2026 | Người dùng đồng ý khi triển khai mã | Q-32; D-16 (nhãn ban đầu), D-82, D-90, D-91 |
+| D-93 | **Mở khoá giới hạn QT-4 (kèm quy tắc hạn mức hoàn của UC-2.16) để đồng bộ tài liệu với mã đã triển khai.** Chỉ sửa các phần nêu dưới đây; không đổi mã use case, không đánh số lại, không đổi sơ đồ tổng (HĐQT-4, SĐUC-QT4). (1) UC-4.1, HĐ-4.1, TT-4.1: khách chọn "Vẫn gửi" khi nhận xét vướng từ cấm thì gửi thẳng, không qua bước xác nhận chính sách thưởng (TT-4.1 làm khớp HĐ-4.1); thưởng đánh giá chỉ trao cho lần gửi đầu tiên của đơn; gửi lại sau khi xoá là đánh giá lại, không có thưởng. (2) UC-4.2, HĐ-4.2: mọi bản gửi sau lần đầu (bản sửa, bản gửi lại sau khi xoá) không có thưởng đánh giá thường; quà đánh giá lại chỉ trao khi tiệm đã ghi "Khách đồng ý đánh giá lại" (UC-4.9) và bản mới từ 3 sao, không chứa từ cấm; khách tự sửa hoặc xoá khi tiệm chưa xử lý xong thì việc liên hệ tự đóng, quà đang giữ chờ bị huỷ (làm rõ D-09, D-29). (3) UC-4.3: nguồn điểm có thêm quà đánh giá lại theo mức thưởng riêng. (4) UC-4.5, UC-4.11: bài chưa tới giờ đăng, còn là nháp hoặc đã gỡ thì trang 404 có tiêu đề "Không tìm thấy bài viết" kèm câu "Bài viết không tồn tại hoặc đã bị gỡ." (5) UC-4.9, HĐ-4.9, TT-4.9: nhân viên "Cho hiện" chỉ trao thưởng cho bản gửi lần đầu từ 3 sao. (6) UC-4.10, HĐ-4.10: thêm loại sự cố "Lệch tiền COD người giao nộp" (bổ sung D-24), chỉ hệ thống tự mở khi phiếu nộp tiền COD lệch (UC-2.20), là việc nội bộ không gắn đơn, không gắn khách, không lập khoản hoàn; hạn mức hoàn của đơn đã huỷ tính cả tiền đã về tài khoản tiệm cho đơn mà chưa ghi nhận là thanh toán (bổ sung D-86, ghi cả ở quy tắc UC-2.16). (7) Ma trận CRUD QT-4: dùng tên bảng đã tạo (`order_reviews`, `order_review_history`, `post_comment_replies`, `post_comment_history`, `customer_emails`, `coupon_gifts`, `incidents`, `incident_events`) thay cho tên đề xuất. Phần tóm tắt tương ứng trong `1-tai-lieu.md` sửa theo. Vẽ lại các sơ đồ con bị đổi và xuất lại báo cáo PDF. Đồng bộ xong giữ trạng thái chốt. | 09/12/2026 | Người dùng đồng ý khi triển khai mã | Bổ sung D-09, D-24, D-29, D-86; D-90, D-92 |
 
 ## Phụ lục B. Câu hỏi còn mở
 
@@ -6689,8 +6752,5 @@ Cột **Đề xuất** là gợi ý để nhóm có chỗ bắt đầu, không p
 | Q-29 | UC-2.5: cách tích hợp SePay có giữ như hiện tại không? | Giữ như D-03, D-15; nhóm thống nhất lại kỹ thuật SePay trước khi code. Làm sau, không chặn việc chốt QT-2 (D-54). | UC-2.5, HĐ-2.5, TT-2.5 | ☐ Theo đề xuất · ☐ Khác: |
 | Q-30 | Có xác minh số điện thoại qua SMS (OTP) và cấm hai tài khoản trùng số không? | Làm sau, khi nhóm phát triển tính năng SMS. Khi làm phải mở khoá QT-1 (UC-1.1, UC-1.6) và cân nhắc: kênh gửi SMS (có phí), đổi số, số bị nhà mạng cấp lại cho người khác. Hiện tại số điện thoại chỉ là ô nhập trong hồ sơ, dùng để tìm tài khoản ở quầy (D-52). | UC-1.1, UC-1.6, UC-3.1 | ☐ Theo đề xuất · ☐ Khác: |
 | Q-16 | Cách nhóm làm việc? | Mỗi lát cắt một nhánh, review trước khi gộp; xem `../planner/ke-hoach.md`. | Kế hoạch | ☐ Theo đề xuất · ☐ Khác: |
-| Q-32 | Đơn bị huỷ khi món đã làm xong (bom hàng, sàn huỷ, tiệm huỷ lúc đang chuẩn bị) thì kho xử lý thế nào? Hiện kho chỉ trừ khi đơn Hoàn tất (TT-2.14), nên đơn huỷ không trừ gì: hàng đóng sẵn (nước ngọt…) đúng, còn món nấu thì nguyên liệu đã mất mà tồn trên máy vẫn còn, chỉ lộ ra khi kiểm kho (UC-5.6) và không biết do đơn nào. | (1) **Không thêm trạng thái "Bom hàng"**: giữ trạng thái Đã huỷ, thêm **lý do huỷ** dạng danh mục cố định (khách tự huỷ, tiệm huỷ, hết hạn thanh toán, sàn huỷ, bom hàng); đếm bom hàng vẫn theo D-42, D-25. (2) Thêm **loại món** ở UC-5.1: *Chế biến* / *Đóng sẵn*. (3) Huỷ đơn đã ở "Đang chuẩn bị" trở đi: hệ thống điền sẵn cách xử lý từng món theo loại, nhân viên sửa được (ví dụ lon nước bị móp): món chế biến **ghi xuất kho "Hao hụt – đơn <mã> bị huỷ"** theo định mức; món đóng sẵn không trừ kho. (4) Thống kê (UC-7.5) có thêm thiệt hại do huỷ / bom hàng theo giá vốn. Phương án tối giản: giữ như hiện tại, để kiểm kho bắt chênh lệch (mất truy vết). Sửa UC-3.3 phải mở khoá QT-3 (D-53). | UC-2.13, 2.14, 2.19, 3.3, 4.10, 5.1, 5.6, 7.5; TT-2.14, TT-2.19; TTH đơn hàng | ☐ Theo đề xuất · ☐ Tối giản · ☐ Khác: |
-
-**Q-32 đã chốt một phần (D-82):** Đơn sàn dùng kiểm kho thủ công, ghi lý do kèm mã đơn; không áp đề xuất tự trừ theo định mức ở trên. Các trường hợp huỷ khác vẫn để mở.
 
 Chi tiết các phương án của Q-05 → Q-16 (ưu / nhược): `../old/de-xuat-ban-dau/05-cau-hoi-can-chot.md`.

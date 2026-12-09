@@ -1,10 +1,11 @@
 <?php
 namespace App\Models;
 
-/** Tài khoản nhân viên/chủ tiệm kèm hồ sơ nhân viên (users + staff_profiles). */
+/** Tài khoản nội bộ (nhân viên, nhân viên kho, người giao hàng, chủ tiệm) kèm hồ sơ nhân viên (users + staff_profiles). */
 class StaffMember
 {
-    public const ROLES = ['staff' => 'Nhân viên', 'owner' => 'Chủ tiệm'];
+    /** 4 vai trò nội bộ chọn được ở form nhân viên (D-12); khai báo gốc ở User::INTERNAL_ROLE_LABELS. */
+    public const ROLES = User::INTERNAL_ROLE_LABELS;
 
     public int $id;
     public string $fullName;
@@ -40,6 +41,11 @@ class StaffMember
 
     public function isOwner(): bool
     {
-        return $this->role === 'owner';
+        return $this->role === User::ROLE_OWNER;
+    }
+
+    public function roleLabel(): string
+    {
+        return User::roleLabelOf($this->role);
     }
 }

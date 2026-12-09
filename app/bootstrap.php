@@ -36,4 +36,12 @@ set_exception_handler(function (Throwable $e) use ($debug): void {
     }
 });
 
+// Listener của các mô-đun: mỗi file config/listeners/*.php gọi App\Core\Events::listen() (nạp theo thứ tự tên file).
+// Nạp ở đây để cả website lẫn các lệnh bin/ đều có.
+(static function (): void {
+    foreach (glob(BASE_PATH . '/config/listeners/*.php') ?: [] as $file) {
+        require $file;
+    }
+})();
+
 App\Core\Session::start();

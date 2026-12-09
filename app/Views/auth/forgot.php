@@ -6,8 +6,9 @@
     <?= csrf_field() ?>
     <div class="field">
       <label class="label" for="forgotEmail">Email</label>
-      <input class="input" id="forgotEmail" type="email" name="email" value="<?= e(old('email')) ?>" required autofocus autocomplete="email" inputmode="email">
+      <input class="input" id="forgotEmail" type="email" name="email" value="<?= e(old('email')) ?>" required maxlength="150" autofocus autocomplete="email" inputmode="email">
     </div>
+    <?php View::partial('shared/captcha', ['key' => 'forgot', 'id' => 'forgotCaptcha']) ?>
     <?php View::partial('auth/_messages') ?>
     <button class="btn btn--lg btn--block" type="submit">Gửi mã</button>
   </form>

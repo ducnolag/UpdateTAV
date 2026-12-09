@@ -14,8 +14,27 @@
  * @var array[] $payments     label, orders, revenue
  * @var array $cancel         recorded, cancelled, rate
  * @var bool  $hasData
- * @var array $cost         giá vốn ước tính: xem InventoryService::costSummary()
+ * @var array $revenue      before, refunded, after: doanh thu trước hoàn, đã hoàn, sau hoàn (D-89)
+ * @var array $cost         missing (số món chưa khai báo định mức), cogs (?int), gross (?int), summary_revenue
+ * @var bool  $clamped      khoảng ngày đã chọn dài quá mức tối đa nên bị cắt bớt
+ * @var int   $maxDays      số ngày tối đa của một khoảng
+ * @var int   $topLimit     số món của bảng bán chạy
+ * @var bool  $loadError    true: không tải được số liệu (khi đó chỉ có $from, $to)
  */
+if (!empty($loadError)): ?>
+<div class="page-head">
+    <div>
+        <h2>Thống kê</h2>
+        <p>Từ <?= e(date('d/m/Y', strtotime($from))) ?> đến <?= e(date('d/m/Y', strtotime($to))) ?></p>
+    </div>
+</div>
+<div class="alert alert--error" role="alert">
+    <i class="fa-solid fa-triangle-exclamation"></i>
+    <span>Không tải được số liệu. Hãy thử lại.</span>
+</div>
+<p><a class="btn btn--primary" href="/admin/thong-ke?tu=<?= e($from) ?>&amp;den=<?= e($to) ?>"><i class="fa-solid fa-rotate-right"></i> Thử lại</a></p>
+<?php return; endif;
+
 $n    = function (int $value): string { return number_format($value, 0, ',', '.'); };
 $date = function (string $d): string { return date('d/m/Y', strtotime($d)); };
 
@@ -78,6 +97,9 @@ $barMax = function (array $rows, string $key): int {
         <h2>Thống kê</h2>
         <p>Từ <?= e($date($from)) ?> đến <?= e($date($to)) ?> (<?= e($count) ?> ngày)</p>
     </div>
+    <div class="page-head__actions">
+        <a class="btn" href="/admin/thong-ke/xuat-csv?tu=<?= e($from) ?>&amp;den=<?= e($to) ?>" data-export><i class="fa-solid fa-file-csv"></i> Xuất CSV</a>
+    </div>
 </div>
 
 <form class="toolbar" method="get" action="/admin/thong-ke">
@@ -92,10 +114,11 @@ $barMax = function (array $rows, string $key): int {
     <button type="submit" class="btn btn--primary"><i class="fa-solid fa-filter"></i> Xem</button>
     <?php
     $today = date('Y-m-d');
+    $defaultDays = App\Services\System\AdminStatsService::defaultDays();
     $quick = [
         'Hôm nay'  => [$today, $today],
         '7 ngày'   => [date('Y-m-d', strtotime('-6 days')), $today],
-        '30 ngày'  => [date('Y-m-d', strtotime('-29 days')), $today],
+        $defaultDays . ' ngày' => [date('Y-m-d', strtotime('-' . ($defaultDays - 1) . ' days')), $today],
         'Tháng này' => [date('Y-m-01'), $today],
     ];
     ?>
@@ -103,6 +126,13 @@ $barMax = function (array $rows, string $key): int {
         <a class="btn<?= $qFrom === $from && $qTo === $to ? ' is-current' : '' ?>" href="/admin/thong-ke?tu=<?= e($qFrom) ?>&amp;den=<?= e($qTo) ?>"><?= e($label) ?></a>
     <?php endforeach ?>
 </form>
+
+<?php if ($clamped): ?>
+    <div class="alert alert--warn" role="status">
+        <i class="fa-solid fa-triangle-exclamation"></i>
+        <span>Khoảng ngày tối đa là <?= e($maxDays) ?> ngày. Đang hiển thị <?= e($maxDays) ?> ngày gần nhất tính đến <?= e($date($to)) ?>.</span>
+    </div>
+<?php endif ?>
 
 <?php if (!$hasData): ?>
     <div class="card">
@@ -117,17 +147,47 @@ $barMax = function (array $rows, string $key): int {
 <div class="stat-grid">
     <div class="stat">
         <span class="stat__icon"><i class="fa-solid fa-coins"></i></span>
-        <span><span class="stat__value stat__value--money"><?= e(money($total['revenue'])) ?></span><span class="stat__label">Doanh thu</span>
+        <span><span class="stat__value stat__value--money"><?= e(money($revenue['before'])) ?></span><span class="stat__label">Doanh thu trước hoàn</span>
             <span class="stat__sub"><?= e($n($total['orders'])) ?> đơn hoàn tất</span></span>
     </div>
     <div class="stat">
+        <span class="stat__icon"><i class="fa-solid fa-rotate-left"></i></span>
+        <span><span class="stat__value stat__value--money"><?= e(money($revenue['refunded'])) ?></span><span class="stat__label">Đã hoàn</span>
+            <span class="stat__sub">Khoản đã hoàn của chính các đơn hoàn tất này</span></span>
+    </div>
+    <div class="stat">
+        <span class="stat__icon"><i class="fa-solid fa-wallet"></i></span>
+        <span><span class="stat__value stat__value--money"><?= e(money($revenue['after'])) ?></span><span class="stat__label">Doanh thu sau hoàn</span>
+            <span class="stat__sub">Trước hoàn − đã hoàn</span></span>
+    </div>
+    <div class="stat">
+        <span class="stat__icon"><i class="fa-solid fa-boxes-stacked"></i></span>
+        <?php if ($cost['cogs'] === null): ?>
+            <span><span class="stat__value">Chưa đủ dữ liệu</span><span class="stat__label">Giá vốn</span>
+                <span class="stat__sub"><?= e($n($cost['missing'])) ?> món chưa khai báo định mức</span></span>
+        <?php else: ?>
+            <span><span class="stat__value stat__value--money"><?= e(money($cost['cogs'])) ?></span><span class="stat__label">Giá vốn</span>
+                <span class="stat__sub">Số lượng bán × giá vốn món lúc bán</span></span>
+        <?php endif ?>
+    </div>
+    <div class="stat">
+        <span class="stat__icon"><i class="fa-solid fa-scale-balanced"></i></span>
+        <?php if ($cost['gross'] === null): ?>
+            <span><span class="stat__value">Chưa đủ dữ liệu</span><span class="stat__label">Lãi gộp ước tính</span>
+                <span class="stat__sub"><?= e($n($cost['missing'])) ?> món chưa khai báo định mức</span></span>
+        <?php else: ?>
+            <span><span class="stat__value stat__value--money"><?= ($cost['gross'] < 0 ? '−' : '') . e(money(abs($cost['gross']))) ?></span><span class="stat__label">Lãi gộp ước tính</span>
+                <span class="stat__sub">Doanh thu sau hoàn − giá vốn</span></span>
+        <?php endif ?>
+    </div>
+    <div class="stat">
         <span class="stat__icon"><i class="fa-solid fa-percent"></i></span>
-        <span><span class="stat__value stat__value--money"><?= e(money($total['fee'])) ?></span><span class="stat__label">Phí sàn</span>
+        <span><span class="stat__value stat__value--money"><?= e(money($total['fee'])) ?></span><span class="stat__label">Phí sàn và khấu trừ</span>
             <span class="stat__sub"><?= $total['revenue'] > 0 ? e(number_format($total['fee'] * 100 / $total['revenue'], 1, ',', '.')) . '% doanh thu' : '—' ?></span></span>
     </div>
     <div class="stat">
         <span class="stat__icon"><i class="fa-solid fa-sack-dollar"></i></span>
-        <span><span class="stat__value stat__value--money"><?= e(money($total['net'])) ?></span><span class="stat__label">Doanh thu thực nhận</span>
+        <span><span class="stat__value stat__value--money"><?= e(money($total['net'])) ?></span><span class="stat__label">Tiền thực nhận</span>
             <span class="stat__sub">Sau khi trừ phí sàn</span></span>
     </div>
     <div class="stat">
@@ -137,7 +197,7 @@ $barMax = function (array $rows, string $key): int {
     <div class="stat">
         <span class="stat__icon"><i class="fa-solid fa-ban"></i></span>
         <span><span class="stat__value"><?= e($n($cancel['cancelled'])) ?></span><span class="stat__label">Đơn bị huỷ</span>
-            <span class="stat__sub"><?= e(number_format($cancel['rate'], 1, ',', '.')) ?>% của <?= e($n($cancel['recorded'])) ?> đơn ghi trong hệ thống</span></span>
+            <span class="stat__sub">Tỉ lệ huỷ <?= e(number_format($cancel['rate'], 1, ',', '.')) ?>% trên <?= e($n($cancel['recorded'])) ?> đơn đặt trong khoảng</span></span>
     </div>
 </div>
 
@@ -228,7 +288,7 @@ $barMax = function (array $rows, string $key): int {
                         <?php foreach ($shown as $channel): ?><th class="num"><?= e($channel->name) ?></th><?php endforeach ?>
                         <th class="num">Số đơn</th>
                         <th class="num">Doanh thu</th>
-                        <th class="num">Phí sàn</th>
+                        <th class="num">Phí sàn và khấu trừ</th>
                         <th class="num">Thực nhận</th>
                     </tr>
                     </thead>
@@ -261,7 +321,7 @@ $barMax = function (array $rows, string $key): int {
                 <th>Kênh</th>
                 <th class="num">Số đơn</th>
                 <th class="num">Doanh thu</th>
-                <th class="num">Phí sàn</th>
+                <th class="num">Phí sàn và khấu trừ</th>
                 <th class="num">Thực nhận</th>
                 <th class="num">Tỉ trọng</th>
                 <th>Nguồn số liệu</th>
@@ -362,47 +422,32 @@ $barMax = function (array $rows, string $key): int {
         <?php endif ?>
     </div>
 </div>
-<div class="card" id="costStats">
-    <div class="card__head">
-        <div>
-            <h3>Giá vốn và lãi gộp (ước tính)</h3>
-            <p>Theo định mức món và giá vốn bình quân hiện tại; chỉ tính các món đã có định mức trong các đơn hoàn tất được ghi chi tiết.</p>
-        </div>
-        <a class="btn btn--sm" href="/admin/kho/dinh-muc">Định mức món</a>
+<?php if ($cost['missing'] > 0 || $cost['summary_revenue'] > 0): ?>
+    <div class="alert alert--warn" id="costStats" role="status">
+        <i class="fa-solid fa-circle-exclamation"></i>
+        <span>
+            <?php if ($cost['missing'] > 0): ?>
+                Giá vốn và lãi gộp <strong>chưa đủ dữ liệu</strong>: <?= e($n($cost['missing'])) ?> món đã bán trong khoảng này chưa khai báo định mức.
+                <a href="/admin/kho/dinh-muc">Khai báo định mức món</a> để tính được giá vốn.
+            <?php endif ?>
+            <?php if ($cost['summary_revenue'] > 0): ?>
+                Doanh thu sàn lấy từ tổng kết ngày (<?= e(money($cost['summary_revenue'])) ?>) không có danh sách món nên chưa có giá vốn tương ứng.
+            <?php endif ?>
+        </span>
     </div>
-    <div class="card__body">
-        <?php if ($cost['orders'] === 0): ?>
-            <p class="muted">Chưa có đơn hoàn tất nào được ghi chi tiết trong khoảng ngày này.</p>
-        <?php elseif ($cost['covered_revenue'] === 0): ?>
-            <p class="muted">Chưa món nào bán trong khoảng này có định mức nên chưa ước tính được giá vốn.
-                <a href="/admin/kho/dinh-muc">Lập định mức món</a> để xem lãi gộp.</p>
-        <?php else: ?>
-            <dl class="money-list">
-                <div><dt>Doanh thu món có định mức (trước giảm giá theo đơn)</dt><dd><?= e(money($cost['covered_revenue'])) ?></dd></div>
-                <div><dt>Giá vốn ước tính</dt><dd><?= e(money($cost['cogs'])) ?></dd></div>
-                <div class="money-list__total"><dt>Lãi gộp ước tính</dt><dd><?= e(money($cost['gross'])) ?><?= $cost['margin_percent'] !== null ? ' (' . e(number_format($cost['margin_percent'], 1, ',', '.')) . '%)' : '' ?></dd></div>
-                <div><dt>Giá vốn trung bình mỗi đơn (<?= e($n($cost['covered_orders'])) ?> đơn có món định mức)</dt><dd><?= e(money($cost['avg_cogs_per_order'])) ?></dd></div>
-            </dl>
-            <p class="muted">
-                Độ phủ: món có định mức chiếm <strong><?= e(number_format((float) $cost['coverage_percent'], 1, ',', '.')) ?>%</strong> doanh thu món
-                (<?= e(money($cost['covered_revenue'])) ?> / <?= e(money($cost['item_revenue'])) ?>), <?= e($n($cost['covered_orders'])) ?>/<?= e($n($cost['orders'])) ?> đơn.
-                <?php if ($cost['zero_cost_ingredients'] > 0): ?>
-                    <br><strong><?= e($cost['zero_cost_ingredients']) ?> nguyên liệu trong định mức chưa có giá vốn</strong> (chưa từng nhập hàng) nên giá vốn đang bị tính thấp hơn thực tế.
-                <?php endif ?>
-            </p>
-        <?php endif ?>
-    </div>
-</div>
+<?php endif ?>
 <?php endif ?>
 
 <div class="alert alert--info">
     <i class="fa-solid fa-circle-info"></i>
     <span>
-        <strong>Cách tính.</strong> Doanh thu là số tiền khách trả, tính theo ngày đặt đơn.
+        <strong>Cách tính.</strong> Doanh thu trước hoàn là số tiền khách đã trả của các đơn hoàn tất (sau giảm giá), tính theo ngày đặt đơn.
+        Đã hoàn là khoản đã hoàn của chính các đơn đó; không trừ khoản đang chờ hoàn và khoản hoàn của đơn huỷ.
+        Lãi gộp ước tính = doanh thu sau hoàn − giá vốn (số lượng bán × giá vốn món lúc bán).
         Website và tại quầy: cộng các đơn đã <em>hoàn tất</em>.
         Các sàn: lấy <a href="/admin/tong-ket-san">tổng kết ngày</a> do chủ tiệm nhập; ngày nào một sàn chưa có tổng kết thì mới cộng các đơn sàn
         được ghi chi tiết ở màn hình Bán tại quầy của ngày đó - mỗi sàn mỗi ngày chỉ lấy một nguồn nên không bị đếm trùng.
         Món bán chạy chỉ tính được từ các đơn ghi chi tiết (tổng kết sàn không có danh sách món).
-        Tỉ lệ huỷ = số đơn bị huỷ / tổng số đơn được ghi trong hệ thống (không gồm đơn sàn chỉ nhập qua tổng kết).
+        Tỉ lệ huỷ = số đơn huỷ / tổng số đơn đặt trong khoảng × 100% (không gồm đơn sàn chỉ nhập qua tổng kết).
     </span>
 </div>

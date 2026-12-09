@@ -2,17 +2,24 @@
 /** @var App\Models\Order        $order */
 /** @var App\Models\OrderItem[]  $items */
 /** @var array                   $timeline   các mốc trạng thái: status, label, note, created_at */
-/** @var App\Models\Payment|null $payment    yêu cầu chuyển khoản mới nhất của đơn (null: đơn COD) */
-/** @var array|null              $transfer   thông tin chuyển khoản khi đơn còn chờ tiền */
-/** @var bool                    $waiting    đơn đang chờ khách chuyển khoản */
+/** @var App\Models\Payment|null $payment    lần yêu cầu thanh toán mới nhất của đơn (null: đơn COD) */
+/** @var array|null              $transfer   thông tin thanh toán khi đơn còn chờ tiền; 'mode': image | vietqr | vnpay */
+/** @var bool                    $waiting    đơn đang chờ khách thanh toán (chuyển khoản hoặc cổng VNPAY) */
+/** @var App\Models\Payment|null $failedPayment  lần thanh toán VNPAY thất bại gần nhất của đơn còn chờ (UC-2.7) */
+/** @var bool                    $paymentExpired đơn đã tự huỷ vì hết hạn thanh toán (UC-2.5, UC-2.12) */
 /** @var bool                    $canCancel  khách còn tự huỷ được */
-/** @var array<int, true>        $reviewable id các món khách còn đánh giá được (đơn đã hoàn tất) */
+/** @var array|null              $reviewPanel   khối "Đánh giá đơn hàng" (UC-4.1, UC-4.2), null khi đơn không thuộc diện đánh giá */
+/** @var array|null              $reviewDraft   bản nháp đánh giá đang soạn (trong phiên) */
+/** @var bool                    $reviewEditing khách vừa bấm "Sửa" đánh giá */
 $success = flash('success');
 $error   = flash('error');
 $time    = static function (string $datetime): string {
     return date('H:i d/m/Y', strtotime($datetime));
 };
 $bankQr = $order->isPrepaidTransfer();
+$viaGateway = $payment !== null && $payment->isGateway();
+$failedPayment  = $failedPayment ?? null;
+$paymentExpired = $paymentExpired ?? false;
 
 // Thanh tiến trình: các bước của đơn theo cách nhận hàng
 $flow = $order->isDelivery()
@@ -22,7 +29,7 @@ $flowKeys = array_keys($flow);
 $reached  = array_search($order->status, $flowKeys, true);
 $reached  = $reached === false ? -1 : $reached;
 
-page_meta(['title' => 'Đơn hàng ' . $order->code, 'css' => ['/css/order.css'], 'js' => ['/js/order.js'], 'noindex' => true]);
+page_meta(['title' => 'Đơn hàng ' . $order->code, 'css' => ['/css/order.css'], 'js' => ['/js/order.js', '/js/qt4.js'], 'noindex' => true]);
 if ($waiting && $transfer && $transfer['mode'] === 'vietqr') {
     page_meta(['js' => ['https://cdnjs.cloudflare.com/ajax/libs/qrcode-generator/1.4.4/qrcode.min.js']]);
 }
@@ -35,7 +42,7 @@ if ($waiting && $transfer && $transfer['mode'] === 'vietqr') {
       <div class="order-head">
         <div>
           <h1 class="h1">Đơn <span class="order-code"><?= e($order->code) ?></span></h1>
-          <p class="muted">Đặt lúc <?= e($time($order->createdAt)) ?> · <?= $order->isDelivery() ? 'Giao tận nơi' : 'Đến lấy tại tiệm' ?></p>
+          <p class="muted">Đặt lúc <?= e($time($order->createdAt)) ?> · <?= e($order->fulfillmentLabel()) ?></p>
         </div>
         <span class="status-pill status-<?= e($order->status) ?>" id="orderStatusBadge"><?= e($order->statusLabel()) ?></span>
       </div>
@@ -59,23 +66,30 @@ if ($waiting && $transfer && $transfer['mode'] === 'vietqr') {
       <?php if ($order->status === 'cancelled'): ?>
         <div class="alert alert--err order-alert" role="status">
          
-          <span><strong>Đơn đã huỷ.</strong>
-          <?php if ($order->cancelReason): ?>Lý do: <?= e($order->cancelReason) ?>.<?php endif ?>
-          <?php if ($order->isPaid()): ?>Tiệm sẽ liên hệ để hoàn lại số tiền bạn đã thanh toán.<?php endif ?></span>
+          <span>
+          <?php if ($paymentExpired): ?>
+            <strong>Hết thời gian thanh toán.</strong> Đơn đã tự huỷ. Nếu bạn đã chuyển khoản, hãy gọi tiệm để được hỗ trợ.
+          <?php else: ?>
+            <strong>Đơn đã huỷ.</strong>
+            <?php if ($order->cancelReason): ?>Lý do: <?= e($order->cancelReason) ?>.<?php endif ?>
+          <?php endif ?>
+          <?php if ($order->isPaid()): ?>Tiệm sẽ liên hệ để hoàn lại số tiền bạn đã thanh toán.
+          <?php elseif ($order->isPartiallyRefunded()): ?>Tiệm đã hoàn lại một phần số tiền bạn đã thanh toán và sẽ liên hệ về phần còn lại.
+          <?php elseif ($order->isRefunded()): ?>Tiệm đã hoàn lại toàn bộ số tiền bạn đã thanh toán.<?php endif ?></span>
         </div>
       <?php endif ?>
       <?php if (!$waiting && $bankQr && $order->isPaid() && $order->status !== 'cancelled'): ?>
-        <div class="alert alert--ok order-alert" role="status"><span>Tiệm đã nhận được tiền chuyển khoản của bạn.</span></div>
+        <div class="alert alert--ok order-alert" role="status"><span><?= $viaGateway ? 'Tiệm đã nhận được khoản thanh toán qua VNPAY của bạn.' : 'Tiệm đã nhận được tiền chuyển khoản của bạn.' ?></span></div>
       <?php endif ?>
     </div>
 
     <?php if ($waiting): ?>
-      <!-- Chờ chuyển khoản: order.js vẽ mã QR, đếm ngược và hỏi trạng thái mỗi 3 giây -->
+      <!-- Chờ thanh toán: order.js vẽ mã QR (nếu có), đếm ngược và hỏi trạng thái mỗi 3 giây -->
       <section class="pay-card" id="payCard" data-seconds-left="<?= e($payment->secondsLeft()) ?>"
                data-notified="<?= $payment->hasCustomerNotified() ? '1' : '0' ?>" aria-labelledby="payTitle">
         <div class="pay-waiting" id="payWaiting">
           <div class="pay-card__head">
-            <h2 class="h3" id="payTitle">Quét mã để thanh toán</h2>
+            <h2 class="h3" id="payTitle"><?= $viaGateway ? 'Thanh toán qua VNPAY' : 'Quét mã để thanh toán' ?></h2>
             <?php if ($payment->hasCustomerNotified()): ?>
               <span class="pay-timer is-checking"><span class="spinner" aria-hidden="true"></span> Tiệm đang kiểm tra</span>
             <?php else: ?>
@@ -83,7 +97,23 @@ if ($waiting && $transfer && $transfer['mode'] === 'vietqr') {
             <?php endif ?>
           </div>
 
-          <?php if ($transfer && $transfer['mode'] === 'image'): ?>
+          <?php if ($transfer && $transfer['mode'] === 'vnpay'): ?>
+            <!-- Cổng VNPAY (UC-2.7): khách bấm nút để sang trang VNPAY; cổng báo thất bại thì hiện lý do và nút Thử lại -->
+            <div class="pay-vnpay">
+              <?php if ($failedPayment !== null): ?>
+                <p class="alert alert--err pay-vnpay__failed" role="alert"><span>Thanh toán chưa thành công: <?= e($failedPayment->failureReason ?? 'giao dịch không thành công') ?>.</span></p>
+              <?php endif ?>
+              <dl class="pay-rows">
+                <div class="pay-row"><dt>Số tiền</dt><dd><strong class="pay-amount num"><?= e(money($transfer['amount'])) ?></strong></dd></div>
+                <div class="pay-row"><dt>Đơn hàng</dt><dd><strong class="pay-content"><?= e($order->code) ?></strong></dd></div>
+              </dl>
+              <p class="hint">Bạn sẽ được chuyển sang trang VNPAY để trả bằng thẻ ATM, Visa/Master/JCB hoặc quét QR ngân hàng.</p>
+              <form method="post" action="<?= e($order->url()) ?>/vnpay" class="pay-notify-form">
+                <?= csrf_field() ?>
+                <button type="submit" class="btn btn--lg btn--block pay-notify-btn"><?= $failedPayment !== null ? 'Thử lại' : 'Thanh toán qua VNPAY' ?></button>
+              </form>
+            </div>
+          <?php elseif ($transfer && $transfer['mode'] === 'image'): ?>
             <!-- Ảnh mã QR có sẵn của tiệm: khách tự nhập số tiền, nhân viên xác nhận khi tiền về -->
             <div class="pay-grid">
               <figure class="pay-qr">
@@ -148,12 +178,14 @@ if ($waiting && $transfer && $transfer['mode'] === 'vietqr') {
               </div>
             </div>
           <?php else: ?>
-            <p class="alert alert--warn pay-warning"><span>Chưa hiện được thông tin chuyển khoản. Bạn gọi tiệm để được hướng dẫn thanh toán nhé.</span></p>
+            <p class="alert alert--warn pay-warning"><span><?= $viaGateway ? 'Tiệm tạm thời chưa nhận được thanh toán qua VNPAY.' : 'Chưa hiện được thông tin chuyển khoản.' ?> Bạn gọi tiệm để được hướng dẫn thanh toán nhé.</span></p>
           <?php endif ?>
 
           <p class="pay-expire-note hint">
             <?php if ($payment->hasCustomerNotified()): ?>
               Đơn được xác nhận ngay khi tiệm thấy tiền về. Trang này tự cập nhật, bạn không cần tải lại.
+            <?php elseif ($viaGateway): ?>
+              Hết giờ mà bạn chưa thanh toán xong, đơn sẽ tự huỷ. Trang này tự cập nhật, bạn không cần tải lại.
             <?php elseif ($transfer && $transfer['mode'] === 'image'): ?>
               Hết giờ mà bạn chưa báo đã chuyển khoản, đơn sẽ tự huỷ. Trang này tự cập nhật, bạn không cần tải lại.
             <?php else: ?>
@@ -193,28 +225,6 @@ if ($waiting && $transfer && $transfer['mode'] === 'vietqr') {
                   <?php if ($item->optionsText !== ''): ?><p class="order-item__meta"><?= e($item->optionsText) ?></p><?php endif ?>
                   <?php if ($item->note !== null): ?><p class="order-item__meta">Ghi chú: <?= e($item->note) ?></p><?php endif ?>
                   <p class="order-item__meta num"><?= e(money($item->unitPrice)) ?> × <?= e($item->quantity) ?></p>
-                  <?php if ($item->productId !== null && !empty($reviewable[$item->productId]) && $item->productSlug !== null): ?>
-                    <?php $reviewable[$item->productId] = false; // mỗi món chỉ một form dù đơn có nhiều dòng cùng món ?>
-                    <details class="review-box" data-review-product="<?= e($item->productId) ?>">
-                      <summary class="btn btn--soft btn--sm review-btn"><?= icon('star', 'ico--sm') ?> Đánh giá món</summary>
-                      <form method="post" action="/san-pham/<?= e(rawurlencode($item->productSlug)) ?>/danh-gia" class="review-inline-form">
-                        <?= csrf_field() ?>
-                        <input type="hidden" name="order_id" value="<?= e($order->id) ?>">
-                        <input type="hidden" name="back" value="<?= e($order->code) ?>">
-                        <div class="field">
-                          <label class="label" for="rating-<?= e($item->productId) ?>">Số sao</label>
-                          <select class="select" id="rating-<?= e($item->productId) ?>" name="rating" required>
-                            <?php for ($i = 5; $i >= 1; $i--): ?><option value="<?= $i ?>"><?= $i ?> sao</option><?php endfor ?>
-                          </select>
-                        </div>
-                        <div class="field">
-                          <label class="label" for="comment-<?= e($item->productId) ?>">Nhận xét <span class="opt-label">(không bắt buộc)</span></label>
-                          <textarea class="textarea" id="comment-<?= e($item->productId) ?>" name="comment" rows="2" maxlength="1000" placeholder="Món có ngon không?"></textarea>
-                        </div>
-                        <button type="submit" class="btn btn--sm">Gửi đánh giá</button>
-                      </form>
-                    </details>
-                  <?php endif ?>
                 </div>
                 <p class="order-item__total num"><?= e(money($item->lineTotal)) ?></p>
               </li>
@@ -239,6 +249,10 @@ if ($waiting && $transfer && $transfer['mode'] === 'vietqr') {
           </div>
         </section>
 
+        <?php if (($reviewPanel ?? null) !== null): ?>
+          <?php App\Core\View::partial('orders/_review', ['order' => $order, 'panel' => $reviewPanel, 'draft' => $reviewDraft ?? null, 'editing' => $reviewEditing ?? false]) ?>
+        <?php endif ?>
+
         <section class="card" aria-labelledby="timelineTitle">
           <h2 class="card__title" id="timelineTitle">Lịch sử đơn</h2>
           <ol class="timeline">
@@ -260,8 +274,13 @@ if ($waiting && $transfer && $transfer['mode'] === 'vietqr') {
             <li><span><?= e($order->receiverName) ?> · <?= e($order->phone) ?></span></li>
             <?php if ($order->isDelivery()): ?>
               <li><span><?= e($order->fullAddress()) ?></span></li>
+              <?php if ($order->status === 'shipping' && $order->shipperName): ?>
+                <li><span>Người giao: <?= e($order->shipperName) ?><?php if ($order->shipperPhone): ?> · <a href="tel:<?= e($order->shipperPhone) ?>"><?= e($order->shipperPhone) ?></a><?php endif ?></span></li>
+              <?php elseif ($order->status === 'shipping' && $order->externalDriver): ?>
+                <li><span><?= e($order->externalCarrierLabel()) ?><?php if ($order->externalDriverName): ?>: <?= e($order->externalDriverName) ?><?php endif ?><?php if ($order->externalDriverPhone): ?> · <a href="tel:<?= e($order->externalDriverPhone) ?>"><?= e($order->externalDriverPhone) ?></a><?php endif ?></span></li>
+              <?php endif ?>
             <?php else: ?>
-              <li><span>Khách đến lấy tại tiệm</span></li>
+              <li><span><?= $order->isDineIn() ? e($order->fulfillmentLabel()) : 'Khách đến lấy tại tiệm' ?></span></li>
             <?php endif ?>
             <?php if ($order->note): ?><li><span><?= e($order->note) ?></span></li><?php endif ?>
           </ul>

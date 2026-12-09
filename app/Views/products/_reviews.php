@@ -3,7 +3,7 @@
  * Phần đánh giá của trang chi tiết món: tổng kết sao, danh sách đánh giá và form viết đánh giá.
  *
  * Giữ nguyên khi làm lại giao diện: id="review-section" (liên kết #review-section ở đầu trang),
- * id="review-form" + các trường order_id / rating / comment của form, data-review-state
+ * id="review-form" (khối chỉ sang trang đơn để đánh giá cả đơn - UC-4.1), data-review-state
  * (guest | not_bought | not_completed | reviewed | eligible) trên #danh-gia và lớp .review-alert--ok / --err.
  *
  * @var App\Models\Product   $product
@@ -48,45 +48,16 @@ $state         = $reviewForm['state'];
 
         <div class="review-write" id="danh-gia" data-review-state="<?= e($state) ?>">
           <?php if ($state === 'eligible'): ?>
-            <form method="post" action="<?= e($product->url()) ?>/danh-gia" class="review-form" id="review-form">
-              <?= csrf_field() ?>
-              <h3 class="review-form__title">Viết đánh giá của bạn</h3>
-
-              <?php if (count($reviewForm['orders']) > 1): ?>
-                <div class="field">
-                  <label class="label" for="reviewOrderSelect">Đánh giá cho đơn</label>
-                  <select class="select" id="reviewOrderSelect" name="order_id">
-                    <?php foreach ($reviewForm['orders'] as $o): ?>
-                      <option value="<?= e($o['id']) ?>"<?= $reviewOrder === $o['code'] ? ' selected' : '' ?>>
-                        <?= e($o['code']) ?> - <?= e(date('d/m/Y', strtotime($o['created_at']))) ?>
-                      </option>
-                    <?php endforeach ?>
-                  </select>
-                </div>
-              <?php else: ?>
-                <input type="hidden" name="order_id" value="<?= e($reviewForm['orders'][0]['id']) ?>">
-              <?php endif ?>
-
-              <fieldset class="rating-input">
-                <legend class="label">Chấm điểm</legend>
-                <?php for ($i = 5; $i >= 1; $i--): ?>
-                  <label class="opt">
-                    <input type="radio" name="rating" value="<?= $i ?>" required<?= $i === 5 ? ' checked' : '' ?>>
-                    <span><?= icon('star', 'ico--sm') ?> <?= $i ?></span>
-                  </label>
-                <?php endfor ?>
-              </fieldset>
-
-              <div class="field">
-                <label class="label" for="reviewComment">Nhận xét <span class="opt-label">(không bắt buộc)</span></label>
-                <textarea class="textarea" id="reviewComment" name="comment" rows="3" maxlength="<?= e(App\Services\Support\ReviewService::MAX_COMMENT) ?>"
-                          placeholder="Món có ngon không, có đúng như mô tả không..."></textarea>
-              </div>
-
-              <button type="submit" class="btn review-form__submit">Gửi đánh giá</button>
-            </form>
+            <?php // UC-4.1: đánh giá theo ĐƠN ở trang chi tiết đơn, trang món chỉ dẫn khách sang đúng đơn ?>
+            <div class="review-form" id="review-form">
+              <h3 class="review-form__title">Đánh giá đơn bạn đã mua</h3>
+              <p class="review-note"><?= e($reviewForm['message']) ?> Đánh giá của đơn sẽ hiện ở mọi món trong đơn.</p>
+              <?php foreach ($reviewForm['orders'] as $o): ?>
+                <a class="btn btn--soft review-form__submit" href="/don-hang/<?= e($o['code']) ?>#danh-gia"><?= icon('star', 'ico--sm') ?> Đánh giá đơn <?= e($o['code']) ?></a>
+              <?php endforeach ?>
+            </div>
           <?php elseif ($state === 'guest'): ?>
-            <p class="review-note"><a class="link" href="/dang-nhap">Đăng nhập</a> để đánh giá món bạn đã mua.</p>
+            <p class="review-note"><a class="link" href="/dang-nhap">Đăng nhập</a> để đánh giá đơn bạn đã mua.</p>
           <?php else: ?>
             <p class="review-note"><?= e($reviewForm['message']) ?></p>
           <?php endif ?>
