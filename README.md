@@ -11,14 +11,20 @@ Website bán hàng và quản lý cửa hàng đồ ăn vặt, viết bằng PHP
 2. Tạo CSDL: mở phpMyAdmin, chọn *Import* file `database/schema.sql`
    (hoặc `C:\xampp\mysql\bin\mysql -uroot < database/schema.sql`).
 3. Sao chép `.env.example` thành `.env`, sửa thông tin kết nối nếu cần.
-4. Nạp dữ liệu mẫu: `php database/seed.php`, rồi nạp mã giảm giá và chương trình khuyến mãi: `php database/seed_promotions.php`
+4. Cập nhật lược đồ CSDL lên bản mới nhất: `php bin/migrate.php` (áp các file trong `database/migrations/` chưa được áp;
+   `php bin/migrate.php --status` để xem file nào đã áp / chưa áp).
+5. Nạp dữ liệu mẫu: `php database/seed.php`, rồi nạp mã giảm giá và chương trình khuyến mãi: `php database/seed_promotions.php`
    và nội dung có sẵn (banner trang chủ, popup, tin tức): `php database/seed_content.php` (chạy lại không tạo trùng)
-5. Chạy web: `php -S localhost:8000 -t public public/index.php` rồi mở http://localhost:8000
-6. Tạo tài khoản chủ tiệm đầu tiên để vào trang quản trị (`/admin`): `php database/create_owner.php <email> "<Họ tên>"`
+6. Chạy web: `php -S localhost:8000 -t public public/index.php` rồi mở http://localhost:8000
+7. Tạo tài khoản chủ tiệm đầu tiên để vào trang quản trị (`/admin`): `php database/create_owner.php <email> "<Họ tên>"`
    (mật khẩu ngẫu nhiên chỉ in ra một lần; các tài khoản nhân viên khác tạo trong Quản trị > Nhân viên).
 
 Website dùng đường dẫn tuyệt đối (`/assets/...`), nên phải chạy ở gốc tên miền:
-dùng lệnh ở bước 5, hoặc trỏ DocumentRoot của Apache vào thư mục `public/`.
+dùng lệnh ở bước 6, hoặc trỏ DocumentRoot của Apache vào thư mục `public/`.
+
+**Cập nhật CSDL khi lấy mã mới về:** `database/schema.sql` là lược đồ gốc và được giữ nguyên; mọi thay đổi lược đồ sau đó
+là một file `NNN_<mo-dun>_<mo-ta>.sql` trong `database/migrations/`. Mỗi lần lấy mã mới: `php bin/db-backup.php` rồi
+`php bin/migrate.php`. `php bin/check-system.php` báo lỗi nếu còn file chưa áp.
 
 ## Cấu trúc thư mục
 
@@ -46,10 +52,12 @@ muốn chạy định kỳ thì đặt lịch trên máy chủ (cron hoặc Task
 
 | Lệnh | Việc làm | Khi nào chạy |
 |---|---|---|
-| `php bin/check-system.php` | Kiểm tra PHP, extension, `.env`, kết nối CSDL, đủ bảng, quyền ghi thư mục, ảnh món, bản sao lưu. Chỉ đọc. | Sau khi cài đặt, sau khi chuyển máy chủ, khi web báo lỗi |
-| `php bin/db-backup.php` | Sao lưu toàn bộ CSDL thành file `.sql.gz` trong `storage/backups/`, giữ 10 bản gần nhất | Mỗi ngày (đặt lịch), và trước mỗi lần cập nhật |
-| `php bin/db-restore.php <file>` | Khôi phục CSDL từ một bản sao lưu. Mặc định chỉ chạy thử; thêm `--apply` để làm thật. Tự sao lưu hiện trạng trước khi khôi phục. | Khi mất hoặc hỏng dữ liệu |
-| `php bin/expire-payments.php` | Huỷ đơn chuyển khoản quá hạn thanh toán, trả lại lượt dùng mã giảm giá | Mỗi 5 phút (đặt lịch) |
+| `php bin/check-system.php` | Kiểm tra PHP, extension, `.env`, kết nối CSDL, đủ bảng, đã áp đủ file cập nhật CSDL, quyền ghi thư mục, ảnh món, bản sao lưu. Chỉ đọc. | Sau khi cài đặt, sau khi chuyển máy chủ, khi web báo lỗi |
+| `php bin/migrate.php` | Áp các file cập nhật lược đồ trong `database/migrations/` chưa được áp (theo thứ tự tên file); `--status` chỉ liệt kê. File lỗi thì dừng và không ghi là đã áp. | Sau khi import `schema.sql`, và mỗi lần lấy mã mới về (sao lưu trước) |
+| `php bin/db-backup.php` | Sao lưu toàn bộ CSDL thành file `.sql.gz` trong `storage/backups/`, giữ 10 bản gần nhất. Đang có lệnh sao lưu / khôi phục khác chạy thì báo và dừng, không chạy chồng. | Mỗi ngày lúc 03:00 (đặt lịch), và trước mỗi lần cập nhật |
+| `php bin/db-restore.php <file>` | Khôi phục CSDL từ một bản sao lưu. Không kèm tên file: liệt kê các bản sao. Mặc định chỉ chạy thử; thêm `--apply` để làm thật: bật chế độ bảo trì (website tạm ngưng nhận thao tác ghi), tự sao lưu hiện trạng, nạp bản cũ rồi tắt bảo trì. Lỗi giữa chừng thì giữ bảo trì và in lệnh quay lại bản an toàn; `--tat-bao-tri` để tắt bảo trì bằng tay. | Khi mất hoặc hỏng dữ liệu |
+| `php bin/expire-payments.php` | Huỷ đơn chuyển khoản / VNPAY quá hạn thanh toán, trả lại lượt dùng mã giảm giá | Mỗi 5 phút (đặt lịch) |
+| `php bin/send-mail.php` | Gửi nốt các thư còn trong hàng chờ (thư biên nhận thanh toán, email báo trạng thái đơn). Website tự gửi sau mỗi request; lệnh này gửi các thư còn sót. Thư lỗi không gửi lại, chỉ ghi nhật ký. | Mỗi 5 phút (đặt lịch) |
 | `php bin/cleanup-storage.php` | Xoá file đếm lượt truy cập đã hết hiệu lực, xoay vòng file log khi vượt 5 MB | Mỗi tuần (đặt lịch) |
 | `php bin/media.php pack` / `unpack <file.zip>` | Đóng gói ảnh trong `public/uploads/` thành zip, hoặc giải nén zip vào đó | Khi chuyển dự án sang máy khác |
 | `php bin/images.php` | Sinh bản WebP thu nhỏ cho ảnh trong `public/uploads/` | Sau khi giải nén hoặc chép ảnh mới |
@@ -77,12 +85,33 @@ giới thiệu, khuyến mãi (đọc ưu đãi từ CSDL), tin tức + bình lu
 - Bật bằng cách khai tài khoản nhận tiền trong cấu hình cửa hàng (`bank_bin`, `bank_account_no`, `bank_account_name`).
 - Tự xác nhận tiền về qua webhook SePay: trỏ webhook tới `POST /webhook/ngan-hang/sepay`, kiểu chứng thực API Key,
   và đặt cùng khoá vào `SEPAY_WEBHOOK_KEY` trong `.env`.
-- Đơn chờ chuyển khoản quá hạn sẽ tự huỷ khi được mở lại; để dọn cả đơn không ai mở, đặt lịch chạy `php bin/expire-payments.php`.
+- Tiền về khớp (đủ tiền, đúng nội dung là mã đơn, trong hạn) thì đơn được ghi "Đã thanh toán", tự chuyển sang "Đã xác nhận"
+  và khách nhận thư biên nhận kèm hoá đơn. Thiếu tiền, sai nội dung, về sau hạn hoặc về khi đơn đã huỷ thì giao dịch nằm ở
+  `/admin/giao-dich` (kèm đơn hệ thống nhận ra và lý do) chờ nhân viên xử lý; đơn đã huỷ không được xác nhận lại.
+- Đơn chờ thanh toán quá hạn (tham số `payment_expire_minutes`, mặc định 15 phút) sẽ tự huỷ khi được mở lại; để dọn cả đơn
+  không ai mở, đặt lịch chạy `php bin/expire-payments.php`.
+
+## Thanh toán qua cổng VNPAY
+
+- Bật bằng cách khai `VNPAY_TMN_CODE`, `VNPAY_HASH_SECRET` (và `VNPAY_URL`, mặc định là bản thử nghiệm sandbox) trong `.env`;
+  thiếu thì trang thanh toán không hiện "Thanh toán online qua VNPAY". Chuẩn tích hợp 2.1.0, chữ ký HMAC-SHA512.
+- Khai ở trang quản trị VNPAY: IPN URL = `<APP_URL>/webhook/vnpay/ipn`. Khách quay về `GET /thanh-toan/vnpay/ket-qua`.
+  Kết quả về hai đường (IPN và trình duyệt) chỉ ghi nhận một lần; sai chữ ký thì từ chối và ghi nhật ký.
+- Đặt đơn xong khách được chuyển sang trang VNPAY; huỷ hoặc thẻ lỗi thì trang đơn báo lý do và có nút "Thử lại" cho tới hết hạn.
+
+## Thư biên nhận, email trạng thái đơn, hoàn tiền
+
+- Thư được xếp vào bảng `mail_queue` trong cùng giao dịch ghi tiền / đổi trạng thái và gửi sau khi đã lưu xong
+  (`App\Services\Shared\MailQueue`); lệnh `php bin/send-mail.php` gửi nốt thư còn sót. Gửi lỗi chỉ ghi nhật ký.
+- Thư biên nhận thanh toán kèm hoá đơn, có bản sao ẩn gửi tới tham số `receipt_copy_email` (trống thì dùng email cửa hàng).
+- Khách tắt / bật email báo trạng thái đơn ở trang Tài khoản > Thông báo (thư huỷ đơn và biên nhận vẫn gửi).
+- Hoàn tiền (`/admin/don-hang/{id}` khối "Hoàn tiền", sổ ở `/admin/hoan-tien`): giữ khoản và cấp mã trước khi chi, chi bên ngoài
+  hệ thống rồi xác nhận "Đã chi" / "Chưa chi" / "Chưa rõ". Số còn được hoàn = thực trả đã xác minh − đã hoàn − đang giữ.
 
 ## Quản trị: vận hành đơn hàng
 
 - `/admin/don-hang` (chủ tiệm + nhân viên): danh sách, chi tiết, chuyển trạng thái, huỷ, "Xác nhận đã nhận tiền" cho đơn chuyển khoản,
-  ghi nhận hoàn tiền, in hoá đơn khổ 80mm (`/admin/don-hang/{id}/in`). `/admin/giao-dich`: gắn giao dịch ngân hàng chưa khớp vào đơn.
+  hoàn tiền theo sổ hoàn tiền, in hoá đơn khổ 80mm (`/admin/don-hang/{id}/in`). `/admin/giao-dich`: gắn giao dịch chưa khớp vào đơn.
 - `/admin/ban-hang`: bán tại quầy và ghi chi tiết đơn của sàn. `/admin/tong-ket-san`, `/admin/thong-ke` (chỉ chủ tiệm): tổng kết sàn theo ngày, thống kê.
 - CSDL đã tạo trước khi có hai cột `order_items.choice_ids` và `order_items.note` cần chạy một lần:
   `ALTER TABLE order_items ADD COLUMN choice_ids VARCHAR(255) NOT NULL DEFAULT '' AFTER options_text, ADD COLUMN note VARCHAR(255) NULL AFTER choice_ids;`

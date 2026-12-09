@@ -69,15 +69,23 @@ class LoyaltyRepository extends AdminRepository
         return $row ? Coupon::fromRow($row) : null;
     }
 
+    public function findCouponByCode(string $code): ?Coupon
+    {
+        $row = Database::run('SELECT * FROM coupons WHERE code = ?', [$code])->fetch();
+        return $row ? Coupon::fromRow($row) : null;
+    }
+
     /**
-     * Ví mã của khách: mỗi lần đổi là một dòng, chưa dùng trước.
+     * Ví mã của khách: mỗi mã đổi được / được tặng / được hoàn là một dòng, chưa dùng trước.
      *
-     * @return array[] id, created_at, used_order_id, used_order_code, coupon (Coupon)
+     * @return array[] id, redeemed_at, used_order_id, used_order_code, source ('redeem' | 'gift' | 'refund' | 'review'),
+     *                 note (lý do tặng / hoàn), upgraded_at (lúc tiệm nâng cấp mã, null nếu chưa), coupon (Coupon)
      */
     public function wallet(int $userId): array
     {
         $rows = Database::run(
-            'SELECT uc.id AS wallet_id, uc.created_at AS redeemed_at, uc.used_order_id, o.code AS used_order_code, c.*
+            'SELECT uc.id AS wallet_id, uc.created_at AS redeemed_at, uc.used_order_id, uc.source AS wallet_source,
+                    uc.note AS wallet_note, uc.upgraded_at, o.code AS used_order_code, c.*
                FROM user_coupons uc
                JOIN coupons c ON c.id = uc.coupon_id
                LEFT JOIN orders o ON o.id = uc.used_order_id
@@ -93,10 +101,33 @@ class LoyaltyRepository extends AdminRepository
                 'redeemed_at'     => $row['redeemed_at'],
                 'used_order_id'   => $row['used_order_id'] === null ? null : (int) $row['used_order_id'],
                 'used_order_code' => $row['used_order_code'],
+                'source'          => $row['wallet_source'],
+                'note'            => $row['wallet_note'],
+                'upgraded_at'     => $row['upgraded_at'],
                 'coupon'          => Coupon::fromRow($row),
             ];
         }
         return $list;
+    }
+
+    /**
+     * Quà đánh giá lại tiệm đang giữ chờ cho khách (UC-4.8, UC-4.9): chỉ vào ví / có hiệu lực khi khách đánh giá lại đạt.
+     *
+     * @return array[] id, kind ('gift' | 'upgrade'), code, description, reason, created_at, order_code, deadline
+     */
+    public function pendingGifts(int $userId): array
+    {
+        return Database::run(
+            "SELECT g.id, g.kind, g.reason, g.created_at, g.new_value, g.new_max_discount, c.code, c.description, c.type, c.value, c.max_discount,
+                    o.code AS order_code, r.first_submitted_at
+               FROM coupon_gifts g
+               LEFT JOIN coupons c ON c.id = g.coupon_id
+               LEFT JOIN order_reviews r ON r.id = g.review_id
+               LEFT JOIN orders o ON o.id = r.order_id
+              WHERE g.user_id = ? AND g.status = 'pending'
+              ORDER BY g.id DESC",
+            [$userId]
+        )->fetchAll();
     }
 
     /** Khoá dòng người dùng đến hết giao dịch: hai lần đổi điểm cùng lúc của một khách phải chạy lần lượt. */
@@ -105,11 +136,20 @@ class LoyaltyRepository extends AdminRepository
         Database::run('SELECT id FROM users WHERE id = ? FOR UPDATE', [$userId]);
     }
 
-    /** Số lần khách đã đổi mã này (cả đã dùng và chưa dùng). Đọc khoá để thấy dòng vừa được giao dịch khác ghi. */
+    /** Số điểm đang có của khách (gọi sau lockUser() để đọc số dư mới nhất). */
+    public function pointsOf(int $userId): int
+    {
+        return (int) Database::run('SELECT points FROM users WHERE id = ?', [$userId])->fetchColumn();
+    }
+
+    /**
+     * Số lần khách đã ĐỔI ĐIỂM lấy mã này (cả đã dùng và chưa dùng; mã được tặng / hoàn không tính).
+     * Đọc khoá để thấy dòng vừa được giao dịch khác ghi.
+     */
     public function walletCount(int $userId, int $couponId): int
     {
         return (int) Database::run(
-            'SELECT COUNT(*) FROM user_coupons WHERE user_id = ? AND coupon_id = ? LOCK IN SHARE MODE',
+            "SELECT COUNT(*) FROM user_coupons WHERE user_id = ? AND coupon_id = ? AND source = 'redeem' LOCK IN SHARE MODE",
             [$userId, $couponId]
         )->fetchColumn();
     }
@@ -123,19 +163,41 @@ class LoyaltyRepository extends AdminRepository
         )->rowCount() === 1;
     }
 
-    public function addPointTransaction(int $userId, int $points, string $reason, string $now): void
+    /** Cộng điểm vào số dư của khách (thưởng đánh giá, hoàn tiền sự cố bằng điểm). */
+    public function addPoints(int $userId, int $points): void
+    {
+        Database::run('UPDATE users SET points = points + ? WHERE id = ?', [$points, $userId]);
+    }
+
+    /** Ghi một dòng sổ điểm; $orderId: đơn liên quan (thưởng đánh giá, hoàn tiền sự cố), null khi đổi điểm lấy mã. */
+    public function addPointTransaction(int $userId, int $points, string $reason, string $now, ?int $orderId = null): void
     {
         Database::run(
-            'INSERT INTO point_transactions (user_id, order_id, points, reason, created_at) VALUES (?, NULL, ?, ?, ?)',
-            [$userId, $points, mb_substr($reason, 0, 150), $now]
+            'INSERT INTO point_transactions (user_id, order_id, points, reason, created_at) VALUES (?, ?, ?, ?, ?)',
+            [$userId, $orderId, $points, mb_substr($reason, 0, 150), $now]
         );
     }
 
-    public function addToWallet(int $userId, int $couponId, string $now): int
+    /** Ghi số điểm thưởng đã trao lên đơn (mỗi đơn nhận thưởng một lần, D-09). */
+    public function setOrderPointsEarned(int $orderId, int $points): void
+    {
+        Database::run('UPDATE orders SET points_earned = ? WHERE id = ?', [$points, $orderId]);
+    }
+
+    /**
+     * Thêm một mã vào ví.
+     *
+     * @param string      $source     'redeem' | 'gift' | 'refund' | 'review'
+     * @param int|null    $giftId     dòng sổ tặng mã (coupon_gifts)
+     * @param bool        $isPersonal dòng coupons được tạo riêng cho dòng ví này
+     * @param string|null $note       lý do tặng / hoàn (khách thấy)
+     */
+    public function addToWallet(int $userId, int $couponId, string $now, string $source = 'redeem', ?int $giftId = null, bool $isPersonal = false, ?string $note = null): int
     {
         Database::run(
-            'INSERT INTO user_coupons (user_id, coupon_id, used_order_id, created_at) VALUES (?, ?, NULL, ?)',
-            [$userId, $couponId, $now]
+            'INSERT INTO user_coupons (user_id, coupon_id, source, gift_id, is_personal, note, used_order_id, created_at)
+             VALUES (?, ?, ?, ?, ?, ?, NULL, ?)',
+            [$userId, $couponId, $source, $giftId, $isPersonal ? 1 : 0, $note === null ? null : mb_substr($note, 0, 255), $now]
         );
         return $this->lastInsertId();
     }

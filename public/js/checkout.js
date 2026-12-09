@@ -8,6 +8,13 @@
   const receiverSection = document.getElementById('receiverSection');
   const newAddressSection = document.getElementById('newAddressSection');
   const pickupSection = document.getElementById('pickupSection');
+  const dineInSection = document.getElementById('dineInSection');
+  const zoneBlock = document.getElementById('zoneBlock');
+  const zoneBlockText = document.getElementById('zoneBlockText');
+  // Khoá cố định của máy chủ (ngoài giờ, tắt kênh, món không đặt được): nút "Đặt hàng" không bao giờ được mở lại ở trình duyệt
+  const baseLocked = form.hasAttribute('data-locked');
+  // UC-2.4: đang đặt một phần giỏ thì mọi lần hỏi máy chủ đều kèm chon=1
+  const partial = form.elements.chon ? { chon: '1' } : {};
   const zoneSelect = document.getElementById('zoneSelect');
   const zoneHint = document.getElementById('zoneHint');
   const summaryRows = document.getElementById('summaryRows');
@@ -23,6 +30,7 @@
   const couponLabel = document.getElementById('couponLabel');
   const couponError = document.getElementById('couponError');
 
+  let submitting = false;
   const checkedValue = (name) => {
     const el = form.querySelector('input[name="' + name + '"]:checked');
     return el ? el.value : null;
@@ -44,7 +52,21 @@
     deliverySection.hidden = !delivery;
     newAddressSection.hidden = !newAddress;
     receiverSection.hidden = delivery && !newAddress;
-    pickupSection.hidden = delivery;
+    pickupSection.hidden = s.fulfillment !== 'pickup';
+    if (dineInSection) dineInSection.hidden = s.fulfillment !== 'dine_in';
+    // COD của đơn đến lấy / tại quán hiện là "Trả tại quầy" (UC-2.6)
+    form.querySelectorAll('[data-label-delivery]').forEach((label) => {
+      label.textContent = delivery ? label.dataset.labelDelivery : label.dataset.labelCounter;
+    });
+  }
+
+  // Khu vực của địa chỉ đã chọn ngừng giao (D-73): báo lý do và khoá nút "Đặt hàng" cho tới khi khách đổi lựa chọn
+  function setZoneBlock(message) {
+    if (zoneBlock) {
+      zoneBlock.hidden = !message;
+      zoneBlockText.textContent = message || '';
+    }
+    if (!baseLocked && !submitting) placeButtons.forEach((b) => { b.disabled = !!message; });
   }
 
   // ---------- Kiểm tra ô bắt buộc trước khi gửi (máy chủ vẫn kiểm tra lại) ----------
@@ -57,8 +79,11 @@
     const problems = [];
     const check = (input, ok, message) => { setError(input, ok ? '' : message); if (!ok) problems.push(input); };
     if (!receiverSection.hidden) {
+      const phone = form.elements.phone.value.trim();
+      // Đơn tại quán: số điện thoại không bắt buộc, nhưng đã nhập thì phải đúng dạng
+      const phoneOk = /^0\d{9}$/.test(phone) || (selection().fulfillment === 'dine_in' && phone === '');
       check(form.elements.receiver_name, form.elements.receiver_name.value.trim() !== '', 'Nhập tên người nhận.');
-      check(form.elements.phone, /^0\d{9}$/.test(form.elements.phone.value.trim()), 'Nhập số điện thoại 10 chữ số, bắt đầu bằng 0.');
+      check(form.elements.phone, phoneOk, 'Nhập số điện thoại 10 chữ số, bắt đầu bằng 0.');
     } else {
       setError(form.elements.receiver_name, '');
       setError(form.elements.phone, '');
@@ -96,7 +121,8 @@
     couponCode.textContent = summary.coupon_code || '';
     couponLabel.textContent = summary.coupon_label || '';
     if (hasCode) showCouponError(summary.coupon_error);
-    zoneHint.hidden = selection().fulfillment !== 'delivery' || summary.zone_selected;
+    zoneHint.hidden = selection().fulfillment !== 'delivery' || summary.zone_selected || !!summary.block;
+    setZoneBlock(summary.block);
   }
   function showCouponError(message) {
     couponError.textContent = message || '';
@@ -108,7 +134,7 @@
     const seq = ++refreshSeq;
     summaryRows.classList.add('is-loading');
     try {
-      const response = await fetch('/thanh-toan?' + new URLSearchParams(selection()), { headers: { Accept: 'application/json' } });
+      const response = await fetch('/thanh-toan?' + new URLSearchParams(Object.assign({}, selection(), partial)), { headers: { Accept: 'application/json' } });
       const json = await response.json();
       // Khách đổi lựa chọn liên tiếp: chỉ dùng kết quả của lần hỏi mới nhất
       if (seq === refreshSeq && json.ok) renderSummary(json.summary);
@@ -133,7 +159,7 @@
 
   // ---------- Mã giảm giá ----------
   async function sendCoupon(action) {
-    const data = Object.assign({ coupon_action: action, coupon_code: couponInput.value.trim() }, selection());
+    const data = Object.assign({ coupon_action: action, coupon_code: couponInput.value.trim() }, selection(), partial);
     couponApply.disabled = true;
     couponRemove.disabled = true;
     let json;
@@ -176,7 +202,6 @@
   });
 
   // ---------- Đặt hàng ----------
-  let submitting = false;
   const lock = () => placeButtons.forEach((b) => { b.disabled = true; b.classList.add('is-loading'); });
   form.addEventListener('submit', async (e) => {
     if (e.submitter && !e.submitter.classList.contains('js-place')) return;   // nút áp/gỡ mã khi JS lỗi giữa chừng

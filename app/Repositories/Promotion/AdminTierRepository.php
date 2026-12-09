@@ -5,6 +5,7 @@ namespace App\Repositories\Promotion;
 use App\Repositories\System\AdminRepository;
 use App\Core\Database;
 use App\Models\MembershipTier;
+use App\Models\User;
 
 /** SQL quản lý hạng thành viên (bảng membership_tiers). */
 class AdminTierRepository extends AdminRepository
@@ -59,16 +60,25 @@ class AdminTierRepository extends AdminRepository
     }
 
     /**
-     * Xếp lại hạng cho mọi tài khoản theo tổng chi tiêu: hạng cao nhất có mức tối thiểu không vượt quá số đã chi.
-     * Gọi sau khi thêm/sửa/xoá hạng để không ai còn đứng ở hạng sai.
+     * Xếp lại hạng cho mọi KHÁCH HÀNG theo tổng chi tiêu: hạng cao nhất có mức tối thiểu không vượt quá số đã chi (UC-6.3).
+     * Gọi sau khi thêm/sửa/xoá hạng để không khách nào còn đứng ở hạng sai. Tài khoản nội bộ (chủ tiệm, nhân viên,
+     * nhân viên kho, người giao hàng) không phải khách nên không được xếp hạng lại.
      */
-    public function reassignAllUsers(): void
+    public function reassignCustomers(): void
     {
         Database::run(
             'UPDATE users u
                 SET u.tier_id = (SELECT t.id FROM membership_tiers t
                                   WHERE t.min_spent <= u.total_spent
-                                  ORDER BY t.min_spent DESC, t.id LIMIT 1)'
+                                  ORDER BY t.min_spent DESC, t.id LIMIT 1)
+              WHERE u.role = ?',
+            [User::ROLE_CUSTOMER]
         );
+    }
+
+    /** Khoá các dòng hạng trong giao dịch đang mở, để hai người lưu cùng lúc không tạo ra hai hạng cùng mức chi tiêu. */
+    public function lockAll(): void
+    {
+        Database::run('SELECT id FROM membership_tiers ORDER BY id FOR UPDATE')->fetchAll();
     }
 }

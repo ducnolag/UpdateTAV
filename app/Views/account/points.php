@@ -15,7 +15,8 @@
  * @var int $page
  * @var int $pages
  * @var App\Models\Coupon[] $redeemable
- * @var array[] $wallet   id, redeemed_at, used_order_id, used_order_code, coupon
+ * @var array[] $wallet   id, redeemed_at, used_order_id, used_order_code, coupon, source (redeem | gift | review | refund), note, upgraded_at
+ * @var array[] $pendingGifts  quà đang giữ chờ khách đánh giá lại (UC-4.8): id, kind, reason, code, description, order_code
  * @var array<int, int> $ownedCounts  id mã => số lần đã đổi
  * @var string $now
  */
@@ -23,7 +24,10 @@ $success = flash('success');
 $error   = flash('error');
 $n       = function (int $v): string { return number_format($v, 0, ',', '.'); };
 $date    = function (string $d): string { return date('d/m/Y', strtotime($d)); };
-page_meta(['title' => 'Điểm và ưu đãi', 'css' => ['/css/account.css'], 'noindex' => true]);
+$rewardRule   = App\Services\Support\LoyaltyService::rewardRuleText();
+$pendingGifts = $pendingGifts ?? [];
+$sourceLabels = ['gift' => 'Quà từ tiệm', 'review' => 'Thưởng đánh giá', 'refund' => 'Tiệm hoàn tiền sự cố'];
+page_meta(['title' => 'Điểm và ưu đãi', 'css' => ['/css/account.css'], 'js' => ['/js/qt4.js'], 'noindex' => true]);
 ?>
 <?php App\Core\View::partial('account/_head', ['heading' => 'Điểm và ưu đãi', 'active' => 'points', 'success' => $success, 'error' => $error]) ?>
 
@@ -32,7 +36,7 @@ page_meta(['title' => 'Điểm và ưu đãi', 'css' => ['/css/account.css'], 'n
     <section class="points-hero" aria-labelledby="pointsTitle">
       <h2 class="points-hero__label" id="pointsTitle">Điểm của bạn</h2>
       <p class="points-balance" id="points-balance"><strong class="num"><?= e($n($points)) ?></strong> điểm</p>
-      <p class="points-hero__note">Mỗi đơn hoàn tất được cộng điểm theo số tiền đã trả. Dùng điểm đổi mã giảm giá bên dưới.</p>
+      <p class="points-hero__note">Điểm có từ thưởng đánh giá đơn đã mua (<?= e($rewardRule) ?>), từ đơn mua tại quầy có gắn tài khoản và từ điểm tiệm hoàn khi xử lý sự cố. Điểm không hết hạn. Dùng điểm đổi mã giảm giá bên dưới.</p>
     </section>
 
     <section class="card tier-card" aria-labelledby="tierTitle">
@@ -68,11 +72,15 @@ page_meta(['title' => 'Điểm và ưu đãi', 'css' => ['/css/account.css'], 'n
               <p class="ticket__title"><?= e($coupon->valueLabel()) ?></p>
               <?php if ($coupon->description !== ''): ?><p class="ticket__cond"><?= e($coupon->description) ?></p><?php endif ?>
               <p class="ticket__cond"><?= $coupon->minOrder > 0 ? 'Đơn từ ' . e(money($coupon->minOrder)) . ' · ' : '' ?>Hạn dùng đến <?= e($date($coupon->endsAt)) ?></p>
-              <form method="post" action="/tai-khoan/doi-diem/<?= e($coupon->id) ?>" class="coupon-item__action">
+              <?php // UC-4.3 bước 4-5: hỏi xác nhận trước khi trừ điểm (hộp hỏi có nút "Xác nhận" / "Huỷ", public/js/qt4.js) ?>
+              <form method="post" action="/tai-khoan/doi-diem/<?= e($coupon->id) ?>" class="coupon-item__action"
+                    data-ask="Đổi <?= e($n((int) $coupon->pointsCost)) ?> điểm lấy mã <?= e($coupon->code) ?>? Điểm đã đổi không hoàn lại."
+                    data-ask-ok="Xác nhận" data-ask-cancel="Huỷ">
                 <?= csrf_field() ?>
                 <button type="submit" class="btn btn--sm"<?= $points < (int) $coupon->pointsCost || $limitReached ? ' disabled' : '' ?>>
                   Đổi <?= e($n((int) $coupon->pointsCost)) ?> điểm
                 </button>
+                <noscript><small class="hint">Điểm đã đổi không hoàn lại.</small></noscript>
                 <?php if ($limitReached): ?>
                   <small class="hint">Đã đổi đủ số lần cho phép</small>
                 <?php elseif ($points < (int) $coupon->pointsCost): ?>
@@ -88,8 +96,26 @@ page_meta(['title' => 'Điểm và ưu đãi', 'css' => ['/css/account.css'], 'n
 
   <section class="account-section" id="coupon-wallet" aria-labelledby="walletTitle">
     <h2 class="h3" id="walletTitle">Ví mã của tôi</h2>
+    <?php foreach ($pendingGifts as $gift): ?>
+      <?php // Quà nhân viên dành sẵn khi khách đồng ý đánh giá lại (UC-4.8): chỉ vào ví khi bản đánh giá mới từ 3 sao ?>
+      <p class="alert gift-pending" data-gift-id="<?= e($gift['id']) ?>">
+        <span class="badge badge--soft">Chờ đánh giá lại</span>
+        <?php
+        $giftUp    = $gift['kind'] === 'upgrade';
+        $giftMax   = $giftUp ? $gift['new_max_discount'] : $gift['max_discount'];
+        $giftLevel = $gift['type'] === null ? '' : App\Services\Support\CouponGiftService::levelText(
+            $gift['type'], (int) ($giftUp ? $gift['new_value'] : $gift['value']), $giftMax === null ? null : (int) $giftMax
+        );
+        ?>
+        Tiệm dành cho bạn <?= $giftUp ? 'phần nâng cấp mã ' . e((string) $gift['code']) : 'mã giảm giá' ?>
+        <?php if ($giftLevel !== ''): ?><strong>(<?= e($giftLevel) ?>)</strong><?php endif ?>
+        <?php if (!empty($gift['order_code'])): ?>
+          khi bạn đánh giá lại đơn <a class="link" href="/don-hang/<?= e(rawurlencode((string) $gift['order_code'])) ?>#danh-gia"><?= e($gift['order_code']) ?></a> từ 3 sao.
+        <?php endif ?>
+      </p>
+    <?php endforeach ?>
     <?php if (!$wallet): ?>
-      <p class="muted">Bạn chưa đổi mã nào.</p>
+      <p class="muted">Ví của bạn chưa có mã nào.</p>
     <?php else: ?>
       <ul class="coupon-list">
         <?php foreach ($wallet as $entry): ?>
@@ -102,7 +128,10 @@ page_meta(['title' => 'Điểm và ưu đãi', 'css' => ['/css/account.css'], 'n
           <li class="ticket coupon-item<?= $used || $expired ? ' is-used' : '' ?>" data-wallet-id="<?= e($entry['id']) ?>">
             <div class="ticket__value"><small><?= e($stubSmall) ?></small><?= e($stubBig) ?></div>
             <div class="ticket__body">
-              <p class="ticket__title"><?= e($coupon->valueLabel()) ?><?= $coupon->minOrder > 0 ? ' · đơn từ ' . e(money($coupon->minOrder)) : '' ?></p>
+              <p class="ticket__title"><?= e($coupon->valueLabel()) ?><?= $coupon->minOrder > 0 ? ' · đơn từ ' . e(money($coupon->minOrder)) : '' ?>
+                <?php if (isset($sourceLabels[$entry['source'] ?? ''])): ?><span class="badge badge--soft"><?= e($sourceLabels[$entry['source']]) ?></span><?php endif ?>
+                <?php if (!empty($entry['upgraded_at'])): ?><span class="badge badge--ok">Đã nâng cấp</span><?php endif ?></p>
+              <?php if (!empty($entry['note'])): ?><p class="ticket__cond"><?= e($entry['note']) ?></p><?php endif ?>
               <div class="ticket__code">
                 <code class="coupon-code"><?= e($coupon->code) ?></code>
                 <?php if (!$used && !$expired): ?><button type="button" class="btn btn--soft btn--sm" data-copy="<?= e($coupon->code) ?>">Chép mã</button><?php endif ?>

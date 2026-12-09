@@ -2,17 +2,10 @@
 /**
  * Hướng dẫn hủy đơn: khách tự huỷ trên web khi đơn còn "Chờ xác nhận" (OrderService::canCustomerCancel),
  * sau đó phải gọi tiệm. Số hotline đọc từ cấu hình cửa hàng.
- * @var string $heading
+ * Chỉ là phần NỘI DUNG mặc định của trang; khung trang (tiêu đề, mục lục, hộp liên hệ) ở pages/doc.php.
+ * Chủ tiệm sửa tiêu đề, mô tả, nội dung ở Quản trị > Trang thông tin (App\Services\Promotion\ContentPageService).
  * @var array  $shop shop_info()
  */
-use App\Core\View;
-
-View::partial('pages/_doc_open', [
-    'heading' => $heading,
-    'lead'    => 'Đổi ý sau khi đặt? Báo tiệm càng sớm càng tốt để bếp chưa kịp nấu, tránh phí nguyên liệu.',
-    'section' => 'guide',
-    'current' => '/huong-dan/huy-don',
-]);
 ?>
 <h2>Tự huỷ trên web khi đơn còn chờ xác nhận</h2>
 <ol>
@@ -33,4 +26,3 @@ View::partial('pages/_doc_open', [
 
 <h2>Nên tránh</h2>
 <p>Huỷ đơn qua email thường chậm vì tiệm không trực hộp thư liên tục. Cần gấp, bạn gọi điện hoặc nhắn Fanpage của tiệm.</p>
-<?php View::partial('pages/_doc_close') ?>

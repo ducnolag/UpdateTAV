@@ -5,10 +5,27 @@ use App\Core\Database;
 
 /**
  * Cấu hình chung của cửa hàng (bảng settings), chủ tiệm sửa trong trang quản trị.
- * Mọi khoá hợp lệ và giá trị mặc định được khai báo ở DEFAULTS để các mô-đun dùng thống nhất.
+ *
+ * Khoá hợp lệ đến từ hai nơi, đọc như nhau bằng get() / int() / bool():
+ *  - DEFAULTS bên dưới: các khoá có sẵn, mỗi khoá có ô nhập riêng ở trang Cấu hình;
+ *  - sổ đăng ký tham số vận hành config/settings/*.php (D-27: mọi con số chính sách là tham số, không viết cứng):
+ *    mỗi mô-đun một file, trả về mảng
+ *        'khoa_tham_so' => ['default' => 10, 'label' => 'Nhãn ô nhập', 'group' => 'Tên nhóm',
+ *                           'type' => 'int' | 'text' | 'bool', 'min' => 1, 'max' => 50, 'help' => 'Giải thích', 'unit' => 'phút'],
+ *    Với 'int', min / max là khoảng giá trị; với 'text' là số ký tự; 'unit' và 'help' là tuỳ chọn.
+ *    Khối "Tham số vận hành" ở Quản trị > Cấu hình tự vẽ mọi tham số trong sổ đăng ký theo nhóm
+ *    (AdminSettingsService::updateParams), nên thêm tham số chỉ cần thêm file / thêm dòng, không sửa giao diện.
+ *
+ * Giá trị luôn lưu dạng chuỗi trong bảng settings; chưa lưu lần nào thì dùng giá trị mặc định.
  */
 class Settings
 {
+    /** Kiểu tham số của sổ đăng ký. */
+    public const TYPES = ['int', 'text', 'bool'];
+
+    /** Khoá tham số: chữ thường, số, gạch dưới; vừa cột settings.key VARCHAR(50). Nên bắt đầu bằng tên mô-đun. */
+    private const KEY_PATTERN = '/^[a-z][a-z0-9_]{1,49}$/';
+
     public const DEFAULTS = [
         // Thông tin cửa hàng
         'store_name'    => 'Tiệm Ăn Vặt Ngon Nhất Thế Giới',
@@ -45,12 +62,15 @@ class Settings
 
     private static ?array $cache = null;
 
+    /** @var array<string, array>|null sổ đăng ký tham số đã nạp từ config/settings/*.php */
+    private static ?array $registry = null;
+
     public static function get(string $key): string
     {
         if (self::$cache === null) {
             self::$cache = Database::run('SELECT `key`, `value` FROM settings')->fetchAll(\PDO::FETCH_KEY_PAIR);
         }
-        return (string) (self::$cache[$key] ?? self::DEFAULTS[$key] ?? '');
+        return (string) (self::$cache[$key] ?? self::defaultOf($key));
     }
 
     public static function int(string $key): int
@@ -58,10 +78,27 @@ class Settings
         return (int) self::get($key);
     }
 
-    /** Chỉ nhận các khoá đã khai báo trong DEFAULTS. */
+    /** Tham số kiểu 'bool' (lưu "1" / "0"). */
+    public static function bool(string $key): bool
+    {
+        $value = self::get($key);
+        return $value !== '' && $value !== '0';
+    }
+
+    /** Giá trị mặc định (dạng chuỗi) của một khoá trong DEFAULTS hoặc trong sổ đăng ký; khoá lạ trả về chuỗi rỗng. */
+    public static function defaultOf(string $key): string
+    {
+        if (array_key_exists($key, self::DEFAULTS)) {
+            return (string) self::DEFAULTS[$key];
+        }
+        $definition = self::registry()[$key] ?? null;
+        return $definition === null ? '' : $definition['default'];
+    }
+
+    /** Chỉ nhận các khoá đã khai báo trong DEFAULTS hoặc trong sổ đăng ký config/settings/*.php. */
     public static function set(string $key, string $value): void
     {
-        if (!array_key_exists($key, self::DEFAULTS)) {
+        if (!array_key_exists($key, self::DEFAULTS) && !isset(self::registry()[$key])) {
             throw new \InvalidArgumentException("Khoá cấu hình không hợp lệ: $key");
         }
         Database::run(
@@ -69,5 +106,51 @@ class Settings
             [$key, $value]
         );
         self::$cache = null;
+    }
+
+    /**
+     * Sổ đăng ký tham số vận hành: gộp mọi file config/settings/*.php (theo thứ tự tên file).
+     * Mỗi định nghĩa được chuẩn hoá: 'default' thành chuỗi (bool -> "1"/"0"), đủ các khoá label, group, type, min, max, help, unit.
+     *
+     * @return array<string, array{default: string, label: string, group: string, type: string, min: ?int, max: ?int, help: string, unit: string}>
+     * @throws \LogicException khi file khai báo sai (lỗi của người viết mã, cần sửa file)
+     */
+    public static function registry(): array
+    {
+        if (self::$registry !== null) {
+            return self::$registry;
+        }
+        $registry = [];
+        foreach (glob(BASE_PATH . '/config/settings/*.php') ?: [] as $file) {
+            $name        = 'config/settings/' . basename($file);
+            $definitions = require $file;
+            if (!is_array($definitions)) {
+                throw new \LogicException("$name phải trả về một mảng khoá => định nghĩa.");
+            }
+            foreach ($definitions as $key => $definition) {
+                if (!is_string($key) || !preg_match(self::KEY_PATTERN, $key)) {
+                    throw new \LogicException("$name: khoá \"$key\" không hợp lệ (chữ thường, số, gạch dưới; tối đa 50 ký tự).");
+                }
+                if (array_key_exists($key, self::DEFAULTS) || isset($registry[$key])) {
+                    throw new \LogicException("$name: khoá \"$key\" đã được khai báo ở nơi khác.");
+                }
+                $type = is_array($definition) ? ($definition['type'] ?? null) : null;
+                if ($type === null || !array_key_exists('default', $definition) || !in_array($type, self::TYPES, true)) {
+                    throw new \LogicException("$name: tham số \"$key\" cần có 'default' và 'type' là một trong: " . implode(', ', self::TYPES) . '.');
+                }
+                $default = $definition['default'];
+                $registry[$key] = [
+                    'default' => is_bool($default) ? ($default ? '1' : '0') : (string) $default,
+                    'label'   => (string) ($definition['label'] ?? $key),
+                    'group'   => (string) ($definition['group'] ?? 'Khác'),
+                    'type'    => $type,
+                    'min'     => isset($definition['min']) ? (int) $definition['min'] : null,
+                    'max'     => isset($definition['max']) ? (int) $definition['max'] : null,
+                    'help'    => (string) ($definition['help'] ?? ''),
+                    'unit'    => (string) ($definition['unit'] ?? ''),
+                ];
+            }
+        }
+        return self::$registry = $registry;
     }
 }

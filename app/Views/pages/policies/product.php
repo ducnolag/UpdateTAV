@@ -1,16 +1,9 @@
 <?php
 /**
  * Chính sách về sản phẩm (nội dung của tiệm, trình bày lại theo giao diện chung).
- * @var string $heading
+ * Chỉ là phần NỘI DUNG mặc định của trang; khung trang (tiêu đề, mục lục, hộp liên hệ) ở pages/doc.php.
+ * Chủ tiệm sửa tiêu đề, mô tả, nội dung ở Quản trị > Trang thông tin (App\Services\Promotion\ContentPageService).
  */
-use App\Core\View;
-
-View::partial('pages/_doc_open', [
-    'heading' => $heading,
-    'lead'    => 'Cách tiệm chọn nguyên liệu, nấu, đóng gói và xử lý khi món vừa hết.',
-    'section' => 'policy',
-    'current' => '/chinh-sach/san-pham',
-]);
 ?>
 <h2>1. Vệ sinh và an toàn thực phẩm</h2>
 <ul>
@@ -34,4 +27,3 @@ View::partial('pages/_doc_open', [
   <li>Bạn chọn đổi sang món khác cùng giá trị, hoặc được hoàn tiền món đã hết nếu đã thanh toán trước.</li>
   <li>Tiệm gửi tặng mã giảm giá cho lần đặt sau thay lời xin lỗi.</li>
 </ul>
-<?php View::partial('pages/_doc_close') ?>

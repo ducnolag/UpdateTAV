@@ -12,14 +12,14 @@
 .pd__name { font-size: clamp(32px, 2.6vw + 18px, 56px); color: var(--ink); }
 .pd__stats { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 16px; color: var(--muted); font-size: var(--t-sm); }
 .pd__rating { display: inline-flex; align-items: center; gap: 6px; min-height: 32px; color: var(--ink-2); }
-.pd__rating:hover { color: var(--red); text-decoration: underline; }
+.pd__rating:hover { color: var(--brand); text-decoration: underline; }
 .pd__rating strong { color: var(--ink); }
 .stars { display: inline-flex; gap: 1px; }
 .star { width: 16px; height: 16px; color: #d6c8bd; }
 .star.is-on, .star.is-half { color: #e8a317; fill: currentColor; }
 .star.is-half { fill: none; }
 .pd__price { display: flex; align-items: baseline; flex-wrap: wrap; gap: 10px; padding: 4px 0; }
-.pd__price-now { font-family: var(--f-display); font-weight: 700; font-size: 44px; line-height: 1; color: var(--red); font-variant-numeric: tabular-nums; }
+.pd__price-now { font-family: var(--f-display); font-weight: 700; font-size: 44px; line-height: 1; color: var(--brand); font-variant-numeric: tabular-nums; }
 .pd__desc { font-size: var(--t-lg); line-height: 1.6; color: var(--ink-2); max-width: 56ch; }
 .pd__form { display: grid; gap: 4px; padding-top: 4px; }
 .pd__form .opt-group { margin-top: 12px; }
@@ -74,7 +74,7 @@ body.has-buybar { --cartbar-h: 72px; }
 .reviews__list { list-style: none; display: grid; gap: 12px; }
 .review-card { padding: 18px 20px; border: 1px solid var(--line); border-radius: var(--r); background: var(--paper); }
 .review-card__head { display: flex; gap: 12px; align-items: center; }
-.review-card__avatar { display: grid; place-items: center; width: 40px; height: 40px; border-radius: 50%; background: var(--alt); color: var(--red); font-weight: 600; object-fit: cover; flex: none; }
+.review-card__avatar { display: grid; place-items: center; width: 40px; height: 40px; border-radius: 50%; background: var(--alt); color: var(--brand); font-weight: 600; object-fit: cover; flex: none; }
 .review-card__name { font-weight: 600; color: var(--ink); display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
 .review-card__meta { display: flex; align-items: center; gap: 6px; font-size: var(--t-xs); color: var(--muted); }
 .review-card__text { margin-top: 10px; color: var(--ink-2); }

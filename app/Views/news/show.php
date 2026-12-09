@@ -4,16 +4,26 @@
  *
  * @var App\Models\Post          $post
  * @var App\Models\Post[]        $related
- * @var App\Models\PostComment[] $comments
+ * @var App\Models\PostComment[] $comments      bình luận đang hiện + bình luận của chính người xem (kể cả đang chờ xem lại / bị ẩn)
+ * @var int                      $commentCount  số bình luận đang hiện
+ * @var array<int, array>        $rights        id bình luận của người xem => canEdit, canDelete, lockMessage
+ * @var bool                     $commentLocked tài khoản đang bị khoá quyền bình luận
+ * @var array|null               $commentDraft  bình luận vướng từ cấm đang chờ chọn "Sửa lại" / "Vẫn gửi": comment_id, content, banned
+ * @var App\Models\PostComment|null $editing    bình luận người xem đang sửa
+ * @var int|null                 $viewerId
  * @var array<string, string>    $categories
  * @var App\Models\Post[]        $latest
  * @var bool                     $loggedIn
  */
 use App\Core\View;
-use App\Services\Support\PostService;
+use App\Services\Support\BannedWords;
+use App\Services\Support\CommentService;
 
 $commentError   = flash('comment_error');
 $commentSuccess = flash('comment_success');
+$commentInfo    = flash('comment_info');
+$minLength      = CommentService::minLength();
+$maxLength      = CommentService::maxLength();
 $article = [
     '@context'      => 'https://schema.org',
     '@type'         => 'BlogPosting',
@@ -31,6 +41,7 @@ page_meta([
     'image'       => $post->thumbnailUrl,
     'ogType'      => 'article',
     'css'         => ['/css/content.css'],
+    'js'          => ['/js/qt4.js'],
     'jsonld'      => [$article],
 ]);
 $others = array_values(array_filter($latest, static function ($p) use ($post) { return $p->url() !== $post->url(); }));
@@ -70,25 +81,40 @@ $others = array_values(array_filter($latest, static function ($p) use ($post) { 
     <?php endif ?>
 
     <section class="comments" id="binh-luan" aria-labelledby="commentsTitle">
-      <h2 class="h3" id="commentsTitle">Bình luận <span class="muted">(<?= e(count($comments)) ?>)</span></h2>
+      <h2 class="h3" id="commentsTitle">Bình luận <span class="muted">(<?= e($commentCount) ?>)</span></h2>
 
       <?php if ($commentError): ?><div class="alert alert--err" role="alert"><span><?= e($commentError) ?></span></div><?php endif ?>
       <?php if ($commentSuccess): ?><div class="alert alert--ok" role="status"><span><?= e($commentSuccess) ?></span></div><?php endif ?>
+      <?php if ($commentInfo): ?><div class="alert" role="status"><span><?= e($commentInfo) ?></span></div><?php endif ?>
 
-      <?php if ($loggedIn): ?>
+      <?php if (!$loggedIn): ?>
+        <p class="callout"><span><a class="link" href="<?= e($post->url()) ?>/binh-luan">Đăng nhập để bình luận</a> về bài này.</span></p>
+      <?php elseif ($commentLocked): ?>
+        <p class="callout" id="comment-locked"><span><?= e(CommentService::LOCKED_MESSAGE) ?></span></p>
+      <?php elseif ($commentDraft !== null && (int) $commentDraft['comment_id'] === 0): ?>
+        <?php // Bình luận mới vướng từ cấm: chưa lưu, tô sáng từ bị vướng, cho chọn "Sửa lại" / "Vẫn gửi" (D-30, D-62) ?>
+        <div class="comment-ask" role="alertdialog" aria-labelledby="commentAskText">
+          <p class="comment__text"><?= BannedWords::highlight((string) $commentDraft['content'], (array) $commentDraft['banned']) ?></p>
+          <p class="alert alert--err" id="commentAskText">Bình luận có từ ngữ không phù hợp: <strong><?= e(implode(', ', (array) $commentDraft['banned'])) ?></strong>.
+            Sửa lại để bình luận hiện ngay, hoặc vẫn gửi để tiệm xem lại trước khi hiện.</p>
+          <form method="post" action="<?= e($post->url()) ?>/binh-luan" class="comment-ask__actions">
+            <?= csrf_field() ?>
+            <button type="submit" name="step" value="back" class="btn btn--sm">Sửa lại</button>
+            <button type="submit" name="step" value="force" class="btn btn--soft btn--sm">Vẫn gửi</button>
+          </form>
+        </div>
+      <?php else: ?>
         <form id="news-comments" class="comment-form" method="post" action="<?= e($post->url()) ?>/binh-luan">
           <?= csrf_field() ?>
           <div class="field">
             <label class="label" for="comment-content">Bình luận của bạn</label>
             <textarea id="comment-content" name="content" class="textarea" rows="3"
-                      minlength="<?= e(PostService::COMMENT_MIN_LENGTH) ?>" maxlength="<?= e(PostService::COMMENT_MAX_LENGTH) ?>"
+                      minlength="<?= e($minLength) ?>" maxlength="<?= e($maxLength) ?>"
                       aria-describedby="commentHint" required><?= e(old('content')) ?></textarea>
-            <p class="hint" id="commentHint">Từ <?= e(PostService::COMMENT_MIN_LENGTH) ?> đến <?= e(PostService::COMMENT_MAX_LENGTH) ?> ký tự.</p>
+            <p class="hint" id="commentHint">Từ <?= e($minLength) ?> đến <?= e(number_format($maxLength, 0, ',', '.')) ?> ký tự, không chứa đường link.</p>
           </div>
           <button type="submit" class="btn">Gửi bình luận</button>
         </form>
-      <?php else: ?>
-        <p class="callout"><span><a class="link" href="<?= e($post->url()) ?>/binh-luan">Đăng nhập để bình luận</a> về bài này.</span></p>
       <?php endif ?>
 
       <ul id="comments-list" class="comment-list">
@@ -96,11 +122,70 @@ $others = array_values(array_filter($latest, static function ($p) use ($post) { 
           <li class="muted">Chưa có bình luận nào.</li>
         <?php endif ?>
         <?php foreach ($comments as $comment): ?>
-          <li class="comment">
+          <?php
+          $mine    = $viewerId !== null && $comment->userId === $viewerId;
+          $right   = $rights[$comment->id] ?? null;
+          $isEdit  = $editing !== null && $editing->id === $comment->id;
+          $asking  = $isEdit && $commentDraft !== null && (int) $commentDraft['comment_id'] === $comment->id;
+          ?>
+          <li class="comment" id="binh-luan-<?= e($comment->id) ?>">
             <span class="comment__avatar" aria-hidden="true"><?= e($comment->initial()) ?></span>
             <div>
-              <p class="comment__head"><strong><?= e($comment->userName) ?></strong> <time class="muted small"><?= e(date('H:i d/m/Y', strtotime($comment->createdAt))) ?></time></p>
-              <p class="comment__text"><?= nl2br(e($comment->content)) ?></p>
+              <p class="comment__head"><strong><?= e($comment->userName) ?></strong>
+                <time class="muted small"><?= e(date('H:i d/m/Y', strtotime($comment->createdAt))) ?></time>
+                <?php if ($comment->isEdited()): ?><span class="muted small">(đã sửa)</span><?php endif ?>
+                <?php if ($mine && !$comment->isVisible): ?><span class="badge badge--muted"><?= e($comment->statusLabel()) ?></span><?php endif ?>
+              </p>
+
+              <?php if ($asking): ?>
+                <p class="comment__text"><?= BannedWords::highlight((string) $commentDraft['content'], (array) $commentDraft['banned']) ?></p>
+                <p class="alert alert--err">Bình luận có từ ngữ không phù hợp: <strong><?= e(implode(', ', (array) $commentDraft['banned'])) ?></strong>.
+                  Sửa lại để bình luận hiện ngay, hoặc vẫn lưu để tiệm xem lại trước khi hiện.</p>
+                <form method="post" action="/tin-tuc/binh-luan/<?= e($comment->id) ?>/sua" class="comment-ask__actions">
+                  <?= csrf_field() ?>
+                  <button type="submit" name="step" value="back" class="btn btn--sm">Sửa lại</button>
+                  <button type="submit" name="step" value="force" class="btn btn--soft btn--sm">Vẫn lưu</button>
+                </form>
+              <?php elseif ($isEdit): ?>
+                <form method="post" action="/tin-tuc/binh-luan/<?= e($comment->id) ?>/sua" class="comment-form comment-edit">
+                  <?= csrf_field() ?>
+                  <label class="sr-only" for="comment-edit-<?= e($comment->id) ?>">Sửa bình luận</label>
+                  <textarea id="comment-edit-<?= e($comment->id) ?>" name="content" class="textarea" rows="3"
+                            minlength="<?= e($minLength) ?>" maxlength="<?= e($maxLength) ?>" required><?= e(old('edit_content', $comment->content)) ?></textarea>
+                  <div class="comment__actions">
+                    <button type="submit" class="btn btn--sm">Lưu</button>
+                    <a class="btn btn--soft btn--sm" href="<?= e($post->url()) ?>#binh-luan-<?= e($comment->id) ?>">Thôi</a>
+                  </div>
+                </form>
+              <?php else: ?>
+                <p class="comment__text"><?= nl2br(e($comment->content)) ?></p>
+                <?php if ($mine && $comment->status === App\Models\PostComment::STATUS_HIDDEN && $comment->hiddenReason): ?>
+                  <p class="hint">Tiệm đã ẩn bình luận này. Lý do: <?= e($comment->hiddenReason) ?></p>
+                <?php elseif ($mine && $comment->status === App\Models\PostComment::STATUS_PENDING): ?>
+                  <p class="hint">Bình luận sẽ hiện sau khi tiệm xem lại.</p>
+                <?php endif ?>
+                <?php if ($mine && $right !== null): ?>
+                  <div class="comment__actions">
+                    <?php if ($right['canEdit']): ?>
+                      <a class="link small" href="<?= e($post->url()) ?>?sua-binh-luan=<?= e($comment->id) ?>#binh-luan-<?= e($comment->id) ?>">Sửa</a>
+                    <?php endif ?>
+                    <form method="post" action="/tin-tuc/binh-luan/<?= e($comment->id) ?>/xoa"
+                          data-ask="Xoá bình luận này?<?= $comment->reply !== null ? ' Câu trả lời của tiệm cũng sẽ bị xoá.' : '' ?>" data-ask-ok="Xoá" data-ask-cancel="Huỷ">
+                      <?= csrf_field() ?>
+                      <button type="submit" class="link small comment__delete">Xoá</button>
+                    </form>
+                    <?php if (!$right['canEdit']): ?><span class="muted small"><?= e($right['lockMessage']) ?></span><?php endif ?>
+                  </div>
+                <?php endif ?>
+              <?php endif ?>
+
+              <?php if ($comment->reply !== null && $comment->isVisible): ?>
+                <div class="comment__reply">
+                  <p class="comment__head"><strong>Tiệm trả lời</strong>
+                    <time class="muted small"><?= e(date('H:i d/m/Y', strtotime($comment->reply['created_at']))) ?></time></p>
+                  <p class="comment__text"><?= nl2br(e($comment->reply['content'])) ?></p>
+                </div>
+              <?php endif ?>
             </div>
           </li>
         <?php endforeach ?>

@@ -93,6 +93,12 @@
     setQuantity(form, res.line.quantity);
     item.querySelector('.item-price').textContent = res.line.unit_price;
     item.querySelector('.item-total').textContent = res.line.line_total;
+    // UC-6.4: lời nhắc về giá flash của dòng (chỉ còn N suất, quá giới hạn mỗi khách...) đổi theo số lượng
+    const flashNote = item.querySelector('.item-flash-note');
+    if (flashNote) {
+      flashNote.textContent = res.line.flash_note || '';
+      flashNote.hidden = !res.line.flash_note;
+    }
     applySummary(res);
   }
   async function removeItem(item) {
@@ -133,8 +139,19 @@
     }
   });
 
-  // Nút thanh toán là thẻ <a>: chặn bấm khi giỏ không có món nào mua được
+  // Nút thanh toán là thẻ <a> (hoặc nút gửi form ở chế độ chọn một phần): chặn bấm khi giỏ không có món nào mua được
   checkoutBtn.addEventListener('click', (e) => {
     if (checkoutBtn.classList.contains('is-disabled')) e.preventDefault();
   });
+
+  // UC-2.4 Đặt một phần giỏ: chưa tích món nào thì báo ngay, không gửi form (máy chủ vẫn kiểm tra lại)
+  const pickForm = document.getElementById('pickCheckoutForm');
+  if (pickForm) {
+    pickForm.addEventListener('submit', (e) => {
+      if (!document.querySelector('input[name="lines[]"]:checked')) {
+        e.preventDefault();
+        notify('Vui lòng chọn ít nhất một món để thanh toán.', 'error');
+      }
+    });
+  }
 })();

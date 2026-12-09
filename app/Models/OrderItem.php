@@ -24,6 +24,8 @@ class OrderItem
     /** Thông tin hiện tại của món (để dẫn link, hiện ảnh); null nếu món đã bị xoá. */
     public ?string $productSlug = null;
     public ?string $imageUrl = null;
+    /** Mã món trên sàn của dòng món trong đơn nhận qua API (UC-3.3); có mã mà productId null là món sàn chưa ghép. */
+    public ?string $externalItemCode = null;
 
     public static function fromRow(array $row): self
     {
@@ -40,6 +42,7 @@ class OrderItem
         $i->lineTotal   = (int) $row['line_total'];
         $i->productSlug = $row['product_slug'] ?? null;
         $i->imageUrl    = $row['image_url'] ?? null;
+        $i->externalItemCode = $row['external_item_code'] ?? null;
         return $i;
     }
 

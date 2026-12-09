@@ -1,7 +1,7 @@
 <?php
 /**
  * @var App\Models\StaffMember|null $member  null: thêm mới
- * @var array<string, string>       $roles
+ * @var array<string, string>       $roles   4 vai trò nội bộ: mã => nhãn (StaffMember::ROLES)
  * @var int|null                    $currentId  id của người đang đăng nhập
  */
 require BASE_PATH . '/app/Views/admin/partials/form_helpers.php';
@@ -54,7 +54,7 @@ $role   = $val('role', $member->role ?? 'staff');
                             <option value="<?= e($code) ?>" <?= $role === $code ? 'selected' : '' ?>><?= e($label) ?></option>
                         <?php endforeach ?>
                     </select>
-                    <span class="field__hint">Chủ tiệm có toàn quyền, kể cả quản lý nhân viên và cấu hình.</span>
+                    <span class="field__hint">Nhân viên: xử lý đơn, bán tại quầy. Nhân viên kho: chỉ các màn hình kho. Người giao hàng: chỉ trang Giao hàng, không vào trang quản trị. Chủ tiệm: toàn quyền, kể cả quản lý nhân viên và cấu hình.</span>
                 <?php endif ?>
             </div>
             <div class="field">

@@ -3,6 +3,7 @@ namespace App\Services\Account;
 
 
 use App\Services\Shared\AdminInput;
+use App\Services\System\Settings;
 use App\Core\ValidationException;
 use App\Models\Address;
 use App\Models\DeliveryZone;
@@ -10,13 +11,17 @@ use App\Repositories\Account\AddressRepository;
 use App\Repositories\Promotion\PricingRepository;
 
 /**
- * Sổ địa chỉ nhận hàng của khách: thêm, sửa, xoá, đặt mặc định. Mỗi khách tối đa MAX_ADDRESSES địa chỉ;
+ * Sổ địa chỉ nhận hàng của khách: thêm, sửa, xoá, đặt mặc định. Mỗi khách tối đa maxAddresses() địa chỉ;
  * khu vực phải là khu vực tiệm đang giao. Địa chỉ mặc định được chọn sẵn ở trang thanh toán.
  * Mọi thao tác ghi khoá dòng người dùng trước để hai lần bấm cùng lúc không vượt giới hạn hay để mất địa chỉ mặc định.
  */
 class AddressService
 {
-    public const MAX_ADDRESSES = 10;
+    /** Số địa chỉ tối đa của một khách: tham số "address_max_per_user" (config/settings/nen.php), mặc định 10. */
+    public static function maxAddresses(): int
+    {
+        return max(1, Settings::int('address_max_per_user'));
+    }
 
     private AddressRepository $repo;
     private PricingRepository $pricing;
@@ -51,8 +56,8 @@ class AddressService
         return $this->repo->transaction(function () use ($userId, $data, $input): int {
             $this->repo->lockUser($userId);
             $count = $this->repo->countOfUser($userId);
-            if ($count >= self::MAX_ADDRESSES) {
-                throw new ValidationException('Sổ địa chỉ chỉ lưu tối đa ' . self::MAX_ADDRESSES . ' địa chỉ. Hãy xoá bớt địa chỉ cũ.');
+            if ($count >= self::maxAddresses()) {
+                throw new ValidationException('Sổ địa chỉ chỉ lưu tối đa ' . self::maxAddresses() . ' địa chỉ. Hãy xoá bớt địa chỉ cũ.');
             }
             $makeDefault = $count === 0 || !empty($input['is_default']);
             $id = $this->repo->create($userId, $data['receiver_name'], $data['phone'], $data['address_line'], $data['zone_id'], false);

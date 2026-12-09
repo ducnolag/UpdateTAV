@@ -2,19 +2,12 @@
 /**
  * Chính sách giao hàng. Khu vực phục vụ, biểu phí và giờ hoạt động đọc từ cấu hình thật (Quản trị > Cấu hình)
  * để không lệch với lúc đặt hàng.
- * @var string $heading
+ * Chỉ là phần NỘI DUNG mặc định của trang; khung trang (tiêu đề, mục lục, hộp liên hệ) ở pages/doc.php.
+ * Chủ tiệm sửa tiêu đề, mô tả, nội dung ở Quản trị > Trang thông tin (App\Services\Promotion\ContentPageService).
  * @var array  $shop   shop_info()
  * @var App\Models\DeliveryZone[] $zones khu vực đang nhận giao
  */
-use App\Core\View;
-
 $zoneNames = array_map(function ($zone) { return $zone->name; }, $zones);
-View::partial('pages/_doc_open', [
-    'heading' => $heading,
-    'lead'    => 'Tiệm giao nhanh trong bán kính dưới 5 km để món còn nóng, đồ uống tách đá riêng.',
-    'section' => 'policy',
-    'current' => '/chinh-sach/giao-hang',
-]);
 ?>
 <h2>1. Đóng gói để món giữ vị</h2>
 <ul>
@@ -56,4 +49,3 @@ View::partial('pages/_doc_open', [
   <li>Mưa bão hoặc giờ cao điểm tắc đường, thời gian giao có thể chậm hơn 10–15 phút. Tiệm sẽ gọi báo bạn.</li>
   <li>Bạn kiểm tra món (đồ nóng, túi đá) ngay khi nhận. Có vấn đề gì, tiệm xử lý theo <a href="/chinh-sach/doi-tra">chính sách đổi trả</a>.</li>
 </ul>
-<?php View::partial('pages/_doc_close') ?>

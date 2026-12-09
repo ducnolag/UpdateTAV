@@ -13,6 +13,9 @@ class ProductController extends Controller
 {
     public function index(): void
     {
+        // QT-2 (UC-2.3 bước 4): khách vào từ mã QR gọi món tại quán (/san-pham?nhan=tai-quan) thì nhớ trong phiên
+        // để trang thanh toán chọn sẵn "Tại quán"
+        \App\Services\Order\CheckoutService::rememberDineInEntry($_GET);
         $this->listing(null);
     }
 
@@ -44,7 +47,7 @@ class ProductController extends Controller
             'withOptions'   => $catalog->productIdsWithOptions(),
             'reviews'       => $catalog->reviewsOf($product),
             'reviewSummary' => $catalog->reviewSummary($product),
-            'maxQuantity'   => CartService::MAX_QUANTITY_PER_LINE,
+            'maxQuantity'   => CartService::maxQuantityPerLine(),
             'reviewForm'    => (new ReviewService())->eligibility($product, Auth::id()),
             'reviewOrder'   => $this->query('don') !== '' ? strtoupper($this->query('don')) : null,
         ]);
@@ -71,17 +74,20 @@ class ProductController extends Controller
             $category,
             $this->query('q'),
             $this->query('sap-xep'),
-            (int) $this->query('trang')
+            (int) $this->query('trang'),
+            $this->query('nhan')
         );
 
         if ($result['keyword'] !== '') {
             $title = 'Tìm kiếm: ' . $result['keyword'];
+        } elseif ($result['tag'] !== null) {
+            $title = $result['tag']['name'];
         } else {
             $title = $category === null ? 'Tất cả sản phẩm' : $category->name;
         }
 
         // /san-pham không tìm kiếm, không phân trang: cả thực đơn chia theo danh mục (thanh danh mục cuộn theo trang)
-        $fullMenu = $category === null && $result['keyword'] === '' && $this->query('trang') === ''
+        $fullMenu = $category === null && $result['keyword'] === '' && $result['tag'] === null && $this->query('trang') === ''
             ? $catalog->fullMenu($result['sort'])
             : null;
 

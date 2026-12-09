@@ -16,10 +16,16 @@ use App\Repositories\Promotion\PricingRepository;
  *   b) ưu đãi hạng thành viên trên tiền hàng còn lại sau (a),
  *   c) một mã giảm giá: giảm tiền hàng còn lại sau (a)+(b), hoặc giảm phí giao hàng.
  * Tiền lẻ khi tính phần trăm được làm tròn xuống đến đồng.
+ *
+ * Dòng giá flash (UC-6.4, CartLine::isFlash()) đã mang sẵn giá flash: không hưởng (a), (b) và không nằm trong tiền hàng
+ * mà mã giảm giá tính lên (D-18); các dòng giá thường trong cùng đơn vẫn hưởng đủ. quoteForCounter() không biết tới flash sale.
  */
 class PricingService
 {
-    /** userId dùng cho đơn bán tại quầy: khách lẻ không có tài khoản (không có hạng thành viên, không có ví mã). */
+    /**
+     * userId của khách lẻ không có tài khoản (không có hạng thành viên, không có ví mã). Từ D-28 quầy bán giá niêm yết nên
+     * quoteForCounter() không còn gọi quote() với giá trị này; các nhánh xét COUNTER_CUSTOMER bên dưới chỉ còn để phòng hờ.
+     */
     public const COUNTER_CUSTOMER = 0;
 
     private PricingRepository $repo;
@@ -31,8 +37,8 @@ class PricingService
 
     /**
      * @param CartLine[]              $lines       các dòng trong giỏ (dòng không còn bán được không tính tiền)
-     * @param string                  $fulfillment 'delivery' hoặc 'pickup'
-     * @param int|null                $zoneId      khu vực giao hàng (bỏ qua khi đến lấy)
+     * @param string                  $fulfillment 'delivery', 'pickup' hoặc 'dine_in' (chỉ 'delivery' có phí giao)
+     * @param int|null                $zoneId      khu vực giao hàng (bỏ qua khi đến lấy / tại quán)
      * @param string|null             $couponCode  mã khách nhập; mã không hợp lệ thì KHÔNG ném lỗi mà ghi vào couponError
      * @param \DateTimeImmutable|null $now         thời điểm tính (mặc định: hiện tại) - truyền vào để kiểm thử khung giờ
      */
@@ -52,6 +58,9 @@ class PricingService
         }));
         foreach ($lines as $line) {
             $quote->subtotal += $line->lineTotal();
+            if ($line->isFlash()) {
+                $quote->flashSubtotal += $line->lineTotal();
+            }
         }
 
         $this->applyPromotions($quote, $lines, $now);
@@ -71,15 +80,19 @@ class PricingService
     }
 
     /**
-     * Tính tiền một đơn bán tại quầy (kênh "Tại quầy"): cùng cách tính với website - chương trình tự động và một mã giảm giá -
-     * nhưng khách lẻ không có hạng thành viên, không có phí giao hàng, và không dùng được mã đổi điểm hay mã chỉ cho khách mới
-     * (tại quầy không xác định được khách là ai).
+     * Tính tiền một đơn bán tại quầy hoặc đơn sàn ghi tay (UC-3.1): bán theo GIÁ NIÊM YẾT (D-28). Không áp chương trình
+     * khuyến mãi, ưu đãi hạng, mã giảm giá hay mã đổi điểm (kể cả khi đơn có gắn tài khoản khách), không có phí giao hàng:
+     * tổng tiền = tổng các dòng món. Khách muốn dùng ưu đãi thì tự đặt trên website với hình thức "Tại quán" (UC-2.3).
      *
-     * @param CartLine[] $lines
+     * @param CartLine[] $lines các dòng món đã tính giá từ CSDL
      */
-    public function quoteForCounter(array $lines, ?string $couponCode = null, ?\DateTimeImmutable $now = null): PriceBreakdown
+    public function quoteForCounter(array $lines): PriceBreakdown
     {
-        return $this->quote($lines, self::COUNTER_CUSTOMER, 'pickup', null, $couponCode, $now);
+        $quote = new PriceBreakdown();
+        foreach ($lines as $line) {
+            $quote->subtotal += $line->lineTotal();
+        }
+        return $quote;
     }
 
     // ------------------------------------------------------------------
@@ -118,6 +131,9 @@ class PricingService
 
         $rows = [];     // nhãn => số tiền giảm
         foreach ($lines as $line) {
+            if ($line->isFlash()) {
+                continue;       // không cộng khuyến mãi tự động trên dòng giá flash (vẫn tính là món "mua kèm" cho dòng khác)
+            }
             $lineCategories = $categoriesOf[$line->productId] ?? [];
             $best           = null;
             foreach ($promotions as $promotion) {
@@ -185,7 +201,8 @@ class PricingService
             return;
         }
         $percent  = min(100, $tier->discountPercent);
-        $base     = max(0, $quote->subtotal - $quote->autoPromotionDiscount);
+        // Ưu đãi hạng không áp lên dòng giá flash (D-18)
+        $base     = max(0, $quote->subtotal - $quote->flashSubtotal - $quote->autoPromotionDiscount);
         $discount = intdiv($base * $percent, 100);
         if ($tier->maxDiscount !== null) {
             $discount = min($discount, $tier->maxDiscount);
@@ -212,16 +229,19 @@ class PricingService
             return;
         }
 
-        $error = $this->couponError($coupon, $userId, $quote->merchandiseAfterPromotions(), $now);
+        // Mã giảm giá chỉ tính trên các dòng giá thường (D-18): cả "đơn tối thiểu" lẫn số tiền được giảm
+        $merchandise = $quote->couponBase();
+        $error = $this->couponError($coupon, $userId, $merchandise, $now, $quote->flashSubtotal > 0);
         if ($error !== null) {
-            $quote->couponError = $error;
+            $quote->couponError     = $error;
+            $quote->couponExhausted = $coupon->isActive && $coupon->usageLimit !== null && $coupon->usedCount >= $coupon->usageLimit
+                && $error === 'Mã ' . $coupon->code . ' đã hết lượt sử dụng.';
             return;
         }
 
-        $merchandise = $quote->merchandiseAfterPromotions();
         if ($coupon->type === 'free_shipping') {
             if ($fulfillment !== 'delivery') {
-                $quote->couponError = 'Mã ' . $coupon->code . ' chỉ giảm phí giao hàng, không áp dụng cho đơn đến lấy tại tiệm.';
+                $quote->couponError = 'Mã ' . $coupon->code . ' chỉ giảm phí giao hàng, không áp dụng cho đơn đến lấy tại tiệm hoặc tại quán.';
                 return;
             }
             if ($quote->zone === null) {
@@ -244,7 +264,9 @@ class PricingService
             }
             $discount = min($discount, $merchandise);
             if ($discount <= 0) {
-                $quote->couponError = 'Đơn này không còn khoản nào để mã ' . $coupon->code . ' giảm thêm.';
+                $quote->couponError = $quote->flashSubtotal > 0
+                    ? 'Mã ' . $coupon->code . ' không áp dụng cho món đang có giá flash sale.'
+                    : 'Đơn này không còn khoản nào để mã ' . $coupon->code . ' giảm thêm.';
                 return;
             }
             $quote->couponDiscount = $discount;
@@ -252,8 +274,11 @@ class PricingService
         $quote->coupon = $coupon;
     }
 
-    /** Lý do khách này chưa dùng được mã cho đơn có tiền hàng $merchandise; null nếu đủ điều kiện. */
-    private function couponError(Coupon $coupon, int $userId, int $merchandise, \DateTimeImmutable $now): ?string
+    /**
+     * Lý do khách này chưa dùng được mã cho đơn có tiền hàng $merchandise; null nếu đủ điều kiện.
+     * $hasFlash: đơn có dòng giá flash (không được tính vào $merchandise) - chỉ để câu báo nói rõ.
+     */
+    private function couponError(Coupon $coupon, int $userId, int $merchandise, \DateTimeImmutable $now, bool $hasFlash = false): ?string
     {
         $code = $coupon->code;
         $at   = $now->format('Y-m-d H:i:s');
@@ -284,7 +309,7 @@ class PricingService
         }
         if ($merchandise < $coupon->minOrder) {
             return 'Mã ' . $code . ' áp dụng cho đơn có tiền hàng từ ' . money($coupon->minOrder)
-                . ' (tiền hàng sau khuyến mãi của bạn là ' . money($merchandise) . ').';
+                . ' (tiền hàng sau khuyến mãi của bạn là ' . money($merchandise) . ($hasFlash ? ', không tính món giá flash' : '') . ').';
         }
         return null;
     }

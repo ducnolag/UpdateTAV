@@ -22,11 +22,12 @@ class InventoryRepository extends AdminRepository
     // Nhà cung cấp
     // ------------------------------------------------------------------
 
-    /** @return array[] id, name, phone, address, note, purchase_count */
+    /** @return array[] id, name, phone, address, note, purchase_count (số phiếu nhập + yêu cầu nhập hàng) */
     public function suppliers(): array
     {
         return Database::run(
-            'SELECT s.*, (SELECT COUNT(*) FROM purchase_orders p WHERE p.supplier_id = s.id) AS purchase_count
+            'SELECT s.*, (SELECT COUNT(*) FROM purchase_orders p WHERE p.supplier_id = s.id)
+                       + (SELECT COUNT(*) FROM stock_requests r WHERE r.supplier_id = s.id) AS purchase_count
                FROM suppliers s ORDER BY s.name, s.id'
         )->fetchAll();
     }
@@ -48,9 +49,14 @@ class InventoryRepository extends AdminRepository
         Database::run('UPDATE suppliers SET name = ?, phone = ?, address = ?, note = ? WHERE id = ?', [$name, $phone, $address, $note, $id]);
     }
 
+    /** Nhà cung cấp đã có lịch sử (phiếu nhập hoặc yêu cầu nhập hàng, kể cả đang chờ duyệt) thì không xoá được. */
     public function supplierHasPurchases(int $id): bool
     {
-        return (bool) Database::run('SELECT 1 FROM purchase_orders WHERE supplier_id = ? LIMIT 1', [$id])->fetchColumn();
+        return (bool) Database::run(
+            'SELECT (EXISTS (SELECT 1 FROM purchase_orders WHERE supplier_id = ?)
+                  OR EXISTS (SELECT 1 FROM stock_requests WHERE supplier_id = ?))',
+            [$id, $id]
+        )->fetchColumn();
     }
 
     public function deleteSupplier(int $id): void
@@ -104,8 +110,9 @@ class InventoryRepository extends AdminRepository
             'SELECT (EXISTS (SELECT 1 FROM stock_movements WHERE ingredient_id = ?)
                   OR EXISTS (SELECT 1 FROM product_ingredients WHERE ingredient_id = ?)
                   OR EXISTS (SELECT 1 FROM purchase_order_items WHERE ingredient_id = ?)
-                  OR EXISTS (SELECT 1 FROM stock_count_items WHERE ingredient_id = ?))',
-            [$id, $id, $id, $id]
+                  OR EXISTS (SELECT 1 FROM stock_count_items WHERE ingredient_id = ?)
+                  OR EXISTS (SELECT 1 FROM stock_request_items WHERE ingredient_id = ?))',
+            [$id, $id, $id, $id, $id]
         )->fetchColumn();
     }
 
@@ -290,12 +297,14 @@ class InventoryRepository extends AdminRepository
     // ------------------------------------------------------------------
 
     /** Trả về id, hoặc null nếu mã phiếu đã tồn tại (nơi gọi sinh mã khác rồi thử lại). */
-    public function insertPurchase(string $code, int $supplierId, ?int $staffId, int $total, ?string $note, string $now): ?int
+    public function insertPurchase(string $code, int $supplierId, ?int $staffId, int $total, ?string $note, string $now,
+                                   string $status = 'approved', ?int $stockRequestId = null): ?int
     {
         try {
             Database::run(
-                'INSERT INTO purchase_orders (code, supplier_id, staff_id, total, note, received_at) VALUES (?, ?, ?, ?, ?, ?)',
-                [$code, $supplierId, $staffId, $total, $note, $now]
+                'INSERT INTO purchase_orders (code, supplier_id, staff_id, total, note, received_at, status, stock_request_id)
+                 VALUES (?, ?, ?, ?, ?, ?, ?, ?)',
+                [$code, $supplierId, $staffId, $total, $note, $now, $status, $stockRequestId]
             );
         } catch (\PDOException $e) {
             if ((int) ($e->errorInfo[1] ?? 0) === 1062) {
@@ -314,14 +323,48 @@ class InventoryRepository extends AdminRepository
         );
     }
 
-    /** @return array[] id, code, supplier_name, staff_name, total, note, received_at, item_count */
+    /** Sửa phiếu bị từ chối để gửi duyệt lại: thay phần đầu phiếu, đưa về "Chờ duyệt", xoá kết quả duyệt cũ. */
+    public function resubmitPurchase(int $id, int $supplierId, int $total, ?string $note, ?int $stockRequestId, string $now): void
+    {
+        Database::run(
+            "UPDATE purchase_orders
+                SET supplier_id = ?, total = ?, note = ?, stock_request_id = ?, received_at = ?,
+                    status = 'pending', decided_by = NULL, decided_at = NULL, reject_reason = NULL
+              WHERE id = ?",
+            [$supplierId, $total, $note, $stockRequestId, $now, $id]
+        );
+    }
+
+    public function deletePurchaseItems(int $purchaseId): void
+    {
+        Database::run('DELETE FROM purchase_order_items WHERE purchase_order_id = ?', [$purchaseId]);
+    }
+
+    /** Đọc và khoá dòng phiếu nhập (trong giao dịch duyệt / sửa phiếu). */
+    public function lockPurchase(int $id): ?array
+    {
+        $row = Database::run('SELECT * FROM purchase_orders WHERE id = ? FOR UPDATE', [$id])->fetch();
+        return $row ?: null;
+    }
+
+    /** @param string $status 'approved' | 'rejected' */
+    public function setPurchaseDecision(int $id, string $status, ?int $deciderId, string $now, ?string $reason): void
+    {
+        Database::run(
+            'UPDATE purchase_orders SET status = ?, decided_by = ?, decided_at = ?, reject_reason = ? WHERE id = ?',
+            [$status, $deciderId, $now, $reason, $id]
+        );
+    }
+
+    /** @return array[] id, code, supplier_name, staff_name, total, note, received_at, status, reject_reason, request_code, item_count */
     public function purchases(int $limit, int $offset): array
     {
         return Database::run(
-            'SELECT p.*, s.name AS supplier_name, u.full_name AS staff_name,
+            'SELECT p.*, s.name AS supplier_name, u.full_name AS staff_name, r.code AS request_code,
                     (SELECT COUNT(*) FROM purchase_order_items i WHERE i.purchase_order_id = p.id) AS item_count
                FROM purchase_orders p
                JOIN suppliers s ON s.id = p.supplier_id
+               LEFT JOIN stock_requests r ON r.id = p.stock_request_id
                LEFT JOIN users u ON u.id = p.staff_id
               ORDER BY p.id DESC LIMIT ? OFFSET ?',
             [$limit, $offset]
@@ -336,19 +379,24 @@ class InventoryRepository extends AdminRepository
     public function findPurchase(int $id): ?array
     {
         $row = Database::run(
-            'SELECT p.*, s.name AS supplier_name, s.phone AS supplier_phone, u.full_name AS staff_name
-               FROM purchase_orders p JOIN suppliers s ON s.id = p.supplier_id LEFT JOIN users u ON u.id = p.staff_id
+            'SELECT p.*, s.name AS supplier_name, s.phone AS supplier_phone, u.full_name AS staff_name,
+                    d.full_name AS decider_name, r.code AS request_code
+               FROM purchase_orders p
+               JOIN suppliers s ON s.id = p.supplier_id
+               LEFT JOIN users u ON u.id = p.staff_id
+               LEFT JOIN users d ON d.id = p.decided_by
+               LEFT JOIN stock_requests r ON r.id = p.stock_request_id
               WHERE p.id = ?',
             [$id]
         )->fetch();
         return $row ?: null;
     }
 
-    /** @return array[] ingredient_id, name, unit, quantity, unit_cost */
+    /** @return array[] ingredient_id, name, unit, quantity, unit_cost, stock_qty, avg_cost (tồn và giá vốn hiện tại) */
     public function purchaseItems(int $purchaseId): array
     {
         return Database::run(
-            'SELECT pi.ingredient_id, i.name, i.unit, pi.quantity, pi.unit_cost
+            'SELECT pi.ingredient_id, i.name, i.unit, pi.quantity, pi.unit_cost, i.stock_qty, i.avg_cost
                FROM purchase_order_items pi JOIN ingredients i ON i.id = pi.ingredient_id
               WHERE pi.purchase_order_id = ? ORDER BY pi.id',
             [$purchaseId]
@@ -359,10 +407,13 @@ class InventoryRepository extends AdminRepository
     // Phiếu kiểm kho
     // ------------------------------------------------------------------
 
-    public function insertCount(string $code, ?int $staffId, ?string $note, string $now): ?int
+    public function insertCount(string $code, ?int $staffId, ?string $note, string $now, string $status = 'approved'): ?int
     {
         try {
-            Database::run('INSERT INTO stock_counts (code, staff_id, note, created_at) VALUES (?, ?, ?, ?)', [$code, $staffId, $note, $now]);
+            Database::run(
+                'INSERT INTO stock_counts (code, staff_id, note, created_at, status) VALUES (?, ?, ?, ?, ?)',
+                [$code, $staffId, $note, $now, $status]
+            );
         } catch (\PDOException $e) {
             if ((int) ($e->errorInfo[1] ?? 0) === 1062) {
                 return null;
@@ -380,7 +431,23 @@ class InventoryRepository extends AdminRepository
         );
     }
 
-    /** @return array[] id, code, staff_name, note, created_at, item_count, diff_count */
+    /** Đọc và khoá dòng phiếu kiểm kho (trong giao dịch duyệt). */
+    public function lockCount(int $id): ?array
+    {
+        $row = Database::run('SELECT * FROM stock_counts WHERE id = ? FOR UPDATE', [$id])->fetch();
+        return $row ?: null;
+    }
+
+    /** @param string $status 'approved' | 'rejected' */
+    public function setCountDecision(int $id, string $status, ?int $deciderId, string $now, ?string $reason): void
+    {
+        Database::run(
+            'UPDATE stock_counts SET status = ?, decided_by = ?, decided_at = ?, reject_reason = ? WHERE id = ?',
+            [$status, $deciderId, $now, $reason, $id]
+        );
+    }
+
+    /** @return array[] id, code, staff_name, note, created_at, status, reject_reason, item_count, diff_count */
     public function counts(int $limit, int $offset): array
     {
         return Database::run(
@@ -401,21 +468,85 @@ class InventoryRepository extends AdminRepository
     public function findCount(int $id): ?array
     {
         $row = Database::run(
-            'SELECT c.*, u.full_name AS staff_name FROM stock_counts c LEFT JOIN users u ON u.id = c.staff_id WHERE c.id = ?',
+            'SELECT c.*, u.full_name AS staff_name, d.full_name AS decider_name
+               FROM stock_counts c LEFT JOIN users u ON u.id = c.staff_id LEFT JOIN users d ON d.id = c.decided_by
+              WHERE c.id = ?',
             [$id]
         )->fetch();
         return $row ?: null;
     }
 
-    /** @return array[] ingredient_id, name, unit, system_qty, actual_qty, reason, avg_cost */
+    /** @return array[] ingredient_id, name, unit, system_qty, actual_qty, reason, avg_cost, stock_qty (tồn hiện tại) */
     public function countItems(int $countId): array
     {
         return Database::run(
-            'SELECT ci.ingredient_id, i.name, i.unit, ci.system_qty, ci.actual_qty, ci.reason, i.avg_cost
+            'SELECT ci.ingredient_id, i.name, i.unit, ci.system_qty, ci.actual_qty, ci.reason, i.avg_cost, i.stock_qty
                FROM stock_count_items ci JOIN ingredients i ON i.id = ci.ingredient_id
               WHERE ci.stock_count_id = ? ORDER BY ci.id',
             [$countId]
         )->fetchAll();
+    }
+
+    // ------------------------------------------------------------------
+    // Tự chuyển "Tạm hết" / "Đang bán" theo tồn (UC-5.1, D-57, D-79)
+    // ------------------------------------------------------------------
+
+    /**
+     * @param int[] $ingredientIds
+     * @return int[] id các món có định mức dùng ít nhất một nguyên liệu trong danh sách
+     */
+    public function productIdsUsingIngredients(array $ingredientIds): array
+    {
+        if (!$ingredientIds) {
+            return [];
+        }
+        $ids = Database::run(
+            'SELECT DISTINCT product_id FROM product_ingredients WHERE ingredient_id IN (' . $this->placeholders($ingredientIds) . ')
+              ORDER BY product_id',
+            array_values($ingredientIds)
+        )->fetchAll(\PDO::FETCH_COLUMN);
+        return array_map('intval', $ids);
+    }
+
+    /**
+     * @param int[] $productIds
+     * @return array<int, array{name: string, status: string}> id món => tên, trạng thái
+     */
+    public function productStatuses(array $productIds): array
+    {
+        if (!$productIds) {
+            return [];
+        }
+        $rows = Database::run(
+            'SELECT id, name, status FROM products WHERE id IN (' . $this->placeholders($productIds) . ')',
+            array_values($productIds)
+        )->fetchAll();
+        $map = [];
+        foreach ($rows as $row) {
+            $map[(int) $row['id']] = ['name' => $row['name'], 'status' => $row['status']];
+        }
+        return $map;
+    }
+
+    /**
+     * Đưa trạng thái bán của các món về đúng mức đủ nguyên liệu cho MỘT phần, bằng hai câu UPDATE có điều kiện
+     * (luôn xét trên số tồn mới nhất): món "Đang bán" có một nguyên liệu trong định mức tồn < lượng một phần -> "Tạm hết";
+     * món "Tạm hết" không còn thiếu nguyên liệu nào -> "Đang bán". Không bao giờ đụng tới món "Đang ẩn".
+     * Món chưa có định mức thì không bao giờ khớp điều kiện thiếu nên không tự chuyển "Tạm hết".
+     *
+     * @param int[] $productIds
+     */
+    public function syncProductAvailability(array $productIds): void
+    {
+        if (!$productIds) {
+            return;
+        }
+        $in       = $this->placeholders($productIds);
+        $ids      = array_values($productIds);
+        $shortage = 'SELECT 1 FROM product_ingredients pi JOIN ingredients i ON i.id = pi.ingredient_id
+                      WHERE pi.product_id = p.id AND i.stock_qty < pi.quantity';
+        Database::run("UPDATE products p SET p.status = 'sold_out' WHERE p.status = 'available' AND p.id IN ($in) AND EXISTS ($shortage)", $ids);
+        Database::run("UPDATE products p SET p.status = 'available' WHERE p.status = 'sold_out' AND p.id IN ($in) AND NOT EXISTS ($shortage)", $ids);
     }
 
     // ------------------------------------------------------------------

@@ -1,7 +1,7 @@
 /* Giỏ hàng */
 .page-head--slim { padding: 16px 0 20px; }
 .back-link { min-height: 36px; font-size: var(--t-sm); }
-.h1-count { font-family: var(--f-body); font-weight: 400; font-size: var(--t-lg); color: var(--muted); }
+.h1-count { font-family: var(--f-body); font-weight: 400; font-size: var(--t-lg); letter-spacing: 0; text-transform: none; color: var(--muted); }
 .cart-layout { display: grid; gap: 24px; align-items: start; }
 @media (min-width: 1024px) { .cart-layout { grid-template-columns: minmax(0, 1fr) 360px; gap: 32px; } }
 .cart-lines { border: 1px solid var(--line); border-radius: var(--r); background: var(--paper); padding: 0 16px; }
@@ -13,7 +13,7 @@
 .cart-item__img img { width: 80px; height: 80px; border-radius: var(--r-in); object-fit: cover; background: var(--alt); }
 @media (min-width: 640px) { .cart-item__img img { width: 96px; height: 96px; } }
 .cart-item__name { font-family: var(--f-body); font-size: var(--t-base); font-weight: 600; line-height: 1.35; }
-.cart-item__name a:hover { color: var(--red); text-decoration: underline; }
+.cart-item__name a:hover { color: var(--brand); text-decoration: underline; }
 .cart-item__meta { font-size: var(--t-sm); color: var(--muted); margin-top: 2px; }
 .cart-item__meta strong { color: var(--ink-2); font-weight: 600; }
 .cart-item__warn { display: flex; gap: 6px; align-items: center; margin-top: 6px; font-size: var(--t-sm); font-weight: 600; color: var(--danger); }
@@ -27,4 +27,10 @@
 .cart-summary__note { margin-top: -4px; }
 .cart-summary__facts { list-style: none; display: grid; gap: 8px; padding-top: 12px; border-top: 1px solid var(--line); font-size: var(--t-sm); color: var(--muted); }
 .cart-summary__facts li { display: flex; gap: 8px; align-items: center; }
-.cart-summary__facts .ico { color: var(--red); width: 18px; height: 18px; }
+.cart-summary__facts .ico { color: var(--brand); width: 18px; height: 18px; }
+
+/* QT-2 đặt hàng: chọn một phần giỏ để thanh toán (UC-2.4) */
+.cart-pick-bar { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 6px 16px; padding: 12px 0; border-bottom: 1px solid var(--line); font-size: var(--t-sm); color: var(--muted); }
+.cart-pick-bar .link { font-weight: 600; }
+.cart-item__pick { min-height: 0; padding-top: 0; margin-bottom: 8px; font-size: var(--t-sm); font-weight: 600; color: var(--ink-2); }
+.cart-item__pick input:disabled + span { color: var(--muted); font-weight: 400; }

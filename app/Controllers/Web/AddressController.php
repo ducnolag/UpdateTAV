@@ -89,7 +89,7 @@ class AddressController extends Controller
             'addresses' => $this->addresses->listOf($userId),
             'zones'     => $this->addresses->zones(),
             'editing'   => $editing,
-            'max'       => AddressService::MAX_ADDRESSES,
+            'max'       => AddressService::maxAddresses(),
         ]);
     }
 

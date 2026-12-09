@@ -6,7 +6,7 @@ use App\Core\ValidationException;
 use App\Models\StaffMember;
 use App\Services\System\AdminStaffService;
 
-/** Quản lý tài khoản nhân viên và chủ tiệm (chỉ chủ tiệm). */
+/** Quản lý tài khoản nội bộ - nhân viên, nhân viên kho, người giao hàng, chủ tiệm (chỉ chủ tiệm; UC-7.1, UC-7.2). */
 class StaffController extends AdminController
 {
     private const BASE = '/admin/nhan-vien';

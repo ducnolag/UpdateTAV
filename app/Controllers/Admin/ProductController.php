@@ -6,10 +6,11 @@ use App\Core\ValidationException;
 use App\Models\Product;
 use App\Services\Catalog\AdminCategoryService;
 use App\Services\Catalog\AdminProductService;
+use App\Services\Catalog\ProductTagService;
 
 /**
- * Quản lý sản phẩm. Chủ tiệm: thêm/sửa/xoá. Nhân viên: chỉ xem danh sách và bật/tắt "tạm hết"
- * (quyền của từng đường dẫn khai báo trong config/routes.php).
+ * Quản lý sản phẩm (UC-5.1) và nhãn gắn trên món (UC-5.2). Chỉ chủ tiệm (quyền khai báo trong config/routes.php).
+ * "Tạm hết" / "Đang bán" do hệ thống tự chuyển theo tồn nguyên liệu, không có thao tác bật tay (D-57, D-79).
  */
 class ProductController extends AdminController
 {
@@ -50,7 +51,12 @@ class ProductController extends AdminController
     public function store(): void
     {
         try {
+            // QT-2 (D-14): ô "Số phần còn bán" được kiểm tra trước, ghi sau khi món đã lưu
+            $portion = \App\Services\Catalog\ProductPortionService::fromForm($_POST['portion_left'] ?? null);
             $id = $this->products->create($_POST, $_FILES['image'] ?? null);
+            if (array_key_exists('portion_left', $_POST)) {
+                (new \App\Services\Catalog\ProductPortionService())->save($id, $portion);
+            }
         } catch (ValidationException $e) {
             $this->fail(self::BASE . '/them', $e->getMessage(), $this->oldProductInput());
         }
@@ -71,7 +77,12 @@ class ProductController extends AdminController
     {
         $id = $this->id($id);
         try {
+            // QT-2 (D-14): ô "Số phần còn bán" được kiểm tra trước, ghi sau khi món đã lưu
+            $portion = \App\Services\Catalog\ProductPortionService::fromForm($_POST['portion_left'] ?? null);
             $this->products->update($id, $_POST, $_FILES['image'] ?? null);
+            if (array_key_exists('portion_left', $_POST)) {
+                (new \App\Services\Catalog\ProductPortionService())->save($id, $portion);
+            }
         } catch (ValidationException $e) {
             $this->fail(self::BASE . '/' . $id . '/sua', $e->getMessage(), $this->oldProductInput());
         }
@@ -91,46 +102,23 @@ class ProductController extends AdminController
             : 'Đã xoá sản phẩm.');
     }
 
-    /** Bật/tắt nhanh "tạm hết" từ danh sách; trả JSON cho App.post, hoặc quay lại danh sách nếu gửi form thường. */
-    public function status(string $id): void
-    {
-        $back = $this->backTo(self::BASE);
-        try {
-            $product = $this->products->setAvailability($this->id($id), $this->input('status'));
-        } catch (ValidationException $e) {
-            if ($this->wantsJson()) {
-                $this->json(['ok' => false, 'message' => $e->getMessage()], 422);
-                return;
-            }
-            $this->fail($back, $e->getMessage());
-        }
-
-        $label = AdminProductService::STATUSES[$product->status];
-        if ($this->wantsJson()) {
-            $this->json([
-                'ok'      => true,
-                'message' => '"' . $product->name . '": ' . $label,
-                'status'  => $product->status,
-                'label'   => $label,
-            ]);
-            return;
-        }
-        $this->done($back, '"' . $product->name . '": ' . $label);
-    }
-
     private function form(?Product $product): void
     {
+        $tags = new ProductTagService();
         $this->admin('admin/products/form', [
             'title'         => $product === null ? 'Thêm sản phẩm' : 'Sửa sản phẩm',
             'active'        => 'products',
             'product'       => $product,
             'tree'          => (new AdminCategoryService())->tree(),
-            'statuses'      => AdminProductService::STATUSES,
+            'statuses'      => AdminProductService::FORM_STATUSES,
             'groups'        => $product === null ? [] : $this->products->optionGroups($product->id),
             'channels'      => $this->products->platformChannels(),
             'channelPrices' => $product === null ? [] : $this->products->channelPrices($product->id),
-            'maxGroups'     => AdminProductService::MAX_GROUPS,
-            'maxChoices'    => AdminProductService::MAX_CHOICES_PER_GROUP,
+            'maxGroups'     => AdminProductService::maxGroups(),
+            'maxChoices'    => AdminProductService::maxChoices(),
+            'tags'          => $tags->selectable(),   // nhãn gắn tay; nhãn "Combo" đi theo ô "Đây là combo"
+            'productTagIds' => $product === null ? [] : $tags->idsOfProduct($product->id),
+            'maxTags'       => ProductTagService::maxPerProduct(),
         ]);
     }
 
@@ -149,6 +137,10 @@ class ProductController extends AdminController
             'channel_prices_json' => (string) json_encode(
                 is_array($_POST['channel_prices'] ?? null) ? $_POST['channel_prices'] : [],
                 JSON_UNESCAPED_UNICODE | JSON_PARTIAL_OUTPUT_ON_ERROR
+            ),
+            'tags_json'           => (string) json_encode(
+                is_array($_POST['tags'] ?? null) ? array_values(array_filter($_POST['tags'], 'is_string')) : [],
+                JSON_PARTIAL_OUTPUT_ON_ERROR
             ),
         ]);
     }

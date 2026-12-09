@@ -8,25 +8,21 @@ use App\Services\Shared\AdminInput;
 use App\Core\Auth;
 use App\Core\ValidationException;
 use App\Models\Post;
-use App\Models\PostComment;
-use App\Repositories\Support\PostCommentRepository;
 use App\Repositories\Support\PostRepository;
 
-/** Quản lý tin tức và kiểm duyệt bình luận ở trang quản trị (chỉ chủ tiệm). */
+/** Quản lý tin tức ở trang quản trị (UC-4.11, chỉ chủ tiệm). Duyệt và trả lời bình luận nằm ở CommentService. */
 class AdminPostService
 {
     public const PER_PAGE = 20;
     public const CONTENT_MAX_LENGTH = 60000;
 
     private PostRepository $posts;
-    private PostCommentRepository $comments;
     private ImageStorage $images;
 
-    public function __construct(?PostRepository $posts = null, ?PostCommentRepository $comments = null, ?ImageStorage $images = null)
+    public function __construct(?PostRepository $posts = null, ?ImageStorage $images = null)
     {
-        $this->posts    = $posts ?? new PostRepository();
-        $this->comments = $comments ?? new PostCommentRepository();
-        $this->images   = $images ?? new ImageStorage();
+        $this->posts  = $posts ?? new PostRepository();
+        $this->images = $images ?? new ImageStorage();
     }
 
     // ------------------------------------------------------------------
@@ -167,62 +163,5 @@ class AdminPostService
             'is_published' => AdminInput::bool($input['is_published'] ?? null),
             'published_at' => $publishedAt,
         ];
-    }
-
-    // ------------------------------------------------------------------
-    // Bình luận
-    // ------------------------------------------------------------------
-
-    /**
-     * @param string $status '' (tất cả), 'dang-hien' hoặc 'da-an'
-     * @return array{comments: PostComment[], total: int, page: int, totalPages: int, keyword: string, status: string}
-     */
-    public function comments(string $keyword, string $status, int $page): array
-    {
-        $keyword = mb_check_encoding($keyword, 'UTF-8') ? mb_substr(trim($keyword), 0, 100) : '';
-        $visible = $status === 'dang-hien' ? true : ($status === 'da-an' ? false : null);
-        $status  = $visible === null ? '' : $status;
-
-        $total      = $this->comments->count($visible, $keyword);
-        $totalPages = max(1, (int) ceil($total / self::PER_PAGE));
-        $page       = min(max(1, $page), $totalPages);
-
-        return [
-            'comments'   => $total === 0 ? [] : $this->comments->search($visible, $keyword, self::PER_PAGE, ($page - 1) * self::PER_PAGE),
-            'total'      => $total,
-            'page'       => $page,
-            'totalPages' => $totalPages,
-            'keyword'    => $keyword,
-            'status'     => $status,
-        ];
-    }
-
-    public function setCommentVisible(int $id, bool $visible): PostComment
-    {
-        $comment = $this->mustFindComment($id);
-        if ($comment->isVisible !== $visible) {
-            $this->comments->setVisible($id, $visible);
-            $comment->isVisible = $visible;
-            ActivityLog::record('comment.visibility', 'post_comment', $id,
-                $comment->userName . ' / ' . $comment->postTitle . ($visible ? ' -> hiện' : ' -> ẩn'));
-        }
-        return $comment;
-    }
-
-    public function deleteComment(int $id): void
-    {
-        $comment = $this->mustFindComment($id);
-        $this->comments->delete($id);
-        ActivityLog::record('comment.delete', 'post_comment', $id,
-            $comment->userName . ' / ' . $comment->postTitle . ': ' . mb_substr($comment->content, 0, 100));
-    }
-
-    private function mustFindComment(int $id): PostComment
-    {
-        $comment = $this->comments->find($id);
-        if ($comment === null) {
-            throw new ValidationException('Bình luận không tồn tại hoặc đã bị xoá.');
-        }
-        return $comment;
     }
 }

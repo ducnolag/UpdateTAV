@@ -4,19 +4,24 @@ use App\Core\View;
 /**
  * @var App\Models\Product|null $product  null: thêm mới
  * @var array<int, array{category: App\Models\Category, depth: int}> $tree
- * @var array<string, string> $statuses
+ * @var array<string, string> $statuses  trạng thái chọn được ở form: available (mở bán), hidden (ẩn)
  * @var array[] $groups        nhóm lựa chọn đang lưu (xem AdminProductService::optionGroups())
  * @var App\Models\SalesChannel[] $channels  các sàn có thể đặt giá riêng
  * @var array<int, int> $channelPrices id kênh => giá riêng
  * @var int $maxGroups
  * @var int $maxChoices
+ * @var array[] $tags          danh sách nhãn có sẵn: id, name (UC-5.2)
+ * @var int[]   $productTagIds id các nhãn đang gắn trên món
+ * @var int     $maxTags       số nhãn tối đa mỗi món
  */
 require BASE_PATH . '/app/Views/admin/partials/form_helpers.php';
 
 $isEdit     = $product !== null;
 $action     = $isEdit ? '/admin/san-pham/' . $product->id . '/sua' : '/admin/san-pham/them';
 $categoryId = $val('category_id', $product->categoryId ?? '');
-$status     = $val('status', $product->status ?? 'available');
+$soldOut    = $isEdit && $product->status === 'sold_out';
+// "Tạm hết" do hệ thống tự chuyển theo tồn: trên form món đó vẫn là món đang mở bán
+$status     = $val('status', $isEdit && $product->status === 'hidden' ? 'hidden' : 'available');
 $image      = $product->imageUrl ?? null;
 
 // Form vừa bị trả về vì lỗi: hiện lại đúng các nhóm lựa chọn và giá theo kênh người dùng vừa nhập
@@ -25,6 +30,8 @@ if ($submitted) {
     $groups        = is_array($decoded) ? array_values(array_filter($decoded, 'is_array')) : [];
     $decoded       = json_decode(old('channel_prices_json'), true);
     $channelPrices = is_array($decoded) ? $decoded : [];
+    $decoded       = json_decode(old('tags_json'), true);
+    $productTagIds = is_array($decoded) ? array_map('intval', array_filter($decoded, 'is_scalar')) : [];
 }
 ?>
 <div class="page-head">
@@ -55,6 +62,15 @@ if ($submitted) {
                                    value="<?= e($val('name', $product->name ?? '')) ?>">
                         </div>
                         <div class="field field--full">
+                            <label for="sku">Mã món</label>
+                            <input class="input" type="text" id="sku" name="sku" maxlength="20" pattern="[A-Za-z0-9][A-Za-z0-9\-]{1,19}"
+                                   autocomplete="off" spellcheck="false" style="text-transform:uppercase"
+                                   placeholder="<?= $isEdit ? '' : 'Để trống: tự sinh theo danh mục, ví dụ MC010' ?>"
+                                   value="<?= e($val('sku', $product->sku ?? '')) ?>">
+                            <span class="field__hint">Mã riêng của món (2-20 ký tự: chữ không dấu, số, dấu gạch ngang), không trùng món khác. Dùng để tìm món và ở cột "Mã món" của file CSV bảng giá.
+                                <?= $isEdit ? 'Để trống: giữ mã đang có.' : 'Để trống: hệ thống tự sinh mã kế tiếp theo danh mục.' ?></span>
+                        </div>
+                        <div class="field field--full">
                             <label for="slug">Đường dẫn (slug)</label>
                             <input class="input" type="text" id="slug" name="slug" maxlength="170" pattern="[a-z0-9]+(-[a-z0-9]+)*"
                                    data-slug-from="#name" value="<?= e($val('slug', $product->slug ?? '')) ?>">
@@ -78,7 +94,10 @@ if ($submitted) {
                                     <option value="<?= e($code) ?>" <?= $status === $code ? 'selected' : '' ?>><?= e($label) ?></option>
                                 <?php endforeach ?>
                             </select>
-                            <span class="field__hint">Đang ẩn: không hiện trên website.</span>
+                            <span class="field__hint">Đang ẩn: không hiện trên website. "Tạm hết" do hệ thống tự chuyển khi thiếu nguyên liệu cho một phần và tự về "Đang bán" khi đủ lại; không bật tay.</span>
+                            <?php if ($soldOut): ?>
+                                <span class="field__hint"><span class="badge badge--amber">Tạm hết</span> Món đang tạm hết vì thiếu nguyên liệu trong định mức. Nhập hàng hoặc kiểm kho được duyệt làm tồn đủ lại thì món tự mở bán.</span>
+                            <?php endif ?>
                         </div>
                         <div class="field">
                             <label for="price">Giá bán trên website <span class="req">*</span></label>
@@ -97,6 +116,16 @@ if ($submitted) {
                             </div>
                             <span class="field__hint">Phải lớn hơn giá bán. Để trống nếu không giảm giá.</span>
                         </div>
+                        <?php /* QT-2 (D-14): số phần còn bán của món trên website */ ?>
+                        <div class="field">
+                            <label for="portion_left">Số phần còn bán</label>
+                            <div class="input-group">
+                                <input class="input input--num" type="number" id="portion_left" name="portion_left" min="0" max="100000" step="1"
+                                       value="<?= e($val('portion_left', $product->portionLeft ?? '')) ?>">
+                                <span class="input-group__addon">phần</span>
+                            </div>
+                            <span class="field__hint">Để trống nếu không giới hạn. Có số thì mỗi đơn đặt trên website trừ dần, đơn huỷ được trả lại; về 0 thì khách thấy món tạm hết.</span>
+                        </div>
                         <div class="field field--full">
                             <label for="description">Mô tả</label>
                             <textarea class="textarea" id="description" name="description" maxlength="5000" rows="4"><?= e($val('description', $product->description ?? '')) ?></textarea>
@@ -106,6 +135,7 @@ if ($submitted) {
                                 <input type="checkbox" name="is_combo" value="1" <?= $chk('is_combo', $product->isCombo ?? false) ? 'checked' : '' ?>>
                                 Đây là combo (gồm nhiều món)
                             </label>
+                            <span class="field__hint">Món combo tự nằm dưới mục "Combo" trên thanh lọc thực đơn của khách và có nhãn "Combo" trên thẻ món.</span>
                         </div>
                     </div>
                 </div>
@@ -175,6 +205,30 @@ if ($submitted) {
                     </div>
                 </div>
             <?php endif ?>
+
+            <div class="card">
+                <div class="card__head">
+                    <div>
+                        <h3>Nhãn</h3>
+                        <p>Chọn tối đa <?= e($maxTags) ?> nhãn. Khách thấy nhãn trên thẻ món (sau "Tạm hết" và "-X%") và lọc thực đơn theo nhãn. Nhãn "Combo" đi theo ô "Đây là combo".</p>
+                    </div>
+                    <a class="btn btn--sm" href="/admin/nhan">Danh sách nhãn</a>
+                </div>
+                <div class="card__body">
+                    <?php if (!$tags): ?>
+                        <p class="muted">Chưa có nhãn nào. Thêm nhãn ở <a href="/admin/nhan">Nhãn món</a>.</p>
+                    <?php else: ?>
+                        <div class="tag-picks" data-max-tags="<?= e($maxTags) ?>">
+                            <?php foreach ($tags as $tag): ?>
+                                <label class="check">
+                                    <input type="checkbox" name="tags[]" value="<?= e($tag['id']) ?>" <?= in_array((int) $tag['id'], $productTagIds, true) ? 'checked' : '' ?>>
+                                    <?= e($tag['name']) ?>
+                                </label>
+                            <?php endforeach ?>
+                        </div>
+                    <?php endif ?>
+                </div>
+            </div>
 
             <div class="card">
                 <div class="card__body">

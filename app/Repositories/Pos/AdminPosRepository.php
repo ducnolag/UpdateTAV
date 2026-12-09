@@ -66,4 +66,85 @@ class AdminPosRepository extends AdminRepository
         )->fetchAll(\PDO::FETCH_KEY_PAIR);
         return array_map('intval', $rows);
     }
+
+    // ------------------------------------------------------------------
+    // Gắn tài khoản khách để tích điểm (UC-3.1, D-28, D-52)
+    // ------------------------------------------------------------------
+
+    /**
+     * Các tài khoản KHÁCH HÀNG có số điện thoại $phone (số điện thoại không bắt buộc duy nhất nên có thể nhiều tài khoản).
+     * Tài khoản đang hoạt động lên trước; tài khoản bị khoá vẫn trả về để nơi gọi báo đúng lý do không gắn được.
+     *
+     * @return array[] id, full_name, email, points, status
+     */
+    public function customersByPhone(string $phone, int $limit): array
+    {
+        return Database::run(
+            "SELECT id, full_name, email, points, status
+               FROM users
+              WHERE phone = ? AND role = 'customer'
+              ORDER BY (status <> 'active'), id
+              LIMIT ?",
+            [$phone, $limit]
+        )->fetchAll();
+    }
+
+    /** @return array|null id, full_name, email, phone, points, role, status */
+    public function findUser(int $id): ?array
+    {
+        $row = Database::run('SELECT id, full_name, email, phone, points, role, status FROM users WHERE id = ?', [$id])->fetch();
+        return $row ?: null;
+    }
+
+    /**
+     * Đơn TẠI QUẦY (kênh của tiệm, không phải website) để cộng điểm; khoá dòng đơn. null nếu không phải đơn quầy.
+     *
+     * @return array{id: int, code: string, user_id: ?int, total: int, points_earned: int, status: string}|null
+     */
+    public function counterOrderForPoints(int $orderId): ?array
+    {
+        $row = Database::run(
+            "SELECT o.id, o.code, o.user_id, o.total, o.points_earned, o.status
+               FROM orders o JOIN sales_channels ch ON ch.id = o.channel_id
+              WHERE o.id = ? AND ch.type = 'own' AND ch.code <> 'web'
+                FOR UPDATE",
+            [$orderId]
+        )->fetch();
+        if (!$row) {
+            return null;
+        }
+        return [
+            'id'            => (int) $row['id'],
+            'code'          => $row['code'],
+            'user_id'       => $row['user_id'] === null ? null : (int) $row['user_id'],
+            'total'         => (int) $row['total'],
+            'points_earned' => (int) $row['points_earned'],
+            'status'        => $row['status'],
+        ];
+    }
+
+    public function orderHasPointTransaction(int $orderId): bool
+    {
+        return (bool) Database::run('SELECT 1 FROM point_transactions WHERE order_id = ? LIMIT 1', [$orderId])->fetchColumn();
+    }
+
+    /** Khoá dòng tài khoản và cho biết đó có phải tài khoản khách hàng đang hoạt động không. */
+    public function lockActiveCustomer(int $userId): bool
+    {
+        return (bool) Database::run(
+            "SELECT 1 FROM users WHERE id = ? AND role = 'customer' AND status = 'active' FOR UPDATE",
+            [$userId]
+        )->fetchColumn();
+    }
+
+    /** Cộng điểm cho tài khoản, ghi sổ điểm và ghi số điểm đã cộng lên đơn (cùng giao dịch lưu đơn, TT-3.1 bước 17-18). */
+    public function addCounterPoints(int $userId, int $orderId, int $points, string $reason, string $now): void
+    {
+        Database::run('UPDATE users SET points = points + ? WHERE id = ?', [$points, $userId]);
+        Database::run(
+            'INSERT INTO point_transactions (user_id, order_id, points, reason, created_at) VALUES (?, ?, ?, ?, ?)',
+            [$userId, $orderId, $points, mb_substr($reason, 0, 150), $now]
+        );
+        Database::run('UPDATE orders SET points_earned = ? WHERE id = ?', [$points, $orderId]);
+    }
 }

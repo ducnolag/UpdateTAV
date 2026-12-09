@@ -13,11 +13,11 @@ use App\Core\View;
  * @var array<string, string> $statuses
  * @var array<string, string> $paymentMethods
  * @var array<string, string> $paymentStatuses
- * @var array $pulse         pending, notified, latest_id
+ * @var array $pulse         pending, notified, latest_id, failed
  */
 $statusBadges  = [
     'pending' => 'badge--amber', 'confirmed' => 'badge--blue', 'preparing' => 'badge--blue',
-    'shipping' => 'badge--orange', 'completed' => 'badge--green', 'cancelled' => 'badge--red',
+    'shipping' => 'badge--orange', 'completed' => 'badge--green', 'cancelled' => 'badge--red', 'failed' => 'badge--red',
 ];
 $paymentBadges = ['unpaid' => '', 'paid' => 'badge--green', 'refunded' => 'badge--blue'];
 
@@ -47,18 +47,31 @@ $time     = function (string $datetime): string { return date('H:i d/m/Y', strto
 <div class="page-head">
     <div>
         <h2>Đơn hàng</h2>
-        <p>Đơn khách báo đã chuyển khoản luôn nằm trên cùng để kiểm tra tiền trước.</p>
+        <p>Đơn giao thất bại và đơn khách báo đã chuyển khoản luôn nằm trên cùng để xử lý trước.</p>
     </div>
     <div class="page-head__actions">
+        <?php if (($adminRole ?? '') === 'owner'): // UC-7.10: chỉ chủ tiệm xuất CSV, theo đúng bộ lọc đang xem ?>
+            <a class="btn" href="/admin/don-hang/xuat-csv<?= e(($qs = http_build_query(array_filter($query, static function ($v): bool { return $v !== null && $v !== ''; }))) === '' ? '' : '?' . $qs) ?>" data-export><i class="fa-solid fa-file-csv"></i> Xuất CSV</a>
+        <?php endif ?>
         <a class="btn btn--primary" href="/admin/ban-hang"><i class="fa-solid fa-cash-register"></i> Bán tại quầy</a>
     </div>
 </div>
 
-<!-- admin.js hiện thanh này (kèm tiếng báo) khi có đơn mới hoặc có khách vừa báo chuyển khoản -->
+<!-- Thanh "Đơn mới": admin.js hiện thanh này (kèm tiếng báo) khi có đơn mới hoặc có khách vừa báo chuyển khoản -->
 <div class="alert alert--warn order-new" id="orderNewBar" hidden role="status">
     <i class="fa-solid fa-bell"></i>
-    <span><strong>Có đơn mới</strong> — <a href="<?= e($back) ?>">tải lại</a> để xem.</span>
+    <span><strong>Đơn mới</strong> — <a href="<?= e($back) ?>">tải lại</a> để xem.</span>
 </div>
+
+<?php if (($pulse['failed'] ?? 0) > 0 && $filter['status'] !== 'failed'): ?>
+    <div class="alert alert--error">
+        <i class="fa-solid fa-triangle-exclamation"></i>
+        <span>
+            Có <strong><?= e($pulse['failed']) ?></strong> đơn giao thất bại đang chờ xử lý (gọi khách, giao lại hoặc kết thúc đơn).
+            <a href="/admin/don-hang?trang-thai=failed">Xem các đơn này</a>
+        </span>
+    </div>
+<?php endif ?>
 
 <?php if ($pulse['notified'] > 0 && !$filter['awaiting']): ?>
     <div class="alert alert--warn">
@@ -156,19 +169,28 @@ $time     = function (string $datetime): string { return date('H:i d/m/Y', strto
                     $summary  = $summaries[$order->id] ?? ['names' => '', 'quantity' => 0];
                     // Đơn chuyển khoản còn chờ tiền: việc duy nhất làm được là xác nhận đã nhận tiền (hoặc huỷ ở trang chi tiết)
                     $awaitingMoney = $row['payment_state'] === 'pending' && $order->status !== 'cancelled';
+                    $failedOrder   = $order->status === 'failed';
                     ?>
-                    <tr class="<?= $notified ? 'row--urgent' : '' ?>">
+                    <tr class="<?= $notified || $failedOrder ? 'row--urgent' : '' ?>">
                         <td>
                             <a class="table__title" href="/admin/don-hang/<?= e($order->id) ?>"><?= e($order->code) ?></a>
                             <?php if ($order->channelCode !== 'web'): ?><span class="badge"><?= e($order->channelName) ?></span><?php endif ?>
                             <br><small class="nowrap"><?= e($time($order->createdAt)) ?></small>
                             <?php if ($order->externalCode): ?><br><small>Mã sàn: <?= e($order->externalCode) ?></small><?php endif ?>
+                            <?php if ($order->viaApi): // UC-3.3: đơn sàn nhận tự động ?>
+                                <br><small><i class="fa-solid fa-plug"></i> Nhận tự động từ sàn</small>
+                                <?php if ($order->unmappedCount > 0 && !in_array($order->status, ['completed', 'cancelled'], true)): ?>
+                                    <br><span class="badge badge--urgent" title="Món trên sàn chưa gắn với món của tiệm: mở đơn để ghép tay">
+                                        <i class="fa-solid fa-link-slash"></i> <?= e($order->unmappedCount) ?> món chưa ghép
+                                    </span>
+                                <?php endif ?>
+                            <?php endif ?>
                         </td>
                         <td>
                             <?= e($order->receiverName ?: 'Khách lẻ') ?>
                             <?php if ($order->phone): ?><br><small><?= e($order->phone) ?></small><?php endif ?>
                             <?php if ($order->channelCode === 'web'): ?>
-                                <br><small><?= $order->isDelivery() ? 'Giao hàng' : 'Đến lấy' ?></small>
+                                <br><small><?= $order->isDelivery() ? 'Giao hàng' : ($order->isDineIn() ? 'Tại quán' . ($order->tableNumber !== null && $order->tableNumber !== '' ? ' · bàn ' . e($order->tableNumber) : '') : 'Đến lấy') ?></small>
                             <?php endif ?>
                         </td>
                         <td class="hide-sm">
@@ -178,7 +200,7 @@ $time     = function (string $datetime): string { return date('H:i d/m/Y', strto
                         <td class="num"><strong><?= e(money($order->total)) ?></strong></td>
                         <td>
                             <span class="badge <?= e($paymentBadges[$order->paymentStatus] ?? '') ?>"><?= e($order->paymentStatusLabel()) ?></span>
-                            <br><small><?= e($order->paymentMethod === 'bank_qr' ? 'Chuyển khoản VietQR' : ($order->paymentMethod === 'momo_qr' ? 'QR của tiệm' : ($order->paymentMethod === 'cod' ? 'COD' : $order->paymentMethodLabel()))) ?></small>
+                            <br><small><?= e($order->paymentMethod === 'bank_qr' ? 'Chuyển khoản VietQR' : ($order->paymentMethod === 'momo_qr' ? 'QR của tiệm' : ($order->paymentMethod === 'cod' && $order->isDelivery() ? 'COD' : $order->paymentMethodLabel()))) ?></small>
                             <?php if ($notified): ?>
                                 <br><span class="badge badge--urgent" title="Khách báo lúc <?= e($time($row['notified_at'])) ?>">
                                     <i class="fa-solid fa-money-bill-transfer"></i> Khách báo đã chuyển khoản
@@ -187,7 +209,17 @@ $time     = function (string $datetime): string { return date('H:i d/m/Y', strto
                                 <br><small>Đang chờ khách chuyển khoản</small>
                             <?php endif ?>
                         </td>
-                        <td><span class="badge <?= e($statusBadges[$order->status] ?? '') ?>"><?= e($order->statusLabel()) ?></span></td>
+                        <td>
+                            <span class="badge <?= e($statusBadges[$order->status] ?? '') ?>"><?= e($order->statusLabel()) ?></span>
+                            <?php if ($failedOrder): ?>
+                                <br><small><?= e(App\Services\Order\DeliveryService::failReasonLabel($order->failureReason, $order->failureNote)) ?></small>
+                                <br><small>Đã giao lại <?= e($order->redeliveryCount) ?> lần</small>
+                            <?php elseif ($order->isDelivery() && in_array($order->status, ['preparing', 'shipping'], true)): ?>
+                                <br><small><?= $order->shipperId !== null ? e($order->shipperName ?? 'Người giao') : ($order->externalDriver ? e($order->externalCarrierLabel()) : 'Chưa phân công người giao') ?></small>
+                            <?php elseif ($order->viaApi && $order->status === 'preparing'): ?>
+                                <br><small><?= $order->platformReadyAt !== null ? 'Đã sẵn sàng, chờ tài xế sàn' : 'Đang làm món' ?></small>
+                            <?php endif ?>
+                        </td>
                         <td class="actions">
                             <?php if ($awaitingMoney): ?>
                                 <form class="inline-form" method="post" action="/admin/don-hang/<?= e($order->id) ?>/xac-nhan-thanh-toan"
@@ -199,6 +231,18 @@ $time     = function (string $datetime): string { return date('H:i d/m/Y', strto
                                         <i class="fa-solid fa-circle-check"></i> Đã nhận tiền
                                     </button>
                                 </form>
+                            <?php elseif ($order->viaApi && in_array($order->status, ['pending', 'preparing'], true)): ?>
+                                <?php
+                                // UC-3.3: đơn sàn nhận tự động đi theo Nhận đơn -> Sẵn sàng -> Đã giao tài xế
+                                $platformStep = $order->status === 'pending'
+                                    ? ['nhan-don', 'fa-check', 'Nhận đơn']
+                                    : ($order->platformReadyAt === null ? ['san-sang', 'fa-bell-concierge', 'Sẵn sàng'] : ['da-giao-tai-xe', 'fa-motorcycle', 'Đã giao tài xế']);
+                                ?>
+                                <form class="inline-form" method="post" action="/admin/don-hang/<?= e($order->id) ?>/<?= e($platformStep[0]) ?>">
+                                    <?= csrf_field() ?>
+                                    <input type="hidden" name="_back" value="<?= e($back) ?>">
+                                    <button type="submit" class="btn btn--sm btn--primary"><i class="fa-solid <?= e($platformStep[1]) ?>"></i> <?= e($platformStep[2]) ?></button>
+                                </form>
                             <?php elseif ($order->status === 'pending'): ?>
                                 <form class="inline-form" method="post" action="/admin/don-hang/<?= e($order->id) ?>/trang-thai">
                                     <?= csrf_field() ?>
@@ -206,6 +250,8 @@ $time     = function (string $datetime): string { return date('H:i d/m/Y', strto
                                     <input type="hidden" name="status" value="confirmed">
                                     <button type="submit" class="btn btn--sm btn--primary"><i class="fa-solid fa-check"></i> Xác nhận</button>
                                 </form>
+                            <?php elseif ($failedOrder): ?>
+                                <a class="btn btn--sm btn--primary" href="/admin/don-hang/<?= e($order->id) ?>"><i class="fa-solid fa-phone"></i> Xử lý</a>
                             <?php endif ?>
                             <a class="btn btn--sm btn--icon" href="/admin/don-hang/<?= e($order->id) ?>" title="Xem chi tiết đơn <?= e($order->code) ?>"
                                aria-label="Xem chi tiết đơn <?= e($order->code) ?>"><i class="fa-solid fa-chevron-right"></i></a>

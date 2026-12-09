@@ -4,9 +4,13 @@
  * @var int[]    $dayOptions
  * @var string[] $dates       'Y-m-d', mới nhất trước
  * @var App\Models\SalesChannel[] $channels  các sàn
- * @var array<string, array<int, array>> $cells   [ngày][id kênh] => state ('entered' | 'missing' | 'today' | 'none'), summary, net, diff
- * @var array<int, array>     $totals  [id kênh] => order_count, gross, fee, net (cộng các ngày đang xem)
- * @var array|null $editing    tổng kết đã lưu của ô đang mở (null: nhập mới)
+ * @var array<string, array<int, array>> $cells   [ngày][id kênh] => state ('entered' | 'missing' | 'today' | 'none'), summary, net, diff,
+ *                                               recorded {count, revenue}, compared (false: ngày chưa ghi đơn chi tiết nào, không so),
+ *                                               order_diff, revenue_diff, mismatch (ô "lệch" với đơn đã ghi; chỉ khi compared)
+ * @var array<int, array>     $totals  [id kênh] => order_count, gross, fee, other, net (cộng các ngày đang xem)
+ * @var array|null $editing    tổng kết đã lưu của ô đang mở (null: nhập mới), kèm net, diff và phần so với đơn đã ghi
+ * @var array[]  $recorded     các đơn của sàn đã ghi trong ngày của ô đang mở (id, code, external_code, via_api, status, total, created_at)
+ * @var int      $maxOrders    số đơn tối đa của một dòng tổng kết (tham số)
  * @var int      $pickChannel  id sàn của ô vừa bấm (0: chưa chọn)
  * @var string   $pickDate     ngày của ô vừa bấm ('' : chưa chọn)
  */
@@ -27,11 +31,23 @@ $cellUrl = function (int $channelId, string $date) use ($days): string {
 $formChannel = $val('channel_id', $editing['channel_id'] ?? ($pickChannel ?: ''));
 $formDate    = $val('summary_date', $editing['summary_date'] ?? ($pickDate !== '' ? $pickDate : date('Y-m-d', strtotime('-1 day'))));
 $activeCount = count(array_filter($channels, function ($c): bool { return $c->isActive; }));
+// "+2", "-1", "0"; với tiền: "+200.000₫"
+$signed = function (int $value, bool $asMoney = false): string {
+    return ($value > 0 ? '+' : ($value < 0 ? '-' : '')) . ($asMoney ? money(abs($value)) : (string) abs($value));
+};
+$statusLabels = App\Models\Order::STATUS_LABELS;
+// Sàn và ngày của ô đang mở (để hiện danh sách đơn đã ghi và đường dẫn ghi tay đơn còn thiếu)
+$openChannel = null;
+foreach ($channels as $channel) {
+    if ($channel->id === $pickChannel) {
+        $openChannel = $channel;
+    }
+}
 ?>
 <div class="page-head">
     <div>
         <h2>Tổng kết sàn theo ngày</h2>
-        <p>Các sàn không cho lấy đơn tự động, nên cuối ngày nhập một dòng cho mỗi sàn: số đơn và doanh thu trước phí.</p>
+        <p>Cuối ngày lấy báo cáo trên ứng dụng của sàn và nhập một dòng cho mỗi sàn. Hệ thống tính tiền tiệm thực nhận và so với các đơn của sàn đã ghi trong ngày (đơn nhận tự động và đơn ghi tay).</p>
     </div>
     <form class="page-head__actions" method="get" action="/admin/tong-ket-san">
         <label class="check" for="summaryDays">Xem</label>
@@ -52,7 +68,13 @@ $activeCount = count(array_filter($channels, function ($c): bool { return $c->is
     <div class="card__head">
         <div>
             <h3><?= $editing !== null ? 'Sửa tổng kết đã nhập' : 'Nhập tổng kết' ?></h3>
-            <p>Mỗi sàn mỗi ngày một dòng; nhập lại cùng sàn cùng ngày sẽ ghi đè số cũ.</p>
+            <p>Mỗi sàn mỗi ngày một dòng; nhập lại cùng sàn cùng ngày sẽ ghi đè số cũ. Sàn không có đơn trong ngày thì nhập 0 đơn, 0 doanh thu.</p>
+            <?php if ($editing !== null && ($editing['created_by_name'] !== null || $editing['entered_at'] !== null)): ?>
+                <p>Lần nhập gần nhất:
+                    <?= e($editing['created_by_name'] ?? 'không rõ người nhập') ?><?php if ($editing['entered_at'] !== null): ?>,
+                    lúc <?= e(date('H:i d/m/Y', strtotime($editing['entered_at']))) ?><?php endif ?>.
+                </p>
+            <?php endif ?>
         </div>
         <?php if ($editing !== null): ?><a class="btn btn--sm" href="<?= e($self) ?>#nhap">Nhập dòng khác</a><?php endif ?>
     </div>
@@ -80,11 +102,11 @@ $activeCount = count(array_filter($channels, function ($c): bool { return $c->is
                 </div>
                 <div class="field">
                     <label for="summaryCount">Số đơn <span class="req">*</span></label>
-                    <input class="input input--num" type="number" id="summaryCount" name="order_count" min="0" max="10000" step="1" required
+                    <input class="input input--num" type="number" id="summaryCount" name="order_count" min="0" max="<?= e($maxOrders) ?>" step="1" required
                            value="<?= e($val('order_count', $editing['order_count'] ?? '')) ?>">
                 </div>
                 <div class="field">
-                    <label for="summaryGross">Doanh thu trước phí <span class="req">*</span></label>
+                    <label for="summaryGross">Doanh thu bán hàng <span class="req">*</span></label>
                     <div class="input-group">
                         <input class="input input--num" type="number" id="summaryGross" name="gross_revenue" min="0" max="100000000" step="1" required
                                value="<?= e($val('gross_revenue', $editing['gross_revenue'] ?? '')) ?>">
@@ -100,6 +122,15 @@ $activeCount = count(array_filter($channels, function ($c): bool { return $c->is
                         <span class="input-group__addon">đ</span>
                     </div>
                     <span class="field__hint" id="summaryFeeHint">Để trống: tự tính theo % phí của sàn. Sửa được nếu sàn thu khác.</span>
+                </div>
+                <div class="field">
+                    <label for="summaryOther">Khoản khấu trừ khác</label>
+                    <div class="input-group">
+                        <input class="input input--num" type="number" id="summaryOther" name="other_deduction" min="0" max="100000000" step="1"
+                               value="<?= e($val('other_deduction', ($editing['other_deduction'] ?? 0) > 0 ? $editing['other_deduction'] : '')) ?>">
+                        <span class="input-group__addon">đ</span>
+                    </div>
+                    <span class="field__hint">Khoản sàn trừ thêm ngoài phí sàn (nếu có). Để trống: 0.</span>
                 </div>
                 <div class="field">
                     <label for="summaryReceived">Sàn thực trả (đối soát)</label>
@@ -133,6 +164,67 @@ $activeCount = count(array_filter($channels, function ($c): bool { return $c->is
     <?php endif ?>
 </div>
 
+<?php if ($openChannel !== null && $pickDate !== ''): ?>
+    <!-- Đối chiếu với đơn đã ghi (UC-3.2 bước 8): đơn nhận tự động (UC-3.3) và đơn ghi tay (UC-3.1) của sàn trong ngày -->
+    <div class="card" id="don-da-ghi">
+        <div class="card__head">
+            <div>
+                <h3>Đơn <?= e($openChannel->name) ?> đã ghi ngày <?= e(date('d/m/Y', strtotime($pickDate))) ?></h3>
+                <?php if ($editing !== null): ?>
+                    <p>
+                        Tổng kết nhập <?= e($editing['order_count']) ?> đơn, <?= e(money($editing['gross_revenue'])) ?>;
+                        hệ thống đã ghi <?= e($editing['recorded']['count']) ?> đơn, <?= e(money($editing['recorded']['revenue'])) ?> (không tính đơn đã huỷ).
+                        <?php if (!$editing['compared']): // ngày chưa ghi đơn chi tiết nào: không so, không coi là lệch ?>
+                            <span class="muted">Chưa ghi đơn chi tiết nên không so với số tổng kết.</span>
+                        <?php elseif ($editing['mismatch']): ?>
+                            <strong class="summary-cell__mismatch">Lệch <?= e($signed($editing['order_diff'])) ?> đơn, <?= e($signed($editing['revenue_diff'], true)) ?>.</strong>
+                        <?php else: ?>
+                            <span class="summary-cell__ok"><i class="fa-solid fa-check"></i> Khớp.</span>
+                        <?php endif ?>
+                    </p>
+                <?php else: ?>
+                    <p>Chưa nhập tổng kết cho ô này. Danh sách dưới đây là các đơn hệ thống đã ghi.</p>
+                <?php endif ?>
+            </div>
+            <a class="btn btn--sm" href="/admin/ban-hang"><i class="fa-solid fa-pen"></i> Ghi tay đơn còn thiếu</a>
+        </div>
+        <?php if ($editing !== null && $editing['mismatch']): ?>
+            <div class="card__body">
+                <div class="alert alert--warn" style="margin:0">
+                    <i class="fa-solid fa-triangle-exclamation"></i>
+                    <span>Số tổng kết lệch với đơn đã ghi: có thể sót đơn ghi tay hoặc nhập nhầm số. Nhập nhầm thì sửa lại số ở form trên; thiếu đơn thì ghi tay ở màn Bán hàng (chọn kênh <?= e($openChannel->name) ?>, kèm mã đơn sàn). Đây chỉ là cảnh báo, tổng kết vẫn được lưu.</span>
+                </div>
+            </div>
+        <?php endif ?>
+        <?php if (!$recorded): ?>
+            <div class="empty"><i class="fa-solid fa-receipt"></i><p>Ngày này hệ thống chưa ghi đơn nào của <?= e($openChannel->name) ?>.</p></div>
+        <?php else: ?>
+            <div class="table-wrap">
+                <table class="table">
+                    <thead>
+                    <tr><th>Giờ</th><th>Mã đơn</th><th>Mã đơn sàn</th><th>Nguồn</th><th>Trạng thái</th><th class="num">Tổng tiền</th></tr>
+                    </thead>
+                    <tbody>
+                    <?php foreach ($recorded as $row): ?>
+                        <tr>
+                            <td class="nowrap"><?= e(date('H:i', strtotime($row['created_at']))) ?></td>
+                            <td><a class="table__title" href="/admin/don-hang/<?= e($row['id']) ?>"><?= e($row['code']) ?></a></td>
+                            <td><?= e($row['external_code'] ?? '—') ?></td>
+                            <td><?= $row['via_api'] ? 'Nhận tự động' : 'Ghi tay' ?></td>
+                            <td>
+                                <?= e($statusLabels[$row['status']] ?? $row['status']) ?>
+                                <?php if ($row['status'] === 'cancelled'): ?><small>(không tính)</small><?php endif ?>
+                            </td>
+                            <td class="num"><?= e(money($row['total'])) ?></td>
+                        </tr>
+                    <?php endforeach ?>
+                    </tbody>
+                </table>
+            </div>
+        <?php endif ?>
+    </div>
+<?php endif ?>
+
 <div class="card">
     <div class="card__head">
         <div>
@@ -143,6 +235,7 @@ $activeCount = count(array_filter($channels, function ($c): bool { return $c->is
             <span><i class="dot dot--green"></i> Đã nhập</span>
             <span><i class="dot dot--red"></i> Thiếu</span>
             <span><i class="dot dot--amber"></i> Lệch đối soát</span>
+            <span><i class="dot dot--blue"></i> Lệch với đơn đã ghi</span>
         </div>
     </div>
     <div class="table-wrap">
@@ -164,10 +257,17 @@ $activeCount = count(array_filter($channels, function ($c): bool { return $c->is
                         <td>
                             <?php if ($cell['state'] === 'entered'): ?>
                                 <?php $s = $cell['summary']; ?>
-                                <a class="summary-cell is-entered<?= $cell['diff'] !== null && $cell['diff'] !== 0 ? ' is-diff' : '' ?>" href="<?= e($cellUrl($channel->id, $date)) ?>">
+                                <a class="summary-cell is-entered<?= $cell['diff'] !== null && $cell['diff'] !== 0 ? ' is-diff' : '' ?><?= $cell['mismatch'] ? ' is-mismatch' : '' ?>" href="<?= e($cellUrl($channel->id, $date)) ?>">
                                     <strong><?= e(money($s['gross_revenue'])) ?></strong>
-                                    <span><?= e($s['order_count']) ?> đơn · phí <?= e(money($s['channel_fee'])) ?></span>
+                                    <span><?= e($s['order_count']) ?> đơn · phí <?= e(money($s['channel_fee'])) ?><?= $s['other_deduction'] > 0 ? ' · trừ khác ' . e(money($s['other_deduction'])) : '' ?></span>
                                     <span>Tiệm nhận <?= e(money($cell['net'])) ?></span>
+                                    <?php if ($cell['mismatch']): ?>
+                                        <span class="summary-cell__mismatch">
+                                            <i class="fa-solid fa-not-equal"></i> Lệch: đã ghi <?= e($cell['recorded']['count']) ?> đơn, <?= e(money($cell['recorded']['revenue'])) ?>
+                                        </span>
+                                    <?php elseif (!$cell['compared']): ?>
+                                        <span class="muted">Chưa ghi đơn chi tiết</span>
+                                    <?php endif ?>
                                     <?php if ($cell['diff'] === null): ?>
                                         <span class="muted">Chưa đối soát</span>
                                     <?php elseif ($cell['diff'] === 0): ?>
@@ -203,7 +303,7 @@ $activeCount = count(array_filter($channels, function ($c): bool { return $c->is
                         <td>
                             <?php if ($t !== null): ?>
                                 <strong><?= e(money($t['gross'])) ?></strong><br>
-                                <small><?= e($t['order_count']) ?> đơn · phí <?= e(money($t['fee'])) ?> · nhận <?= e(money($t['net'])) ?></small>
+                                <small><?= e($t['order_count']) ?> đơn · phí <?= e(money($t['fee'])) ?><?= $t['other'] > 0 ? ' · trừ khác ' . e(money($t['other'])) : '' ?> · nhận <?= e(money($t['net'])) ?></small>
                             <?php else: ?>
                                 <span class="muted">—</span>
                             <?php endif ?>

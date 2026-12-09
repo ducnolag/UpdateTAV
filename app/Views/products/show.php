@@ -31,6 +31,9 @@ $stars = function (float $rating): string {
 
 $shop     = shop_info();
 $discount = discount_percent($product->price, $product->priceOld);
+// UC-6.4: món đang trong đợt flash sale thì trang hiện giá flash, số suất còn lại và đồng hồ đếm ngược (null: giá thường)
+$flash      = $product->isSoldOut() ? null : \App\Services\Promotion\FlashSaleService::offer($product->id, $product->price);
+$shownPrice = $flash !== null ? $flash['price'] : $product->price;
 $crumbs   = [['name' => 'Thực đơn', 'url' => '/san-pham']];
 if ($category !== null) {
     $crumbs[] = ['name' => $category->name, 'url' => $category->url()];
@@ -110,14 +113,21 @@ $isSpice = static function (string $groupName): bool {
     </p>
 
     <div class="pd__price">
-      <span class="pd__price-now" id="productPrice"><?= e(money($product->price)) ?></span>
-      <?php if ($product->isOnSale()): ?>
+      <span class="pd__price-now" id="productPrice"><?= e(money($shownPrice)) ?></span>
+      <?php if ($flash !== null): ?>
+        <s class="price-old"><?= e(money($product->price)) ?></s>
+        <span class="badge badge--err">Flash sale -<?= e($flash['percent']) ?>%</span>
+      <?php elseif ($product->isOnSale()): ?>
         <s class="price-old"><?= e(money($product->priceOld)) ?></s>
       <?php endif ?>
       <?php if ($product->isSoldOut()): ?>
         <span class="badge badge--dark">Tạm hết</span>
       <?php endif ?>
     </div>
+    <?php if ($flash !== null): ?>
+      <?php View::partial('partials/flash_tag', ['flash' => $flash, 'class' => 'flash-tag--lg']) ?>
+      <?php if ($flash['limit'] !== null): ?><p class="flash-tag__hint">Mỗi khách mua tối đa <?= e($flash['limit']) ?> suất giá flash.</p><?php endif ?>
+    <?php endif ?>
 
     <?php if ($product->description !== ''): ?>
       <p class="pd__desc"><?= nl2br(e($product->description)) ?></p>
@@ -127,7 +137,7 @@ $isSpice = static function (string $groupName): bool {
       <div class="alert alert--warn"><span>Món này đang tạm hết. Bạn xem các món khác trong <a href="<?= e($category !== null ? $category->url() : '/san-pham') ?>"><?= e($category !== null ? $category->name : 'thực đơn') ?></a> nhé.</span></div>
     <?php else: ?>
       <!-- Form thêm vào giỏ: gửi được cả khi tắt JS; products.js nâng cấp thành gửi ngầm -->
-      <form method="post" action="/gio-hang/them" id="addToCartForm" class="pd__form" data-price="<?= e($product->price) ?>">
+      <form method="post" action="/gio-hang/them" id="addToCartForm" class="pd__form" data-price="<?= e($shownPrice) ?>">
         <?= csrf_field() ?>
         <input type="hidden" name="product_id" value="<?= e($product->id) ?>">
 
@@ -190,7 +200,7 @@ $isSpice = static function (string $groupName): bool {
             <button type="button" data-step="1" aria-label="Thêm một phần"><?= icon('plus') ?></button>
           </div>
           <button type="submit" class="btn btn--lg btn-add-cart" data-add-label>
-            <?= icon('shopping-bag') ?> <span><span class="hide-xs">Thêm vào giỏ · </span><span class="show-xs">Thêm · </span><span class="js-total"><?= e(money($product->price)) ?></span></span>
+            <?= icon('shopping-bag') ?> <span><span class="hide-xs">Thêm vào giỏ · </span><span class="show-xs">Thêm · </span><span class="js-total"><?= e(money($shownPrice)) ?></span></span>
           </button>
         </div>
         <!-- "Mua ngay" gửi form bình thường, server chuyển sang trang giỏ hàng -->
@@ -212,7 +222,7 @@ $isSpice = static function (string $groupName): bool {
   <div class="buybar" id="buyBar">
     <div class="buybar__info">
       <small>Tạm tính</small>
-      <strong class="js-total"><?= e(money($product->price)) ?></strong>
+      <strong class="js-total"><?= e(money($shownPrice)) ?></strong>
     </div>
     <button type="submit" form="addToCartForm" class="btn btn-add-cart"><?= icon('shopping-bag') ?> Thêm vào giỏ</button>
   </div>

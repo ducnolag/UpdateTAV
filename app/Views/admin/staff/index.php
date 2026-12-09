@@ -4,11 +4,12 @@
  * @var array<string, string>    $roles
  * @var int|null                 $currentId  id của người đang đăng nhập
  */
+$roleBadges = ['owner' => 'badge--orange', 'warehouse' => 'badge--blue', 'shipper' => 'badge--green'];
 ?>
 <div class="page-head">
     <div>
         <h2>Nhân viên</h2>
-        <p>Chủ tiệm có toàn quyền. Nhân viên chỉ thấy các màn hình phục vụ bán hàng.</p>
+        <p>Chủ tiệm có toàn quyền. Nhân viên thấy các màn hình bán hàng, nhân viên kho thấy các màn hình kho, người giao hàng chỉ vào trang Giao hàng.</p>
     </div>
     <div class="page-head__actions">
         <a class="btn btn--primary" href="/admin/nhan-vien/them"><i class="fa-solid fa-user-plus"></i> Thêm nhân viên</a>
@@ -40,7 +41,7 @@
                         <br><small><?= e($member->email) ?></small>
                     </td>
                     <td class="nowrap"><?= $member->phone ? e($member->phone) : '<span class="muted">—</span>' ?></td>
-                    <td><span class="badge <?= $member->isOwner() ? 'badge--orange' : '' ?>"><?= e($roles[$member->role] ?? $member->role) ?></span></td>
+                    <td><span class="badge <?= e($roleBadges[$member->role] ?? '') ?>"><?= e($roles[$member->role] ?? $member->role) ?></span></td>
                     <td><?= $member->position ? e($member->position) : '<span class="muted">—</span>' ?></td>
                     <td class="num"><?= e(money($member->hourlyWage)) ?></td>
                     <td class="nowrap"><?= $member->hiredAt ? e(date('d/m/Y', strtotime($member->hiredAt))) : '<span class="muted">—</span>' ?></td>
@@ -56,7 +57,7 @@
                         <?php if (!$isSelf): ?>
                             <form class="inline-form" method="post" action="/admin/nhan-vien/<?= e($member->id) ?>/khoa"
                                 <?php if (!$member->isLocked()): ?>
-                                  data-confirm="Khoá tài khoản &quot;<?= e($member->fullName) ?>&quot;? Người này sẽ không đăng nhập và không vào được trang quản trị."
+                                  data-confirm="Khoá tài khoản &quot;<?= e($member->fullName) ?>&quot;? Người này sẽ không đăng nhập được nữa."
                                   data-confirm-label="Khoá"
                                 <?php endif ?>>
                                 <?= csrf_field() ?>

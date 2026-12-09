@@ -2,21 +2,13 @@
 /**
  * Chính sách thanh toán: mô tả đúng các phương thức website đang dùng (COD, VietQR khi tiệm cấu hình tài khoản,
  * mã QR MoMo của tiệm với nút "Tôi đã chuyển khoản"), thời gian chờ thanh toán và hoàn tiền khi huỷ.
- * @var string $heading
+ * Chỉ là phần NỘI DUNG mặc định của trang; khung trang (tiêu đề, mục lục, hộp liên hệ) ở pages/doc.php.
+ * Chủ tiệm sửa tiêu đề, mô tả, nội dung ở Quản trị > Trang thông tin (App\Services\Promotion\ContentPageService).
  * @var array  $shop shop_info()
  */
-use App\Core\View;
-
 $payment = new App\Services\Order\PaymentService();
 $methods = $payment->availableMethods();
 $expire  = App\Services\System\Settings::int('payment_expire_minutes');
-
-View::partial('pages/_doc_open', [
-    'heading' => $heading,
-    'lead'    => 'Các cách trả tiền khi đặt món trên web, và tiệm xác nhận tiền như thế nào.',
-    'section' => 'policy',
-    'current' => '/chinh-sach/thanh-toan',
-]);
 ?>
 <p>Chọn cách thanh toán ở bước <strong>Thanh toán</strong> trước khi bấm <strong>Đặt hàng</strong>. Giá, phí giao và các khoản giảm do hệ thống tính lại khi đặt, nên số tiền trên trang đơn hàng là số tiền chính xác cần trả.</p>
 
@@ -51,4 +43,3 @@ View::partial('pages/_doc_open', [
 
 <h2>Hoàn tiền</h2>
 <p>Đơn đã thanh toán mà bị huỷ (bạn tự huỷ khi đơn còn chờ xác nhận, hoặc tiệm huỷ), tiệm sẽ liên hệ theo số điện thoại trên đơn để hoàn lại tiền. Các trường hợp đổi món, hoàn tiền vì món lỗi xem ở <a href="/chinh-sach/doi-tra">Chính sách đổi trả</a>.</p>
-<?php View::partial('pages/_doc_close') ?>

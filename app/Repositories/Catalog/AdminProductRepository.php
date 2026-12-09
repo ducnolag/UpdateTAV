@@ -66,7 +66,8 @@ class AdminProductRepository extends AdminRepository
             $params[] = $status;
         }
         if ($keyword !== '') {
-            $where[]  = '(p.name LIKE ? OR p.slug LIKE ?)';
+            $where[]  = '(p.name LIKE ? OR p.slug LIKE ? OR p.sku LIKE ?)';   // tên món, đường dẫn hoặc mã món
+            $params[] = $this->likePattern($keyword);
             $params[] = $this->likePattern($keyword);
             $params[] = $this->likePattern($keyword);
         }
@@ -102,15 +103,59 @@ class AdminProductRepository extends AdminRepository
         return (bool) Database::run('SELECT 1 FROM categories WHERE id = ?', [$categoryId])->fetchColumn();
     }
 
+    // ----- Mã món (SKU), xem ProductSkuService -----
+
+    public function skuExists(string $sku, ?int $exceptId = null): bool
+    {
+        return (bool) Database::run(
+            'SELECT 1 FROM products WHERE sku = ? AND id <> ? LIMIT 1',
+            [$sku, $exceptId ?? 0]
+        )->fetchColumn();
+    }
+
+    /** Khoá dòng danh mục (trong giao dịch lưu món) và trả về tên danh mục; null nếu danh mục không còn. */
+    public function lockCategoryName(int $categoryId): ?string
+    {
+        $name = Database::run('SELECT name FROM categories WHERE id = ? FOR UPDATE', [$categoryId])->fetchColumn();
+        return $name === false ? null : (string) $name;
+    }
+
+    /** Số thứ tự lớn nhất đang dùng trong các mã dạng <tiền tố><chữ số> (0 nếu chưa có mã nào). $prefix chỉ gồm chữ A-Z. */
+    public function maxSkuNumber(string $prefix): int
+    {
+        return (int) Database::run(
+            "SELECT COALESCE(MAX(CAST(SUBSTRING(sku, ?) AS UNSIGNED)), 0)
+               FROM products
+              WHERE sku REGEXP CONCAT('^', ?, '[0-9]{1,9}$')",
+            [strlen($prefix) + 1, $prefix]
+        )->fetchColumn();
+    }
+
+    /** @return array[] id, category_name - các món chưa có mã, theo id */
+    public function productsWithoutSku(): array
+    {
+        return Database::run(
+            'SELECT p.id, c.name AS category_name
+               FROM products p JOIN categories c ON c.id = p.category_id
+              WHERE p.sku IS NULL
+              ORDER BY p.id'
+        )->fetchAll();
+    }
+
+    public function setSku(int $id, string $sku): void
+    {
+        Database::run('UPDATE products SET sku = ? WHERE id = ?', [$sku, $id]);
+    }
+
     /**
-     * @param array{category_id: int, name: string, slug: string, description: string, price: int,
+     * @param array{sku: string, category_id: int, name: string, slug: string, description: string, price: int,
      *              price_old: ?int, image_url: ?string, image_public_id: ?string, is_combo: bool, status: string} $data
      */
     public function insert(array $data): int
     {
         Database::run(
-            'INSERT INTO products (category_id, name, slug, description, price, price_old, image_url, image_public_id, is_combo, status)
-             VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)',
+            'INSERT INTO products (sku, category_id, name, slug, description, price, price_old, image_url, image_public_id, is_combo, status)
+             VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)',
             $this->productParams($data)
         );
         return $this->lastInsertId();
@@ -120,7 +165,7 @@ class AdminProductRepository extends AdminRepository
     {
         Database::run(
             'UPDATE products
-                SET category_id = ?, name = ?, slug = ?, description = ?, price = ?, price_old = ?,
+                SET sku = ?, category_id = ?, name = ?, slug = ?, description = ?, price = ?, price_old = ?,
                     image_url = ?, image_public_id = ?, is_combo = ?, status = ?
               WHERE id = ?',
             array_merge($this->productParams($data), [$id])
@@ -130,7 +175,7 @@ class AdminProductRepository extends AdminRepository
     private function productParams(array $data): array
     {
         return [
-            $data['category_id'], $data['name'], $data['slug'], $data['description'], $data['price'], $data['price_old'],
+            $data['sku'], $data['category_id'], $data['name'], $data['slug'], $data['description'], $data['price'], $data['price_old'],
             $data['image_url'], $data['image_public_id'], (int) $data['is_combo'], $data['status'],
         ];
     }

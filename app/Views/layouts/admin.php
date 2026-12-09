@@ -1,75 +1,32 @@
 <?php
 /**
- * Khung trang quản trị: menu bên trái, thanh trên cùng, thông báo, nội dung trang.
+ * Khung trang của khu vực nội bộ (trang quản trị /admin và trang Giao hàng /giao-hang):
+ * menu bên trái, thanh trên cùng, thông báo, nội dung trang.
  *
  * @var string                $content   HTML của trang
  * @var string|null           $title
- * @var string|null           $active    khoá của mục menu đang mở
+ * @var string|null           $active    khoá của mục menu đang mở ('key' trong config/admin-menu.php)
  * @var App\Models\User|null  $adminUser người đang đăng nhập
- * @var string|null           $adminRole 'owner' hoặc 'staff'
+ * @var string|null           $adminRole vai trò nội bộ: 'owner', 'staff', 'warehouse' hoặc 'shipper'
  * @var array|null            $orderPulse số đơn đang chờ: pending, notified, latest_id (xem AdminOrderRepository::pulse())
  */
 
-$role = $adminRole ?? 'staff';
+use App\Models\User;
+use App\Services\System\AdminMenu;
 
-// Menu theo nhóm. Chỉ liệt kê màn hình ĐÃ có; màn hình mới thì thêm một dòng vào đây.
-// Mỗi mục: [khoá, nhãn, biểu tượng Font Awesome, đường dẫn, các vai trò được thấy]
-$menu = [
-    '' => [
-        ['dashboard', 'Tổng quan', 'fa-gauge-high', '/admin', ['owner', 'staff']],
-    ],
-    'Bán hàng' => [
-        ['orders',       'Đơn hàng',            'fa-receipt',            '/admin/don-hang',  ['owner', 'staff']],
-        ['pos',          'Bán tại quầy',        'fa-cash-register',      '/admin/ban-hang',  ['owner', 'staff']],
-        ['transactions', 'Giao dịch chưa khớp', 'fa-money-bill-transfer', '/admin/giao-dich', ['owner', 'staff']],
-    ],
-    'Báo cáo' => [
-        ['summaries', 'Tổng kết sàn', 'fa-calendar-check', '/admin/tong-ket-san', ['owner']],
-        ['stats',     'Thống kê',     'fa-chart-column',   '/admin/thong-ke',     ['owner']],
-    ],
-    'Thực đơn' => [
-        ['products',   'Sản phẩm',     'fa-bowl-food',  '/admin/san-pham',              ['owner', 'staff']],
-        ['categories', 'Danh mục',     'fa-layer-group', '/admin/danh-muc',             ['owner']],
-        ['prices',     'Cập nhật giá', 'fa-tags',       '/admin/san-pham/cap-nhat-gia', ['owner']],
-    ],
-    'Ưu đãi' => [
-        ['coupons',    'Mã giảm giá', 'fa-ticket',   '/admin/ma-giam-gia', ['owner']],
-        ['promotions', 'Khuyến mãi',  'fa-bullhorn', '/admin/khuyen-mai',  ['owner']],
-    ],
-    'Nội dung' => [
-        ['banners',  'Banner',    'fa-images',    '/admin/banner',    ['owner']],
-        ['posts',    'Tin tức',   'fa-newspaper', '/admin/tin-tuc',   ['owner']],
-        ['comments', 'Bình luận', 'fa-comments',  '/admin/binh-luan', ['owner']],
-        ['contacts', 'Liên hệ',   'fa-envelope',  '/admin/lien-he',   ['owner', 'staff']],
-    ],
-    'Khách hàng' => [
-        ['customers', 'Khách hàng',      'fa-users', '/admin/khach-hang',      ['owner']],
-        ['tiers',     'Hạng thành viên', 'fa-medal', '/admin/hang-thanh-vien', ['owner']],
-        ['reviews',   'Đánh giá',        'fa-star',  '/admin/danh-gia',        ['owner', 'staff']],
-    ],
-    'Kho' => [
-        ['inventory',   'Tồn kho',       'fa-boxes-stacked',  '/admin/kho',              ['owner', 'staff']],
-        ['purchases',   'Nhập hàng',     'fa-truck-ramp-box', '/admin/kho/nhap-hang',    ['owner', 'staff']],
-        ['stockcounts', 'Kiểm kho',      'fa-clipboard-check', '/admin/kho/kiem-kho',    ['owner', 'staff']],
-        ['ingredients', 'Nguyên liệu',   'fa-carrot',         '/admin/kho/nguyen-lieu',  ['owner']],
-        ['recipes',     'Định mức món',  'fa-scale-balanced', '/admin/kho/dinh-muc',     ['owner']],
-        ['suppliers',   'Nhà cung cấp',  'fa-handshake',      '/admin/kho/nha-cung-cap', ['owner']],
-    ],
-    'Hệ thống' => [
-        ['staff',    'Nhân viên', 'fa-id-badge',          '/admin/nhan-vien', ['owner']],
-        ['settings', 'Cấu hình',  'fa-gear',              '/admin/cau-hinh',  ['owner']],
-        ['theme',    'Giao diện', 'fa-palette',           '/admin/giao-dien', ['owner']],
-        ['logs',     'Nhật ký',   'fa-clock-rotate-left', '/admin/nhat-ky',   ['owner']],
-    ],
-];
+$role = $adminRole ?? User::ROLE_STAFF;
 
-// Huy hiệu ở mục "Liên hệ": số tin nhắn khách gửi chưa xử lý
-$newContacts = (new \App\Services\Support\ContactService())->countNew();
-
-// Huy hiệu ở mục "Đơn hàng": số đơn chờ xác nhận; đổi màu khi có khách đã báo chuyển khoản
+// Số đơn chờ xác nhận: dùng cho huy hiệu ở mục "Đơn hàng" và phần báo đơn mới của admin.js
 $pulse = ($orderPulse ?? []) + ['pending' => 0, 'notified' => 0, 'latest_id' => 0];
 
-$roleLabels = ['owner' => 'Chủ tiệm', 'staff' => 'Nhân viên'];
+// Menu theo nhóm, đã lọc theo vai trò. Thêm màn hình mới: thêm một dòng vào config/admin-menu.php
+// (huy hiệu số đếm: config/admin-badges.php).
+$menu = AdminMenu::forRole($role, ['orderPulse' => $pulse]);
+
+// Chỉ vai trò thấy mục "Đơn hàng" mới chạy phần báo đơn mới (admin.js hỏi /admin/don-hang/thong-bao định kỳ)
+$watchOrders = AdminMenu::has($menu, 'orders');
+$homePath    = User::homePath($role);
+
 $flashes    = [
     'success' => ['alert--success', 'fa-circle-check', flash('success')],
     'error'   => ['alert--error', 'fa-circle-exclamation', flash('error')],
@@ -88,32 +45,28 @@ $flashes    = [
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
     <link rel="stylesheet" href="/css/admin.css">
 </head>
-<body class="adm" data-pulse-url="/admin/don-hang/thong-bao" data-pulse-latest="<?= e($pulse['latest_id']) ?>"
-      data-pulse-notified="<?= e($pulse['notified']) ?>">
+<body class="adm"<?php if ($watchOrders): ?> data-pulse-url="/admin/don-hang/thong-bao" data-pulse-latest="<?= e($pulse['latest_id']) ?>"
+      data-pulse-notified="<?= e($pulse['notified']) ?>" data-pulse-seconds="<?= e(App\Services\Order\AdminOrderService::pulseSeconds()) ?>"<?php endif ?>>
 
 <aside class="adm-sidebar" id="admSidebar" aria-label="Menu quản trị">
-    <a class="adm-brand" href="/admin">
+    <a class="adm-brand" href="<?= e($homePath) ?>">
         <img src="/assets/logo.svg" alt="">
-        <span><strong>Tiệm Ăn Vặt</strong><small>Trang quản trị</small></span>
+        <span><strong>Tiệm Ăn Vặt</strong><small><?= $role === User::ROLE_SHIPPER ? 'Trang giao hàng' : 'Trang quản trị' ?></small></span>
     </a>
     <nav class="adm-nav">
         <?php foreach ($menu as $group => $items): ?>
-            <?php $visible = array_filter($items, function (array $item) use ($role): bool { return in_array($role, $item[4], true); }); ?>
-            <?php if (!$visible) { continue; } ?>
             <?php if ($group !== ''): ?>
                 <div class="adm-nav__group"><?= e($group) ?></div>
             <?php endif ?>
-            <?php foreach ($visible as [$key, $label, $icon, $href]): ?>
-                <a class="adm-nav__link<?= ($active ?? '') === $key ? ' is-active' : '' ?>" href="<?= e($href) ?>"
-                   <?= ($active ?? '') === $key ? 'aria-current="page"' : '' ?>>
-                    <i class="fa-solid <?= e($icon) ?>"></i><span><?= e($label) ?></span>
-                    <?php if ($key === 'orders'): ?>
-                        <span class="adm-nav__badge<?= $pulse['notified'] > 0 ? ' is-urgent' : '' ?>" id="admOrderBadge"
-                              <?= $pulse['pending'] > 0 ? '' : 'hidden' ?>
-                              title="Đơn chờ xác nhận<?= $pulse['notified'] > 0 ? ' - có khách báo đã chuyển khoản' : '' ?>"><?= e($pulse['pending']) ?></span>
-                    <?php endif ?>
-                    <?php if ($key === 'contacts' && $newContacts > 0): ?>
-                        <span class="adm-nav__badge" title="Tin nhắn liên hệ chưa xử lý"><?= e($newContacts) ?></span>
+            <?php foreach ($items as $item): ?>
+                <?php $isActive = ($active ?? '') === $item['key']; $badge = $item['badge']; ?>
+                <a class="adm-nav__link<?= $isActive ? ' is-active' : '' ?>" href="<?= e($item['href']) ?>"
+                   <?= $isActive ? 'aria-current="page"' : '' ?>>
+                    <i class="fa-solid <?= e($item['icon']) ?>"></i><span><?= e($item['label']) ?></span>
+                    <?php if ($badge !== null): ?>
+                        <span class="adm-nav__badge<?= $badge['urgent'] ? ' is-urgent' : '' ?>"<?= $badge['id'] !== null ? ' id="' . e($badge['id']) . '"' : '' ?>
+                              <?= $badge['count'] > 0 ? '' : 'hidden' ?>
+                              title="<?= e($badge['title']) ?>"><?= e($badge['count']) ?></span>
                     <?php endif ?>
                 </a>
             <?php endforeach ?>
@@ -131,10 +84,57 @@ $flashes    = [
             <i class="fa-solid fa-bars"></i>
         </button>
         <h1 class="adm-topbar__title"><?= e($title ?? 'Quản trị') ?></h1>
+        <?php
+        // ----- Chuông thông báo nội bộ (App\Services\System\Notifier): số chưa đọc + các thông báo mới nhất của người đang đăng nhập -----
+        $bellUserId = (int) App\Core\Auth::id();
+        $bellUnread = App\Services\System\Notifier::unreadCount($bellUserId);
+        $bellItems  = App\Services\System\Notifier::latest($bellUserId);
+        $bellBack   = (string) ($_SERVER['REQUEST_URI'] ?? '');
+        ?>
+        <details class="adm-bell" id="admBell">
+            <summary class="adm-bell__btn" title="Thông báo"
+                     aria-label="Thông báo<?= $bellUnread > 0 ? ', ' . e($bellUnread) . ' chưa đọc' : '' ?>">
+                <i class="fa-solid fa-bell"></i>
+                <?php if ($bellUnread > 0): ?>
+                    <span class="adm-bell__count"><?= $bellUnread > 99 ? '99+' : e($bellUnread) ?></span>
+                <?php endif ?>
+            </summary>
+            <div class="adm-bell__panel">
+                <div class="adm-bell__head">
+                    <strong>Thông báo</strong>
+                    <?php if ($bellUnread > 0): ?>
+                        <form method="post" action="/admin/thong-bao/doc-tat-ca">
+                            <?= csrf_field() ?>
+                            <input type="hidden" name="_back" value="<?= e($bellBack) ?>">
+                            <button type="submit" class="adm-bell__all">Đánh dấu đã đọc tất cả</button>
+                        </form>
+                    <?php endif ?>
+                </div>
+                <?php if (!$bellItems): ?>
+                    <p class="adm-bell__empty">Chưa có thông báo nào.</p>
+                <?php else: ?>
+                    <div class="adm-bell__list">
+                        <?php foreach ($bellItems as $bellItem): ?>
+                            <form method="post" action="/admin/thong-bao/<?= e($bellItem['id']) ?>/mo">
+                                <?= csrf_field() ?>
+                                <input type="hidden" name="_back" value="<?= e($bellBack) ?>">
+                                <button type="submit" class="adm-bell__item<?= $bellItem['read_at'] === null ? ' is-unread' : '' ?>">
+                                    <span class="adm-bell__title"><?= e($bellItem['title']) ?></span>
+                                    <?php if ($bellItem['body'] !== ''): ?>
+                                        <span class="adm-bell__body"><?= e($bellItem['body']) ?></span>
+                                    <?php endif ?>
+                                    <span class="adm-bell__time"><?= e(date('H:i d/m/Y', strtotime($bellItem['created_at']))) ?><?= $bellItem['read_at'] === null ? ' · chưa đọc' : '' ?></span>
+                                </button>
+                            </form>
+                        <?php endforeach ?>
+                    </div>
+                <?php endif ?>
+            </div>
+        </details>
         <div class="adm-user">
             <div class="adm-user__info">
                 <span class="adm-user__name"><?= e($adminUser->fullName ?? '') ?></span>
-                <span class="adm-user__role"><?= e($roleLabels[$role] ?? $role) ?></span>
+                <span class="adm-user__role"><?= e(User::roleLabelOf($role)) ?></span>
             </div>
             <form method="post" action="/dang-xuat">
                 <?= csrf_field() ?>
@@ -172,5 +172,6 @@ $flashes    = [
 
 <script src="/js/app.js"></script>
 <script src="/js/admin.js"></script>
+<script src="/js/admin-bell.js"></script>
 </body>
 </html>

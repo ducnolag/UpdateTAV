@@ -15,12 +15,13 @@ $value    = array_sum(array_column($ingredients, 'value'));
 <div class="page-head">
     <div>
         <h2>Tồn kho</h2>
-        <p>Tồn được cộng khi nhập hàng, trừ tự động khi đơn hoàn tất (theo định mức món), và đặt lại theo phiếu kiểm kho.</p>
+        <p>Tồn được cộng khi phiếu nhập được duyệt, trừ tự động khi đơn hoàn tất (theo định mức món), và cộng / trừ phần chênh lệch
+            của phiếu kiểm kho được duyệt. Món không còn đủ nguyên liệu cho một phần tự chuyển "Tạm hết".</p>
     </div>
     <div class="page-head__actions">
-        <a class="btn btn--primary" href="/admin/kho/nhap-hang/them"><i class="fa-solid fa-truck-ramp-box"></i> Nhập hàng</a>
-        <a class="btn" href="/admin/kho/kiem-kho/them"><i class="fa-solid fa-clipboard-check"></i> Kiểm kho</a>
-        <?php if ($isOwner): ?><a class="btn" href="/admin/kho/nguyen-lieu"><i class="fa-solid fa-carrot"></i> Nguyên liệu</a><?php endif ?>
+        <a class="btn btn--primary" href="/admin/kho/yeu-cau-nhap/them"><i class="fa-solid fa-cart-plus"></i> Tạo yêu cầu nhập hàng</a>
+        <a class="btn" href="/admin/kho/nhap-hang/them"><i class="fa-solid fa-truck-ramp-box"></i> Tạo phiếu nhập</a>
+        <a class="btn" href="/admin/kho/kiem-kho/them"><i class="fa-solid fa-clipboard-check"></i> Tạo phiếu kiểm kho</a>
     </div>
 </div>
 
@@ -45,11 +46,13 @@ $value    = array_sum(array_column($ingredients, 'value'));
     <?php endif ?>
 </div>
 
-<?php if ($negative): ?>
-    <div class="alert alert--warn" role="status">
-        <i class="fa-solid fa-circle-minus"></i>
-        <span><strong>Có <?= e(count($negative)) ?> nguyên liệu đang âm kho</strong> - đã bán theo định mức nhiều hơn số đã nhập.
-            Hãy tạo phiếu nhập còn thiếu hoặc phiếu kiểm kho để đưa tồn về đúng thực tế.</span>
+<?php if ($low): ?>
+    <!-- UC-5.8 bước 1: cảnh báo nguyên liệu âm kho hoặc bằng / dưới ngưỡng, dẫn sang tạo yêu cầu nhập hàng (đã điền sẵn) -->
+    <div class="alert alert--warn" role="status" id="lowStockAlert">
+        <i class="fa-solid fa-triangle-exclamation"></i>
+        <span><strong>Có <?= e(count($low)) ?> nguyên liệu âm kho hoặc bằng / dưới ngưỡng cảnh báo</strong><?php if ($negative): ?>
+            (trong đó <?= e(count($negative)) ?> nguyên liệu đang âm kho - đã bán theo định mức nhiều hơn số đã nhập)<?php endif ?>.
+            <a href="/admin/kho/yeu-cau-nhap/them"><strong>Tạo yêu cầu nhập hàng</strong></a> - các nguyên liệu này được điền sẵn.</span>
     </div>
 <?php endif ?>
 
@@ -58,7 +61,7 @@ $value    = array_sum(array_column($ingredients, 'value'));
         <div class="empty">
             <i class="fa-solid fa-boxes-stacked"></i>
             <p>Chưa có nguyên liệu nào.</p>
-            <?php if ($isOwner): ?><a class="btn btn--primary" href="/admin/kho/nguyen-lieu">Thêm nguyên liệu</a><?php endif ?>
+            <a class="btn btn--primary" href="/admin/kho/nguyen-lieu">Thêm nguyên liệu</a>
         </div>
     <?php else: ?>
         <div class="table-wrap">

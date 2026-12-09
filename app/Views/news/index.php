@@ -49,7 +49,7 @@ page_meta([
       <a class="btn" href="/tin-tuc">Tất cả tin</a>
     </div>
   <?php else: ?>
-    <div class="post-grid">
+    <div class="post-grid<?= count($posts) < 3 ? ' post-grid--' . count($posts) : '' ?>">
       <?php foreach ($posts as $post): ?>
         <?php View::partial('news/_card', ['post' => $post, 'headingTag' => 'h2']) ?>
       <?php endforeach ?>

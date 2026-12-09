@@ -1,26 +1,26 @@
 <?php
 namespace App\Services\Support;
 
-
-use App\Services\Shared\RateLimiter;
-use App\Services\System\Settings;
-use App\Services\Shared\AdminInput;
-use App\Services\System\ActivityLog;
 use App\Core\ValidationException;
 use App\Models\ContactMessage;
 use App\Repositories\Support\ContactRepository;
+use App\Repositories\Support\CustomerMailRepository;
+use App\Services\Shared\Captcha;
+use App\Services\Shared\RateLimiter;
+use App\Services\System\ActivityLog;
+use App\Services\System\Settings;
 
-/** Tin nhắn từ trang Liên hệ: khách gửi, chủ tiệm/nhân viên đọc và đánh dấu đã xử lý. */
+/**
+ * Tin nhắn từ trang Liên hệ: khách gửi (UC-4.4), nhân viên / chủ tiệm đọc và đánh dấu đã xử lý (UC-4.6).
+ * Lưu tin xong hệ thống gửi email xác nhận "Tiệm đã nhận liên hệ của bạn" cho người gửi (D-41).
+ */
 class ContactService
 {
-    public const PER_PAGE = 20;
-
-    /** Mỗi địa chỉ IP gửi tối đa RATE_MAX tin trong RATE_WINDOW giây. */
-    public const RATE_MAX    = 3;
-    public const RATE_WINDOW = 600;
-
     /** Ô bẫy ẩn trong form: người thật không thấy nên không điền, máy spam thường điền mọi ô. */
     public const HONEYPOT_FIELD = 'website';
+
+    /** Khoá captcha của form liên hệ (App\Services\Shared\Captcha). */
+    public const CAPTCHA_KEY = 'contact';
 
     private ContactRepository $repo;
 
@@ -29,36 +29,85 @@ class ContactService
         $this->repo = $repo ?? new ContactRepository();
     }
 
+    public static function rateMax(): int
+    {
+        return max(1, Settings::int('contact_rate_max'));
+    }
+
+    public static function rateWindow(): int
+    {
+        return max(1, Settings::int('contact_rate_minutes')) * 60;
+    }
+
+    public static function messageMin(): int
+    {
+        return max(1, Settings::int('contact_message_min_length'));
+    }
+
+    public static function messageMax(): int
+    {
+        return max(self::messageMin(), min(10000, Settings::int('contact_message_max_length')));
+    }
+
     /**
-     * Lưu tin nhắn của khách.
+     * Lưu tin nhắn của khách rồi xếp email xác nhận.
      *
-     * @return bool false nếu bị coi là máy spam (ô bẫy có dữ liệu): không lưu nhưng nơi gọi vẫn báo thành công
+     * @param int|null $userId tài khoản đang đăng nhập (tin gắn với tài khoản để quán nối với đơn)
+     * @return bool false nếu bị coi là máy spam (ô bẫy có dữ liệu): không lưu, không gửi email nhưng nơi gọi vẫn báo thành công
      *              để máy spam không biết mình bị chặn.
-     * @throws ValidationException dữ liệu sai hoặc gửi quá nhiều lần
+     * @throws FieldValidationException sai dữ liệu (kèm lỗi từng ô)
+     * @throws ValidationException gửi quá nhiều lần
      */
-    public function submit(array $input, string $ip): bool
+    public function submit(array $input, string $ip, ?int $userId = null): bool
     {
         $key = 'contact:' . $ip;
-        if (RateLimiter::tooMany($key, self::RATE_MAX, self::RATE_WINDOW)) {
+        if (RateLimiter::tooMany($key, self::rateMax(), self::rateWindow())) {
             throw new ValidationException('Bạn đã gửi nhiều tin nhắn trong thời gian ngắn. Vui lòng thử lại sau ít phút hoặc gọi '
                 . Settings::get('store_phone') . '.');
         }
         $trap = $input[self::HONEYPOT_FIELD] ?? '';
         if (!is_string($trap) || trim($trap) !== '') {
-            RateLimiter::hit($key, self::RATE_WINDOW);
+            RateLimiter::hit($key, self::rateWindow());
             return false;
         }
 
-        $name    = AdminInput::text($input['name'] ?? null, 'họ và tên', 2, 100);
-        $email   = AdminInput::email($input['email'] ?? null);
-        $phone   = AdminInput::nullablePhone($input['phone'] ?? null);
-        $message = AdminInput::multiline($input['message'] ?? null, 'nội dung liên hệ', 2000);
-        if (mb_strlen($message) < 10) {
-            throw new ValidationException('Nội dung liên hệ phải có ít nhất 10 ký tự.');
+        $text   = static function ($value): string { return is_string($value) && mb_check_encoding($value, 'UTF-8') ? $value : ''; };
+        $errors = [];
+
+        $name = trim((string) preg_replace('/[\x00-\x1F\x7F]+/u', ' ', $text($input['name'] ?? '')));
+        if (mb_strlen($name) < 2 || mb_strlen($name) > 100) {
+            $errors['name'] = 'Họ và tên phải từ 2 đến 100 ký tự.';
+        }
+        $email = mb_strtolower(trim($text($input['email'] ?? '')));
+        if (!filter_var($email, FILTER_VALIDATE_EMAIL) || strlen($email) > 150) {
+            $errors['email'] = 'Email không hợp lệ.';
+        }
+        $phone = trim($text($input['phone'] ?? ''));
+        if ($phone !== '' && !preg_match('/^0\d{9}$/', $phone)) {
+            $errors['phone'] = 'Số điện thoại phải gồm 10 chữ số và bắt đầu bằng số 0.';
+        }
+        $orderCode = strtoupper(trim($text($input['order_code'] ?? '')));
+        if ($orderCode !== '' && !preg_match('/^[A-Z0-9-]{4,20}$/', $orderCode)) {
+            $errors['order_code'] = 'Mã đơn chỉ gồm chữ và số, từ 4 đến 20 ký tự.';
+        }
+        $message = str_replace(["\r\n", "\r"], "\n", $text($input['message'] ?? ''));
+        $message = trim((string) preg_replace('/[\x00-\x09\x0B-\x1F\x7F]+/u', ' ', $message));
+        if (mb_strlen($message) < self::messageMin() || mb_strlen($message) > self::messageMax()) {
+            $errors['message'] = 'Nội dung liên hệ phải từ ' . self::messageMin() . ' đến '
+                . number_format(self::messageMax(), 0, ',', '.') . ' ký tự.';
+        }
+        // Mã captcha dùng một lần: lần gửi nào cũng phải nhập mã mới
+        if (!Captcha::check(self::CAPTCHA_KEY, $input['captcha'] ?? '')) {
+            $errors['captcha'] = Captcha::ERROR;
+        }
+        if ($errors) {
+            throw new FieldValidationException($errors);
         }
 
-        $this->repo->insert($name, $email, $phone, $message);
-        RateLimiter::hit($key, self::RATE_WINDOW);
+        $now = date('Y-m-d H:i:s');
+        $id  = $this->repo->insert($userId, $name, $email, $phone === '' ? null : $phone, $orderCode === '' ? null : $orderCode, $message, $now);
+        RateLimiter::hit($key, self::rateWindow());
+        $this->mailReceived($id, $name, $email, $orderCode, $message);
         return true;
     }
 
@@ -72,16 +121,17 @@ class ContactService
      */
     public function list(string $keyword, string $status, int $page): array
     {
-        $keyword = mb_check_encoding($keyword, 'UTF-8') ? mb_substr(trim($keyword), 0, 100) : '';
+        $keyword  = mb_check_encoding($keyword, 'UTF-8') ? mb_substr(trim($keyword), 0, 100) : '';
         $dbStatus = ['moi' => 'new', 'da-xu-ly' => 'handled'][$status] ?? null;
         $status   = $dbStatus === null ? '' : $status;
+        $perPage  = max(5, min(100, Settings::int('contacts_per_page')));
 
         $total      = $this->repo->count($dbStatus, $keyword);
-        $totalPages = max(1, (int) ceil($total / self::PER_PAGE));
+        $totalPages = max(1, (int) ceil($total / $perPage));
         $page       = min(max(1, $page), $totalPages);
 
         return [
-            'messages'   => $total === 0 ? [] : $this->repo->search($dbStatus, $keyword, self::PER_PAGE, ($page - 1) * self::PER_PAGE),
+            'messages'   => $total === 0 ? [] : $this->repo->search($dbStatus, $keyword, $perPage, ($page - 1) * $perPage),
             'total'      => $total,
             'page'       => $page,
             'totalPages' => $totalPages,
@@ -95,6 +145,27 @@ class ContactService
         return $this->repo->find($id);
     }
 
+    /**
+     * Những gì trang chi tiết tin cần để nối sang đơn và khách: đơn theo mã khách ghi, tài khoản của người gửi.
+     *
+     * @return array{order: ?array, customer: ?array}
+     */
+    public function links(ContactMessage $message): array
+    {
+        $order    = $message->orderCode !== null ? $this->repo->orderByCode($message->orderCode) : null;
+        $customer = null;
+        if ($message->userId !== null) {
+            $user = (new CustomerMailRepository())->user($message->userId);
+            if ($user !== null && $user['role'] === 'customer') {
+                $customer = ['id' => $user['id'], 'full_name' => $user['full_name']];
+            }
+        }
+        if ($customer === null) {
+            $customer = $this->repo->customerByEmail($message->email);
+        }
+        return ['order' => $order, 'customer' => $customer];
+    }
+
     /** Số tin chưa xử lý, để hiện huy hiệu ở menu quản trị. Lỗi CSDL thì trả 0 để menu vẫn hiện được. */
     public function countNew(): int
     {
@@ -106,14 +177,17 @@ class ContactService
         }
     }
 
-    /** Đánh dấu đã xử lý (hoặc mở lại thành "mới"). */
-    public function setHandled(int $id, bool $handled): ContactMessage
+    /** Đánh dấu đã xử lý (lưu ai xử lý, lúc nào) hoặc mở lại thành "Mới". */
+    public function setHandled(int $id, bool $handled, ?int $actorId = null): ContactMessage
     {
         $message = $this->mustFind($id);
         $status  = $handled ? 'handled' : 'new';
         if ($message->status !== $status) {
-            $this->repo->setStatus($id, $status);
-            $message->status = $status;
+            $now = date('Y-m-d H:i:s');
+            $this->repo->setStatus($id, $status, $handled ? $actorId : null, $handled ? $now : null);
+            $message->status    = $status;
+            $message->handledBy = $handled ? $actorId : null;
+            $message->handledAt = $handled ? $now : null;
             ActivityLog::record('contact.handled', 'contact', $id, $message->name . ' <' . $message->email . '>'
                 . ($handled ? ' -> đã xử lý' : ' -> mở lại'));
         }
@@ -134,5 +208,25 @@ class ContactService
             throw new ValidationException('Tin nhắn không tồn tại hoặc đã bị xoá.');
         }
         return $message;
+    }
+
+    /** Email xác nhận đã nhận liên hệ (D-41): mã tin, tóm tắt nội dung. Gửi lỗi chỉ ghi nhật ký, tin vẫn được lưu. */
+    private function mailReceived(int $id, string $name, string $email, string $orderCode, string $message): void
+    {
+        $code    = ContactMessage::codeOf($id);
+        $summary = mb_strlen($message) > 300 ? mb_substr($message, 0, 300) . '…' : $message;
+        $html    = '<p style="margin:0 0 12px;">Chào ' . e($name) . ',</p>'
+            . '<p style="margin:0 0 12px;">Tiệm đã nhận liên hệ của bạn và sẽ phản hồi sớm nhất có thể.</p>'
+            . '<p style="margin:0 0 12px;">Mã tin: <strong>' . e($code) . '</strong>'
+            . ($orderCode !== '' ? '<br>Đơn liên quan: ' . e($orderCode) : '') . '</p>'
+            . '<p style="margin:0 0 6px;">Nội dung bạn đã gửi:</p>'
+            . '<blockquote style="margin:0 0 12px;padding:8px 12px;border-left:3px solid #ddd;color:#555;">' . nl2br(e($summary)) . '</blockquote>';
+        $queued = SupportMail::queue(
+            $email, 'Tiệm đã nhận liên hệ của bạn (' . $code . ')', 'Tiệm đã nhận liên hệ của bạn', $html, null, 'contact-received:' . $id
+        );
+        if (!$queued) {
+            error_log('[qt4-contact] Không xếp được email xác nhận cho tin ' . $code);
+            ActivityLog::record('contact.mail_failed', 'contact', $id, 'Không gửi được email xác nhận đã nhận liên hệ ' . $code);
+        }
     }
 }
