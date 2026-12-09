@@ -5,11 +5,13 @@ use App\Core\ValidationException;
 use App\Models\Coupon;
 use App\Models\MembershipTier;
 use App\Repositories\Support\LoyaltyRepository;
+use App\Services\System\Settings;
 
 /**
- * Điểm thưởng của khách: xem số dư, hạng và tiến độ lên hạng, sổ điểm, đổi điểm lấy mã giảm giá.
- * Điểm được cộng khi đơn hoàn tất (OrderService); ở đây chỉ có phần trừ điểm khi đổi mã.
- * Mã đổi được là mã có coupons.points_cost > 0 do chủ tiệm tạo; mã đã đổi nằm trong ví (user_coupons)
+ * Điểm thưởng của khách (UC-4.3): xem số dư, hạng và tiến độ lên hạng, sổ điểm, đổi điểm lấy mã giảm giá.
+ * Điểm chỉ có từ thưởng đánh giá được duyệt (ReviewService), đơn tại quầy gắn tài khoản (CounterPointsService, QT-3)
+ * và hoàn tiền sự cố bằng điểm (IncidentService); đơn web hoàn tất KHÔNG tự cộng điểm (D-09).
+ * Mã đổi được là mã có coupons.points_cost > 0 do chủ tiệm tạo; mã đã đổi / được tặng nằm trong ví (user_coupons)
  * và PricingService chỉ cho dùng mã đó khi ví còn mã chưa dùng.
  */
 class LoyaltyService
@@ -28,7 +30,7 @@ class LoyaltyService
      *
      * @return array{points: int, totalSpent: int, tier: ?MembershipTier, nextTier: ?MembershipTier, progress: int,
      *               toNext: int, history: array[], historyTotal: int, page: int, pages: int,
-     *               redeemable: Coupon[], wallet: array[], ownedCounts: array<int, int>, now: string}
+     *               redeemable: Coupon[], wallet: array[], ownedCounts: array<int, int>, pendingGifts: array[], now: string}
      */
     public function page(int $userId, int $page): array
     {
@@ -65,7 +67,10 @@ class LoyaltyService
         $wallet = $this->repo->wallet($userId);
         $owned  = [];
         foreach ($wallet as $entry) {
-            $owned[$entry['coupon']->id] = ($owned[$entry['coupon']->id] ?? 0) + 1;
+            // Số lần đổi chỉ đếm mã khách tự đổi bằng điểm; mã được tặng / hoàn không chiếm lượt đổi
+            if ($entry['source'] === 'redeem') {
+                $owned[$entry['coupon']->id] = ($owned[$entry['coupon']->id] ?? 0) + 1;
+            }
         }
         $now = date('Y-m-d H:i:s');
 
@@ -83,13 +88,50 @@ class LoyaltyService
             'redeemable'   => $this->repo->redeemableCoupons($now),
             'wallet'       => $wallet,
             'ownedCounts'  => $owned,
+            'pendingGifts' => $this->repo->pendingGifts($userId),
             'now'          => $now,
         ];
     }
 
     /**
+     * Số điểm thưởng của một đánh giá được duyệt theo cách tính chủ tiệm chọn (D-10): số điểm cố định mỗi đánh giá,
+     * hoặc theo số tiền khách thực trả của đơn (mặc định 10.000đ = 1 điểm). Dùng chung khoá cấu hình với điểm đơn quầy.
+     */
+    public static function rewardPointsFor(int $paidAmount): int
+    {
+        if (Settings::bool('loyalty_fixed_mode')) {
+            return max(0, Settings::int('loyalty_fixed_points'));
+        }
+        return intdiv(max(0, $paidAmount), max(1, Settings::int('loyalty_spend_per_point')));
+    }
+
+    /** Câu mô tả cách tính điểm thưởng để in cho khách. */
+    public static function rewardRuleText(): string
+    {
+        if (Settings::bool('loyalty_fixed_mode')) {
+            return 'mỗi đánh giá được duyệt nhận ' . number_format(max(0, Settings::int('loyalty_fixed_points')), 0, ',', '.') . ' điểm';
+        }
+        return 'cứ ' . money(max(1, Settings::int('loyalty_spend_per_point'))) . ' khách thực trả của đơn được 1 điểm';
+    }
+
+    /**
+     * Cộng điểm cho khách và ghi sổ điểm (thưởng đánh giá, quà đánh giá lại, hoàn tiền sự cố bằng điểm).
+     * Gọi trong giao dịch của nghiệp vụ đang chạy; $orderId là đơn liên quan để sổ điểm ghi rõ điểm của đơn nào.
+     */
+    public function award(int $userId, int $points, string $reason, ?int $orderId = null): void
+    {
+        if ($userId <= 0 || $points <= 0) {
+            return;
+        }
+        $this->repo->transaction(function () use ($userId, $points, $reason, $orderId): void {
+            $this->repo->addPoints($userId, $points);
+            $this->repo->addPointTransaction($userId, $points, $reason, date('Y-m-d H:i:s'), $orderId);
+        });
+    }
+
+    /**
      * Đổi điểm lấy một mã: trừ điểm (không bao giờ quá số dư), ghi sổ điểm (số âm) và thêm mã vào ví - trong một giao dịch.
-     * Khách không giữ được nhiều mã hơn số lượt mỗi khách được dùng mã đó (per_user_limit).
+     * Thứ tự kiểm tra theo đặc tả UC-4.3 bước 6: mã còn chạy -> đủ điểm -> chưa đổi quá số lần (per_user_limit).
      *
      * @throws ValidationException
      */
@@ -108,6 +150,11 @@ class LoyaltyService
                 if ($coupon->state($now) !== 'running') {
                     throw new ValidationException('Mã ' . $coupon->code . ' hiện không còn mở đổi điểm.');
                 }
+                $shortOfPoints = 'Bạn chưa đủ điểm: mã ' . $coupon->code . ' cần '
+                    . number_format($coupon->pointsCost, 0, ',', '.') . ' điểm.';
+                if ($this->repo->pointsOf($userId) < $coupon->pointsCost) {
+                    throw new ValidationException($shortOfPoints);
+                }
                 if ($this->repo->walletCount($userId, $coupon->id) >= $coupon->perUserLimit) {
                     throw new ValidationException(
                         'Bạn đã đổi mã ' . $coupon->code . ' đủ ' . $coupon->perUserLimit . ' lần (mỗi khách dùng được tối đa '
@@ -115,9 +162,7 @@ class LoyaltyService
                     );
                 }
                 if (!$this->repo->deductPoints($userId, $coupon->pointsCost)) {
-                    throw new ValidationException(
-                        'Bạn chưa đủ điểm: mã ' . $coupon->code . ' cần ' . number_format($coupon->pointsCost, 0, ',', '.') . ' điểm.'
-                    );
+                    throw new ValidationException($shortOfPoints);
                 }
                 $this->repo->addPointTransaction($userId, -$coupon->pointsCost, 'Đổi điểm lấy mã ' . $coupon->code, $now);
                 $this->repo->addToWallet($userId, $coupon->id, $now);

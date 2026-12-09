@@ -1,8 +1,8 @@
 /* Giao diện trang quản trị. Không dùng chung main.css của trang khách để hai bên không ảnh hưởng nhau. */
 
 :root {
-  --adm-primary: #ff5722;          /* màu cam thương hiệu, cùng giá trị với --primary-color của trang khách */
-  --adm-primary-dark: #e64a19;
+  --adm-primary: #ff5722;          /* màu cam thương hiệu, cùng giá trị với --brand của trang khách */
+  --adm-primary-dark: #e64a19;     /* cùng giá trị với --brand-dark */
   --adm-primary-soft: #fff1ec;
   --adm-ink: #1f2933;
   --adm-text: #323f4b;
@@ -218,6 +218,9 @@ body.adm {
 .form-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px 18px; }
 .form-grid--3 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
 .form-grid .field--full { grid-column: 1 / -1; }
+/* Tiêu đề một nhóm ô nhập bên trong thẻ (khối "Tham số vận hành" ở trang Cấu hình) */
+.form-section { margin: 20px 0 10px; padding-bottom: 6px; border-bottom: 1px solid var(--adm-line); font-size: 13px; font-weight: 600; color: var(--adm-muted); }
+.form-section:first-child { margin-top: 0; }
 .field { display: block; margin: 0; }
 .field > label, .field__label { display: block; margin-bottom: 5px; font-weight: 600; color: var(--adm-ink); }
 .field__hint { display: block; margin-top: 4px; font-size: 12px; color: var(--adm-muted); }
@@ -414,7 +417,7 @@ body.adm {
 .timeline__item::before { content: ""; position: absolute; left: -7px; top: 3px; width: 12px; height: 12px; border-radius: 50%; background: var(--adm-blue); border: 2px solid #fff; box-shadow: 0 0 0 1px var(--adm-line); }
 .timeline__item.is-pending::before { background: #ffb300; }
 .timeline__item.is-completed::before { background: var(--adm-green); }
-.timeline__item.is-cancelled::before { background: var(--adm-red); }
+.timeline__item.is-cancelled::before, .timeline__item.is-failed::before { background: var(--adm-red); }
 .timeline__label { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 4px 12px; font-weight: 600; color: var(--adm-ink); }
 .timeline__label time { font-weight: 400; color: var(--adm-muted); font-size: 13px; }
 .timeline__note { margin-top: 2px; }
@@ -593,3 +596,131 @@ body.adm {
   .theme-image { flex-direction: column; }
   .theme-image__preview { width: 100%; height: 160px; }
 }
+
+/* ----- Giao hàng (/giao-hang) và Tiền COD (/admin/tien-cod) ----- */
+.delivery-list { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 340px), 1fr)); gap: 16px; align-items: start; }
+.delivery-card .card__head { flex-wrap: wrap; gap: 8px; }
+.delivery-card__money { margin: 12px 0; padding: 10px 12px; border-radius: 8px; background: var(--adm-primary-soft); color: var(--adm-ink); font-size: 16px; }
+.delivery-card__money strong { color: var(--adm-primary-dark); white-space: nowrap; }
+.delivery-card__links { display: flex; flex-wrap: wrap; gap: 8px; margin: 12px 0; }
+.delivery-card__links .btn { flex: 1 1 130px; justify-content: center; }
+.delivery-card .order-actions { margin-top: 12px; padding-top: 12px; border-top: 1px dashed var(--adm-line); }
+.cod-diff--short { color: var(--adm-red); font-weight: 600; }
+.cod-diff--over { color: var(--adm-amber); font-weight: 600; }
+.cod-diff--even { color: var(--adm-green); font-weight: 600; }
+
+/* ----- Kho QT-5: màn Yêu cầu chờ duyệt (/admin/kho/duyet), nhãn món ở form sản phẩm ----- */
+.section-title { margin: 22px 0 10px; font-size: 15px; display: flex; align-items: center; gap: 8px; }
+.approval-actions { justify-content: flex-start; align-items: flex-start; }
+.approval-actions .cancel-box { flex: 1 1 320px; max-width: 520px; }
+.approval-actions .cancel-box > summary { display: inline-flex; }
+.tag-picks { display: flex; flex-wrap: wrap; gap: 8px 18px; }
+
+/* ----- Quản trị hệ thống QT-7: khoá API (/admin/khoa-api), mã QR gọi món (/admin/cau-hinh), nút Xuất CSV ----- */
+.key-once { border-color: var(--adm-primary); }
+.key-once__row { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin-top: 10px; }
+.key-once__value { flex: 1 1 320px; font-family: ui-monospace, Consolas, monospace; font-size: 14px; }
+.api-doc h4 { margin: 18px 0 6px; font-size: 14px; }
+.api-doc__code { margin: 6px 0 12px; padding: 10px 12px; border: 1px solid var(--adm-line); border-radius: 8px; background: var(--adm-bg); font-family: ui-monospace, Consolas, monospace; font-size: 13px; white-space: pre-wrap; word-break: break-all; }
+.qr-card { display: flex; flex-wrap: wrap; gap: 20px; align-items: flex-start; }
+.qr-card__code { width: 200px; min-height: 200px; padding: 6px; border: 1px solid var(--adm-line); border-radius: 8px; background: #fff; font-size: 13px; color: var(--adm-muted); }
+.qr-card__code svg { display: block; width: 100%; height: auto; }
+.qr-card__info { flex: 1 1 260px; word-break: break-all; }
+.btn.is-busy { opacity: .6; pointer-events: none; }
+
+/* ----- Khuyến mãi và nội dung QT-6: trình soạn thảo nội dung trang thông tin (/admin/trang-thong-tin) ----- */
+.rich { border: 1px solid var(--adm-line); border-radius: 8px; background: #fff; }
+.rich__toolbar { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; padding: 8px; border-bottom: 1px solid var(--adm-line); background: var(--adm-bg); border-radius: 8px 8px 0 0; position: sticky; top: 0; z-index: 1; }
+.rich__toolbar[hidden] { display: none; }
+.rich__toolbar .btn[aria-pressed="true"] { background: var(--adm-primary-soft); border-color: var(--adm-primary); }
+.rich__sep { width: 1px; height: 20px; background: var(--adm-line); margin: 0 2px; }
+.rich__area { min-height: 320px; max-height: 70vh; overflow-y: auto; padding: 14px 18px; line-height: 1.65; color: var(--adm-text); border-radius: 0 0 8px 8px; }
+.rich__area:focus { outline: 0; box-shadow: inset 0 0 0 2px rgba(255, 87, 34, .35); }
+.rich__area h2 { margin: 1.2em 0 .4em; font-size: 18px; }
+.rich__area h3, .rich__area h4 { margin: 1em 0 .3em; font-size: 15px; color: var(--adm-ink); }
+.rich__area > :first-child, .rich__area li > :first-child { margin-top: 0; }
+.rich__area p { margin: 0 0 .7em; }
+.rich__area ul, .rich__area ol { margin: 0 0 .8em; padding-left: 24px; }
+.rich__area li { margin-bottom: .3em; }
+.rich__area a { text-decoration: underline; }
+.rich__area table { border-collapse: collapse; margin: 0 0 .9em; width: 100%; }
+.rich__area th, .rich__area td { border: 1px solid var(--adm-line); padding: 6px 10px; text-align: left; vertical-align: top; }
+.rich__area th { background: var(--adm-bg); }
+.rich__area blockquote { margin: 0 0 .8em; padding-left: 12px; border-left: 3px solid var(--adm-line); color: var(--adm-muted); }
+.rich .rich__source { border: 0; border-radius: 0 0 8px 8px; font-family: ui-monospace, Consolas, monospace; font-size: 13px; min-height: 320px; }
+.rich .rich__source[hidden] { display: none; }
+
+/* ----- Quầy và kênh sàn QT-3: tab đơn và gắn khách ở màn Bán hàng, đơn sàn tự động, kết nối sàn, ghép mã món ----- */
+.pos-tabs { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; margin-bottom: 12px; }
+.pos-tab { display: inline-flex; align-items: stretch; border: 1px solid var(--adm-line); border-radius: 8px; background: var(--adm-surface); overflow: hidden; }
+.pos-tab.is-active { border-color: var(--adm-primary); background: var(--adm-primary-soft); }
+.pos-tab__open { display: inline-flex; align-items: center; gap: 6px; min-height: 34px; padding: 4px 6px 4px 12px; border: 0; background: none; color: var(--adm-ink); font: inherit; font-weight: 600; cursor: pointer; max-width: 180px; }
+.pos-tab__open span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.pos-tab__count { min-width: 20px; padding: 0 6px; border-radius: 999px; background: var(--adm-primary); color: #fff; font-size: 12px; line-height: 20px; text-align: center; }
+.pos-tab__close { width: 30px; border: 0; background: none; color: var(--adm-muted); font-size: 18px; line-height: 1; cursor: pointer; }
+.pos-tab__close:hover { background: var(--adm-red-soft); color: var(--adm-red); }
+.pos__head { flex-wrap: nowrap; }
+.pos__tabname { flex: 1 1 auto; min-width: 0; font-weight: 600; }
+.pos-customer { display: grid; gap: 8px; padding: 10px 12px; border: 1px solid var(--adm-line); border-radius: 8px; background: #fafbfc; }
+.pos-customer[hidden] { display: none; }
+.pos-customer__find { display: flex; gap: 8px; }
+.pos-customer__find .input { flex: 1 1 auto; min-width: 0; }
+.pos-customer__find .btn { flex: none; white-space: nowrap; }
+.pos-customer__result { display: grid; gap: 8px; }
+.pos-customer__result[hidden], .pos-customer__attached[hidden] { display: none; }
+.pos-customer__message { margin: 0; font-size: 13px; color: var(--adm-text); }
+.pos-customer__result.is-empty .pos-customer__message { color: var(--adm-amber); }
+.pos-customer__account, .pos-customer__attached { display: flex; align-items: center; gap: 10px; padding: 8px 10px; border: 1px solid var(--adm-line); border-radius: 8px; background: var(--adm-surface); }
+.pos-customer__attached { border-color: #b5e3c8; background: var(--adm-green-soft); flex-wrap: wrap; }
+.pos-customer__info { display: grid; flex: 1 1 140px; min-width: 0; }
+.pos-customer__info small { color: var(--adm-muted); overflow-wrap: anywhere; }
+.pos-customer .field__hint { margin: 0; }
+.pos__error { margin: 0; padding: 8px 10px; border-radius: 8px; background: var(--adm-red-soft); color: #9b1c1c; font-weight: 600; }
+.pos__error[hidden] { display: none; }
+
+/* ----- Thanh toán và hoàn tiền QT-2 (UC-2.16): khoản hoàn ở trang đơn, nút kết quả chi ----- */
+.refund-row { display: grid; gap: 6px; padding: 10px 12px; border: 1px solid var(--adm-line); border-radius: 8px; background: #fafbfc; }
+.refund-row__head { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+.refund-row__meta { font-size: 13px; color: var(--adm-muted); }
+.refund-actions { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
+.refund-actions form { margin: 0; }
+.refund-actions__paid { display: flex; flex: 1 1 260px; gap: 6px; align-items: center; }
+.refund-actions__paid .input { flex: 1 1 auto; min-width: 0; }
+.dot--blue { background: var(--adm-blue); }
+.summary-cell__mismatch { color: var(--adm-blue); font-weight: 600; }
+.adm a.summary-cell.is-entered.is-mismatch { border-right: 3px solid var(--adm-blue); background: var(--adm-blue-soft); }
+.platform-map { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; margin-top: 6px; }
+.platform-map .select { width: auto; flex: 1 1 180px; max-width: 320px; min-height: 32px; }
+.platform-sim { border-top: 1px solid var(--adm-line); background: #fafbfc; }
+.platform-sim__title { margin: 0 0 12px; font-size: 14px; color: var(--adm-ink); }
+.platform-sim .stack-form { align-content: start; padding: 12px; border: 1px solid var(--adm-line); border-radius: 8px; background: var(--adm-surface); }
+.platform-sim__result { margin-top: 14px; }
+.platform-sim__result[hidden] { display: none; }
+.platform-sim__result p { margin: 0 0 6px; }
+
+/* ----- Chuông thông báo nội bộ ở thanh đầu trang (layouts/admin.php, App\Services\System\Notifier) ----- */
+.adm-bell { position: relative; }
+.adm-bell__btn { position: relative; display: grid; place-items: center; width: 38px; height: 38px; border: 1px solid var(--adm-line); border-radius: 8px; background: #fff; color: var(--adm-ink); font-size: 16px; cursor: pointer; list-style: none; }
+.adm-bell__btn::-webkit-details-marker { display: none; }
+.adm-bell__btn:hover, .adm-bell[open] .adm-bell__btn { border-color: var(--adm-primary); color: var(--adm-primary-dark); }
+.adm-bell__count { position: absolute; top: -6px; right: -6px; min-width: 18px; padding: 0 5px; border-radius: 999px; background: var(--adm-red); color: #fff; font-size: 11px; font-weight: 700; line-height: 18px; text-align: center; }
+.adm-bell__panel { position: absolute; top: calc(100% + 8px); right: 0; z-index: 40; width: min(360px, calc(100vw - 28px)); border: 1px solid var(--adm-line); border-radius: var(--adm-radius); background: var(--adm-surface); box-shadow: 0 8px 24px rgba(31, 41, 51, .16); overflow: hidden; }
+.adm-bell__head { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 10px 12px; border-bottom: 1px solid var(--adm-line); color: var(--adm-ink); }
+.adm-bell__head form, .adm-bell__list form { margin: 0; }
+.adm-bell__all { padding: 0; border: 0; background: none; color: var(--adm-blue); font: inherit; font-size: 13px; cursor: pointer; }
+.adm-bell__all:hover { text-decoration: underline; }
+.adm-bell__empty { margin: 0; padding: 18px 12px; color: var(--adm-muted); text-align: center; }
+.adm-bell__list { max-height: min(420px, 70vh); overflow-y: auto; }
+.adm-bell__item { display: grid; gap: 2px; width: 100%; padding: 10px 12px; border: 0; border-bottom: 1px solid var(--adm-line); background: none; color: var(--adm-text); font: inherit; text-align: left; cursor: pointer; }
+.adm-bell__list form:last-child .adm-bell__item { border-bottom: 0; }
+.adm-bell__item:hover { background: var(--adm-bg); }
+.adm-bell__item.is-unread { background: var(--adm-primary-soft); }
+.adm-bell__item.is-unread .adm-bell__title { font-weight: 700; color: var(--adm-ink); }
+.adm-bell__title { overflow-wrap: anywhere; }
+.adm-bell__body { font-size: 13px; color: var(--adm-muted); overflow-wrap: anywhere; }
+.adm-bell__time { font-size: 12px; color: var(--adm-muted); }
+
+/* QT-4 */
+/* Từ cấm được tô sáng trong đánh giá / bình luận ở trang quản trị (UC-4.9, UC-4.11) */
+.review-cell mark, .card__body mark { background: #fde68a; color: #92400e; font-weight: 600; padding: 0 2px; border-radius: 3px; }
+.btn.is-disabled { opacity: .5; cursor: not-allowed; pointer-events: none; }

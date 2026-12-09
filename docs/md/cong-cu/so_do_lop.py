@@ -1,4 +1,4 @@
-"""Sinh sơ đồ lớp nghiệp vụ toàn hệ thống (một trang, UML rút gọn, tiếng Việt) theo D-92.
+"""Sinh sơ đồ lớp nghiệp vụ toàn hệ thống (một trang, UML rút gọn, tiếng Việt) theo D-94.
 
 Dùng (ở thư mục gốc repo):
   python docs/md/cong-cu/so_do_lop.py

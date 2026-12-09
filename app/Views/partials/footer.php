@@ -72,7 +72,7 @@ $footCategories = (new App\Services\Catalog\CatalogService())->categories();
           <?php if ($footShop['address'] !== ''): ?>
             <li><span><?= e($footShop['address']) ?></span></li>
           <?php endif ?>
-          <li><span>Mở <?= e($footShop['open']) ?> – <?= e($footShop['close']) ?><?= $footShop['overnight'] ? ' sáng hôm sau' : '' ?>, tất cả các ngày kể cả lễ, Tết</span></li>
+          <li><span>Mở <?= e($footShop['open']) ?> – <?= e($footShop['close']) ?> hằng ngày</span></li>
           <?php if ($footShop['phone'] !== ''): ?>
             <li><a href="tel:<?= e($footShop['phone']) ?>"><?= e($footShop['phone']) ?></a></li>
           <?php endif ?>
@@ -88,7 +88,6 @@ $footCategories = (new App\Services\Catalog\CatalogService())->categories();
 
     <div class="footer-legal">
       <span>© <?= e(date('Y')) ?> <?= e(shop_info()['name']) ?></span>
-      <span><a href="/chinh-sach/bao-mat">Bảo mật thông tin</a> · <a href="/chinh-sach/doi-tra">Đổi trả</a></span>
     </div>
   </div>
 </footer>

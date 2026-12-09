@@ -16,6 +16,8 @@ use App\Services\Catalog\CatalogService;
  * @var string $keyword
  * @var array|null $fullMenu  [['category' => Category, 'products' => Product[]], ...] khi xem cả thực đơn
  * @var array<int, true> $withOptions
+ * @var array|null $tag   Nhãn đang lọc (id, name, slug); null: không lọc theo nhãn (UC-5.2)
+ * @var array[]    $tags  Các nhãn khách lọc được: id, name, slug
  */
 
 $baseUrl = $category === null ? '/san-pham' : $category->url();
@@ -24,9 +26,13 @@ foreach ($categories as $c) {
     $allCount += $c->productCount;
 }
 
+$tagSlug = $tag['slug'] ?? '';
 if ($keyword !== '') {
     $heading = 'Kết quả cho “' . $keyword . '”' . ($category === null ? '' : ' trong ' . $category->name);
     $intro   = $total > 0 ? 'Tìm thấy ' . $total . ' món.' : 'Không có món nào khớp. Thử từ khoá ngắn hơn, ví dụ “gà” hoặc “trà”.';
+} elseif ($tag !== null) {
+    $heading = $tag['name'] . ($category === null ? '' : ' trong ' . $category->name);
+    $intro   = '';
 } elseif ($category !== null) {
     $heading = $category->name;
     $intro   = 'Bấm + để thêm nhanh, món có độ cay hoặc cấp độ sẽ hỏi bạn chọn trước.';
@@ -36,10 +42,13 @@ if ($keyword !== '') {
 }
 
 // Đường dẫn tới một trang của danh sách hiện tại, giữ nguyên từ khoá và kiểu sắp xếp
-$pageUrl = function (int $number) use ($baseUrl, $keyword, $sort): string {
+$pageUrl = function (int $number) use ($baseUrl, $keyword, $sort, $tagSlug): string {
     $query = [];
     if ($keyword !== '') {
         $query['q'] = $keyword;
+    }
+    if ($tagSlug !== '') {
+        $query['nhan'] = $tagSlug;
     }
     if ($sort !== CatalogService::DEFAULT_SORT) {
         $query['sap-xep'] = $sort;
@@ -99,6 +108,7 @@ $firstRow = 0;
           </select>
           <noscript><button type="submit" class="btn btn--ghost btn--sm">Áp dụng</button></noscript>
         </div>
+        <?php if ($tagSlug !== ''): ?><input type="hidden" name="nhan" value="<?= e($tagSlug) ?>"><?php endif ?>
       </form>
     </div>
   </div>
@@ -113,13 +123,17 @@ $firstRow = 0;
         </a>
       <?php endforeach ?>
     <?php else: ?>
-      <a class="chip" href="/san-pham"<?= $category === null && $keyword === '' ? ' aria-current="page"' : '' ?>>Tất cả</a>
+      <a class="chip" href="/san-pham"<?= $category === null && $keyword === '' && $tag === null ? ' aria-current="page"' : '' ?>>Tất cả</a>
       <?php foreach ($categories as $c): ?>
         <a class="chip" href="<?= e($c->url()) ?>"<?= $category !== null && $category->id === $c->id ? ' aria-current="page"' : '' ?>>
           <?= e($c->name) ?>
         </a>
       <?php endforeach ?>
     <?php endif ?>
+    <?php // Sau các danh mục là các nhãn (Combo, Món mới, Bán chạy...) theo thứ tự chủ tiệm đặt: cùng một thanh, mỗi mục một lần ?>
+    <?php foreach ($tags as $t): ?>
+      <a class="chip" href="/san-pham?nhan=<?= e($t['slug']) ?>"<?= $tagSlug === $t['slug'] ? ' aria-current="page"' : '' ?>><?= e($t['name']) ?></a>
+    <?php endforeach ?>
   </div>
 </nav>
 
@@ -144,7 +158,7 @@ $firstRow = 0;
     <div class="empty">
       <?= icon('search') ?>
       <h2>Chưa tìm thấy món nào</h2>
-      <p><?= $keyword !== '' ? 'Không có món nào khớp “' . e($keyword) . '”. Bạn thử từ khoá ngắn hơn hoặc xem cả thực đơn.' : 'Danh mục này hiện chưa có món.' ?></p>
+      <p><?= $keyword !== '' ? 'Không có món nào khớp “' . e($keyword) . '”. Bạn thử từ khoá ngắn hơn hoặc xem cả thực đơn.' : ($tag !== null ? 'Mục “' . e($tag['name']) . '” hiện chưa có món' . ($category !== null ? ' trong danh mục này.' : '.') : 'Danh mục này hiện chưa có món.') ?></p>
       <a class="btn" href="/san-pham">Xem cả thực đơn</a>
     </div>
   <?php else: ?>

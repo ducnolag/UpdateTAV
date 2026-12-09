@@ -33,3 +33,5 @@ Ma trận phân tích **đề xuất** theo use case trong `docs/md/luong-nghiep
 Tên bảng không có `*` lấy từ schema prototype, không có nghĩa là UC tương ứng đã được triển khai. Cần đối chiếu lại sơ đồ tuần tự và CSDL trước khi sử dụng để lập trình.
 
 UC-2.19 chỉ chuyển sang UC-2.16 khi cần hoàn tiền. UC-2.16 và UC-4.10 dùng chung sổ `hoan_tien*` (D-86); UC-7.5 chỉ đọc các khoản đã hoàn của đơn hoàn tất (D-89).
+
+Đối chiếu mã (D-92): UC-2.2 còn tạo, đọc, sửa, xoá giỏ của khách vãng lai ở `guest_carts*`, `guest_cart_items*` (migration 340, 341; D-02), không thêm dòng để ma trận giữ một trang. Tài xế ngoài (UC-2.17), phí giao phát sinh (UC-2.19), tiền COD nhận từ tài xế ngoài (UC-2.14) là cột thêm của `orders`. Sự cố lệch tiền COD của UC-2.20 ghi ở UC-4.10.

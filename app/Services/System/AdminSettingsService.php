@@ -10,8 +10,9 @@ use App\Models\SalesChannel;
 use App\Repositories\System\AdminShopRepository;
 
 /**
- * Nghiệp vụ trang Cấu hình: thông tin cửa hàng, giờ mở cửa, tài khoản nhận chuyển khoản, tích điểm
- * (đọc/ghi qua App\Services\System\Settings), khu vực giao hàng và kênh bán.
+ * Nghiệp vụ trang Cấu hình: thông tin cửa hàng, giờ mở cửa, tài khoản nhận chuyển khoản, tích điểm,
+ * tham số vận hành khai trong config/settings/*.php (đọc/ghi qua App\Services\System\Settings),
+ * khu vực giao hàng và kênh bán.
  */
 class AdminSettingsService
 {
@@ -131,6 +132,77 @@ class AdminSettingsService
             throw new ValidationException('Tên chủ tài khoản phải viết HOA KHÔNG DẤU, chỉ gồm chữ cái, chữ số và khoảng trắng (ví dụ NGUYEN VAN A).');
         }
         return $bank;
+    }
+
+    // ------------------------------------------------------------------
+    // Tham số vận hành (sổ đăng ký config/settings/*.php)
+    // ------------------------------------------------------------------
+
+    /**
+     * Mọi tham số trong sổ đăng ký kèm giá trị hiện tại, gom theo nhóm để trang Cấu hình tự vẽ.
+     *
+     * @return array<string, array<string, array>> tên nhóm => khoá => định nghĩa (Settings::registry()) + 'value'
+     */
+    public function params(): array
+    {
+        $groups = [];
+        foreach (Settings::registry() as $key => $definition) {
+            $groups[$definition['group']][$key] = $definition + ['value' => Settings::get($key)];
+        }
+        return $groups;
+    }
+
+    /**
+     * Lưu khối "Tham số vận hành": kiểm tra từng ô theo kiểu / min / max khai trong sổ đăng ký,
+     * chỉ lưu những ô thật sự đổi (trong một giao dịch) và ghi nhật ký các tham số đã đổi (UC-7.4).
+     * Tham số không có trong form (ví dụ vừa được thêm sau khi trang mở) thì giữ nguyên.
+     *
+     * @param array $input khoá tham số => giá trị gửi từ form
+     * @return string[] khoá các tham số vừa đổi
+     * @throws ValidationException
+     */
+    public function updateParams(array $input): array
+    {
+        $changed = [];
+        foreach (Settings::registry() as $key => $definition) {
+            if (!array_key_exists($key, $input)) {
+                continue;
+            }
+            $old = Settings::get($key);
+            $new = $this->paramValue($definition, $input[$key]);
+            if ($new !== $old) {
+                $changed[$key] = ['old' => $old, 'new' => $new, 'label' => $definition['label']];
+            }
+        }
+        if (!$changed) {
+            return [];
+        }
+        $this->repo->transaction(function () use ($changed): void {
+            foreach ($changed as $key => $change) {
+                Settings::set($key, $change['new']);
+            }
+        });
+
+        $parts = [];
+        foreach ($changed as $key => $change) {
+            $parts[] = $key . ': ' . $change['old'] . ' -> ' . $change['new'];
+        }
+        ActivityLog::record('settings.update', 'settings', null, 'Tham số vận hành: ' . implode('; ', $parts));
+        return array_keys($changed);
+    }
+
+    /** Chuẩn hoá một giá trị form theo định nghĩa tham số; trả về chuỗi để lưu vào bảng settings. */
+    private function paramValue(array $definition, $raw): string
+    {
+        $label = '"' . $definition['label'] . '"';
+        switch ($definition['type']) {
+            case 'bool':
+                return AdminInput::bool($raw) ? '1' : '0';
+            case 'int':
+                return (string) AdminInput::int($raw, $label, $definition['min'] ?? 0, $definition['max'] ?? 2147483647);
+            default:
+                return AdminInput::text($raw, $label, $definition['min'] ?? 0, $definition['max'] ?? 1000);
+        }
     }
 
     // ------------------------------------------------------------------
@@ -282,13 +354,20 @@ class AdminSettingsService
         return $id;
     }
 
+    /** Chỉ lưu và ghi nhật ký khi có ô thật sự đổi (UC-7.4 bước 4). */
     public function updateZone(int $id, array $input): void
     {
         $zone = $this->mustFindZone($id);
         $data = $this->validateZone($input, $zone);
+        if ($data['name'] === $zone->name && $data['shipping_fee'] === $zone->shippingFee && $data['is_active'] === $zone->isActive) {
+            return;
+        }
         $this->repo->updateZone($id, $data['name'], $data['shipping_fee'], $data['is_active']);
 
         $detail = $data['name'];
+        if ($data['name'] !== $zone->name) {
+            $detail = $zone->name . ' -> ' . $data['name'];
+        }
         if ($data['shipping_fee'] !== $zone->shippingFee) {
             $detail .= ' - phí ' . money($zone->shippingFee) . ' -> ' . money($data['shipping_fee']);
         }
@@ -331,7 +410,7 @@ class AdminSettingsService
     {
         $name = AdminInput::text($input['name'] ?? null, 'tên khu vực', 2, 100);
         if ($this->repo->zoneNameExists($name, $current === null ? null : $current->id)) {
-            throw new ValidationException('Đã có khu vực tên "' . $name . '".');
+            throw new ValidationException('Đã có khu vực tên ' . $name . '.');
         }
         return [
             'name'         => $name,
@@ -350,7 +429,7 @@ class AdminSettingsService
         return $this->repo->channels();
     }
 
-    /** Chỉ sửa tên hiển thị, % phí sàn và bật/tắt; mã kênh và loại kênh cố định. */
+    /** Chỉ sửa tên hiển thị, % phí sàn và bật/tắt; mã kênh và loại kênh cố định. Chỉ lưu khi có ô thật sự đổi (UC-7.4 bước 4). */
     public function updateChannel(int $id, array $input): void
     {
         $channel = $this->repo->findChannel($id);
@@ -366,10 +445,14 @@ class AdminSettingsService
         $rate     = number_format((float) $rate, 2, '.', '');
         $isActive = AdminInput::bool($input['is_active'] ?? null);
 
+        $current = number_format((float) $channel->commissionRate, 2, '.', '');
+        if ($name === $channel->name && $rate === $current && $isActive === $channel->isActive) {
+            return;
+        }
         $this->repo->updateChannel($id, $name, $rate, $isActive);
 
-        $detail = $channel->code . ': ' . $name;
-        if ($rate !== $channel->commissionRate) {
+        $detail = $channel->code . ': ' . ($name !== $channel->name ? $channel->name . ' -> ' . $name : $name);
+        if ($rate !== $current) {
             $detail .= ' - phí ' . $channel->commissionRate . '% -> ' . $rate . '%';
         }
         if ($isActive !== $channel->isActive) {

@@ -1,8 +1,6 @@
 <?php
 namespace App\Services\System;
 
-
-use App\Services\Catalog\InventoryService;
 use App\Models\Order;
 use App\Repositories\System\AdminStatsRepository;
 
@@ -12,9 +10,23 @@ use App\Repositories\System\AdminStatsRepository;
  */
 class AdminStatsService
 {
-    public const DEFAULT_DAYS = 30;
-    public const MAX_DAYS     = 366;
-    private const TOP_LIMIT   = 10;
+    /** Số ngày mặc định của màn hình Thống kê (tham số stats_default_days, D-27). */
+    public static function defaultDays(): int
+    {
+        return max(1, Settings::int('stats_default_days'));
+    }
+
+    /** Khoảng ngày dài nhất được xem và xuất CSV (tham số stats_max_days, dùng chung UC-7.5 và UC-7.10). */
+    public static function maxDays(): int
+    {
+        return max(1, Settings::int('stats_max_days'));
+    }
+
+    /** Số món của bảng bán chạy (tham số stats_top_products). */
+    public static function topLimit(): int
+    {
+        return max(1, Settings::int('stats_top_products'));
+    }
 
     private AdminStatsRepository $repo;
 
@@ -24,14 +36,14 @@ class AdminStatsService
     }
 
     /**
-     * Báo cáo cho một khoảng ngày. Tham số sai dạng thì dùng mặc định (30 ngày gần nhất);
-     * khoảng dài hơn MAX_DAYS ngày bị cắt bớt từ phía đầu.
+     * Báo cáo cho một khoảng ngày. Tham số sai dạng thì dùng mặc định (số ngày gần nhất theo tham số);
+     * "từ" lớn hơn "đến" thì đổi chỗ; khoảng dài hơn mức tối đa bị cắt bớt từ phía đầu và đánh dấu 'clamped'.
      *
      * @return array xem các khoá ở cuối hàm
      */
     public function report(string $fromInput, string $toInput): array
     {
-        [$from, $to] = $this->range($fromInput, $toInput);
+        [$from, $to, $clamped] = $this->range($fromInput, $toInput);
 
         $channels = [];
         foreach ($this->repo->channels() as $channel) {
@@ -101,6 +113,19 @@ class AdminStatsService
         $recorded  = array_sum($status);
         $cancelled = $status['cancelled'] ?? 0;
 
+        // Doanh thu trước hoàn, đã hoàn, sau hoàn (D-89) và lãi gộp ước tính = sau hoàn - giá vốn món lúc bán (D-69)
+        $refunded = min($total['revenue'], $this->repo->refundedOfCompleted($from, $to));
+        $after    = $total['revenue'] - $refunded;
+        $cost     = $this->repo->costOfCompleted($from, $to);
+        $summaryRevenue = 0;
+        foreach ($days as $row) {
+            foreach ($row['channels'] as $part) {
+                if ($part['source'] === 'summary') {
+                    $summaryRevenue += $part['revenue'];
+                }
+            }
+        }
+
         return [
             'from'       => $from,
             'to'         => $to,
@@ -109,8 +134,11 @@ class AdminStatsService
             'perChannel' => $perChannel,           // id kênh => orders, revenue, fee, net, summary_days, detail_days
             'total'      => $total,
             'average'    => $total['orders'] > 0 ? (int) round($total['revenue'] / $total['orders']) : 0,
-            'topByQuantity' => $this->castTop($this->repo->topProducts($from, $to, 'quantity', self::TOP_LIMIT)),
-            'topByRevenue'  => $this->castTop($this->repo->topProducts($from, $to, 'revenue', self::TOP_LIMIT)),
+            'clamped'    => $clamped,              // true: khoảng người dùng chọn dài quá mức tối đa nên đã bị cắt bớt
+            'maxDays'    => self::maxDays(),
+            'topLimit'   => self::topLimit(),
+            'topByQuantity' => $this->castTop($this->repo->topProducts($from, $to, 'quantity', self::topLimit())),
+            'topByRevenue'  => $this->castTop($this->repo->topProducts($from, $to, 'revenue', self::topLimit())),
             'payments'   => $payments,
             'cancel'     => [
                 'recorded'  => $recorded,           // số đơn được ghi chi tiết trong hệ thống (mọi trạng thái)
@@ -118,50 +146,56 @@ class AdminStatsService
                 'rate'      => $recorded > 0 ? round($cancelled * 100 / $recorded, 1) : 0.0,
             ],
             'hasData'    => $total['orders'] > 0 || $recorded > 0,
-            // Giá vốn và lãi gộp ước tính của các đơn hoàn tất ghi chi tiết (chỉ món có định mức), xem InventoryService::costSummary()
-            'cost'       => (new InventoryService())->costSummary($from, $to),
+            // Doanh thu trước hoàn / đã hoàn / sau hoàn của nhóm đơn hoàn tất (D-89)
+            'revenue'    => ['before' => $total['revenue'], 'refunded' => $refunded, 'after' => $after],
+            // Giá vốn = số lượng bán x giá vốn món lúc bán. missing > 0: có món chưa khai báo định mức nên giá vốn,
+            // lãi gộp "chưa đủ dữ liệu" (cogs, gross = null). summary_revenue: doanh thu sàn lấy từ tổng kết ngày,
+            // không có danh sách món nên không có giá vốn tương ứng.
+            'cost'       => [
+                'missing'         => $cost['missing'],
+                'cogs'            => $cost['missing'] > 0 ? null : $cost['cogs'],
+                'gross'           => $cost['missing'] > 0 ? null : $after - $cost['cogs'],
+                'summary_revenue' => $summaryRevenue,
+            ],
         ];
     }
 
     /**
-     * Số liệu doanh thu cho trang Tổng quan của chủ tiệm: hôm nay và 7 ngày gần nhất (gồm hôm nay).
+     * Doanh thu HÔM NAY của các đơn hoàn tất (ô doanh thu ở trang Tổng quan của chủ tiệm, UC-7.11).
      *
-     * @return array{today: array{orders: int, revenue: int, net: int}, week: array{orders: int, revenue: int, net: int},
-     *               days: array<string, int>} days: 'Y-m-d' => doanh thu
+     * @return array{orders: int, revenue: int}
      */
-    public function dashboard(): array
+    public function today(): array
     {
-        $today  = date('Y-m-d');
-        $report = $this->report(date('Y-m-d', strtotime($today . ' -6 days')), $today);
-        $day    = $report['days'][$today];
-
-        $series = [];
-        foreach ($report['days'] as $date => $row) {
-            $series[$date] = $row['revenue'];
+        $today = date('Y-m-d');
+        $day   = ['orders' => 0, 'revenue' => 0];
+        foreach ($this->repo->dailyByChannel($today, $today) as $row) {
+            $day['orders']  += (int) $row['orders'];
+            $day['revenue'] += (int) $row['revenue'];
         }
-        return [
-            'today' => ['orders' => $day['orders'], 'revenue' => $day['revenue'], 'net' => $day['revenue'] - $day['fee']],
-            'week'  => ['orders' => $report['total']['orders'], 'revenue' => $report['total']['revenue'], 'net' => $report['total']['net']],
-            'days'  => $series,
-        ];
+        return $day;
     }
 
     // ------------------------------------------------------------------
 
-    /** @return array{0: string, 1: string} [from, to] dạng 'Y-m-d', from <= to, không dài quá MAX_DAYS ngày */
-    private function range(string $fromInput, string $toInput): array
+    /**
+     * @return array{0: string, 1: string, 2: bool} [from, to, clamped]: from <= to dạng 'Y-m-d', không dài quá mức tối đa;
+     *         clamped = true khi khoảng người dùng chọn dài quá nên "từ ngày" đã bị dời lại
+     */
+    public function range(string $fromInput, string $toInput): array
     {
         $today = date('Y-m-d');
-        $to    = $this->dateOrNull($toInput) ?? $today;
-        $from  = $this->dateOrNull($fromInput) ?? date('Y-m-d', strtotime($to . ' -' . (self::DEFAULT_DAYS - 1) . ' days'));
+        $to    = self::dateOrNull($toInput) ?? $today;
+        $from  = self::dateOrNull($fromInput) ?? date('Y-m-d', strtotime($to . ' -' . (self::defaultDays() - 1) . ' days'));
         if ($from > $to) {
             [$from, $to] = [$to, $from];
         }
-        $earliest = date('Y-m-d', strtotime($to . ' -' . (self::MAX_DAYS - 1) . ' days'));
-        return [max($from, $earliest), $to];
+        $earliest = date('Y-m-d', strtotime($to . ' -' . (self::maxDays() - 1) . ' days'));
+        return [max($from, $earliest), $to, $from < $earliest];
     }
 
-    private function dateOrNull(string $value): ?string
+    /** Ngày dạng 'Y-m-d' hợp lệ (năm 2020-2100), sai dạng trả null. */
+    public static function dateOrNull(string $value): ?string
     {
         $date = \DateTime::createFromFormat('!Y-m-d', $value);
         if ($date === false || $date->format('Y-m-d') !== $value) {

@@ -5,7 +5,7 @@
 .account-nav__link { display: inline-flex; align-items: center; gap: 8px; min-height: 48px; padding: 0 16px; border-radius: var(--r-sm) var(--r-sm) 0 0; font-weight: 600; color: var(--ink-2); white-space: nowrap; border-bottom: 3px solid transparent; transition: color var(--d-1) var(--ease), background-color var(--d-1) var(--ease); }
 .account-nav__link:hover { color: var(--ink); background: rgba(255, 255, 255, .6); }
 .account-nav__link .ico { width: 18px; height: 18px; }
-.account-nav__link[aria-current="page"] { color: var(--red); border-bottom-color: var(--red); background: var(--paper); }
+.account-nav__link[aria-current="page"] { color: var(--brand); border-bottom-color: var(--brand); background: var(--paper); }
 .account-alerts { display: grid; gap: 10px; padding-top: 20px; }
 
 .account-grid { display: grid; gap: 20px; align-items: start; }
@@ -30,15 +30,16 @@
 .tier-card__name { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; font-family: var(--f-display); font-weight: 700; font-size: var(--t-2xl); color: var(--ink); }
 .tier-progress { width: 100%; height: 12px; appearance: none; border: 0; border-radius: var(--r-pill); background: var(--alt); overflow: hidden; }
 .tier-progress::-webkit-progress-bar { background: var(--alt); border-radius: var(--r-pill); }
-.tier-progress::-webkit-progress-value { background: var(--red); border-radius: var(--r-pill); }
-.tier-progress::-moz-progress-bar { background: var(--red); border-radius: var(--r-pill); }
+.tier-progress::-webkit-progress-value { background: var(--brand); border-radius: var(--r-pill); }
+.tier-progress::-moz-progress-bar { background: var(--brand); border-radius: var(--r-pill); }
 .account-section { margin-top: 32px; }
 .account-section > .h3 { margin-bottom: 14px; }
 .coupon-list { list-style: none; display: grid; gap: 12px; }
 @media (min-width: 768px) { .coupon-list { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
 .coupon-item__action { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; margin-top: 8px; }
 .coupon-item.is-used { opacity: .6; }
-.coupon-item.is-used .ticket__value { background: #e8e0d9; }
+.coupon-item.is-used .ticket__value { background: #b9aca1; }
+.coupon-item.is-used .ticket__code code { color: var(--ink-2); background: var(--alt); border-color: var(--line-in); }
 .table-wrap { overflow-x: auto; }
 .data-table { font-size: var(--t-sm); }
 .data-table th, .data-table td { padding: 12px 10px; text-align: left; border-bottom: 1px solid var(--line); }
@@ -52,8 +53,17 @@
 @media (min-width: 1024px) { .address-layout { grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr); } }
 .address-book { list-style: none; display: grid; gap: 12px; }
 .address-entry { display: grid; gap: 12px; padding: 16px; border: 1.5px solid var(--line); border-radius: var(--r); }
-.address-entry.is-default { border-color: var(--red); background: var(--alt); }
+.address-entry.is-default { border-color: var(--brand); background: var(--alt); }
 .address-entry__text p { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
 .address-entry__actions { display: flex; flex-wrap: wrap; gap: 8px; }
 .empty--compact { padding: 24px 8px; }
 .orders-count { margin-bottom: 12px; }
+
+/* QT-1 (UC-1.6): hạng thành viên trong thẻ Thành viên */
+.member-stats__tier { grid-column: 1 / -1; }
+.member-stats__tier dd { color: var(--brand); }
+
+/* QT-4 */
+/* Điểm & ưu đãi (UC-4.3, UC-4.8): quà đang giữ "Chờ đánh giá lại" trong ví mã */
+.gift-pending { margin-bottom: 12px; }
+.gift-pending .badge { margin-right: 6px; }

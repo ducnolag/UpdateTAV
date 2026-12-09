@@ -5,6 +5,7 @@ use App\Core\Controller;
 use App\Core\ValidationException;
 use App\Models\CartLine;
 use App\Services\Order\CartService;
+use App\Services\Order\CheckoutService;
 
 /**
  * Giỏ hàng. Request chỉ mang id món, id lựa chọn, số lượng, ghi chú - KHÔNG nhận giá từ trình duyệt;
@@ -44,17 +45,39 @@ class CartController extends Controller
                 'subtotal'       => money($this->cart->subtotal()),
                 'subtotal_value' => $this->cart->subtotal(),
                 'can_checkout'   => $this->cart->hasPurchasableLine(),
-                'max_quantity'   => CartService::MAX_QUANTITY_PER_LINE,
+                'max_quantity'   => CartService::maxQuantityPerLine(),
             ]);
             return;
         }
+        $lines = $this->cart->lines();
+        // UC-2.4: chế độ chọn một phần (/gio-hang?chon=1) chỉ có khi giỏ có từ 2 dòng; các dòng đã tích lần trước được tích lại
+        $selectMode = ($_GET['chon'] ?? null) === '1' && count($lines) >= 2;
         $this->view('cart/index', [
             'title'       => 'Giỏ hàng',
-            'lines'       => $this->cart->lines(),
+            'lines'       => $lines,
             'subtotal'    => $this->cart->subtotal(),
             'canCheckout' => $this->cart->hasPurchasableLine(),
-            'maxQuantity' => CartService::MAX_QUANTITY_PER_LINE,
+            'maxQuantity' => CartService::maxQuantityPerLine(),
+            'selectMode'  => $selectMode,
+            'selected'    => $selectMode ? (new CheckoutService())->selectedLineKeys() : [],
+            'orderBlock'  => CheckoutService::orderingBlock(),
         ]);
+    }
+
+    /**
+     * UC-2.4: khách bấm "Thanh toán" ở chế độ chọn một phần. Ghi nhớ các dòng đã tích trong phiên rồi mở trang thanh toán
+     * của các dòng đó; tích hết mọi dòng thì thành đặt cả giỏ (D-77); chưa tích dòng nào thì báo lỗi.
+     */
+    public function checkout(): void
+    {
+        $keys = $_POST['lines'] ?? [];
+        try {
+            $partial = (new CheckoutService())->selectLines(is_array($keys) ? $keys : []);
+        } catch (ValidationException $e) {
+            flash('error', $e->getMessage());
+            redirect('/gio-hang?chon=1');
+        }
+        redirect($partial ? '/thanh-toan?chon=1' : '/thanh-toan');
     }
 
     public function add(): void
@@ -136,6 +159,9 @@ class CartController extends Controller
             'unit_price_value' => $line->unitPrice,
             'line_total'       => money($line->lineTotal()),
             'line_total_value' => $line->lineTotal(),
+            // UC-6.4: dòng đang tính giá flash và điều khách cần biết (chỉ còn N suất, quá giới hạn mỗi khách...)
+            'flash'            => $line->isFlash(),
+            'flash_note'       => $line->flashNote,
         ];
     }
 

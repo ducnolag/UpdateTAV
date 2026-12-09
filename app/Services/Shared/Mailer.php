@@ -10,8 +10,41 @@ class Mailer
     /** @var resource */
     private $socket;
 
-    public function send(string $to, string $subject, string $htmlBody): void
+    /**
+     * @param array $options 'bcc' => string[] địa chỉ nhận bản sao ẩn (chỉ thêm vào phong bì SMTP, không ghi vào tiêu đề thư
+     *                       nên người nhận chính không thấy - D-35);
+     *                       'attachments' => array<int, array{name: string, mime: string, content: string}> file đính kèm
+     */
+    public function send(string $to, string $subject, string $htmlBody, array $options = []): void
     {
+        $bcc = [];
+        foreach ((array) ($options['bcc'] ?? []) as $address) {
+            $address = is_string($address) ? trim($address) : '';
+            if ($address !== '' && filter_var($address, FILTER_VALIDATE_EMAIL) && strcasecmp($address, $to) !== 0) {
+                $bcc[strtolower($address)] = $address;
+            }
+        }
+        $bcc         = array_values($bcc);
+        $attachments = [];
+        foreach ((array) ($options['attachments'] ?? []) as $file) {
+            if (is_array($file) && isset($file['name'], $file['content'])) {
+                $attachments[] = [
+                    'name'    => (string) preg_replace('/[^A-Za-z0-9._-]+/', '-', (string) $file['name']),
+                    'mime'    => (string) ($file['mime'] ?? 'application/octet-stream'),
+                    'content' => (string) $file['content'],
+                ];
+            }
+        }
+
+        // Địa chỉ thuộc tên miền dành riêng cho thử nghiệm (RFC 2606 / 6761: .invalid, .test, .example, .localhost)
+        // không bao giờ có hộp thư thật: không gửi qua SMTP, chỉ ghi thư vào storage/logs/mail.log để kiểm thử.
+        if ($this->isTestAddress($to)) {
+            $this->logInsteadOfSending($to, $subject, $htmlBody, $bcc, $attachments);
+            return;
+        }
+        // Bản sao ẩn tới địa chỉ thử nghiệm thì bỏ khỏi phong bì (máy chủ thư sẽ từ chối tên miền không có thật)
+        $bcc = array_values(array_filter($bcc, function (string $address): bool { return !$this->isTestAddress($address); }));
+
         $host = env('MAIL_HOST', 'smtp.gmail.com');
         $port = (int) env('MAIL_PORT', '587');
         $user = (string) env('MAIL_USERNAME', '');
@@ -41,6 +74,9 @@ class Mailer
             $this->command(base64_encode($pass), 235);
             $this->command("MAIL FROM:<$user>", 250);
             $this->command("RCPT TO:<$to>", 250);
+            foreach ($bcc as $address) {
+                $this->command("RCPT TO:<$address>", 250);
+            }
             $this->command('DATA', 354);
 
             $boundary = 'tav-' . bin2hex(random_bytes(12));
@@ -51,7 +87,6 @@ class Mailer
                 'Subject: ' . $this->encodeHeader($subject),
                 'Message-ID: <' . bin2hex(random_bytes(12)) . '@' . substr(strrchr($user, '@'), 1) . '>',
                 'MIME-Version: 1.0',
-                'Content-Type: multipart/alternative; boundary="' . $boundary . '"',
             ];
             // Gửi kèm bản chữ thuần bên cạnh bản HTML: thư chỉ có HTML dễ bị bộ lọc xếp vào thư rác
             $text = trim(preg_replace('/\n\s*\n+/', "\n\n", html_entity_decode(strip_tags(
@@ -62,6 +97,21 @@ class Mailer
                 . "--$boundary\r\nContent-Type: text/html; charset=UTF-8\r\nContent-Transfer-Encoding: base64\r\n\r\n"
                 . chunk_split(base64_encode($htmlBody))
                 . "--$boundary--";
+            if ($attachments) {
+                // Có file đính kèm: bọc phần nội dung (chữ thuần + HTML) và từng file trong một khối multipart/mixed
+                $mixed = 'tav-mix-' . bin2hex(random_bytes(12));
+                $body  = "--$mixed\r\nContent-Type: multipart/alternative; boundary=\"$boundary\"\r\n\r\n" . $body . "\r\n";
+                foreach ($attachments as $file) {
+                    $body .= "--$mixed\r\nContent-Type: {$file['mime']}; name=\"{$file['name']}\"\r\n"
+                        . "Content-Disposition: attachment; filename=\"{$file['name']}\"\r\n"
+                        . "Content-Transfer-Encoding: base64\r\n\r\n"
+                        . chunk_split(base64_encode($file['content']));
+                }
+                $body     .= "--$mixed--";
+                $headers[] = 'Content-Type: multipart/mixed; boundary="' . $mixed . '"';
+            } else {
+                $headers[] = 'Content-Type: multipart/alternative; boundary="' . $boundary . '"';
+            }
             $message = implode("\r\n", $headers) . "\r\n\r\n" . $body;
             $this->command($message . "\r\n.", 250);
             $this->command('QUIT', 221);
@@ -96,6 +146,39 @@ class Mailer
         return '=?UTF-8?B?' . base64_encode($text) . '?=';
     }
 
+    private function isTestAddress(string $address): bool
+    {
+        return (bool) preg_match('/\.(invalid|test|example|localhost)$/i', $address);
+    }
+
+    /**
+     * Ghi thư gửi tới địa chỉ thử nghiệm vào storage/logs/mail.log (thư mục này không mở ra web).
+     *
+     * @param string[] $bcc         địa chỉ nhận bản sao ẩn
+     * @param array[]  $attachments file đính kèm (chỉ ghi tên và dung lượng)
+     */
+    private function logInsteadOfSending(string $to, string $subject, string $htmlBody, array $bcc = [], array $attachments = []): void
+    {
+        $links = [];
+        preg_match_all('/href="([^"]+)"/', $htmlBody, $m);
+        foreach ($m[1] as $href) {
+            $links[] = html_entity_decode($href, ENT_QUOTES, 'UTF-8');
+        }
+        $text = trim(preg_replace('/\s*\n\s*/', "\n", html_entity_decode(strip_tags(
+            preg_replace('#<(br|/p|/h[1-6]|/div|/tr)\b[^>]*>#i', "\n", $htmlBody)
+        ), ENT_QUOTES, 'UTF-8')));
+        $files = [];
+        foreach ($attachments as $file) {
+            $files[] = $file['name'] . ' (' . strlen($file['content']) . ' byte)';
+        }
+        $entry = '[' . date('Y-m-d H:i:s') . "] To: $to\n"
+            . ($bcc ? 'Bcc: ' . implode(', ', $bcc) . "\n" : '')
+            . "Subject: $subject\n" . $text . "\n"
+            . ($links ? 'Links: ' . implode(' ', $links) . "\n" : '')
+            . ($files ? 'Attachments: ' . implode(', ', $files) . "\n" : '') . "----\n";
+        @file_put_contents(BASE_PATH . '/storage/logs/mail.log', $entry, FILE_APPEND | LOCK_EX);
+    }
+
     // ---------- Các mẫu thư ----------
 
     public function sendPasswordResetCode(string $to, string $code, int $ttlMinutes): void
@@ -107,6 +190,63 @@ class Mailer
             . "<p>Mã có hiệu lực trong $ttlMinutes phút và chỉ dùng được một lần.</p>"
             . '<p>Nếu bạn không yêu cầu, hãy bỏ qua thư này; mật khẩu của bạn không thay đổi.</p>'
         ));
+    }
+
+    // ----- QT-1 Tài khoản và truy cập -----
+
+    /** UC-1.1 (D-48): thư có liên kết kích hoạt; tài khoản chỉ được tạo khi khách bấm liên kết. */
+    public function sendActivationLink(string $to, string $fullName, string $link, int $ttlHours): void
+    {
+        $this->send($to, 'Kích hoạt tài khoản của bạn', $this->layout(
+            'Kích hoạt tài khoản',
+            '<p>Chào ' . e($fullName) . ',</p>'
+            . '<p>Bạn vừa đăng ký tài khoản bằng email này. Bấm nút dưới đây để hoàn tất đăng ký:</p>'
+            . $this->button($link, 'Kích hoạt tài khoản')
+            . "<p>Liên kết có hiệu lực trong $ttlHours giờ và chỉ dùng được một lần. Tài khoản chỉ được tạo sau khi bạn bấm liên kết.</p>"
+            . '<p>Nếu bạn không đăng ký, hãy bỏ qua thư này.</p>'
+        ));
+    }
+
+    /** UC-1.2 (D-33): thư cảnh báo khi đăng nhập bằng mật khẩu bị khoá do sai nhiều lần, kèm liên kết mở khoá. */
+    public function sendLoginLockedWarning(string $to, string $link, int $maxFails, int $ttlMinutes): void
+    {
+        $this->send($to, 'Cảnh báo: đăng nhập bằng mật khẩu đã bị khoá', $this->layout(
+            'Đăng nhập bằng mật khẩu đã bị khoá',
+            "<p>Có người vừa nhập sai mật khẩu của tài khoản này $maxFails lần liên tiếp, nên tiệm đã khoá đăng nhập bằng mật khẩu.</p>"
+            . '<p>Nếu đó là bạn, bấm nút dưới đây để mở khoá rồi đăng nhập lại:</p>'
+            . $this->button($link, 'Đây là tôi, mở khoá')
+            . "<p>Liên kết có hiệu lực trong $ttlMinutes phút và chỉ dùng được một lần. Bạn cũng có thể mở khoá bằng cách dùng "
+            . '<a href="' . e(app_url('/quen-mat-khau')) . '">Quên mật khẩu</a> để đặt mật khẩu mới.</p>'
+            . '<p>Nếu không phải bạn, bạn không cần làm gì: mật khẩu của bạn chưa bị lộ và tài khoản vẫn đang được khoá.</p>'
+        ));
+    }
+
+    /** UC-1.3 (D-45): báo cho chủ tài khoản biết tài khoản vừa được liên kết với Google (mật khẩu giữ nguyên). */
+    public function sendGoogleLinkedNotice(string $to): void
+    {
+        $this->send($to, 'Tài khoản của bạn vừa được liên kết với Google', $this->layout(
+            'Tài khoản của bạn vừa được liên kết với Google',
+            '<p>Từ nay bạn đăng nhập được bằng Google với email này. Mật khẩu của bạn vẫn giữ nguyên.</p>'
+            . '<p>Nếu không phải bạn, hãy đổi mật khẩu ngay và liên hệ cửa hàng.</p>'
+        ));
+    }
+
+    /** UC-1.4 (D-46): tài khoản bị chủ tiệm khoá yêu cầu đặt lại mật khẩu thì không gửi mã, chỉ gửi thư báo này. */
+    public function sendAccountLockedNotice(string $to): void
+    {
+        $this->send($to, 'Tài khoản của bạn đang bị khoá', $this->layout(
+            'Tài khoản đang bị khoá',
+            '<p>Bạn vừa yêu cầu đặt lại mật khẩu. Tài khoản của bạn đang bị khoá, vui lòng liên hệ cửa hàng.</p>'
+            . '<p>Nếu bạn không yêu cầu, hãy bỏ qua thư này.</p>'
+        ));
+    }
+
+    /** Nút bấm (liên kết) trong thư, kèm địa chỉ dạng chữ để chép khi nút không bấm được. */
+    private function button(string $link, string $label): string
+    {
+        return '<p style="margin:20px 0;"><a href="' . e($link) . '" style="background:#ff5722;color:#fff;'
+            . 'padding:12px 24px;border-radius:6px;text-decoration:none;font-weight:700;">' . e($label) . '</a></p>'
+            . '<p style="font-size:12px;color:#888;word-break:break-all;">Nếu nút không bấm được, hãy chép địa chỉ này vào trình duyệt: ' . e($link) . '</p>';
     }
 
     /**
@@ -148,9 +288,11 @@ class Mailer
 
         $delivery = $order->isDelivery()
             ? 'Giao đến: ' . e($order->fullAddress())
-            : 'Đến lấy tại tiệm';
+            : e($order->fulfillmentLabel());
         $payment = e($order->paymentMethodLabel());
-        if ($order->isPrepaidTransfer() && !$order->isPaid()) {
+        if ($order->paymentMethod === 'vnpay' && !$order->isPaid()) {
+            $payment .= '<br><strong>Đơn chỉ được xử lý sau khi bạn thanh toán.</strong> Mở trang đơn hàng để thanh toán qua VNPAY.';
+        } elseif ($order->isPrepaidTransfer() && !$order->isPaid()) {
             $payment .= '<br><strong>Đơn chỉ được xử lý sau khi bạn chuyển khoản.</strong> Mở trang đơn hàng để quét mã QR thanh toán.';
         }
         $link = app_url($order->url());
@@ -165,6 +307,64 @@ class Mailer
             . '<p style="margin:20px 0;"><a href="' . e($link) . '" style="background:#ff5722;color:#fff;'
             . 'padding:12px 24px;border-radius:6px;text-decoration:none;font-weight:700;">Xem đơn hàng</a></p>'
         ));
+    }
+
+    // ----- QT-2 Thanh toán và trạng thái đơn (UC-2.8, UC-2.12). Nội dung thư ở app/Views/emails/. -----
+
+    /**
+     * UC-2.8: thư biên nhận "Thanh toán thành công - đơn ..." kèm hoá đơn, gửi cho khách và một bản sao ẩn cho chủ tiệm (D-35).
+     *
+     * @param string|null $copyTo  địa chỉ nhận bản sao ẩn (null: không gửi bản sao)
+     * @param array|null  $invoice file hoá đơn đính kèm: ['name' => ..., 'mime' => ..., 'content' => ...]
+     */
+    public function sendPaymentReceipt(string $to, \App\Models\Order $order, \App\Models\Payment $payment, ?string $copyTo, ?array $invoice): void
+    {
+        $subject = 'Thanh toán thành công - đơn ' . $order->code;
+        $this->send(
+            $to,
+            $subject,
+            $this->layout($subject, $this->template('payment_receipt', [
+                'order'      => $order,
+                'payment'    => $payment,
+                'link'       => app_url($order->url()),
+                'hasInvoice' => $invoice !== null,
+            ])),
+            ['bcc' => $copyTo === null ? [] : [$copyTo], 'attachments' => $invoice === null ? [] : [$invoice]]
+        );
+    }
+
+    /**
+     * UC-2.12: email ngắn báo đơn đổi trạng thái (đã xác nhận, đang giao, hoàn tất, bị huỷ, giao thất bại):
+     * trạng thái mới, mã đơn, link xem đơn; khi đang giao kèm tên và số điện thoại người giao.
+     *
+     * @param string $status trạng thái mới của đơn (khoá của Order::STATUS_LABELS)
+     */
+    public function sendOrderStatus(string $to, \App\Models\Order $order, string $status): void
+    {
+        $label = \App\Models\Order::STATUS_LABELS[$status] ?? $status;
+        $this->send($to, 'Đơn hàng ' . $order->code . ': ' . $label, $this->layout(
+            'Đơn hàng ' . $order->code . ': ' . $label,
+            $this->template('order_status', [
+                'order'  => $order,
+                'status' => $status,
+                'label'  => $label,
+                'link'   => app_url($order->url()),
+            ])
+        ));
+    }
+
+    /** Dựng nội dung thư từ một mẫu trong app/Views/emails/ (mẫu tự escape dữ liệu bằng e()). */
+    private function template(string $name, array $data): string
+    {
+        extract($data, EXTR_SKIP);
+        ob_start();
+        try {
+            require BASE_PATH . '/app/Views/emails/' . $name . '.php';
+        } catch (\Throwable $e) {
+            ob_end_clean();
+            throw $e;
+        }
+        return (string) ob_get_clean();
     }
 
     private function layout(string $title, string $content): string

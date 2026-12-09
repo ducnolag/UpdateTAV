@@ -11,6 +11,10 @@ $type   = $val('type', $coupon->type ?? 'percent');
 // Mã mới mặc định chạy từ bây giờ trong 30 ngày để chủ tiệm chỉ cần chỉnh lại
 $starts = $submitted ? old('starts_at') : $dt($coupon->startsAt ?? date('Y-m-d H:i:00'));
 $ends   = $submitted ? old('ends_at') : $dt($coupon->endsAt ?? date('Y-m-d 23:59:00', strtotime('+30 days')));
+// Giới hạn độ dài mã và số lượt là tham số vận hành (Quản trị > Cấu hình)
+[$codeMin, $codeMax] = App\Services\Promotion\AdminCouponService::codeLengths();
+$usageMax   = App\Services\System\Settings::int('coupon_usage_limit_max');
+$perUserMax = App\Services\System\Settings::int('coupon_per_user_limit_max');
 ?>
 <div class="page-head">
     <div>
@@ -28,10 +32,10 @@ $ends   = $submitted ? old('ends_at') : $dt($coupon->endsAt ?? date('Y-m-d 23:59
         <div class="form-grid">
             <div class="field">
                 <label for="code">Mã <span class="req">*</span></label>
-                <input class="input" type="text" id="code" name="code" maxlength="30" required pattern="[A-Za-z0-9]{3,30}"
+                <input class="input" type="text" id="code" name="code" maxlength="<?= e($codeMax) ?>" required pattern="[A-Za-z0-9]{<?= e($codeMin) ?>,<?= e($codeMax) ?>}"
                        style="text-transform:uppercase" autocapitalize="characters" autocomplete="off"
                        value="<?= e($val('code', $coupon->code ?? '')) ?>">
-                <span class="field__hint">3-30 ký tự, chỉ chữ A-Z và số. Ví dụ: CHAOBANMOI</span>
+                <span class="field__hint"><?= e($codeMin) ?>-<?= e($codeMax) ?> ký tự, chỉ chữ A-Z và số. Ví dụ: CHAOBANMOI</span>
             </div>
             <div class="field">
                 <label for="type">Loại mã <span class="req">*</span></label>
@@ -62,14 +66,15 @@ $ends   = $submitted ? old('ends_at') : $dt($coupon->endsAt ?? date('Y-m-d 23:59
             </div>
             <div class="field">
                 <label for="usage_limit">Tổng lượt dùng</label>
-                <input class="input input--num" type="number" id="usage_limit" name="usage_limit" min="1" step="1"
+                <input class="input input--num" type="number" id="usage_limit" name="usage_limit" min="1" max="<?= e($usageMax) ?>" step="1"
                        value="<?= e($val('usage_limit', $coupon->usageLimit ?? '')) ?>">
-                <span class="field__hint">Để trống: không giới hạn.</span>
+                <span class="field__hint">Từ 1 đến <?= e(number_format($usageMax, 0, ',', '.')) ?>. Để trống: không giới hạn.</span>
             </div>
             <div class="field">
                 <label for="per_user_limit">Số lượt mỗi khách <span class="req">*</span></label>
-                <input class="input input--num" type="number" id="per_user_limit" name="per_user_limit" min="1" step="1" required
+                <input class="input input--num" type="number" id="per_user_limit" name="per_user_limit" min="1" max="<?= e($perUserMax) ?>" step="1" required
                        value="<?= e($val('per_user_limit', $coupon->perUserLimit ?? 1)) ?>">
+                <span class="field__hint">Từ 1 đến <?= e(number_format($perUserMax, 0, ',', '.')) ?>.</span>
             </div>
             <div class="field">
                 <label for="points_cost">Số điểm để đổi mã</label>

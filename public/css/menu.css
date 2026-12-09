@@ -13,7 +13,7 @@
 }
 .menu-tabs__inner { display: flex; gap: 8px; overflow-x: auto; padding-block: 10px; scrollbar-width: none; scroll-padding-inline: var(--gut); }
 .menu-tabs__inner::-webkit-scrollbar { display: none; }
-.menu-tabs .chip { flex: none; min-height: 40px; padding: 0 16px; font-size: 16px; }
+.menu-tabs .chip { flex: none; min-height: 40px; padding: 0 16px; font-size: 14px; }
 
 
 
@@ -21,7 +21,7 @@
 .menu-group { scroll-margin-top: calc(var(--header-h) + 76px); }
 .menu-group + .menu-group { margin-top: 64px; }
 .menu-group__head { display: flex; align-items: flex-end; justify-content: space-between; gap: 12px; margin-bottom: 20px; }
-.menu-group__head .h3 { font-size: var(--t-3xl); color: var(--red); }
+.menu-group__head .h3 { font-size: var(--t-3xl); color: var(--brand); }
 .menu-group__head .link-arrow { font-size: var(--t-sm); white-space: nowrap; }
 @media (max-width: 639px) { .menu-group__head .link-arrow { display: none; } }
 

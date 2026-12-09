@@ -2,23 +2,16 @@
 /**
  * Hướng dẫn mua hàng: mô tả đúng quy trình đặt món hiện tại của website (tài khoản email/Google, giỏ hàng,
  * trang thanh toán một bước, COD / VietQR / QR MoMo, theo dõi và huỷ đơn khi còn chờ xác nhận).
- * @var string $heading
+ * Chỉ là phần NỘI DUNG mặc định của trang; khung trang (tiêu đề, mục lục, hộp liên hệ) ở pages/doc.php.
+ * Chủ tiệm sửa tiêu đề, mô tả, nội dung ở Quản trị > Trang thông tin (App\Services\Promotion\ContentPageService).
  * @var array  $shop shop_info()
  * @var App\Models\DeliveryZone[] $zones
  */
-use App\Core\View;
-
-View::partial('pages/_doc_open', [
-    'heading' => $heading,
-    'lead'    => 'Đặt món trên web trong vài bước: chọn món, kiểm tra giỏ, điền nơi nhận, chọn cách trả tiền rồi theo dõi đơn.',
-    'section' => 'guide',
-    'current' => '/huong-dan/mua-hang',
-]);
 ?>
 <ol class="doc-steps">
   <li>
     <h2>Chọn món</h2>
-    <p>Vào <a href="/san-pham">Thực đơn</a>, lướt theo danh mục (Mì Cay, Mì Trộn, Ăn Vặt, Ăn Kèm, Đồ Uống) hoặc gõ tên món vào ô tìm kiếm.</p>
+    <p>Vào <a href="/san-pham">Thực đơn</a>, lướt theo danh mục (Mì Trộn, Mì Cay, Ăn Vặt, Ăn Kèm, Nước Uống) hoặc gõ tên món vào ô tìm kiếm.</p>
     <ul>
       <li>Bấm <strong>+</strong> trên thẻ món để thêm nhanh. Món có lựa chọn bắt buộc như <strong>độ cay</strong> của mì cay (cấp 0 đến 7) hay <strong>cấp độ</strong> của mì trộn sẽ mở bảng để bạn chọn trước.</li>
       <li>Muốn dặn riêng cho món (không hành, ít đá...), ghi vào ô <strong>Ghi chú cho món</strong>.</li>
@@ -31,7 +24,7 @@ View::partial('pages/_doc_open', [
   </li>
   <li>
     <h2>Đăng nhập để thanh toán</h2>
-    <p>Bấm <strong>Thanh toán</strong>. Nếu chưa đăng nhập, bạn <a href="/dang-ky">tạo tài khoản bằng email</a> hoặc đăng nhập bằng Google. Không cần xác nhận email; món đã chọn trước khi đăng nhập vẫn nằm trong giỏ.</p>
+    <p>Bấm <strong>Thanh toán</strong>. Nếu chưa đăng nhập, bạn <a href="/dang-ky">tạo tài khoản bằng email</a> hoặc đăng nhập bằng Google. Đăng ký bằng email thì mở thư kích hoạt và bấm liên kết trong thư để hoàn tất; món đã chọn trước khi đăng nhập vẫn nằm trong giỏ.</p>
   </li>
   <li>
     <h2>Điền thông tin nhận hàng</h2>
@@ -61,4 +54,3 @@ View::partial('pages/_doc_open', [
     </ul>
   </li>
 </ol>
-<?php View::partial('pages/_doc_close') ?>

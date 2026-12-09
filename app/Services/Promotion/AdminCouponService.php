@@ -4,6 +4,7 @@ namespace App\Services\Promotion;
 
 use App\Services\System\ActivityLog;
 use App\Services\Shared\AdminInput;
+use App\Services\System\Settings;
 use App\Core\ValidationException;
 use App\Models\Coupon;
 use App\Repositories\Promotion\AdminCouponRepository;
@@ -85,6 +86,18 @@ class AdminCouponService
         ActivityLog::record('coupon.delete', 'coupon', $id, $coupon->code);
     }
 
+    /**
+     * Độ dài ngắn nhất và dài nhất của mã, theo tham số vận hành (D-27), mặc định 3-30.
+     * Cột coupons.code là VARCHAR(30) nên không bao giờ vượt 30.
+     * @return array{0: int, 1: int}
+     */
+    public static function codeLengths(): array
+    {
+        $max = min(30, max(1, Settings::int('coupon_code_max_length')));
+        $min = min($max, max(1, Settings::int('coupon_code_min_length')));
+        return [$min, $max];
+    }
+
     // ------------------------------------------------------------------
 
     private function mustFind(int $id): Coupon
@@ -101,8 +114,11 @@ class AdminCouponService
     {
         // Mã luôn lưu chữ hoa để khách gõ hoa hay thường đều khớp
         $code = strtoupper(trim(is_string($input['code'] ?? null) ? $input['code'] : ''));
-        if (!preg_match('/^[A-Z0-9]{3,30}$/', $code)) {
-            throw new ValidationException('Mã giảm giá gồm 3-30 ký tự, chỉ chữ cái A-Z và chữ số, không dấu, không khoảng trắng.');
+        [$minLength, $maxLength] = self::codeLengths();
+        if (!preg_match('/^[A-Z0-9]{' . $minLength . ',' . $maxLength . '}$/', $code)) {
+            throw new ValidationException(
+                'Mã giảm giá gồm ' . $minLength . '-' . $maxLength . ' ký tự, chỉ chữ cái A-Z và chữ số, không dấu, không khoảng trắng.'
+            );
         }
         if ($this->repo->codeExists($code, $current === null ? null : $current->id)) {
             throw new ValidationException('Mã "' . $code . '" đã tồn tại.');
@@ -133,8 +149,9 @@ class AdminCouponService
             'value'             => $value,
             'min_order'         => AdminInput::money($input['min_order'] ?? '0', 'giá trị đơn tối thiểu', 0),
             'max_discount'      => $maxDiscount,
-            'usage_limit'       => AdminInput::nullableInt($input['usage_limit'] ?? null, 'tổng lượt dùng', 1, 1000000),
-            'per_user_limit'    => AdminInput::int($input['per_user_limit'] ?? '1', 'số lượt mỗi khách', 1, 1000),
+            // Giới hạn lượt là tham số vận hành (D-27), mặc định 1.000.000 lượt mỗi mã và 1.000 lượt mỗi khách
+            'usage_limit'       => AdminInput::nullableInt($input['usage_limit'] ?? null, 'tổng lượt dùng', 1, Settings::int('coupon_usage_limit_max')),
+            'per_user_limit'    => AdminInput::int($input['per_user_limit'] ?? '1', 'số lượt mỗi khách', 1, Settings::int('coupon_per_user_limit_max')),
             'new_customer_only' => AdminInput::bool($input['new_customer_only'] ?? null),
             'points_cost'       => AdminInput::nullableInt($input['points_cost'] ?? null, 'số điểm để đổi mã', 1, 1000000),
             'starts_at'         => $startsAt,

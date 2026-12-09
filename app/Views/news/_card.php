@@ -9,7 +9,7 @@ $tag = $headingTag ?? 'h3';
 <article class="post-card">
   <div class="post-card__media">
     <?php if ($post->thumbnailUrl !== null): ?>
-      <?= img($post->thumbnailUrl, '', ['sizes' => '(min-width: 1024px) 400px, (min-width: 640px) 50vw, 100vw', 'width' => 800, 'height' => 450]) ?>
+      <?= img($post->thumbnailUrl, '', ['sizes' => '(min-width: 1024px) 620px, (min-width: 640px) 50vw, 100vw', 'width' => 800, 'height' => 450]) ?>
     <?php endif ?>
   </div>
   <div class="post-card__body">

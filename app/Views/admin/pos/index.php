@@ -1,27 +1,47 @@
 <?php
 /**
- * Bán tại quầy. Trình duyệt chỉ gửi id món, id lựa chọn, số lượng và ghi chú (ô ẩn items_json);
- * giá hiển thị ở đây chỉ để nhân viên xem, máy chủ tính lại toàn bộ từ CSDL khi lưu (admin-pos.js vẽ giao diện).
+ * Bán tại quầy (UC-3.1). Trình duyệt chỉ gửi id món, id lựa chọn, số lượng và ghi chú (ô ẩn items_json);
+ * giá hiển thị ở đây chỉ để nhân viên xem, máy chủ tính lại theo giá niêm yết sau mỗi thay đổi và khi lưu (D-28).
+ * Các tab đơn đang soạn nằm ở trình duyệt (admin-pos.js, localStorage theo nhân viên): lưu xong một tab thì các tab khác giữ nguyên.
  *
- * @var App\Models\SalesChannel[]      $channels  kênh được ghi đơn (tại quầy + các sàn đang bật)
- * @var array[]                        $menu      id, name, price, image, available, category, groups
- * @var array<int, array<int, int>>    $prices    [id kênh => [id món => giá riêng]]
- * @var App\Models\Order|null          $created   đơn vừa tạo xong (để mời in hoá đơn)
+ * @var App\Models\SalesChannel[]      $channels   kênh được ghi đơn (tại quầy + các sàn đang bật)
+ * @var array[]                        $menu       id, name, price, image, available, category, groups
+ * @var array<int, array<int, int>>    $prices     [id kênh => [id món => giá riêng]]
+ * @var int[]                          $connected  id các sàn đang kết nối API (đơn tự về, chỉ ghi tay đơn còn thiếu)
+ * @var array                          $limits     lines, quantity, total, tabs (tham số, D-27)
+ * @var string                         $pointsRule câu mô tả cách tính điểm đơn tại quầy đang cấu hình
+ * @var App\Models\Order|null          $created    đơn vừa tạo xong (để mời in hoá đơn)
+ * @var string                         $savedTab   id tab vừa lưu xong (admin-pos.js đóng tab này)
+ * @var int                            $staffId    nhân viên đang đăng nhập (khoá lưu tab ở trình duyệt)
  */
 require BASE_PATH . '/app/Views/admin/partials/form_helpers.php';
 
 $channelData = [];
 foreach ($channels as $channel) {
     $channelData[] = [
-        'id'       => $channel->id,
-        'name'     => $channel->name,
-        'platform' => $channel->isPlatform(),
-        'rate'     => (float) $channel->commissionRate,
+        'id'        => $channel->id,
+        'name'      => $channel->name,
+        'platform'  => $channel->isPlatform(),
+        'rate'      => (float) $channel->commissionRate,
+        'connected' => in_array($channel->id, $connected, true),
     ];
 }
 $categories = array_values(array_unique(array_column($menu, 'category')));
 $json = JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES | JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT;
-$selectedChannel = $val('channel_id', $channels ? (string) $channels[0]->id : '');
+
+// Lần lưu trước bị lỗi: gửi lại dữ liệu form để dựng lại đơn khi trình duyệt không lưu được tab
+$retry = null;
+if ($submitted) {
+    $retry = [
+        'tabId'        => old('tab_id'),
+        'channelId'    => old('channel_id'),
+        'externalCode' => old('external_code'),
+        'items'        => old('items_json'),
+        'name'         => old('customer_name'),
+        'phone'        => old('customer_phone'),
+        'note'         => old('note'),
+    ];
+}
 ?>
 <?php if ($created !== null): ?>
     <div class="card pos-done">
@@ -29,6 +49,7 @@ $selectedChannel = $val('channel_id', $channels ? (string) $channels[0]->id : ''
             <div>
                 <strong>Đơn <?= e($created->code) ?></strong> · <?= e($created->channelName) ?> · <?= e(money($created->total)) ?>
                 <?php if ($created->channelFee > 0): ?><span class="muted">(phí sàn <?= e(money($created->channelFee)) ?>)</span><?php endif ?>
+                <?php if ($created->pointsEarned > 0): ?><span class="muted">· đã cộng <?= e($created->pointsEarned) ?> điểm cho khách</span><?php endif ?>
             </div>
             <div class="pos-done__actions">
                 <a class="btn btn--primary" href="/admin/don-hang/<?= e($created->id) ?>/in" target="_blank" rel="noopener">
@@ -48,6 +69,9 @@ $selectedChannel = $val('channel_id', $channels ? (string) $channels[0]->id : ''
 <?php elseif (!$menu): ?>
     <div class="card"><div class="empty"><i class="fa-solid fa-bowl-food"></i><p>Chưa có món nào đang bán.</p></div></div>
 <?php else: ?>
+<!-- Các tab đơn đang soạn (Đơn 1, Bàn 3...): mỗi tab một giỏ riêng -->
+<div class="pos-tabs" id="posTabs" role="tablist" aria-label="Các đơn đang soạn"></div>
+
 <div class="pos" id="pos">
     <section class="pos__menu" aria-label="Chọn món">
         <div class="pos__search">
@@ -65,58 +89,62 @@ $selectedChannel = $val('channel_id', $channels ? (string) $channels[0]->id : ''
 
     <form class="pos__cart card" id="posForm" method="post" action="/admin/ban-hang" autocomplete="off">
         <?= csrf_field() ?>
-        <input type="hidden" name="items_json" id="posItems" value="<?= e($val('items_json')) ?>">
+        <input type="hidden" name="items_json" id="posItems" value="">
+        <input type="hidden" name="tab_id" id="posTabId" value="">
+        <input type="hidden" name="customer_user_id" id="posCustomerId" value="">
 
-        <div class="card__head">
-            <h3>Đơn đang tạo</h3>
-            <button type="button" class="btn btn--sm" id="posClear">Xoá hết</button>
+        <div class="card__head pos__head">
+            <input class="input input--sm pos__tabname" type="text" id="posTabName" maxlength="30" aria-label="Tên tab đơn (ví dụ: Bàn 3)" placeholder="Tên đơn, ví dụ: Bàn 3">
+            <button type="button" class="btn btn--sm" id="posClear">Xoá hết món</button>
         </div>
         <div class="card__body">
             <div class="field">
                 <label for="posChannel">Kênh bán</label>
                 <select class="select" id="posChannel" name="channel_id">
                     <?php foreach ($channels as $channel): ?>
-                        <option value="<?= e($channel->id) ?>" <?= $selectedChannel === (string) $channel->id ? 'selected' : '' ?>>
-                            <?= e($channel->name) ?><?= $channel->isPlatform() ? ' (ghi đơn sàn)' : '' ?>
+                        <option value="<?= e($channel->id) ?>">
+                            <?= e($channel->name) ?><?= $channel->isPlatform() ? ' (ghi tay đơn sàn)' : '' ?>
                         </option>
                     <?php endforeach ?>
                 </select>
+                <span class="field__hint" id="posChannelHint"></span>
             </div>
             <div class="field" id="posExternalField" hidden>
-                <label for="posExternal">Mã đơn trên sàn</label>
-                <input class="input" type="text" id="posExternal" name="external_code" maxlength="50" value="<?= e($val('external_code')) ?>"
-                       placeholder="Không bắt buộc">
+                <label for="posExternal">Mã đơn trên sàn <span class="req">*</span></label>
+                <input class="input" type="text" id="posExternal" name="external_code" maxlength="50" placeholder="Chép đúng mã đơn trên ứng dụng của sàn">
+                <span class="field__hint">Bắt buộc với đơn sàn ghi tay, để không ghi trùng và để đối chiếu với tổng kết sàn.</span>
+            </div>
+
+            <!-- Gắn tài khoản khách để tích điểm: chỉ với kênh Tại quầy (D-28, D-52) -->
+            <div class="pos-customer" id="posCustomer">
+                <div class="field">
+                    <label for="posPhone">Số điện thoại khách <small class="muted">(không bắt buộc)</small></label>
+                    <div class="pos-customer__find">
+                        <input class="input" type="tel" id="posPhone" name="customer_phone" maxlength="10" inputmode="numeric" placeholder="Khách lẻ thì bỏ trống">
+                        <button type="button" class="btn" id="posFind"><i class="fa-solid fa-magnifying-glass"></i> Tìm tài khoản</button>
+                    </div>
+                </div>
+                <div class="pos-customer__result" id="posFound" aria-live="polite" hidden></div>
+                <div class="pos-customer__attached" id="posAttached" hidden></div>
+                <p class="field__hint" id="posCustomerHint">
+                    Tài khoản gắn ở quầy chỉ để tích điểm: <?= e($pointsRule) ?>
+                    Khách muốn dùng ưu đãi hạng, mã giảm giá hoặc đổi điểm lấy quà: mời khách quét mã QR ở quầy và tự đặt trên website với hình thức "Tại quán (lấy tại quầy)".
+                    Khách chưa có tài khoản: bán như khách lẻ, gợi ý khách đăng ký để tích điểm lần sau.
+                </p>
             </div>
 
             <div class="pos__lines" id="posLines" aria-live="polite"></div>
             <p class="pos__empty muted" id="posEmpty">Chưa có món nào. Bấm vào món bên cạnh để thêm.</p>
-
-            <!-- Chỉ với kênh Tại quầy: khuyến mãi tự động + mã giảm giá, máy chủ tính bằng PricingService (/admin/ban-hang/tinh-tien) -->
-            <div class="pos__promo" id="posPromo">
-                <div class="field">
-                    <label for="posCoupon">Mã giảm giá</label>
-                    <div class="input-group">
-                        <input class="input" type="text" id="posCoupon" name="coupon_code" maxlength="30" autocomplete="off"
-                               value="<?= e($val('coupon_code')) ?>" placeholder="Không bắt buộc" style="text-transform:uppercase">
-                        <button type="button" class="btn" id="posCouponApply">Áp dụng</button>
-                    </div>
-                    <span class="field__hint" id="posCouponError" role="alert" hidden></span>
-                </div>
-                <dl class="money-list pos__discounts" id="posDiscounts" hidden></dl>
-            </div>
+            <p class="pos__error" id="posError" role="alert" hidden></p>
 
             <div class="form-grid pos__customer">
-                <div class="field">
+                <div class="field field--full">
                     <label for="posName">Tên khách</label>
-                    <input class="input" type="text" id="posName" name="customer_name" maxlength="100" value="<?= e($val('customer_name')) ?>" placeholder="Khách lẻ">
-                </div>
-                <div class="field">
-                    <label for="posPhone">Điện thoại</label>
-                    <input class="input" type="tel" id="posPhone" name="customer_phone" maxlength="10" inputmode="numeric" value="<?= e($val('customer_phone')) ?>">
+                    <input class="input" type="text" id="posName" name="customer_name" maxlength="100" placeholder="Khách lẻ">
                 </div>
                 <div class="field field--full">
                     <label for="posNote">Ghi chú đơn</label>
-                    <input class="input" type="text" id="posNote" name="note" maxlength="500" value="<?= e($val('note')) ?>">
+                    <input class="input" type="text" id="posNote" name="note" maxlength="500">
                 </div>
             </div>
         </div>
@@ -127,7 +155,7 @@ $selectedChannel = $val('channel_id', $channels ? (string) $channels[0]->id : ''
                 <small class="muted" id="posFee" hidden></small>
             </div>
             <button type="submit" class="btn btn--primary pos__submit" id="posSubmit" disabled>
-                <i class="fa-solid fa-check"></i> <span id="posSubmitLabel">Thu tiền mặt và lưu đơn</span>
+                <i class="fa-solid fa-check"></i> <span id="posSubmitLabel">Lưu đơn</span>
             </button>
         </div>
     </form>
@@ -152,6 +180,14 @@ $selectedChannel = $val('channel_id', $channels ? (string) $channels[0]->id : ''
     </form>
 </dialog>
 
-<script type="application/json" id="posData"><?= json_encode(['menu' => $menu, 'prices' => $prices, 'channels' => $channelData], $json) ?></script>
+<script type="application/json" id="posData"><?= json_encode([
+    'menu'     => $menu,
+    'prices'   => $prices,
+    'channels' => $channelData,
+    'limits'   => $limits,
+    'staffId'  => $staffId,
+    'savedTab' => $savedTab,
+    'retry'    => $retry,
+], $json) ?></script>
 <script src="/js/admin-pos.js" defer></script>
 <?php endif ?>

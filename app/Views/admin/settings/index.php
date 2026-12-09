@@ -1,16 +1,26 @@
 <?php
 /**
  * @var array<string, string>     $values       giá trị hiện tại của các khoá trong Settings::DEFAULTS
+ * @var array<string, array<string, array>> $params  tham số vận hành theo nhóm: tên nhóm => khoá => định nghĩa + 'value'
+ *                                                   (sổ đăng ký config/settings/*.php, xem AdminSettingsService::params())
  * @var App\Models\DeliveryZone[] $zones
  * @var App\Models\SalesChannel[] $channels
  * @var string                    $imageDriver  'cloudinary' hoặc 'local'
+ * @var bool                      $vietQrReady  tiệm đã khai đủ tài khoản ngân hàng để sinh mã VietQR (PaymentService::vietQrConfigured())
+ * @var int                       $zoneDefaultFee phí giao điền sẵn cho khu vực mới (tham số zone_default_shipping_fee)
+ * @var string                    $dineInUrl    địa chỉ in trong mã QR gọi món tại quán
  */
 require BASE_PATH . '/app/Views/admin/partials/form_helpers.php';
 
 $v = function (string $key) use ($val, $values): string { return $val($key, $values[$key] ?? ''); };
-// Hai phương thức chuyển khoản độc lập (PaymentService): VietQR cần đủ 3 ô bank_*, mã QR của tiệm cần ảnh payment_qr_image
-$qrReady = $values['bank_bin'] !== '' && $values['bank_account_no'] !== '' && $values['bank_account_name'] !== '';
+// Hai phương thức chuyển khoản độc lập (PaymentService): VietQR cần đủ tài khoản ngân hàng, mã QR của tiệm cần ảnh payment_qr_image
+$qrReady = $vietQrReady;
 $qrImage = $values['payment_qr_image'];
+// Giá trị của một ô tham số vận hành: vừa gửi lỗi thì lấy lại ô người dùng nhập, không thì lấy giá trị đang lưu
+$paramsSubmitted = old('_params_submitted') === '1';
+$pv = function (string $key, string $current) use ($paramsSubmitted): string {
+    return $paramsSubmitted ? old('params.' . $key, $current) : $current;
+};
 ?>
 <div class="page-head">
     <div>
@@ -60,9 +70,9 @@ $qrImage = $values['payment_qr_image'];
             <div>
                 <h3>Phương thức "Chuyển khoản ngân hàng (VietQR)"</h3>
                 <p>Mỗi đơn có một mã VietQR riêng, điền sẵn số tiền và nội dung; khi tiền về, dịch vụ SePay báo cho website và
-                    <strong>đơn tự được xác nhận</strong>. Cần: mã BIN, số tài khoản và tên chủ tài khoản ở dưới, cùng webhook SePay
+                    <strong>đơn tự được xác nhận</strong>. Cần nhập đủ 4 ô ở dưới (tên ngân hàng, mã BIN, số tài khoản, tên chủ tài khoản), cùng webhook SePay
                     trỏ tới <code>/webhook/ngan-hang/sepay</code> với khoá <code>SEPAY_WEBHOOK_KEY</code> trong .env
-                    (thiếu webhook thì nhân viên phải tự xác nhận). Để trống các ô này để tắt phương thức.
+                    (thiếu webhook thì nhân viên phải tự xác nhận). Để trống cả 4 ô để tắt phương thức.
                     Phương thức này độc lập với "Quét mã QR của tiệm" ở mục bên dưới: cấu hình cả hai thì khách được chọn một trong hai.</p>
             </div>
             <?php if ($qrReady): ?>
@@ -181,6 +191,27 @@ $qrImage = $values['payment_qr_image'];
     </form>
 </div>
 
+<div class="card" id="qr-goi-mon">
+    <div class="card__head">
+        <div>
+            <h3>Mã QR gọi món tại quán</h3>
+            <p>In mã này đặt ở quầy hoặc trên bàn. Khách quét mã sẽ mở thực đơn và đặt món với hình thức nhận "Tại quán".</p>
+        </div>
+    </div>
+    <div class="card__body">
+        <div class="qr-card">
+            <div class="qr-card__code" id="dineInQr" data-qr="<?= e($dineInUrl) ?>" role="img" aria-label="Mã QR gọi món tại quán"></div>
+            <div class="qr-card__info">
+                <p>Địa chỉ trong mã:</p>
+                <p><a href="<?= e($dineInUrl) ?>" target="_blank" rel="noopener"><?= e($dineInUrl) ?></a></p>
+                <p><button type="button" class="btn" data-print-qr="#dineInQr" data-print-title="Quét mã để gọi món tại quán"><i class="fa-solid fa-print"></i> In mã QR</button></p>
+                <p class="muted">Mã dẫn tới địa chỉ website khai ở APP_URL: đổi tên miền thì in lại mã.</p>
+            </div>
+        </div>
+    </div>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcode-generator/1.4.4/qrcode.min.js"></script>
+</div>
+
 <div class="card" id="lien-he">
     <div class="card__head">
         <div>
@@ -255,6 +286,71 @@ $qrImage = $values['payment_qr_image'];
     </form>
 </div>
 
+<?php if ($params): ?>
+<div class="card" id="tham-so">
+    <div class="card__head">
+        <div>
+            <h3>Tham số vận hành</h3>
+            <p>Các con số chính sách của tiệm. Chỉ những ô thật sự đổi mới được lưu; giá trị mới áp dụng cho giao dịch mới, đơn cũ giữ nguyên.</p>
+        </div>
+    </div>
+    <form method="post" action="/admin/cau-hinh/tham-so">
+        <?= csrf_field() ?>
+        <div class="card__body">
+            <?php foreach ($params as $group => $items): ?>
+                <h4 class="form-section"><?= e($group) ?></h4>
+                <div class="form-grid">
+                    <?php foreach ($items as $key => $param): ?>
+                        <?php
+                        $id    = 'param_' . $key;
+                        $name  = 'params[' . $key . ']';
+                        $value = $pv($key, $param['value']);
+                        $range = '';
+                        if ($param['type'] === 'int' && $param['min'] !== null && $param['max'] !== null) {
+                            $range = 'Từ ' . number_format($param['min'], 0, ',', '.') . ' đến ' . number_format($param['max'], 0, ',', '.') . '.';
+                        } elseif ($param['type'] === 'text' && $param['max'] !== null) {
+                            $range = 'Tối đa ' . $param['max'] . ' ký tự.';
+                        }
+                        $hint = trim($param['help'] . ' ' . $range . ' Mặc định: '
+                            . ($param['type'] === 'bool' ? ($param['default'] === '1' ? 'bật' : 'tắt') : ($param['default'] === '' ? '(trống)' : $param['default'])) . '.');
+                        ?>
+                        <div class="field">
+                            <?php if ($param['type'] === 'bool'): ?>
+                                <span class="field__label"><?= e($param['label']) ?></span>
+                                <!-- Ô ẩn để ô đánh dấu bỏ tích vẫn gửi "0" -->
+                                <input type="hidden" name="<?= e($name) ?>" value="0">
+                                <label class="check">
+                                    <input type="checkbox" id="<?= e($id) ?>" name="<?= e($name) ?>" value="1" <?= $value !== '' && $value !== '0' ? 'checked' : '' ?>> Bật
+                                </label>
+                            <?php elseif ($param['type'] === 'int'): ?>
+                                <label for="<?= e($id) ?>"><?= e($param['label']) ?> <span class="req">*</span></label>
+                                <div class="input-group">
+                                    <input class="input input--num" type="number" id="<?= e($id) ?>" name="<?= e($name) ?>" step="1" required
+                                           <?= $param['min'] !== null ? 'min="' . e($param['min']) . '"' : '' ?>
+                                           <?= $param['max'] !== null ? 'max="' . e($param['max']) . '"' : '' ?>
+                                           value="<?= e($value) ?>">
+                                    <?php if ($param['unit'] !== ''): ?><span class="input-group__addon"><?= e($param['unit']) ?></span><?php endif ?>
+                                </div>
+                            <?php else: ?>
+                                <label for="<?= e($id) ?>"><?= e($param['label']) ?><?= ($param['min'] ?? 0) > 0 ? ' <span class="req">*</span>' : '' ?></label>
+                                <input class="input" type="text" id="<?= e($id) ?>" name="<?= e($name) ?>"
+                                       <?= $param['max'] !== null ? 'maxlength="' . e($param['max']) . '"' : '' ?>
+                                       <?= ($param['min'] ?? 0) > 0 ? 'required' : '' ?>
+                                       value="<?= e($value) ?>">
+                            <?php endif ?>
+                            <span class="field__hint"><?= e($hint) ?></span>
+                        </div>
+                    <?php endforeach ?>
+                </div>
+            <?php endforeach ?>
+        </div>
+        <div class="card__foot">
+            <button type="submit" class="btn btn--primary"><i class="fa-solid fa-floppy-disk"></i> Lưu tham số vận hành</button>
+        </div>
+    </form>
+</div>
+<?php endif ?>
+
 <div class="card" id="khu-vuc">
     <div class="card__head">
         <div>
@@ -303,7 +399,7 @@ $qrImage = $values['payment_qr_image'];
                 <td><input class="input input--sm" type="text" name="name" form="zone-new" maxlength="100" required
                            placeholder="Thêm khu vực mới, ví dụ: Ba Đình" aria-label="Tên khu vực mới"></td>
                 <td><input class="input input--sm input--num" type="number" name="shipping_fee" form="zone-new" min="0" max="1000000" step="1" required
-                           value="0" aria-label="Phí giao hàng của khu vực mới"></td>
+                           value="<?= e($zoneDefaultFee) ?>" aria-label="Phí giao hàng của khu vực mới"></td>
                 <td>
                     <label class="check"><input type="checkbox" name="is_active" value="1" form="zone-new" checked> Bật</label>
                 </td>
@@ -324,6 +420,11 @@ $qrImage = $values['payment_qr_image'];
         <div>
             <h3>Kênh bán</h3>
             <p>Phí sàn (%) dùng để tính tiền sàn thu của tiệm. Mã kênh và loại kênh là cố định.</p>
+        </div>
+        <!-- UC-3.3: kết nối nhận đơn tự động của từng sàn và bảng ghép mã món -->
+        <div class="page-head__actions">
+            <a class="btn btn--sm" href="/admin/ket-noi-san"><i class="fa-solid fa-plug"></i> Kết nối sàn</a>
+            <a class="btn btn--sm" href="/admin/ghep-mon-san"><i class="fa-solid fa-link"></i> Ghép món sàn</a>
         </div>
     </div>
     <div class="table-wrap">

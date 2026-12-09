@@ -3,31 +3,16 @@ namespace App\Controllers\Web;
 
 use App\Core\Controller;
 use App\Core\View;
-use App\Repositories\Promotion\PricingRepository;
+use App\Services\Promotion\ContentPageService;
 use App\Services\Promotion\OfferService;
 use App\Services\System\Settings;
 
 /**
- * Các trang nội dung tĩnh (giới thiệu, phương thức mua hàng, chính sách, hướng dẫn), trang Khuyến mãi
- * đọc ưu đãi từ CSDL, và chuyển hướng 301 từ địa chỉ /page/... của bản HTML tĩnh cũ sang địa chỉ mới.
+ * Các trang thông tin (giới thiệu, phương thức mua hàng; chính sách, hướng dẫn do chủ tiệm sửa được - UC-6.6),
+ * trang Khuyến mãi đọc ưu đãi từ CSDL, và chuyển hướng 301 từ địa chỉ /page/... của bản HTML tĩnh cũ sang địa chỉ mới.
  */
 class PageController extends Controller
 {
-    /** Trang chính sách: slug trên URL => [view, tiêu đề]. */
-    public const POLICIES = [
-        'thanh-toan' => ['pages/policies/payment',  'Chính sách thanh toán'],
-        'giao-hang'  => ['pages/policies/shipping', 'Chính sách giao hàng'],
-        'bao-mat'    => ['pages/policies/privacy',  'Chính sách bảo mật'],
-        'san-pham'   => ['pages/policies/product',  'Chính sách về sản phẩm'],
-        'doi-tra'    => ['pages/policies/return',   'Chính sách đổi trả'],
-    ];
-
-    /** Trang hướng dẫn: slug trên URL => [view, tiêu đề]. */
-    public const GUIDES = [
-        'mua-hang' => ['pages/guides/order',  'Hướng dẫn mua hàng'],
-        'huy-don'  => ['pages/guides/cancel', 'Hướng dẫn hủy đơn'],
-    ];
-
     /** Địa chỉ trang tĩnh cũ => địa chỉ mới (để liên kết cũ, kết quả tìm kiếm cũ vẫn dùng được). */
     private const LEGACY = [
         'about/about.html'                 => '/gioi-thieu',
@@ -66,35 +51,32 @@ class PageController extends Controller
         $this->view('pages/buying', ['title' => 'Phương thức mua hàng - Tiệm Ăn Vặt Ngon Nhất Thế Giới']);
     }
 
+    /** GET /chinh-sach/{slug} */
     public function policy(string $slug): void
     {
-        if (!isset(self::POLICIES[$slug])) {
-            $this->notFound();
-            return;
-        }
-        [$view, $heading] = self::POLICIES[$slug];
-        $this->view($view, [
-            'title'   => $heading . ' - Tiệm Ăn Vặt Ngon Nhất Thế Giới',
-            'heading' => $heading,
-            'shop'    => shop_info(),
-            // Chỉ trang chính sách giao hàng dùng: biểu phí lấy từ khu vực giao hàng đang bật
-            'zones'   => $slug === 'giao-hang' ? (new PricingRepository())->activeZones() : [],
-        ]);
+        $this->contentPage('chinh-sach/' . $slug);
     }
 
+    /** GET /huong-dan/{slug} */
     public function guide(string $slug): void
     {
-        if (!isset(self::GUIDES[$slug])) {
+        $this->contentPage('huong-dan/' . $slug);
+    }
+
+    /**
+     * Trang Chính sách / Hướng dẫn (UC-6.6): tiêu đề, mô tả, nội dung là bản chủ tiệm sửa ở Quản trị > Trang thông tin,
+     * chưa sửa thì dùng mặc định của mã nguồn. Trang không có trong danh mục: 404.
+     */
+    private function contentPage(string $key): void
+    {
+        $page = (new ContentPageService())->display($key);
+        if ($page === null) {
             $this->notFound();
             return;
         }
-        [$view, $heading] = self::GUIDES[$slug];
-        $this->view($view, [
-            'title'   => $heading . ' - Tiệm Ăn Vặt Ngon Nhất Thế Giới',
-            'heading' => $heading,
-            'shop'    => shop_info(),
-            // Hướng dẫn mua hàng nêu các quận đang giao
-            'zones'   => $slug === 'mua-hang' ? (new PricingRepository())->activeZones() : [],
+        $this->view('pages/doc', [
+            'title' => $page['title'] . ' - Tiệm Ăn Vặt Ngon Nhất Thế Giới',
+            'page'  => $page,
         ]);
     }
 

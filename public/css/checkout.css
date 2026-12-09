@@ -12,35 +12,35 @@
 @media (min-width: 1024px) { .checkout-grid { grid-template-columns: minmax(0, 1fr) 400px; gap: 32px; } }
 .checkout-main { display: grid; gap: 40px; }
 .co-step { border-top: 1px solid var(--line-2); padding-top: 20px; }
-.co-step__title { display: flex; align-items: center; gap: 12px; font: 700 var(--t-2xl)/1.1 var(--f-display); text-transform: uppercase; color: var(--ink); margin-bottom: 16px; }
-.co-step__num { display: grid; place-items: center; width: 32px; height: 32px; border-radius: 50%; background: var(--red); color: #fff; font: 700 18px/1 var(--f-display); }
+.co-step__title { display: flex; align-items: center; gap: 12px; font: 700 var(--t-2xl)/var(--lh-display) var(--f-display); text-transform: uppercase; color: var(--ink); margin-bottom: 16px; }
+.co-step__num { display: grid; place-items: center; width: 32px; height: 32px; border-radius: 50%; background: var(--brand); color: #fff; font: 700 18px/1 var(--f-display); }
 .co-block { margin-top: 18px; }
 
-.segmented { display: grid; grid-template-columns: 1fr 1fr; border: 2px solid var(--red); border-radius: var(--r-pill); padding: 3px; gap: 3px; overflow: hidden; }
+.segmented { display: grid; grid-template-columns: 1fr 1fr; border: 2px solid var(--brand); border-radius: var(--r-pill); padding: 3px; gap: 3px; overflow: hidden; }
 .segmented__opt input { position: absolute; opacity: 0; width: 1px; height: 1px; }
-.segmented__opt span { display: flex; align-items: center; justify-content: center; gap: 8px; min-height: 48px; padding: 0 12px; border-radius: var(--r-pill); font: 700 17px/1.1 var(--f-display); text-transform: uppercase; letter-spacing: .02em; color: var(--ink); cursor: pointer; text-align: center; font-size: var(--t-sm); transition: background-color var(--d-1) var(--ease), color var(--d-1) var(--ease); }
+.segmented__opt span { display: flex; align-items: center; justify-content: center; gap: 8px; min-height: 48px; padding: 0 12px; border-radius: var(--r-pill); font: 600 15px/1.2 var(--f-body); color: var(--ink); cursor: pointer; text-align: center; font-size: var(--t-sm); transition: background-color var(--d-1) var(--ease), color var(--d-1) var(--ease); }
 
-.segmented__opt input:checked + span { background: var(--red); color: #fff; }
+.segmented__opt input:checked + span { background: var(--brand); color: #fff; }
 .segmented__opt input:focus-visible + span { box-shadow: var(--focus); }
 
 .choice-list { border: 0; padding: 0; margin: 0; display: grid; gap: 10px; min-width: 0; }
 .choice-list legend { margin-bottom: 8px; }
 .choice { position: relative; display: flex; gap: 12px; align-items: flex-start; padding: 14px 16px; border: 1.5px solid var(--line-2); border-radius: var(--r-in); cursor: pointer; transition: border-color var(--d-1) var(--ease), background-color var(--d-1) var(--ease); }
 .choice:hover { border-color: var(--ink); }
-.choice input { width: 20px; height: 20px; margin: 2px 0 0; accent-color: var(--red); flex: none; }
-.choice:has(input:checked) { border-color: var(--red); background: var(--alt); box-shadow: 0 0 0 1px var(--red) inset; }
+.choice input { width: 20px; height: 20px; margin: 2px 0 0; accent-color: var(--brand); flex: none; }
+.choice:has(input:checked) { border-color: var(--brand); background: var(--alt); box-shadow: 0 0 0 1px var(--brand) inset; }
 .choice.is-disabled { opacity: .6; cursor: not-allowed; }
 .choice__body { display: grid; gap: 2px; min-width: 0; }
 .choice__body strong { color: var(--ink); font-weight: 600; display: inline-flex; align-items: center; gap: 6px; }
 .choice__body .badge { justify-self: start; }
 .choice__text { font-size: var(--t-sm); color: var(--muted); }
 .choice__warn { font-size: var(--t-sm); color: var(--danger); font-weight: 600; }
-.choice__icon { display: grid; place-items: center; width: 40px; height: 40px; border-radius: var(--r); background: var(--alt); color: var(--red); flex: none; }
+.choice__icon { display: grid; place-items: center; width: 40px; height: 40px; border-radius: var(--r); background: var(--alt); color: var(--brand); flex: none; }
 .pay-methods .choice { align-items: center; }
 .payment-hint { margin-top: 12px; font-size: var(--t-sm); }
 
 .pickup-box { display: flex; gap: 12px; padding: 16px; border-radius: var(--r-in); background: var(--alt); font-size: var(--t-sm); }
-.pickup-box .ico { color: var(--red); flex: none; margin-top: 2px; }
+.pickup-box .ico { color: var(--brand); flex: none; margin-top: 2px; }
 
 .co-summary { display: grid; gap: 16px; }
 @media (min-width: 1024px) { .co-summary { position: sticky; top: calc(var(--header-h) + 20px); } }
@@ -67,8 +67,12 @@
 .summary-line span:last-child { white-space: nowrap; color: var(--ink); font-weight: 600; }
 .summary-line.discount span:last-child { color: var(--success); }
 .summary-line.total { margin-top: 6px; padding-top: 12px; border-top: 1px dashed var(--line-2); font-family: var(--f-display); font-weight: 700; font-size: var(--t-xl); color: var(--ink); }
-.summary-line.total span:last-child { font-weight: 700; color: var(--red); }
+.summary-line.total span:last-child { font-weight: 700; color: var(--brand); }
 .co-terms, .place-note { text-align: center; }
+/* Ngoài giờ nhận đơn: ô báo đầu trang có viền vàng, dòng dưới nút Đặt hàng cùng kiểu với .closed-note ở giỏ hàng */
+.checkout-alert.alert--warn { border: 1px solid var(--yellow); font-size: 15px; }
+.checkout-alert strong { font-weight: 600; }
+.place-note { margin-top: 10px; padding: 10px 12px; border-radius: var(--r-in); background: var(--warn-bg); color: var(--ink); font-size: var(--t-sm); font-weight: 600; line-height: 1.4; }
 
 /* Thanh đặt hàng dưới đáy trên điện thoại */
 .place-bar {
@@ -82,3 +86,7 @@
 @media (min-width: 1024px) { .place-bar { display: none; } }
 /* Trang thanh toán: nút chat nhường chỗ cho thanh đặt hàng */
 
+
+/* QT-2 đặt hàng: ba cách nhận hàng (giao tận nơi / đến lấy / tại quán) */
+.segmented--3 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+.segmented--3 .segmented__opt span { padding: 6px 8px; }

@@ -7,6 +7,7 @@ use App\Core\ValidationException;
 use App\Models\Order;
 use App\Services\Order\OrderService;
 use App\Services\Order\PaymentService;
+use App\Services\Order\VnpayService;
 use App\Services\Support\ReviewService;
 
 /** Các trang đơn hàng của khách: danh sách, chi tiết, trạng thái (JSON), huỷ đơn, đặt lại. */
@@ -36,7 +37,20 @@ class OrderController extends Controller
             return;
         }
         $payment = $this->orders->paymentOf($order);
-        $waiting = $payment !== null && $payment->isPending() && !$order->isPaid() && $order->status !== 'cancelled';
+        $waiting = $payment !== null && $payment->isPending() && !$order->hasReceivedMoney() && $order->status !== 'cancelled';
+
+        // UC-2.7 bước 2: đơn chọn VNPAY vừa đặt xong (chưa lần nào sang cổng) thì chuyển khách sang trang VNPAY luôn.
+        // Khách quay lại trang đơn sau đó (bấm Back, huỷ, thẻ lỗi) thì thấy nút "Thanh toán qua VNPAY" / "Thử lại".
+        if ($waiting) {
+            $vnpay = new VnpayService();
+            if ($vnpay->shouldRedirectAfterOrder($payment)) {
+                try {
+                    redirect($vnpay->start($order, client_ip()));
+                } catch (ValidationException $e) {
+                    // Không tạo được yêu cầu (vừa hết hạn, cổng vừa bị gỡ cấu hình): hiện trang đơn như thường
+                }
+            }
+        }
 
         $this->view('orders/show', [
             'title'     => 'Đơn hàng ' . $order->code,
@@ -47,9 +61,15 @@ class OrderController extends Controller
             // Thông tin chuyển khoản chỉ hiện khi đơn còn chờ tiền
             'transfer'  => $waiting ? $this->payments->transferInfo($payment) : null,
             'waiting'   => $waiting,
+            // Lần thanh toán VNPAY thất bại gần nhất của đơn còn chờ (để báo lý do và mời "Thử lại")
+            'failedPayment' => $waiting && $payment->isGateway() ? $this->payments->lastFailedOf($order->id) : null,
+            // Đơn tự huỷ vì hết hạn thanh toán (UC-2.12): trang báo riêng cho khách
+            'paymentExpired' => $order->status === 'cancelled' && $order->cancelReason === OrderService::PAYMENT_EXPIRED_REASON,
             'canCancel' => $this->orders->canCustomerCancel($order),
-            // Món của đơn đã hoàn tất mà khách còn đánh giá được: id món => true
-            'reviewable' => $order->status === 'completed' ? (new ReviewService())->reviewableInOrder($order->id, (int) Auth::id()) : [],
+            // Khối "Đánh giá đơn hàng" (UC-4.1, UC-4.2): null khi đơn không thuộc diện đánh giá; nháp đang soạn nằm trong phiên
+            'reviewPanel' => (new ReviewService())->panel($order, (int) Auth::id()),
+            'reviewDraft' => ReviewController::draftOf($order->id, ($_GET['sua-danh-gia'] ?? '') === '0'),
+            'reviewEditing' => ($_GET['sua-danh-gia'] ?? '') === '1',
         ]);
     }
 
@@ -68,7 +88,7 @@ class OrderController extends Controller
             'status_label'         => $order->statusLabel(),
             'payment_status'       => $order->paymentStatus,
             'payment_status_label' => $order->paymentStatusLabel(),
-            'paid'                 => $order->isPaid(),
+            'paid'                 => $order->hasReceivedMoney(),
             'payment'              => $payment === null ? null : [
                 'status'       => $payment->status,
                 'seconds_left' => $payment->isPending() ? $payment->secondsLeft() : 0,
@@ -107,7 +127,7 @@ class OrderController extends Controller
             return;
         }
         $message = 'Đã huỷ đơn ' . $order->code . '.';
-        if ($order->isPaid()) {
+        if ($order->isPaid() || $order->isPartiallyRefunded()) {
             $message .= ' Tiệm sẽ liên hệ để hoàn lại số tiền bạn đã thanh toán.';
         }
         $this->backToOrder($order->code, 'success', $message);

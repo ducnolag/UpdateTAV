@@ -15,8 +15,17 @@ use PDO;
  */
 class DatabaseBackupService
 {
-    /** Số bản sao lưu giữ lại; bản cũ hơn tự xoá khi tạo bản mới. */
+    /** Số bản sao lưu giữ lại khi chưa đọc được tham số backup_keep_count; bản cũ hơn tự xoá khi tạo bản mới. */
     public const KEEP = 10;
+
+    /** Báo khi đang có lệnh sao lưu / khôi phục khác chạy (UC-7.7, D-69). */
+    public const BUSY_MESSAGE = 'Đang có tác vụ khác chạy. Hãy đợi xong.';
+
+    /** Câu lệnh cuối cùng của mọi file sao lưu: thiếu nó là file bị cắt cụt. */
+    private const LAST_STATEMENT = 'SET FOREIGN_KEY_CHECKS = 1';
+
+    /** File khoá tác vụ đang mở của tiến trình này (null: chưa giữ khoá). */
+    private static $lockHandle = null;
 
     /** Dòng đầu file, dùng để nhận ra file do chính lớp này tạo. */
     private const SIGNATURE = '-- tav-db-backup v1';
@@ -30,8 +39,117 @@ class DatabaseBackupService
         return BASE_PATH . '/storage/backups';
     }
 
-    /** Tạo một bản sao lưu mới và trả về tên file. */
+    /** Số bản sao lưu giữ lại (tham số backup_keep_count, mặc định 10). */
+    public function keepCount(): int
+    {
+        try {
+            return max(1, Settings::int('backup_keep_count'));
+        } catch (\Throwable $e) {
+            return self::KEEP;
+        }
+    }
+
+    /**
+     * Lấy khoá tác vụ: mỗi lúc chỉ một lệnh sao lưu / khôi phục chạy (D-69). Khoá là file storage/backups/.lock
+     * giữ bằng flock, tự nhả khi tiến trình kết thúc (kể cả khi bị ngắt giữa chừng). Gọi lại trong cùng tiến trình
+     * thì vẫn trả true (khôi phục tự gọi sao lưu hiện trạng).
+     *
+     * @return bool false khi đang có lệnh khác giữ khoá: nơi gọi báo BUSY_MESSAGE và dừng
+     */
+    public function acquireLock(): bool
+    {
+        if (self::$lockHandle !== null) {
+            return true;
+        }
+        $dir = $this->dir();
+        if (!is_dir($dir) && !mkdir($dir, 0775, true) && !is_dir($dir)) {
+            throw new \RuntimeException('Không tạo được thư mục ' . $dir);
+        }
+        $handle = fopen($dir . '/.lock', 'c');
+        if ($handle === false) {
+            throw new \RuntimeException('Không mở được file khoá tác vụ trong ' . $dir);
+        }
+        if (!flock($handle, LOCK_EX | LOCK_NB)) {
+            fclose($handle);
+            return false;
+        }
+        self::$lockHandle = $handle;
+        return true;
+    }
+
+    public function releaseLock(): void
+    {
+        if (self::$lockHandle !== null) {
+            flock(self::$lockHandle, LOCK_UN);
+            fclose(self::$lockHandle);
+            self::$lockHandle = null;
+        }
+    }
+
+    /**
+     * Tạo một bản sao lưu mới và trả về tên file.
+     *
+     * @throws BackupBusyException đang có lệnh sao lưu / khôi phục khác chạy
+     */
     public function create(): string
+    {
+        $ownsLock = self::$lockHandle === null;
+        if (!$this->acquireLock()) {
+            throw new BackupBusyException(self::BUSY_MESSAGE);
+        }
+        try {
+            return $this->dump();
+        } finally {
+            if ($ownsLock) {
+                $this->releaseLock();
+            }
+        }
+    }
+
+    /**
+     * Khôi phục thật (UC-7.7 bước 6): bật bảo trì, tự sao lưu hiện trạng, nạp bản cũ, tắt bảo trì, ghi nhật ký.
+     *  - Lỗi TRƯỚC khi nạp (chưa đụng tới CSDL): tắt bảo trì rồi báo lỗi.
+     *  - Lỗi GIỮA CHỪNG lúc nạp: GIỮ bảo trì, ném RestoreFailedException kèm tên bản an toàn để quay lại.
+     *
+     * @return array{safety: string, statements: int} tên bản sao hiện trạng và số câu lệnh đã chạy
+     * @throws BackupBusyException   đang có lệnh khác chạy
+     * @throws RestoreFailedException
+     */
+    public function applyRestore(string $source): array
+    {
+        if (!$this->acquireLock()) {
+            throw new BackupBusyException(self::BUSY_MESSAGE);
+        }
+        // Chép file nguồn ra chỗ tạm trước: bước sao lưu hiện trạng chỉ giữ một số bản mới nhất,
+        // nên khi khôi phục từ bản cũ nhất thì chính file nguồn có thể bị xoá.
+        $copy = tempnam(sys_get_temp_dir(), 'tav-restore-');
+        if ($copy === false || !copy($source, $copy)) {
+            throw new RestoreFailedException('Không chép được file sao lưu ra thư mục tạm.', null, false);
+        }
+
+        $safety  = null;
+        $loading = false;
+        try {
+            MaintenanceMode::enable('Đang khôi phục CSDL từ ' . basename($source));
+            $safety  = $this->create();
+            $loading = true;
+            $ran     = $this->restore($copy);
+        } catch (\Throwable $e) {
+            if (!$loading) {
+                MaintenanceMode::disable();
+            }
+            throw new RestoreFailedException($e->getMessage(), $safety, $loading, $e);
+        } finally {
+            @unlink($copy);
+        }
+
+        MaintenanceMode::disable();
+        ActivityLog::record('backup.restore', null, null, basename($source));
+        return ['safety' => $safety, 'statements' => $ran];
+    }
+
+    /** Ghi toàn bộ CSDL ra file nén có ngày giờ trong tên, xoá bản cũ quá số giữ lại, ghi nhật ký. */
+    private function dump(): string
     {
         $dir = $this->dir();
         if (!is_dir($dir) && !mkdir($dir, 0775, true) && !is_dir($dir)) {
@@ -144,17 +262,27 @@ class DatabaseBackupService
      * Đọc file sao lưu và cho biết nó sẽ khôi phục những gì, không chạy câu lệnh nào.
      *
      * @return array{tables: string[], inserts: int}
+     * @throws \RuntimeException file không đúng hoặc bị cắt cụt
      */
     public function inspect(string $path): array
     {
         $tables  = [];
         $inserts = 0;
+        $last    = '';
         foreach ($this->statements($path) as $sql) {
+            $last = $sql;
             if (preg_match('/^CREATE TABLE `((?:[^`]|``)+)`/', $sql, $match)) {
                 $tables[] = str_replace('``', '`', $match[1]);
             } elseif (strncmp($sql, 'INSERT INTO', 11) === 0) {
                 $inserts++;
             }
+        }
+        // File bị cắt đúng ở ranh giới giữa hai câu lệnh vẫn đọc được từng câu, nhưng thiếu câu kết thúc
+        if (trim($last) !== self::LAST_STATEMENT) {
+            throw new \RuntimeException('File sao lưu bị cắt cụt: thiếu phần cuối file.');
+        }
+        if (!$tables) {
+            throw new \RuntimeException('File sao lưu không có bảng nào.');
         }
         return ['tables' => $tables, 'inserts' => $inserts];
     }
@@ -233,7 +361,7 @@ class DatabaseBackupService
 
     private function deleteOldBackups(): void
     {
-        foreach (array_slice($this->filesNewestFirst(), self::KEEP) as $old) {
+        foreach (array_slice($this->filesNewestFirst(), $this->keepCount()) as $old) {
             @unlink($old);
         }
     }

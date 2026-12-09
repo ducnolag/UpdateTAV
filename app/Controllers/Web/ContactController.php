@@ -1,9 +1,12 @@
 <?php
 namespace App\Controllers\Web;
 
+use App\Core\Auth;
 use App\Core\Controller;
 use App\Core\ValidationException;
+use App\Services\Account\AuthService;
 use App\Services\Support\ContactService;
+use App\Services\Support\FieldValidationException;
 use App\Services\System\Settings;
 
 /** Trang Liên hệ: thông tin cửa hàng, bản đồ và form gửi tin nhắn cho tiệm. */
@@ -22,19 +25,28 @@ class ContactController extends Controller
                 'tiktok'    => Settings::get('social_tiktok'),
             ],
             'honeypot' => ContactService::HONEYPOT_FIELD,
+            'limits'   => ['min' => ContactService::messageMin(), 'max' => ContactService::messageMax()],
+            // Khách đã đăng nhập: điền sẵn họ tên, email, số điện thoại của tài khoản
+            'account'  => Auth::check() ? (new AuthService())->currentUser() : null,
         ]);
     }
 
     public function submit(): void
     {
+        $old = [];
+        foreach (['name', 'email', 'phone', 'order_code', 'message'] as $key) {
+            $old[$key] = is_string($_POST[$key] ?? null) ? mb_substr($_POST[$key], 0, 2000) : '';
+        }
         try {
-            (new ContactService())->submit($_POST, client_ip());
+            // Đã đăng nhập thì tin gắn với tài khoản để quán nối với đơn (UC-4.4)
+            (new ContactService())->submit($_POST, client_ip(), Auth::id());
+        } catch (FieldValidationException $e) {
+            // Sai dữ liệu: báo lỗi từng ô, giữ nội dung đã nhập
+            flash('contact_errors', $e->fields());
+            flash('_old', $old);
+            redirect('/lien-he#lien-he-form');
         } catch (ValidationException $e) {
             flash('contact_error', $e->getMessage());
-            $old = [];
-            foreach (['name', 'email', 'phone', 'message'] as $key) {
-                $old[$key] = is_string($_POST[$key] ?? null) ? mb_substr($_POST[$key], 0, 2000) : '';
-            }
             flash('_old', $old);
             redirect('/lien-he#lien-he-form');
         }

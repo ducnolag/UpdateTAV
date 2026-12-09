@@ -10,13 +10,14 @@ use App\Services\Catalog\InventoryService as Inv;
  * @var int     $total
  * @var int     $page
  * @var int     $totalPages
+ * @var bool    $isOwner    nhân viên kho không mở được trang đơn hàng nên chỉ thấy mã đơn
  */
 $types   = ['in' => ['Nhập', 'badge--green'], 'out' => ['Xuất', 'badge--orange'], 'adjust' => ['Điều chỉnh', 'badge--blue']];
-$refLink = function (array $m): string {
+$refLink = function (array $m) use ($isOwner): string {
     if ($m['ref_code'] === null) {
         return '—';
     }
-    $paths = ['purchase' => '/admin/kho/nhap-hang/', 'count' => '/admin/kho/kiem-kho/', 'order' => '/admin/don-hang/'];
+    $paths = ['purchase' => '/admin/kho/nhap-hang/', 'count' => '/admin/kho/kiem-kho/'] + ($isOwner ? ['order' => '/admin/don-hang/'] : []);
     $href  = isset($paths[$m['ref_type']]) ? $paths[$m['ref_type']] . (int) $m['ref_id'] : null;
     return $href === null ? e($m['ref_code']) : '<a href="' . e($href) . '">' . e($m['ref_code']) . '</a>';
 };

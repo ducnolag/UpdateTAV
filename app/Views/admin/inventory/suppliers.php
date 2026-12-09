@@ -4,6 +4,7 @@
  *
  * @var array[]    $suppliers id, name, phone, address, note, purchase_count
  * @var array|null $editing   nhà cung cấp đang sửa
+ * @var bool       $isOwner   chủ tiệm: nút "Lưu", áp dụng ngay; nhân viên kho: nút "Gửi duyệt", chờ chủ tiệm duyệt (UC-5.9)
  */
 require BASE_PATH . '/app/Views/admin/partials/form_helpers.php';
 $isEdit = $editing !== null;
@@ -12,7 +13,8 @@ $action = $isEdit ? '/admin/kho/nha-cung-cap/' . (int) $editing['id'] . '/sua' :
 <div class="page-head">
     <div>
         <h2>Nhà cung cấp</h2>
-        <p>Nơi tiệm nhập nguyên liệu. Nhà cung cấp đã có phiếu nhập thì không xoá được.</p>
+        <p>Nơi tiệm nhập nguyên liệu. Nhà cung cấp đã có phiếu nhập hoặc yêu cầu nhập hàng thì không xoá được.
+            <?php if (!$isOwner): ?>Mọi thêm / sửa / xoá bạn gửi đều chờ chủ tiệm duyệt; xem kết quả ở <a href="/admin/kho/yeu-cau-cua-toi">Yêu cầu của tôi</a>.<?php endif ?></p>
     </div>
 </div>
 
@@ -23,7 +25,7 @@ $action = $isEdit ? '/admin/kho/nha-cung-cap/' . (int) $editing['id'] . '/sua' :
         <?php else: ?>
             <div class="table-wrap">
                 <table class="table">
-                    <thead><tr><th>Tên</th><th>Liên hệ</th><th class="num">Phiếu nhập</th><th class="actions">Thao tác</th></tr></thead>
+                    <thead><tr><th>Tên</th><th>Liên hệ</th><th class="num">Phiếu / yêu cầu nhập</th><th class="actions">Thao tác</th></tr></thead>
                     <tbody>
                     <?php foreach ($suppliers as $s): ?>
                         <tr>
@@ -34,7 +36,8 @@ $action = $isEdit ? '/admin/kho/nha-cung-cap/' . (int) $editing['id'] . '/sua' :
                                 <a class="btn btn--sm" href="/admin/kho/nha-cung-cap/<?= e($s['id']) ?>/sua"><i class="fa-solid fa-pen"></i> Sửa</a>
                                 <?php if ((int) $s['purchase_count'] === 0): ?>
                                     <form class="inline-form" method="post" action="/admin/kho/nha-cung-cap/<?= e($s['id']) ?>/xoa"
-                                          data-confirm="Xoá nhà cung cấp &quot;<?= e($s['name']) ?>&quot;?" data-confirm-label="Xoá">
+                                          data-confirm="<?= $isOwner ? 'Xoá' : 'Gửi chủ tiệm duyệt yêu cầu xoá' ?> nhà cung cấp &quot;<?= e($s['name']) ?>&quot;?"
+                                          data-confirm-label="<?= $isOwner ? 'Xoá' : 'Gửi duyệt' ?>">
                                         <?= csrf_field() ?>
                                         <button type="submit" class="btn btn--sm btn--danger" title="Xoá"><i class="fa-solid fa-trash"></i></button>
                                     </form>
@@ -71,7 +74,11 @@ $action = $isEdit ? '/admin/kho/nha-cung-cap/' . (int) $editing['id'] . '/sua' :
                 </div>
             </div>
             <div class="card__foot">
-                <button type="submit" class="btn btn--primary"><i class="fa-solid fa-floppy-disk"></i> <?= $isEdit ? 'Lưu' : 'Thêm' ?></button>
+                <?php if ($isOwner): ?>
+                    <button type="submit" class="btn btn--primary"><i class="fa-solid fa-floppy-disk"></i> Lưu</button>
+                <?php else: ?>
+                    <button type="submit" class="btn btn--primary"><i class="fa-solid fa-paper-plane"></i> Gửi duyệt</button>
+                <?php endif ?>
                 <?php if ($isEdit): ?><a class="btn" href="/admin/kho/nha-cung-cap">Huỷ</a><?php endif ?>
             </div>
         </form>

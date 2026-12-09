@@ -11,8 +11,11 @@ $categories = [
     'mitron' => 'Mì Trộn',
     'anvat'  => 'Ăn Vặt',
     'ankem'  => 'Ăn Kèm',
-    'douong' => 'Đồ Uống',
+    'douong' => 'Nước Uống',   // tên hiển thị; slug 'douong' giữ nguyên để liên kết cũ không gãy
 ];
+
+// Thứ tự danh mục trên thực đơn của khách (cùng thứ tự với migration 607): Mì Trộn, Mì Cay, Ăn Vặt, Ăn Kèm, Nước Uống
+$categoryOrder = ['mitron' => 1, 'micay' => 2, 'anvat' => 3, 'ankem' => 4, 'douong' => 5];
 
 $json = file_get_contents(__DIR__ . '/seed/product.json');
 $data = json_decode(preg_replace('/^\xEF\xBB\xBF/', '', $json), true);
@@ -33,7 +36,7 @@ $count = 0;
 foreach ($data as $slug => $items) {
     Database::run(
         'INSERT INTO categories (name, slug, sort_order) VALUES (?, ?, ?)',
-        [$categories[$slug] ?? $slug, $slug, ++$order]
+        [$categories[$slug] ?? $slug, $slug, $categoryOrder[$slug] ?? 10 + (++$order)]
     );
     $categoryId = (int) $pdo->lastInsertId();
 
@@ -64,5 +67,11 @@ foreach ($data as $slug => $items) {
     }
 }
 $pdo->commit();
+
+// Mã món (SKU, cột products.sku của migration 608): tiền tố theo danh mục + số thứ tự, ví dụ MC001.
+// CSDL chưa chạy php bin/migrate.php thì chưa có cột: bỏ qua, migration 609 sẽ điền mã khi chạy.
+if (Database::run("SHOW COLUMNS FROM products LIKE 'sku'")->fetch()) {
+    (new App\Services\Catalog\ProductSkuService())->fillMissing();
+}
 
 echo "Đã nạp " . count($data) . " danh mục, $count sản phẩm.\n";

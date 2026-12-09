@@ -6,9 +6,15 @@ use App\Core\Session;
 use App\Core\ValidationException;
 use App\Models\CartLine;
 use App\Repositories\Order\CartRepository;
+use App\Services\Promotion\FlashSaleService;
+use App\Services\System\Settings;
 
 /**
- * Nghiệp vụ giỏ hàng. Khách chưa đăng nhập: giỏ nằm trong session; thành viên: bảng cart_items.
+ * Nghiệp vụ giỏ hàng (UC-2.2). Giỏ luôn nằm trong CSDL (D-02):
+ *  - tài khoản đã đăng nhập: bảng cart_items;
+ *  - khách vãng lai: bảng guest_carts / guest_cart_items, trình duyệt giữ cookie GUEST_COOKIE chứa một mã ngẫu nhiên,
+ *    CSDL chỉ lưu bản băm SHA-256 của mã. Giỏ khách giữ "cart_guest_days" ngày kể từ lần đổi cuối; đăng nhập thì gộp vào
+ *    giỏ của tài khoản (mergeGuestCartIntoUser).
  * Nơi gọi (controller, view) không cần biết giỏ đang lưu ở đâu.
  *
  * Giỏ KHÔNG lưu giá: mỗi lần hiển thị hay tính tổng, giá được lấy lại từ CSDL
@@ -16,20 +22,38 @@ use App\Repositories\Order\CartRepository;
  */
 class CartService
 {
+    /** Giá trị mặc định của hai tham số "cart_max_quantity_per_line" / "cart_max_lines"; số đang áp dụng: maxQuantityPerLine() / maxLines(). */
     public const MAX_QUANTITY_PER_LINE = 50;
     public const MAX_LINES             = 50;
     private const MAX_NOTE_LENGTH      = 255;
 
-    private const SESSION_CART  = 'cart';        // giỏ của khách: [khoá dòng => product_id, choice_ids, quantity, note]
+    /** Cookie giữ mã giỏ của khách vãng lai (64 ký tự hex); JS không đọc được. */
+    public const GUEST_COOKIE = 'tav_cart';
+
+    private const SESSION_LEGACY_CART = 'cart';   // giỏ khách kiểu cũ nằm trong session: được chuyển vào CSDL ở lần đọc đầu tiên
     private const SESSION_COUNT = 'cart_count';  // tổng số lượng hiển thị ở header, lưu sẵn để trang thường không phải truy vấn giỏ
 
     private CartRepository $repo;
     /** @var CartLine[]|null Các dòng đã tính giá trong request này. */
     private ?array $lines = null;
+    /** @var array{token: string, id: ?int}|null Giỏ khách đã tra trong request này (dùng chung giữa các đối tượng CartService). */
+    private static ?array $guest = null;
 
     public function __construct(?CartRepository $repo = null)
     {
         $this->repo = $repo ?? new CartRepository();
+    }
+
+    /** Số phần tối đa của một dòng (tham số "cart_max_quantity_per_line", mặc định 50). */
+    public static function maxQuantityPerLine(): int
+    {
+        return max(1, Settings::int('cart_max_quantity_per_line'));
+    }
+
+    /** Số dòng tối đa của một giỏ (tham số "cart_max_lines", mặc định 50). */
+    public static function maxLines(): int
+    {
+        return max(1, Settings::int('cart_max_lines'));
     }
 
     // ------------------------------------------------------------------
@@ -54,6 +78,10 @@ class CartService
         if ($product['status'] !== 'available') {
             throw new ValidationException('Món này đang tạm hết hàng.');
         }
+        if ($product['portion_left'] !== null && (int) $product['portion_left'] === 0) {
+            // Món có giới hạn số phần và đã bán hết phần (D-14)
+            throw new ValidationException('Món này đã hết phần nên hiện không đặt được.');
+        }
         $groups = $this->repo->optionGroupsByProductIds([$productId])[$productId] ?? [];
         $error  = $this->choiceError($groups, $choiceIds);
         if ($error !== null) {
@@ -67,28 +95,20 @@ class CartService
         $key       = CartLine::makeKey($productId, $choiceKey);
         $stored    = $this->storedLines();
         $current   = (int) ($stored[$key]['quantity'] ?? 0);
+        $maxLines  = self::maxLines();
+        $maxQty    = self::maxQuantityPerLine();
 
-        if ($current === 0 && count($stored) >= self::MAX_LINES) {
-            throw new ValidationException('Giỏ hàng chỉ chứa tối đa ' . self::MAX_LINES . ' dòng món. Vui lòng xoá bớt trước khi thêm món mới.');
+        if ($current === 0 && count($stored) >= $maxLines) {
+            throw new ValidationException('Giỏ hàng chỉ chứa tối đa ' . $maxLines . ' dòng món. Vui lòng xoá bớt trước khi thêm món mới.');
         }
-        if ($current + $quantity > self::MAX_QUANTITY_PER_LINE) {
+        if ($current + $quantity > $maxQty) {
             throw new ValidationException(
-                'Mỗi món chỉ đặt tối đa ' . self::MAX_QUANTITY_PER_LINE . ' phần (trong giỏ đang có ' . $current . ').'
+                'Mỗi món chỉ đặt tối đa ' . $maxQty . ' phần' . ($current > 0 ? ' (trong giỏ đang có ' . $current . ').' : '.')
             );
         }
 
-        $userId = Auth::id();
-        if ($userId === null) {
-            $stored[$key] = [
-                'product_id' => $productId,
-                'choice_ids' => $choiceKey,
-                'quantity'   => $current + $quantity,
-                'note'       => $note ?? ($stored[$key]['note'] ?? null),
-            ];
-            Session::set(self::SESSION_CART, $stored);
-        } else {
-            $this->repo->increaseLine($userId, $productId, $choiceKey, $quantity, $note, self::MAX_QUANTITY_PER_LINE);
-        }
+        // Khách vãng lai chưa có giỏ thì tạo giỏ và cookie ngay lúc này
+        $this->repo->increaseLine($this->owner(true), $productId, $choiceKey, $quantity, $note, $maxQty);
 
         $this->changed();
         return $this->requireLine($key);
@@ -104,13 +124,9 @@ class CartService
             throw new ValidationException((string) $line->unavailableReason);
         }
 
-        $userId = Auth::id();
-        if ($userId === null) {
-            $stored = $this->storedLines();
-            $stored[$lineKey]['quantity'] = $quantity;
-            Session::set(self::SESSION_CART, $stored);
-        } else {
-            $this->repo->setQuantity($userId, $line->productId, $line->choiceIds, $quantity);
+        $owner = $this->owner();
+        if ($owner !== null) {
+            $this->repo->setQuantity($owner, $line->productId, $line->choiceIds, $quantity);
         }
 
         $this->changed();
@@ -124,58 +140,86 @@ class CartService
         if ($parsed === null) {
             return;
         }
-        $this->deleteStored($lineKey, $parsed[0], $parsed[1]);
+        $this->deleteStored($parsed[0], $parsed[1]);
+        $this->changed();
+    }
+
+    /**
+     * Xoá đúng các dòng có khoá trong $lineKeys (UC-2.4: sau khi đặt hàng chỉ xoá các dòng đã đặt); khoá lạ thì bỏ qua.
+     *
+     * @param string[] $lineKeys
+     */
+    public function removeLines(array $lineKeys): void
+    {
+        foreach ($lineKeys as $lineKey) {
+            $parsed = is_string($lineKey) ? $this->parseKey($lineKey) : null;
+            if ($parsed !== null) {
+                $this->deleteStored($parsed[0], $parsed[1]);
+            }
+        }
         $this->changed();
     }
 
     public function clear(): void
     {
-        $userId = Auth::id();
-        if ($userId === null) {
-            Session::forget(self::SESSION_CART);
-        } else {
-            $this->repo->clear($userId);
+        $owner = $this->owner();
+        if ($owner !== null) {
+            $this->repo->clear($owner);
         }
         $this->changed();
     }
 
     /**
-     * Gộp giỏ lúc còn là khách vào giỏ của thành viên; gọi ngay sau khi đăng nhập thành công.
-     * Trùng dòng thì cộng số lượng (không quá mức tối đa), sau đó xoá giỏ trong session.
+     * Gộp giỏ lúc còn là khách vãng lai vào giỏ của tài khoản; gọi ngay sau khi đăng nhập thành công (UC-2.2 bước 7).
+     * Trùng dòng thì cộng số lượng (không quá mức tối đa), sau đó xoá giỏ khách và cookie của nó.
      */
     public function mergeGuestCartIntoUser(int $userId): void
     {
-        $guest = Session::get(self::SESSION_CART, []);
-        if (is_array($guest) && $guest) {
+        $cartId = $this->guestCartId();
+        $guest  = $cartId === null ? [] : $this->repo->linesOf(['guest', $cartId]);
+        // Giỏ khách kiểu cũ còn nằm trong session (trước khi giỏ khách chuyển vào CSDL)
+        $legacy = Session::get(self::SESSION_LEGACY_CART, []);
+        foreach (is_array($legacy) ? $legacy : [] as $item) {
+            if (is_array($item) && isset($item['product_id'], $item['quantity'])) {
+                $guest[] = $item;
+            }
+        }
+
+        if ($guest) {
             // Món đã bị xoá khỏi CSDL thì bỏ qua, nếu không khoá ngoại sẽ làm hỏng cả lần gộp
             $products = $this->repo->productsByIds(array_values(array_unique(array_map('intval', array_column($guest, 'product_id')))));
+            $maxLines = self::maxLines();
+            $maxQty   = self::maxQuantityPerLine();
+            $owner    = ['user', $userId];
 
             // Giao dịch: hoặc gộp đủ mọi dòng, hoặc không gộp dòng nào
-            $this->repo->transaction(function () use ($userId, $guest, $products): void {
+            $this->repo->transaction(function () use ($owner, $guest, $products, $maxLines, $maxQty): void {
                 $existing = [];
-                foreach ($this->repo->linesOfUser($userId) as $row) {
+                foreach ($this->repo->linesOf($owner) as $row) {
                     $existing[CartLine::makeKey((int) $row['product_id'], $row['choice_ids'])] = true;
                 }
                 foreach ($guest as $item) {
                     $productId = (int) $item['product_id'];
-                    $choiceIds = (string) $item['choice_ids'];
+                    $choiceIds = (string) ($item['choice_ids'] ?? '');
                     $key       = CartLine::makeKey($productId, $choiceIds);
                     if (!isset($products[$productId])) {
                         continue;
                     }
                     if (!isset($existing[$key])) {
-                        if (count($existing) >= self::MAX_LINES) {
-                            continue;       // giỏ của thành viên đã đủ số dòng tối đa
+                        if (count($existing) >= $maxLines) {
+                            continue;       // giỏ của tài khoản đã đủ số dòng tối đa
                         }
                         $existing[$key] = true;
                     }
-                    $this->repo->increaseLine(
-                        $userId, $productId, $choiceIds, (int) $item['quantity'], $item['note'] ?? null, self::MAX_QUANTITY_PER_LINE
-                    );
+                    $this->repo->increaseLine($owner, $productId, $choiceIds, (int) $item['quantity'], $item['note'] ?? null, $maxQty);
                 }
             });
         }
-        Session::forget(self::SESSION_CART);
+        if ($cartId !== null) {
+            $this->repo->deleteGuestCart($cartId);
+        }
+        $this->forgetGuestCookie();
+        Session::forget(self::SESSION_LEGACY_CART);
         $this->changed();
     }
 
@@ -212,6 +256,8 @@ class CartService
         if ($basePrice !== null) {
             $product['price'] = $basePrice;
         }
+        // Quầy bán theo số món nhân viên thấy trước mặt: không xét "số phần còn bán" của website (D-14 chỉ trừ khi đặt online)
+        $product['portion_left'] = null;
         return $this->priceLine(
             CartLine::makeKey($productId, $choiceKey),
             ['product_id' => $productId, 'choice_ids' => $choiceKey, 'quantity' => $quantity, 'note' => $note],
@@ -248,11 +294,13 @@ class CartService
                 $product   = $products[$productId] ?? null;
                 if (!$product || $product['status'] === 'hidden') {
                     // Xoá hẳn để dòng không nhìn thấy này không chiếm chỗ trong giới hạn số dòng
-                    $this->deleteStored((string) $key, $productId, (string) $item['choice_ids']);
+                    $this->deleteStored($productId, (string) $item['choice_ids']);
                     continue;
                 }
                 $lines[] = $this->priceLine((string) $key, $item, $product, $groups[$productId] ?? []);
             }
+            // UC-6.4: món đang trong đợt flash sale thì dòng tính giá flash (chỉ giỏ hàng website; quầy không đi qua đây)
+            (new FlashSaleService())->applyToLines($lines, Auth::id());
         }
 
         $this->lines = $lines;
@@ -299,20 +347,126 @@ class CartService
     }
 
     // ------------------------------------------------------------------
-    // Nơi lưu giỏ: session (khách) hoặc CSDL (thành viên)
+    // Nơi lưu giỏ: cart_items (tài khoản) hoặc guest_carts / guest_cart_items (khách vãng lai, D-02)
     // ------------------------------------------------------------------
+
+    /**
+     * Chủ của giỏ hiện tại: ['user', id tài khoản] hoặc ['guest', id giỏ khách].
+     * Khách vãng lai chưa có giỏ: trả về null, hoặc tạo giỏ + cookie khi $create = true.
+     *
+     * @return array{0: string, 1: int}|null
+     */
+    private function owner(bool $create = false): ?array
+    {
+        $userId = Auth::id();
+        if ($userId !== null) {
+            return ['user', $userId];
+        }
+        $cartId = $this->guestCartId();
+        if ($cartId === null && $create) {
+            $cartId = $this->createGuestCart();
+        }
+        return $cartId === null ? null : ['guest', $cartId];
+    }
+
+    /** Id giỏ khách ứng với cookie của trình duyệt này; null nếu chưa có cookie, cookie sai dạng hoặc giỏ đã hết hạn. */
+    private function guestCartId(): ?int
+    {
+        $token = $_COOKIE[self::GUEST_COOKIE] ?? null;
+        if (!is_string($token) || !preg_match('/^[a-f0-9]{64}$/', $token)) {
+            return null;
+        }
+        if (self::$guest === null || self::$guest['token'] !== $token) {
+            self::$guest = [
+                'token' => $token,
+                'id'    => $this->repo->guestCartId(hash('sha256', $token), date('Y-m-d H:i:s', time() - $this->guestLifetime())),
+            ];
+        }
+        return self::$guest['id'];
+    }
+
+    /** Tạo giỏ khách mới: mã ngẫu nhiên nằm trong cookie, CSDL chỉ giữ bản băm. Nhân tiện dọn các giỏ khách đã quá hạn. */
+    private function createGuestCart(): int
+    {
+        $now   = time();
+        $token = bin2hex(random_bytes(32));
+        $this->repo->purgeGuestCarts(date('Y-m-d H:i:s', $now - $this->guestLifetime()));
+        $cartId = $this->repo->createGuestCart(hash('sha256', $token), date('Y-m-d H:i:s', $now));
+        self::$guest = ['token' => $token, 'id' => $cartId];
+        $this->sendGuestCookie($token, $now + $this->guestLifetime());
+        return $cartId;
+    }
+
+    /** Số giây giữ giỏ của khách vãng lai kể từ lần đổi cuối (tham số "cart_guest_days", mặc định 30 ngày). */
+    private function guestLifetime(): int
+    {
+        return max(1, Settings::int('cart_guest_days')) * 86400;
+    }
+
+    private function sendGuestCookie(string $token, int $expires): void
+    {
+        if ($token === '') {
+            unset($_COOKIE[self::GUEST_COOKIE]);
+        } else {
+            $_COOKIE[self::GUEST_COOKIE] = $token;      // các lần đọc sau trong cùng request thấy ngay
+        }
+        if (PHP_SAPI === 'cli' || headers_sent()) {
+            return;
+        }
+        setcookie(self::GUEST_COOKIE, $token, [
+            'expires'  => $expires,
+            'path'     => '/',
+            'secure'   => !empty($_SERVER['HTTPS']) && $_SERVER['HTTPS'] !== 'off',
+            'httponly' => true,
+            'samesite' => 'Lax',
+        ]);
+    }
+
+    private function forgetGuestCookie(): void
+    {
+        if (isset($_COOKIE[self::GUEST_COOKIE])) {
+            $this->sendGuestCookie('', time() - 86400);
+        }
+        self::$guest = null;
+    }
+
+    /** Giỏ khách kiểu cũ nằm trong session (trước D-02): chuyển một lần vào giỏ khách trong CSDL. */
+    private function adoptLegacySessionCart(): void
+    {
+        $legacy = Session::get(self::SESSION_LEGACY_CART);
+        if ($legacy === null) {
+            return;
+        }
+        Session::forget(self::SESSION_LEGACY_CART);
+        if (!is_array($legacy) || !$legacy) {
+            return;
+        }
+        $products = $this->repo->productsByIds(array_values(array_unique(array_map('intval', array_column($legacy, 'product_id')))));
+        $owner    = $this->owner(true);
+        $maxQty   = self::maxQuantityPerLine();
+        foreach (array_slice($legacy, 0, self::maxLines()) as $item) {
+            if (is_array($item) && isset($item['product_id'], $item['quantity'], $products[(int) $item['product_id']])) {
+                $this->repo->increaseLine(
+                    $owner, (int) $item['product_id'], (string) ($item['choice_ids'] ?? ''), max(1, (int) $item['quantity']),
+                    isset($item['note']) && is_string($item['note']) ? $item['note'] : null, $maxQty
+                );
+            }
+        }
+    }
 
     /** @return array<string, array{product_id: int, choice_ids: string, quantity: int, note: ?string}> theo khoá dòng */
     private function storedLines(): array
     {
-        $userId = Auth::id();
-        if ($userId === null) {
-            $cart = Session::get(self::SESSION_CART, []);
-            return is_array($cart) ? $cart : [];
+        if (Auth::id() === null) {
+            $this->adoptLegacySessionCart();
+        }
+        $owner = $this->owner();
+        if ($owner === null) {
+            return [];
         }
 
         $lines = [];
-        foreach ($this->repo->linesOfUser($userId) as $row) {
+        foreach ($this->repo->linesOf($owner) as $row) {
             $lines[CartLine::makeKey((int) $row['product_id'], $row['choice_ids'])] = [
                 'product_id' => (int) $row['product_id'],
                 'choice_ids' => $row['choice_ids'],
@@ -323,23 +477,22 @@ class CartService
         return $lines;
     }
 
-    private function deleteStored(string $key, int $productId, string $choiceIds): void
+    private function deleteStored(int $productId, string $choiceIds): void
     {
-        $userId = Auth::id();
-        if ($userId === null) {
-            $cart = Session::get(self::SESSION_CART, []);
-            if (is_array($cart)) {
-                unset($cart[$key]);
-                Session::set(self::SESSION_CART, $cart);
-            }
-        } else {
-            $this->repo->deleteLine($userId, $productId, $choiceIds);
+        $owner = $this->owner();
+        if ($owner !== null) {
+            $this->repo->deleteLine($owner, $productId, $choiceIds);
         }
     }
 
-    /** Giỏ vừa đổi: bỏ kết quả đã tính và tính lại (kèm con số ở header). */
+    /** Giỏ vừa đổi: bỏ kết quả đã tính và tính lại (kèm con số ở header); giỏ khách thì ghi mốc đổi và gia hạn cookie. */
     private function changed(): void
     {
+        if (Auth::id() === null && self::$guest !== null && self::$guest['id'] !== null) {
+            $now = time();
+            $this->repo->touchGuestCart(self::$guest['id'], date('Y-m-d H:i:s', $now));
+            $this->sendGuestCookie(self::$guest['token'], $now + $this->guestLifetime());
+        }
         $this->lines = null;
         $this->lines();
     }
@@ -375,14 +528,20 @@ class CartService
                 $line->options[] = ['name' => $group['name'], 'value' => implode(', ', $names)];
             }
         }
-        $line->unitPrice = max(0, $unitPrice);
+        $line->unitPrice   = max(0, $unitPrice);
+        $line->basePrice   = (int) $product['price'];
+        $line->portionLeft = isset($product['portion_left']) ? (int) $product['portion_left'] : null;
 
         if ($product['status'] !== 'available') {
             $line->available         = false;
             $line->unavailableReason = 'Món này đang tạm hết hàng.';
+        } elseif ($line->portionLeft === 0) {
+            // Món có giới hạn số phần và đã bán hết (D-14)
+            $line->available         = false;
+            $line->unavailableReason = 'Món này đã hết phần nên không đặt được.';
         } elseif ($this->choiceError($groups, $choiceIds) !== null) {
             $line->available         = false;
-            $line->unavailableReason = 'Lựa chọn của món này đã thay đổi. Vui lòng xoá và thêm lại món.';
+            $line->unavailableReason = 'Tuỳ chọn của món này không còn phục vụ nên không đặt được. Bạn xoá dòng này rồi thêm lại với tuỳ chọn khác nhé.';
         }
         return $line;
     }
@@ -432,8 +591,12 @@ class CartService
 
     private function assertQuantity(int $quantity): void
     {
-        if ($quantity < 1 || $quantity > self::MAX_QUANTITY_PER_LINE) {
-            throw new ValidationException('Số lượng phải là số nguyên từ 1 đến ' . self::MAX_QUANTITY_PER_LINE . '.');
+        $max = self::maxQuantityPerLine();
+        if ($quantity > $max) {
+            throw new ValidationException('Mỗi món chỉ đặt tối đa ' . $max . ' phần.');
+        }
+        if ($quantity < 1) {
+            throw new ValidationException('Số lượng phải là số nguyên từ 1 đến ' . $max . '.');
         }
     }
 

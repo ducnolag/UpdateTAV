@@ -9,7 +9,7 @@ Dùng (chạy ở thư mục gốc repo, sau khi đã chạy ve_so_do.py):
   python docs/md/cong-cu/bao_cao_pdf.py --cay             # chỉ vẽ lại cây .drawio
   python docs/md/cong-cu/bao_cao_pdf.py --tam <thư mục>    # giữ PDF sơ đồ đã xuất, lần sau chỉ xuất lại file đã đổi
 
-Trình bày theo docs/BA/input/Huong dan trinh bay bao cao.docx (D-92): A4 dọc toàn bộ, lề trên / dưới / trái / phải
+Trình bày theo docs/BA/input/Huong dan trinh bay bao cao.docx (D-94): A4 dọc toàn bộ, lề trên / dưới / trái / phải
 2 / 2 / 2,5 / 2 cm, Times New Roman, chữ thường 13, số trang ở giữa chân trang (mục lục số La Mã, nội dung số thường).
 Sơ đồ khổ ngang được xoay 90° trong trang dọc khi như thế chữ to hơn.
 
@@ -277,7 +277,7 @@ class Report:
         sr = sdoc[pno].rect
         up = min(rect.width / sr.width, rect.height / sr.height, maxscale)
         rot = min(rect.width / sr.height, rect.height / sr.width, maxscale)
-        if rotate is None:                 # hạn chế xoay hết mức: chỉ xoay khi đặt đứng chữ quá nhỏ (D-98)
+        if rotate is None:                 # hạn chế xoay hết mức: chỉ xoay khi đặt đứng chữ quá nhỏ (D-100)
             rotate = rot > up * 1.1 if wide else (up < 0.5 and rot > up * 1.4)   # TT / TTH: nằm ngang được, xoay khi to hơn
         if rotate:
             w, h = sr.height * rot, sr.width * rot
@@ -312,7 +312,7 @@ class Report:
             y += AFTER
 
     def usecase(self, crumb, title, d, marks=()):
-        """Trang 1 của file UC là sơ đồ, trang 2 là đặc tả: luôn đặt chung một trang dọc, không xoay (D-98).
+        """Trang 1 của file UC là sơ đồ, trang 2 là đặc tả: luôn đặt chung một trang dọc, không xoay (D-100).
         Thiếu chỗ thì thu cả hai cùng tỉ lệ để chữ hai phần cùng cỡ."""
         pg = self.page()
         for level, t in marks:
@@ -393,10 +393,14 @@ class Report:
                         x += width
                     y += height
                 y += 16
-                items = [("Ký hiệu: " + legend, 11, "tr", 3)] + [(n, 11, "tr", 3) for n in other]
+                last = col + columns >= len(header) and start + rows_per_page >= len(body)
+                items = [("Ký hiệu: " + legend, 11, "tr", 3)] + ([(n, 11, "tr", 3) for n in other] if last else [])
                 for s, size, font, align in items:
                     h = self.text_height(pg, end - ML, s, size, font)
-                    if y + h > self.H - 14 or self.box(pg, fitz.Rect(ML, y, end, y + h + 2), s, size, font, align) < 0:
+                    if y + h > self.H - 14:          # ghi chú dài: sang trang sau
+                        pg = self.page()
+                        y = self.header(pg, qt, title + " (ghi chú)")
+                    if self.box(pg, fitz.Rect(ML, y, end, y + h + 2), s, size, font, align) < 0:
                         raise SystemExit(f"Ghi chú ma trận CRUD {qt} không vừa trang")
                     y += h + 6
 

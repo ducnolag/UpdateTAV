@@ -9,6 +9,8 @@ class PriceBreakdown
 {
     /** Tổng tiền hàng trước mọi ưu đãi. */
     public int $subtotal = 0;
+    /** Phần của $subtotal thuộc các dòng giá flash (UC-6.4): không hưởng khuyến mãi tự động, ưu đãi hạng, mã giảm giá (D-18). */
+    public int $flashSubtotal = 0;
     /** @var array<int, array{label: string, amount: int}> Từng chương trình tự động đang được áp dụng. */
     public array $promotionRows = [];
     /** Tổng giảm của các chương trình tự động (chưa gồm ưu đãi hạng thành viên). */
@@ -21,6 +23,8 @@ class PriceBreakdown
     public ?string $couponCode = null;
     /** Lý do mã không áp dụng được; null nếu không nhập mã hoặc mã hợp lệ. */
     public ?string $couponError = null;
+    /** Mã không áp dụng được vì đã hết tổng lượt dùng (lúc đặt hàng báo "vừa hết lượt sử dụng", UC-6.2). */
+    public bool $couponExhausted = false;
     public int $couponDiscount = 0;
     /** Khu vực giao hàng dùng để tính phí; null: đến lấy hoặc chưa chọn khu vực hợp lệ. */
     public ?DeliveryZone $zone = null;
@@ -37,6 +41,15 @@ class PriceBreakdown
     public function merchandiseAfterPromotions(): int
     {
         return max(0, $this->subtotal - $this->promotionDiscount());
+    }
+
+    /**
+     * Tiền hàng mà mã giảm giá được tính lên: như merchandiseAfterPromotions() nhưng không gồm các dòng giá flash (D-18).
+     * Đơn không có dòng flash thì hai con số bằng nhau.
+     */
+    public function couponBase(): int
+    {
+        return max(0, $this->subtotal - $this->flashSubtotal - $this->promotionDiscount());
     }
 
     public function total(): int

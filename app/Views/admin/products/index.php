@@ -13,7 +13,7 @@ use App\Core\View;
  * @var array<int, array{category: App\Models\Category, depth: int}> $tree
  * @var array<string, string> $sorts
  * @var array<string, string> $statuses
- * @var bool        $canManage  chủ tiệm: được thêm/sửa/xoá; nhân viên: chỉ bật/tắt "tạm hết"
+ * @var bool        $canManage  chủ tiệm: được thêm/sửa/xoá (màn này chỉ chủ tiệm vào được)
  */
 $badges = ['available' => 'badge--green', 'sold_out' => 'badge--amber', 'hidden' => ''];
 $query  = ['q' => $keyword, 'danh-muc' => $categoryId, 'trang-thai' => $status, 'sap-xep' => $sort === 'moi-nhat' ? null : $sort];
@@ -27,11 +27,13 @@ if ($params) {
 <div class="page-head">
     <div>
         <h2>Sản phẩm</h2>
-        <p><?= $canManage ? 'Gạt công tắc để báo món tạm hết ngay trên website.' : 'Gạt công tắc khi món tạm hết hoặc có hàng trở lại.' ?></p>
+        <p>"Tạm hết" / "Đang bán" do hệ thống tự chuyển theo tồn nguyên liệu trong định mức của món; không bật tay. Món chưa có định mức thì không tự chuyển "Tạm hết".</p>
     </div>
     <?php if ($canManage): ?>
         <div class="page-head__actions">
             <a class="btn" href="/admin/san-pham/cap-nhat-gia"><i class="fa-solid fa-tags"></i> Cập nhật giá</a>
+            <a class="btn" href="/admin/san-pham/nhap-gia-csv"><i class="fa-solid fa-file-csv"></i> Nhập giá từ CSV</a>
+            <a class="btn" href="/admin/san-pham/xuat-csv<?= e(($qs = http_build_query(array_filter($query, static function ($v): bool { return $v !== null && $v !== ''; }))) === '' ? '' : '?' . $qs) ?>" data-export><i class="fa-solid fa-file-export"></i> Xuất CSV</a>
             <a class="btn btn--primary" href="/admin/san-pham/them"><i class="fa-solid fa-plus"></i> Thêm sản phẩm</a>
         </div>
     <?php endif ?>
@@ -40,7 +42,7 @@ if ($params) {
 <form class="toolbar" method="get" action="/admin/san-pham">
     <div class="field field--grow">
         <label for="q">Tìm kiếm</label>
-        <input class="input" type="search" id="q" name="q" maxlength="100" placeholder="Tên món hoặc slug" value="<?= e($keyword) ?>">
+        <input class="input" type="search" id="q" name="q" maxlength="100" placeholder="Tên món, mã món hoặc slug" value="<?= e($keyword) ?>">
     </div>
     <div class="field">
         <label for="filterCategory">Danh mục</label>
@@ -91,12 +93,12 @@ if ($params) {
                 <thead>
                 <tr>
                     <th style="width:60px">Ảnh</th>
+                    <th>Mã món</th>
                     <th>Tên món</th>
                     <th class="hide-sm">Danh mục</th>
                     <th class="num">Giá bán</th>
                     <th class="num hide-sm">Đã bán</th>
-                    <th class="hide-sm">Trạng thái</th>
-                    <th>Còn hàng</th>
+                    <th>Trạng thái</th>
                     <?php if ($canManage): ?><th class="actions">Thao tác</th><?php endif ?>
                 </tr>
                 </thead>
@@ -104,6 +106,7 @@ if ($params) {
                 <?php foreach ($products as $product): ?>
                     <tr>
                         <td><img class="table__thumb" src="<?= e($product->imageUrl ?: '/assets/logo.svg') ?>" alt="" loading="lazy"></td>
+                        <td class="nowrap"><?= $product->sku !== null ? '<code>' . e($product->sku) . '</code>' : '—' ?></td>
                         <td>
                             <?php if ($canManage): ?>
                                 <a class="table__title" href="/admin/san-pham/<?= e($product->id) ?>/sua"><?= e($product->name) ?></a>
@@ -119,23 +122,10 @@ if ($params) {
                             <?php if ($product->isOnSale()): ?><br><span class="price-old"><?= e(money($product->priceOld)) ?></span><?php endif ?>
                         </td>
                         <td class="num hide-sm"><?= e(number_format($product->soldCount, 0, ',', '.')) ?></td>
-                        <td class="hide-sm">
+                        <td>
                             <span class="badge <?= e($badges[$product->status] ?? '') ?>" id="status-<?= e($product->id) ?>">
                                 <?= e($statuses[$product->status] ?? $product->status) ?>
                             </span>
-                        </td>
-                        <td>
-                            <?php if ($product->status === 'hidden'): ?>
-                                <span class="badge">Đang ẩn</span>
-                            <?php else: ?>
-                                <label class="switch" title="Bật: đang bán. Tắt: tạm hết.">
-                                    <input type="checkbox" <?= $product->status === 'available' ? 'checked' : '' ?>
-                                           data-status-url="/admin/san-pham/<?= e($product->id) ?>/trang-thai"
-                                           data-status-badge="#status-<?= e($product->id) ?>"
-                                           aria-label="Còn hàng: <?= e($product->name) ?>">
-                                    <span class="switch__track"></span>
-                                </label>
-                            <?php endif ?>
                         </td>
                         <?php if ($canManage): ?>
                             <td class="actions">

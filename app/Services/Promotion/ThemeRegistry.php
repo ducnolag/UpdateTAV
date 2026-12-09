@@ -130,7 +130,7 @@ final class ThemeRegistry
                 'home.order_band.delivery_time' => [
                     'label' => 'Khối đặt món: thời gian giao', 'type' => 'text', 'max' => 60, 'required' => false,
                     'default' => 'Giao trong 30–45 phút',
-                    'where' => 'Dòng thứ ba dưới tiêu đề (sau giờ mở cửa và khu vực giao)',
+                    'where' => 'Dòng nhỏ dưới tiêu đề, đứng trước tên các quận đang giao',
                     'hint'  => 'Để trống thì không hiện dòng này.',
                 ],
                 'home.order_band.cta' => [
@@ -152,7 +152,7 @@ final class ThemeRegistry
                 ],
                 'home.picker.text' => [
                     'label' => 'Khối "Hôm nay ăn gì?": đoạn giới thiệu', 'type' => 'textarea', 'max' => 250, 'required' => true,
-                    'default' => 'Phân vân giữa mì cay với mì trộn? Bấm một cái, tiệm chọn giúp một món đang bán, thích thì thêm luôn vào giỏ.',
+                    'default' => 'Phân vân chưa biết gọi gì? Bấm một cái, tiệm chọn giúp.',
                 ],
                 'home.picker.button' => [
                     'label' => 'Khối "Hôm nay ăn gì?": chữ trên nút', 'type' => 'text', 'max' => 30, 'required' => true,
@@ -173,8 +173,8 @@ final class ThemeRegistry
                 ],
                 'home.shop_band.text' => [
                     'label' => 'Khối giới thiệu tiệm: đoạn văn', 'type' => 'textarea', 'max' => 400, 'required' => true,
-                    'default' => 'Tiệm giao nhanh trong 30–45 phút, chỉ nhận đơn trong bán kính dưới 5 km để món còn nóng khi tới tay. Đồ nóng để trong túi giữ nhiệt, đồ uống tách đá riêng',
-                    'hint'  => 'Khi mọi khu vực đều miễn phí giao, website tự thêm ", và hiện tiệm miễn phí giao ở cả N quận." vào cuối đoạn.',
+                    'default' => 'Giao trong 30–45 phút, bán kính dưới 5 km để món tới tay còn nóng.',
+                    'hint'  => 'Nên viết một câu ngắn. Giờ nhận đơn, khu vực giao và địa chỉ đã hiện ở ô bên cạnh.',
                 ],
                 'home.news.title' => [
                     'label' => 'Tiêu đề khối tin tức', 'type' => 'text', 'max' => 50, 'required' => true,
@@ -222,7 +222,7 @@ final class ThemeRegistry
                 ],
                 'home.founders.quote' => [
                     'label' => 'Lời của những người lập tiệm', 'type' => 'textarea', 'max' => 600, 'required' => true,
-                    'default' => 'Chúng tôi là bốn con người xuất phát từ niềm đam mê chung với ẩm thực đường phố. Mỗi người một thế mạnh, một câu chuyện riêng, nhưng cùng muốn xây một thương hiệu đồ ăn vặt tử tế, chất lượng và đáng tin cậy, mang đến những món khiến bạn thấy vui hơn, dù chỉ một chút.',
+                    'default' => 'Bốn người bạn mê ẩm thực đường phố, cùng xây một tiệm ăn vặt tử tế, mang đến những món khiến bạn thấy vui hơn, dù chỉ một chút.',
                 ],
                 'home.founders.link' => [
                     'label' => 'Chữ trên liên kết sang trang Giới thiệu', 'type' => 'text', 'max' => 50, 'required' => true,
@@ -272,7 +272,7 @@ final class ThemeRegistry
                 ],
                 'about.place.lead' => [
                     'label' => 'Khối "Ghé tiệm": đoạn văn', 'type' => 'textarea', 'max' => 300, 'required' => true,
-                    'default' => 'Quầy bếp mở, biển hiệu Mì Trộn và chữ neon “Ăn vặt” trên tường. Bạn ghé ăn tại chỗ, hoặc đặt trên web để tiệm giao tận nơi.',
+                    'default' => 'Quầy bếp mở, chữ neon “Ăn vặt” trên tường. Ghé ăn tại chỗ hoặc đặt trên web để tiệm giao tận nơi.',
                 ],
                 'about.menu.title' => [
                     'label' => 'Tiêu đề khối danh mục', 'type' => 'text', 'max' => 50, 'required' => true,
@@ -299,7 +299,7 @@ final class ThemeRegistry
                     'hint'  => 'Để trống thì hiện số món của danh mục.',
                 ],
                 'about.menu.blurb.douong' => [
-                    'label' => 'Lời giới thiệu danh mục Đồ Uống', 'type' => 'text', 'max' => 150, 'required' => false,
+                    'label' => 'Lời giới thiệu danh mục Nước Uống', 'type' => 'text', 'max' => 150, 'required' => false,
                     'default' => 'Trà trái cây, soda, nước ngọt; đồ uống giao đi luôn tách đá riêng.',
                     'hint'  => 'Để trống thì hiện số món của danh mục.',
                 ],
@@ -368,7 +368,7 @@ final class ThemeRegistry
             'fields'  => [
                 'footer.blurb' => [
                     'label' => 'Đoạn giới thiệu dưới logo', 'type' => 'textarea', 'max' => 250, 'required' => true,
-                    'default' => 'Mì cay 8 cấp độ, mì trộn, đồ ăn vặt và đồ uống. Đặt trên web, tiệm giao tận nơi hoặc bạn ghé tiệm lấy.',
+                    'default' => 'Mì cay, mì trộn, ăn vặt và đồ uống, giao tận nơi ở Hà Nội.',
                 ],
             ],
         ],
@@ -409,8 +409,12 @@ final class ThemeRegistry
                     'size'  => 'Ảnh dọc hoặc vuông, rộng từ 800 px', 'minWidth' => 400,
                 ],
                 'auth.side.text' => [
-                    'label' => 'Đoạn chữ dưới ảnh', 'type' => 'textarea', 'max' => 250, 'required' => true,
-                    'default' => 'Có tài khoản để đặt món nhanh hơn, xem lại đơn, lưu địa chỉ và tích điểm đổi mã giảm giá.',
+                    'label' => 'Câu lớn dưới ảnh', 'type' => 'text', 'max' => 90, 'required' => true,
+                    'default' => 'Đói là đặt. Ăn là tích điểm.',
+                ],
+                'auth.side.perks' => [
+                    'label' => 'Các lợi ích khi có tài khoản', 'type' => 'text', 'max' => 160, 'default' => 'Đặt lại món quen; Lưu sẵn địa chỉ giao; Đổi điểm lấy mã giảm giá',
+                    'where' => 'Hiện thành các ý ngắn dưới câu lớn. Ngăn cách các ý bằng dấu chấm phẩy, nên để tối đa 3 ý',
                 ],
             ],
         ],

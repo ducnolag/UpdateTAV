@@ -87,14 +87,19 @@ class CatalogService
      *
      * @return array{products: Product[], total: int, page: int, totalPages: int, sort: string, keyword: string}
      */
-    public function listProducts(?Category $category, string $keyword, string $sort, int $page): array
+    public function listProducts(?Category $category, string $keyword, string $sort, int $page, string $tagSlug = ''): array
     {
+        // UC-5.2: khách lọc theo nhãn (?nhan=<slug>); slug không có thì coi như không lọc
+        $tags = new ProductTagService();
+        $tag  = $tagSlug === '' ? null : $tags->findBySlug($tagSlug);
+        $tagId = $tag === null ? null : (int) $tag['id'];
+
         $keyword    = $this->normalizeKeyword($keyword);
         $terms      = $keyword === '' ? [] : array_slice(explode(' ', $keyword), 0, self::MAX_SEARCH_TERMS);
         $sort       = isset(self::SORTS[$sort]) ? $sort : self::DEFAULT_SORT;
         $categoryId = $category === null ? null : $category->id;
 
-        $total      = $this->products->countMatching($categoryId, $terms);
+        $total      = $this->products->countMatching($categoryId, $terms, $tagId);
         $totalPages = max(1, (int) ceil($total / self::PER_PAGE));
         $page       = min(max(1, $page), $totalPages);
 
@@ -103,7 +108,8 @@ class CatalogService
             $terms,
             $sort,
             self::PER_PAGE,
-            ($page - 1) * self::PER_PAGE
+            ($page - 1) * self::PER_PAGE,
+            $tagId
         );
 
         return [
@@ -113,6 +119,8 @@ class CatalogService
             'totalPages' => $totalPages,
             'sort'       => $sort,
             'keyword'    => $keyword,
+            'tag'        => $tag,                  // nhãn đang lọc: id, name, slug; null = không lọc
+            'tags'       => $tags->filterable(),   // các nhãn khách lọc được
         ];
     }
 
@@ -219,6 +227,7 @@ class CatalogService
                 'choices' => $choices,
             ];
         }
+        $flash = $product->isSoldOut() ? null : \App\Services\Promotion\FlashSaleService::offer($product->id, $product->price);
         return [
             'id'          => $product->id,
             'name'        => $product->name,
@@ -226,10 +235,11 @@ class CatalogService
             'image'       => $product->imageUrl,
             'srcset'      => $product->imageUrl ? img_srcset($product->imageUrl) : '',
             'description' => $product->description,
-            'price'       => $product->price,
-            'priceOld'    => $product->isOnSale() ? $product->priceOld : null,
+            // UC-6.4: món đang trong đợt flash sale thì bảng chọn nhanh tính theo giá flash, giá thường thành giá gạch
+            'price'       => $flash !== null ? $flash['price'] : $product->price,
+            'priceOld'    => $flash !== null ? $product->price : ($product->isOnSale() ? $product->priceOld : null),
             'soldOut'     => $product->isSoldOut(),
-            'maxQuantity' => CartService::MAX_QUANTITY_PER_LINE,
+            'maxQuantity' => CartService::maxQuantityPerLine(),
             'options'     => $groups,
         ];
     }

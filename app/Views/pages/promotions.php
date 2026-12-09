@@ -48,10 +48,10 @@ page_meta([
             <div class="ticket__value"><small><?= e($stubSmall) ?></small><?= e($stubBig) ?></div>
             <div class="ticket__body">
               <p class="ticket__title"><?= e($c['title']) ?></p>
-              <?php if ($c['description'] !== ''): ?><p class="small"><?= e($c['description']) ?></p><?php endif ?>
-              <ul class="ticket__conds">
-                <?php foreach ($c['conditions'] as $condition): ?><li><?= e($condition) ?></li><?php endforeach ?>
-              </ul>
+              <?php // Dòng cuối của conditions luôn là hạn dùng: tách ra thành dòng "HSD" riêng, các điều kiện còn lại gộp một dòng ?>
+              <?php $conds = array_slice($c['conditions'], 0, -1); ?>
+              <?php if ($conds): ?><p class="ticket__cond"><?= e(implode(' · ', $conds)) ?></p><?php endif ?>
+              <p class="ticket__exp"><?= icon('clock') ?>HSD <?= e(date('d/m/Y', strtotime($c['endsAt']))) ?></p>
               <div class="ticket__code">
                 <code><?= e($c['code']) ?></code>
                 <button type="button" class="btn btn--soft btn--sm" data-copy="<?= e($c['code']) ?>">Chép mã</button>

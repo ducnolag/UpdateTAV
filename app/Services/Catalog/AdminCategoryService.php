@@ -186,7 +186,7 @@ class AdminCategoryService
         $cursor = $parentId;
         for ($i = 0; $cursor !== null && $i < 50; $i++) {
             if ($cursor === $current->id) {
-                throw new ValidationException('Danh mục cha không được là chính danh mục này hoặc danh mục con của nó.');
+                throw new ValidationException('Không thể chọn danh mục cha này.');
             }
             $cursor = $parents[$cursor] ?? null;
         }

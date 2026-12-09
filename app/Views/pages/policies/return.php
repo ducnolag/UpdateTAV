@@ -1,16 +1,9 @@
 <?php
 /**
  * Chính sách đổi trả (nội dung của tiệm, trình bày lại theo giao diện chung).
- * @var string $heading
+ * Chỉ là phần NỘI DUNG mặc định của trang; khung trang (tiêu đề, mục lục, hộp liên hệ) ở pages/doc.php.
+ * Chủ tiệm sửa tiêu đề, mô tả, nội dung ở Quản trị > Trang thông tin (App\Services\Promotion\ContentPageService).
  */
-use App\Core\View;
-
-View::partial('pages/_doc_open', [
-    'heading' => $heading,
-    'lead'    => 'Món nấu nóng dùng trong ngày nên tiệm xử lý khiếu nại nhanh, công bằng và giữ vệ sinh an toàn thực phẩm.',
-    'section' => 'policy',
-    'current' => '/chinh-sach/doi-tra',
-]);
 ?>
 <h2>1. Sự cố và cách giải quyết</h2>
 <table>
@@ -56,4 +49,3 @@ View::partial('pages/_doc_open', [
   <li>Tiệm tiếp nhận và xác minh trong khoảng 10 phút.</li>
   <li>Hai bên thống nhất đổi món hoặc hoàn tiền, tiệm làm ngay.</li>
 </ol>
-<?php View::partial('pages/_doc_close') ?>

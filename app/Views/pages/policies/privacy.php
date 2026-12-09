@@ -1,17 +1,10 @@
 <?php
 /**
  * Chính sách bảo mật thông tin.
- * @var string $heading
+ * Chỉ là phần NỘI DUNG mặc định của trang; khung trang (tiêu đề, mục lục, hộp liên hệ) ở pages/doc.php.
+ * Chủ tiệm sửa tiêu đề, mô tả, nội dung ở Quản trị > Trang thông tin (App\Services\Promotion\ContentPageService).
  * @var array  $shop shop_info()
  */
-use App\Core\View;
-
-View::partial('pages/_doc_open', [
-    'heading' => $heading,
-    'lead'    => 'Tiệm thu thông tin gì của bạn, dùng vào việc gì, chia sẻ cho ai và bạn có quyền gì với thông tin đó.',
-    'section' => 'policy',
-    'current' => '/chinh-sach/bao-mat',
-]);
 ?>
 <h2>1. Thông tin tiệm thu thập</h2>
 <p>Để xử lý đơn nhanh và đúng, tiệm chỉ lấy những thông tin cần thiết:</p>
@@ -44,4 +37,3 @@ View::partial('pages/_doc_open', [
   <li><strong>Xem và sửa:</strong> tự cập nhật họ tên, số điện thoại ở <a href="/tai-khoan">Tài khoản</a> và địa chỉ ở <a href="/tai-khoan/dia-chi">Sổ địa chỉ</a>.</li>
   <li><strong>Yêu cầu xoá:</strong> gọi hotline<?php if ($shop['phone'] !== ''): ?> <a href="tel:<?= e($shop['phone']) ?>"><?= e($shop['phone']) ?></a><?php endif ?> để tiệm gỡ thông tin của bạn khỏi hệ thống.</li>
 </ul>
-<?php View::partial('pages/_doc_close') ?>

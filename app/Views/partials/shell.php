@@ -27,7 +27,14 @@ $categories = (new App\Services\Catalog\CatalogService())->categories();
   <div class="panel__foot" id="miniCartFoot" hidden>
     <div class="sum-row"><span>Tạm tính</span><strong class="price num" id="miniCartSubtotal"></strong></div>
     <p class="hint mini-cart__hint">Phí giao và mã giảm giá tính ở bước thanh toán.</p>
-    <a class="btn btn--block btn--lg" href="/thanh-toan" id="miniCartCheckout">Thanh toán</a>
+    <?php $orderBlock = App\Services\Order\CheckoutService::orderingBlock(); // QT-2: ngoài giờ nhận đơn hoặc chủ tiệm tắt kênh web ?>
+    <?php if ($orderBlock !== null): ?>
+      <!-- Chưa đặt hàng được: nút không có href, lớp is-closed giữ dạng khoá kể cả khi site.js gỡ is-disabled -->
+      <a class="btn btn--block btn--lg is-disabled is-closed" id="miniCartCheckout" role="link" aria-disabled="true">Thanh toán</a>
+      <p class="closed-note"><?= icon('clock') ?><span><?= e($orderBlock['note']) ?></span></p>
+    <?php else: ?>
+      <a class="btn btn--block btn--lg" href="/thanh-toan" id="miniCartCheckout">Thanh toán</a>
+    <?php endif ?>
     <a class="btn btn--ghost btn--block mini-cart__second" href="/gio-hang">Xem giỏ hàng</a>
   </div>
 </div>

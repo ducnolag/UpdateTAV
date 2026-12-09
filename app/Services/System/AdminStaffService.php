@@ -6,17 +6,24 @@ use App\Services\Shared\AdminInput;
 use App\Core\Auth;
 use App\Core\ValidationException;
 use App\Models\StaffMember;
+use App\Models\User;
 use App\Repositories\System\AdminUserRepository;
+use App\Repositories\Account\AuthTokenRepository;
 use App\Repositories\Account\UserRepository;
 
 /**
- * Nghiệp vụ quản lý tài khoản nhân viên và chủ tiệm.
+ * Nghiệp vụ quản lý tài khoản nội bộ: 4 vai trò nhân viên, nhân viên kho, người giao hàng, chủ tiệm (D-12, UC-7.1, UC-7.2).
+ * Vai trò chọn được lấy từ StaffMember::ROLES (khai báo gốc ở User::INTERNAL_ROLE_LABELS); đổi vai trò có hiệu lực
+ * ngay lần bấm kế tiếp của người đó vì AdminMiddleware đọc lại tài khoản ở mỗi request.
  * Hai luật tự bảo vệ: chủ tiệm không tự khoá/hạ quyền/xoá chính mình,
  * và hệ thống luôn còn ít nhất một chủ tiệm đang hoạt động.
  */
 class AdminStaffService
 {
     private const GENERATED_PASSWORD_LENGTH = 14;
+
+    /** Câu báo khi chủ tiệm thao tác lên chính tài khoản của mình (HĐQT-7 bước A4). */
+    public const SELF_MESSAGE = 'Không thể khoá, hạ quyền hoặc xoá chính mình';
 
     private AdminUserRepository $repo;
 
@@ -37,7 +44,7 @@ class AdminStaffService
     }
 
     /**
-     * Tạo tài khoản nhân viên/chủ tiệm. Email coi như đã xác thực vì chính chủ tiệm tạo và bảo lãnh.
+     * Tạo tài khoản nội bộ với một trong 4 vai trò. Email coi như đã xác thực vì chính chủ tiệm tạo và bảo lãnh.
      *
      * @param array $input full_name, email, phone, role, position, hourly_wage, hired_at, password
      */
@@ -55,6 +62,8 @@ class AdminStaffService
                 $data['full_name'], $data['email'], $data['phone'], password_hash($password, PASSWORD_DEFAULT), $data['role']
             );
             $this->repo->saveProfile($id, $data['position'], $data['hourly_wage'], $data['hired_at']);
+            // Email này từng bị đếm lần đăng nhập sai / bị khoá khi chưa có tài khoản: xoá để người mới đăng nhập được ngay (D-49)
+            (new AuthTokenRepository())->clearFailedLogins($data['email']);
             return $id;
         });
 
@@ -67,10 +76,10 @@ class AdminStaffService
         $member = $this->mustFind($id);
         $data   = $this->validateProfile($input);
         if ($this->repo->emailExists($data['email'], $id)) {
-            throw new ValidationException('Email này đã có tài khoản khác sử dụng.');
+            throw new ValidationException('Email này đã có tài khoản. Hãy dùng email khác.');
         }
-        if ($member->isOwner() && $data['role'] !== 'owner') {
-            $this->assertNotSelf($id, 'Bạn không thể tự hạ quyền của chính mình.');
+        if ($member->isOwner() && $data['role'] !== User::ROLE_OWNER) {
+            $this->assertNotSelf($id);
             $this->assertNotLastOwner($member);
         }
 
@@ -90,8 +99,10 @@ class AdminStaffService
     {
         $member = $this->mustFind($id);
         if ($locked) {
-            $this->assertNotSelf($id, 'Bạn không thể tự khoá tài khoản của chính mình.');
+            $this->assertNotSelf($id);
             $this->assertNotLastOwner($member);
+            // UC-2.20: người giao còn giữ tiền COD thì chưa khoá được tài khoản cho tới khi bàn giao hết
+            (new \App\Services\Order\CodHandoverService())->assertNothingHeld($id);
         }
         $status = $locked ? 'locked' : 'active';
         if ($member->status !== $status) {
@@ -114,7 +125,7 @@ class AdminStaffService
     public function delete(int $id): void
     {
         $member = $this->mustFind($id);
-        $this->assertNotSelf($id, 'Bạn không thể tự xoá tài khoản của chính mình.');
+        $this->assertNotSelf($id);
         $this->assertNotLastOwner($member);
         if ($this->repo->countWorkHistory($id) > 0) {
             throw new ValidationException(
@@ -143,10 +154,14 @@ class AdminStaffService
             if ($existing !== null) {
                 $this->repo->promoteToOwner($existing->id, $fullName, $hash);
                 $id = $existing->id;
+                // Chủ tiệm quên mật khẩu chạy lại lệnh này để lấy mật khẩu mới: gỡ luôn khoá đăng nhập bằng mật khẩu (nếu có)
+                (new UserRepository())->unlockPasswordLogin($id);
             } else {
-                $id = $this->repo->insertStaff($fullName, $email, null, $hash, 'owner');
+                $id = $this->repo->insertStaff($fullName, $email, null, $hash, User::ROLE_OWNER);
             }
             $this->repo->ensureProfile($id, 'Chủ tiệm');
+            // Xoá bộ đếm lần đăng nhập sai của email này để đăng nhập được ngay bằng mật khẩu vừa cấp (D-49)
+            (new AuthTokenRepository())->clearFailedLogins($email);
             return $id;
         });
 
@@ -165,10 +180,11 @@ class AdminStaffService
         return $member;
     }
 
-    private function assertNotSelf(int $id, string $message): void
+    /** Chủ tiệm không khoá, hạ quyền, xoá chính tài khoản của mình. */
+    private function assertNotSelf(int $id): void
     {
         if ($id === Auth::id()) {
-            throw new ValidationException($message);
+            throw new ValidationException(self::SELF_MESSAGE . '.');
         }
     }
 

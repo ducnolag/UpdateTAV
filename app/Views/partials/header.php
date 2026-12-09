@@ -1,7 +1,7 @@
 <?php
 /**
- * Thanh trên cùng (giờ mở cửa, khu vực giao, hotline) + header (logo, menu có mega menu thực đơn, tìm kiếm,
- * tài khoản, giỏ hàng) + menu điện thoại. Trạng thái đăng nhập và số món trong giỏ do PHP in sẵn.
+ * Thanh trên cùng (trái: điện thoại, email lấy từ cấu hình; phải: Đăng nhập / Đăng ký hoặc tài khoản) + header (logo, menu có mega menu thực đơn, tìm kiếm,
+ * tài khoản, giỏ hàng) + dải "Tiệm đang nghỉ" khi ngoài giờ nhận đơn + menu điện thoại. Trạng thái đăng nhập và số món trong giỏ do PHP in sẵn.
  * Giữ nguyên: .cart-count (App.setCartCount), form #logoutForm có csrf (App.csrfToken dùng làm dự phòng).
  *
  * @var string $path
@@ -12,15 +12,10 @@ use App\Core\Auth;
 $shop    = shop_info();
 $covers  = (new App\Services\Catalog\CatalogService())->categoryCovers();
 $user    = Auth::check() ? (new App\Repositories\Account\UserRepository())->findById((int) Auth::id()) : null;
-$isStaff = in_array(Auth::role(), ['staff', 'owner'], true);
-$zones   = [];
-try {
-    foreach ((new App\Repositories\Promotion\PricingRepository())->activeZones() as $zone) {
-        $zones[] = $zone->name;
-    }
-} catch (\Throwable $e) {
-    error_log('Không đọc được khu vực giao: ' . $e->getMessage());
-}
+// Tài khoản nội bộ (chủ tiệm, nhân viên, nhân viên kho, người giao hàng) có lối vào khu làm việc của mình
+$isStaff   = $user !== null && $user->isInternal();
+$staffHome = $isStaff ? App\Models\User::homePath($user->role) : '/admin';
+$staffText = $isStaff && $user->role === App\Models\User::ROLE_SHIPPER ? 'Giao hàng' : 'Quản trị';
 $hours = $shop['open'] . ' – ' . $shop['close'];
 
 // Mục menu chính: [đường dẫn, nhãn, tiền tố để đánh dấu trang hiện tại]
@@ -37,16 +32,25 @@ $menuCurrent = $isCurrent('/san-pham');
 ?>
 <div class="topbar">
   <div class="wrap topbar__inner">
-    <span><strong><?= $shop['isOpen'] ? 'Đang nhận đơn' : 'Đang đóng cửa' ?></strong>, mở <?= e($hours) ?> hằng ngày</span>
-    <?php if ($zones): ?>
-      <span>Giao <?= e(implode(', ', $zones)) ?></span>
-    <?php endif ?>
-    <div class="topbar__end">
+    <div class="topbar__group">
       <?php if ($shop['phone'] !== ''): ?>
-        <a href="tel:<?= e($shop['phone']) ?>">Hotline <strong><?= e($shop['phone']) ?></strong></a>
+        <a class="topbar__item" href="tel:<?= e($shop['phone']) ?>" aria-label="Gọi tiệm <?= e($shop['phone']) ?>"><?= icon('phone') ?><span><?= e($shop['phone']) ?></span></a>
       <?php endif ?>
-      <?php if ($isStaff): ?>
-        <a href="/admin">Quản trị</a>
+      <?php if ($shop['email'] !== ''): ?>
+        <a class="topbar__item from-sm" href="mailto:<?= e($shop['email']) ?>" aria-label="Gửi email cho tiệm: <?= e($shop['email']) ?>"><?= icon('mail') ?><span><?= e($shop['email']) ?></span></a>
+      <?php endif ?>
+    </div>
+    <div class="topbar__group topbar__group--end">
+      <?php if ($user !== null): ?>
+        <a class="topbar__item" href="/tai-khoan" title="Tài khoản của tôi"><?= icon('user-round') ?><span class="topbar__name"><?= e($user->fullName) ?></span></a>
+        <?php if ($isStaff): ?>
+          <a class="topbar__item from-sm" href="<?= e($staffHome) ?>"><span><?= e($staffText) ?></span></a>
+        <?php endif ?>
+        <a class="topbar__item from-sm" href="/tai-khoan/don-hang"><span>Đơn hàng</span></a>
+        <button type="submit" form="logoutForm" class="topbar__item"><?= icon('log-out') ?><span>Đăng xuất</span></button>
+      <?php else: ?>
+        <a class="topbar__item" href="/dang-nhap"><?= icon('log-in') ?><span>Đăng nhập</span></a>
+        <a class="topbar__item" href="/dang-ky"><?= icon('user-plus') ?><span>Đăng ký</span></a>
       <?php endif ?>
     </div>
   </div>
@@ -77,7 +81,6 @@ $menuCurrent = $isCurrent('/san-pham');
             <?php endforeach ?>
           </div>
           <div class="mega__foot">
-            <span class="muted">Mở <?= e($hours) ?> hằng ngày</span>
             <a class="link-arrow" href="/san-pham">Xem cả thực đơn</a>
           </div>
         </div>
@@ -110,7 +113,7 @@ $menuCurrent = $isCurrent('/san-pham');
             <a href="/tai-khoan/don-hang">Đơn hàng của tôi</a>
             <a href="/tai-khoan/diem">Điểm &amp; ưu đãi</a>
             <a href="/tai-khoan/dia-chi">Sổ địa chỉ</a>
-            <?php if ($isStaff): ?><a href="/admin">Quản trị</a><?php endif ?>
+            <?php if ($isStaff): ?><a href="<?= e($staffHome) ?>"><?= e($staffText) ?></a><?php endif ?>
             <hr>
             <button type="submit" form="logoutForm">Đăng xuất</button>
           </div>
@@ -134,6 +137,13 @@ $menuCurrent = $isCurrent('/san-pham');
     </form>
   </div>
 </header>
+
+<?php if (!$shop['isOpen']): ?>
+<!-- Ngoài giờ nhận đơn: khách vẫn xem và thêm món vào giỏ, chỉ chưa đặt được (máy chủ chặn ở bước thanh toán) -->
+<div class="closed-strip" role="status">
+  <div class="wrap closed-strip__inner"><?= icon('clock') ?><span><strong>Tiệm đang nghỉ.</strong> Mở lại lúc <?= e($shop['open']) ?>.</span></div>
+</div>
+<?php endif ?>
 
 <form id="logoutForm" method="post" action="/dang-xuat" hidden><?= csrf_field() ?></form>
 
@@ -172,8 +182,7 @@ $menuCurrent = $isCurrent('/san-pham');
       <?php endif ?>
     </ul>
     <div class="mnav__meta">
-      <span><?= $shop['isOpen'] ? 'Đang nhận đơn' : 'Đang đóng cửa' ?>, mở <?= e($hours) ?> hằng ngày</span>
-      <?php if ($zones): ?><span>Giao <?= e(implode(', ', $zones)) ?></span><?php endif ?>
+      <span>Nhận đơn <?= e($hours) ?></span>
       <?php if ($shop['phone'] !== ''): ?><span>Hotline <a href="tel:<?= e($shop['phone']) ?>"><?= e($shop['phone']) ?></a></span><?php endif ?>
     </div>
   </div>

@@ -18,6 +18,11 @@ Ma trận phân tích **đề xuất** theo use case trong `docs/md/luong-nghiep
 | stock_requests* |  |  |  |  |  |  |  | C | R, U |
 | product_channel_prices |  |  |  |  |  |  | R, U |  |  |
 | activity_logs |  |  |  |  |  |  | C |  |  |
+| tags* |  | C, R, U, D |  |  |  |  |  |  |  |
+| product_tags* |  | C, R, D |  |  |  |  |  |  |  |
+| notifications* |  |  |  |  |  |  |  |  | C |
 
 **C** tạo · **R** đọc · **U** sửa · **D** xoá. Ô trống: không xác định thao tác trực tiếp. D là xoá theo nghĩa nghiệp vụ; xoá mềm hay cứng cần được quyết định khi thiết kế dữ liệu.
 Tên bảng không có `*` lấy từ schema prototype, không có nghĩa là UC tương ứng đã được triển khai. Cần đối chiếu lại sơ đồ tuần tự và CSDL trước khi sử dụng để lập trình.
+
+`tags*`, `product_tags*` (nhãn món, UC-5.2) và `notifications*` (thông báo nội bộ dùng chung, UC-5.9 báo người lập kết quả duyệt) được tạo bằng migration `database/migrations/604`, `606`, `607`, chưa có trong `database/schema.sql` (D-92).

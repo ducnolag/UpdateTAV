@@ -302,7 +302,7 @@ def render_usecase(spec, title):
                 col[u] = max(0, min(ps) - 1)
     for u in rest:
         col.setdefault(u, R)
-    if max(col.values(), default=0) >= 2:     # từ 3 cột trở lên: gộp về 2 cột cho vừa khổ dọc, con đứng dưới cha (D-98)
+    if max(col.values(), default=0) >= 2:     # từ 3 cột trở lên: gộp về 2 cột cho vừa khổ dọc, con đứng dưới cha (D-100)
         for u in col:
             col[u] = min(col[u], 1)
     ncol = max(col.values(), default=0) + 1
@@ -817,7 +817,7 @@ def fix_page(root, name):
                     tot += ov + OVL_PAIR if ov > 0 else 0
         return tot
 
-    OVL_PAIR = CROSS / OVL                 # chạy chồng dù ngắn cũng khó đọc như một chỗ cắt (D-94)
+    OVL_PAIR = CROSS / OVL                 # chạy chồng dù ngắn cũng khó đọc như một chỗ cắt (D-96)
 
     entered, ent_off = {}, {}            # số đường quay lui đã vào mỗi cạnh; độ lệch điểm vào của từng đường
 
@@ -831,7 +831,7 @@ def fix_page(root, name):
         return 300 * entered.get((tid, en), 0)
 
     def swap_fwd(tid, en):
-        """Cạnh en của hình thoi đích đang có nhánh đi xuống, đỉnh dưới còn trống: chuyển nhánh đó xuống đỉnh dưới (D-93)."""
+        """Cạnh en của hình thoi đích đang có nhánh đi xuống, đỉnh dưới còn trống: chuyển nhánh đó xuống đỉnh dưới (D-95)."""
         if V[tid]["k"] != "dec" or en not in used[tid] or "B" in used[tid]:
             return None
         for f, (fx, fen, fpts) in plan.items():
@@ -915,7 +915,7 @@ def fix_page(root, name):
                         ln = sum(abs(a[0] - b[0]) + abs(a[1] - b[1]) for a, b in segs) + 40 + CROSS * cross_sw(segs, sw) + cramped(X1, p0) + ent_pen(e.get("target"), en) + (150 if sw else 0)
                         if best is None or ln < best[0]:
                             best = (ln, ex, en, pts, sw)
-            # vào đỉnh trên hình đích (D-93): dùng khi hai cạnh bên đã bận hoặc đường bên phải cắt nhiều
+            # vào đỉnh trên hình đích (D-95): dùng khi hai cạnh bên đã bận hoặc đường bên phải cắt nhiều
             Y = t["y"] - 18
             if Y < s["cy"]:
                 for X1 in xs:
@@ -1006,7 +1006,7 @@ def fix_page(root, name):
                     return [(s["cx"], Y), (t["cx"], Y)]
             return None
         p0 = (s["x"] if ex == "L" else s["x"] + s["w"], s["cy"])
-        inward = s["x"] + 2 < t["cx"] < s["x"] + s["w"] - 2      # đích nằm dưới thân hình thoi: rẽ thẳng sẽ cắt hình thoi (D-97)
+        inward = s["x"] + 2 < t["cx"] < s["x"] + s["w"] - 2      # đích nằm dưới thân hình thoi: rẽ thẳng sẽ cắt hình thoi (D-99)
         segs = [(p0, (t["cx"], s["cy"])), ((t["cx"], s["cy"]), (t["cx"], t["y"]))]
         if not inward and not any(hits(sg, others) for sg in segs):
             return [(t["cx"], s["cy"])]
@@ -1079,7 +1079,7 @@ def fix_page(root, name):
     for e, (ex, en, pts) in list(plan.items()):
         if ex not in "LR" or en != "T":
             continue
-        drawn[:] = [x for k, v in segs_of.items() if k.get("target") != e.get("target") for x in v]   # cùng đích: nhập luồng (D-95)
+        drawn[:] = [x for k, v in segs_of.items() if k.get("target") != e.get("target") for x in v]   # cùng đích: nhập luồng (D-97)
         now = crossings(segs_of[e])
         if not now:
             continue
@@ -1134,7 +1134,7 @@ def fix_page(root, name):
         drawn[:] = []
         return c
 
-    # mũi tên quay lui đặt sau cùng, tránh cắt các đường đã có; thử vài thứ tự đặt, lấy thứ tự ít cắt nhất (D-93)
+    # mũi tên quay lui đặt sau cùng, tránh cắt các đường đã có; thử vài thứ tự đặt, lấy thứ tự ít cắt nhất (D-95)
     base = sorted(backs, key=lambda e: V[e.get("source")]["cy"] - V[e.get("target")]["cy"])
     orders = [base, base[::-1]]
     for i in range(len(base)):
@@ -1155,7 +1155,7 @@ def fix_page(root, name):
             best_state = (cost, ({k: set(v) for k, v in used.items()}, dict(entered), dict(ent_off), dict(plan)))
     restore(best_state[1])
 
-    # lượt gỡ: mũi tên đi xuống còn cắt đường khác thì thử đường vòng khác (D-93)
+    # lượt gỡ: mũi tên đi xuống còn cắt đường khác thì thử đường vòng khác (D-95)
     def down_routes(e, s, t, ex):
         others = [v for v in V.values() if v is not s and v is not t]
         p0 = port(s, ex)
@@ -1209,7 +1209,7 @@ def fix_page(root, name):
                 continue
             best = None
             src = e.get("source")
-            # nhánh hình thoi: thử cả cổng ra khác đang trống (D-93)
+            # nhánh hình thoi: thử cả cổng ra khác đang trống (D-95)
             tries = [ex] + ([p for p in "LBR" if p != ex and p not in used[src]] if s["k"] == "dec" else [])
             for px in tries:
                 if px == "L" and t["cx"] > s["x"] + s["w"] or px == "R" and t["cx"] < s["x"]:
@@ -1278,7 +1278,7 @@ def fix_page(root, name):
             pick = min(cands, key=lambda d: (label_cost(tipx + d[0], tipy + d[1], 2 * half - 10, 13, V, drawn, labels_put, own), cands.index(d)))
             val = e.get("value")
             if label_cost(tipx + pick[0], tipy + pick[1], 2 * half - 10, 13, V, drawn, labels_put, own) and len(val) > 24:
-                # nhãn dài vướng mọi chỗ: thử ngắt hai dòng cho gọn (D-93)
+                # nhãn dài vướng mọi chỗ: thử ngắt hai dòng cho gọn (D-95)
                 sp = [i for i, ch in enumerate(val) if ch == " "]
                 cut = min(sp, key=lambda i: abs(i - len(val) / 2))
                 l1, l2 = val[:cut].rstrip(), val[cut + 1:].lstrip()
@@ -1293,7 +1293,7 @@ def fix_page(root, name):
             ET.SubElement(g, "mxPoint", {"x": "%.0f" % pick[0], "y": "%.0f" % pick[1], "as": "offset"})
             if not label_cost(tipx + pick[0], tipy + pick[1], 2 * half - 10, lh, V, drawn, [], own):
                 e.set("style", e.get("style") + "labelBackgroundColor=none;")   # chỗ trống: bỏ nền; có đường đi qua thì giữ nền trắng che đường
-    # khung sơ đồ nới ra nếu nhãn hay đường vượt mép phải / dưới (D-93)
+    # khung sơ đồ nới ra nếu nhãn hay đường vượt mép phải / dưới (D-95)
     frames = [c.find("mxGeometry") for c in root.iter("mxCell") if c.get("vertex") == "1" and "spacingLeft=8" in (c.get("style") or "") and "fillColor=none" in (c.get("style") or "")]
     if frames:
         fg = frames[0]

@@ -227,12 +227,14 @@
 
   window.Site.added = addedFeedback;
 
-  // Nút "+" của món không có lựa chọn: form gửi ngầm
+  // Nút "+" của món không có lựa chọn: cũng mở bảng chọn nhanh tại chỗ (UC-2.1) để chọn số lượng, ghi chú.
+  // Trang không có bảng chọn thì gửi ngầm; tắt JS thì form tự gửi như thường.
   document.addEventListener('submit', async (e) => {
     const form = e.target.closest('[data-add-form]');
     if (!form || !window.App) return;
     e.preventDefault();
     const button = form.querySelector('button');
+    if ($('#quickAdd')) { window.Site.openQuickAdd(form.elements.product_id.value, button); return; }
     if (button.classList.contains('is-loading')) return;
     button.classList.add('is-loading');
     const res = await post('/gio-hang/them', { product_id: form.elements.product_id.value, quantity: form.elements.quantity.value });
@@ -688,13 +690,20 @@
     if (shownThisSession < MAX_PER_SESSION) schedule(12000 + Math.random() * 8000);
   }
 
-  // ---------- Popup quảng cáo: tối đa một lần mỗi ngày ----------
+  // ---------- Popup quảng cáo: tối đa một lần mỗi ngày (tham số popup_max_per_day) ----------
   function startPopup() {
     const data = $('#sitePopupData');
     if (!data || !data.dataset.image) return;
+    // Đếm theo ngày, không theo từng popup: đổi popup trong ngày cũng không hiện thêm (UC-6.5)
     const today = new Date();
-    const seen = today.getFullYear() + '-' + (today.getMonth() + 1) + '-' + today.getDate() + '|' + (data.dataset.key || data.dataset.image);
-    try { if (localStorage.getItem('tav_popup_seen') === seen) return; } catch (e) { /* trình duyệt chặn lưu trữ */ }
+    const day = today.getFullYear() + '-' + (today.getMonth() + 1) + '-' + today.getDate();
+    const maxPerDay = Math.max(1, Number(data.dataset.maxPerDay) || 1);
+    let shownToday = 0;
+    try {
+      const saved = (localStorage.getItem('tav_popup_seen') || '').split('|');
+      if (saved[0] === day) shownToday = Number(saved[1]) || 1;
+    } catch (e) { /* trình duyệt chặn lưu trữ */ }
+    if (shownToday >= maxPerDay) return;
     const image = el('img', { src: data.dataset.image, srcset: data.dataset.srcset || null, sizes: '(min-width: 480px) 440px, 92vw', alt: data.dataset.title, width: 440, height: 440 });
     const content = data.dataset.link
       ? el('a', { href: data.dataset.link, target: data.dataset.external === '1' ? '_blank' : null, rel: data.dataset.external === '1' ? 'noopener' : null }, image)
@@ -707,7 +716,7 @@
     const show = () => {
       if (stack.length) return;
       openLayer(dialog, null, { onClose: () => setTimeout(() => dialog.remove(), 300) });
-      try { localStorage.setItem('tav_popup_seen', seen); } catch (e) { /* bỏ qua */ }
+      try { localStorage.setItem('tav_popup_seen', day + '|' + (shownToday + 1)); } catch (e) { /* bỏ qua */ }
     };
     // Chờ ảnh tải xong rồi mới hiện để khung không trống
     const preload = new Image();
