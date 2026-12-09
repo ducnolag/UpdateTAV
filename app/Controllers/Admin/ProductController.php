@@ -4,8 +4,8 @@ namespace App\Controllers\Admin;
 use App\Core\Auth;
 use App\Core\ValidationException;
 use App\Models\Product;
-use App\Services\AdminCategoryService;
-use App\Services\AdminProductService;
+use App\Services\Catalog\AdminCategoryService;
+use App\Services\Catalog\AdminProductService;
 
 /**
  * Quản lý sản phẩm. Chủ tiệm: thêm/sửa/xoá. Nhân viên: chỉ xem danh sách và bật/tắt "tạm hết"

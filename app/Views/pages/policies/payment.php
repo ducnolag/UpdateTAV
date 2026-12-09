@@ -7,9 +7,9 @@
  */
 use App\Core\View;
 
-$payment = new App\Services\PaymentService();
+$payment = new App\Services\Order\PaymentService();
 $methods = $payment->availableMethods();
-$expire  = App\Services\Settings::int('payment_expire_minutes');
+$expire  = App\Services\System\Settings::int('payment_expire_minutes');
 
 View::partial('pages/_doc_open', [
     'heading' => $heading,

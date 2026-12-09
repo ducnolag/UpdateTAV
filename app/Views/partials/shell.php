@@ -11,7 +11,7 @@
 $shop = shop_info();
 $messenger = theme('widgets.messenger_url');   // '' = chủ tiệm tắt nút Messenger
 $chatSubtitle = theme('widgets.chat_subtitle');
-$categories = (new App\Services\CatalogService())->categories();
+$categories = (new App\Services\Catalog\CatalogService())->categories();
 ?>
 <div class="scrim" id="scrim" hidden></div>
 

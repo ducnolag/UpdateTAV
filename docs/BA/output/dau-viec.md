@@ -1,10 +1,10 @@
 # Đầu việc
 
-Cập nhật: 01/12/2026 · Bản kế hoạch. Chi tiết từng việc: `README.md` chỉ chỗ tra cứu.
+Cập nhật: 08/12/2026 · Bản kế hoạch để nhóm phân công. Chi tiết từng việc: `README.md` chỉ chỗ tra cứu.
 
 Điền tên vào cột **Người làm**, xong thì đổi ☐ thành ☑.
 
-Tổng: 67 đặc tả · 7 + 7 sơ đồ cấp quy trình · 15 sơ đồ hoạt động · 13 sơ đồ tuần tự · 4 sơ đồ chung · 42 story cần code.
+Phạm vi liệt kê: 67 đặc tả · 7 + 7 sơ đồ cấp quy trình · 15 sơ đồ hoạt động · 13 sơ đồ tuần tự · 4 sơ đồ chung. Phần 2 có 45 story cần code còn hiệu lực theo `2-trien-khai.md` mục 3; story đã bỏ không tính vào việc cần làm. Các dấu ☐ là chỗ nhóm cần xác nhận trạng thái, không khẳng định việc chưa được làm.
 
 
 ## Phần 1 — Tài liệu
@@ -45,17 +45,16 @@ Tổng: 67 đặc tả · 7 + 7 sơ đồ cấp quy trình · 15 sơ đồ hoạ
 | UC-2.5 Thanh toán chuyển khoản VietQR (gồm hết hạn thanh toán) | ☐ | ☐ HĐ-2.5 | ☐ TT-2.5 | |
 | UC-2.7 Thanh toán qua cổng VNPAY | ☐ | — | ☐ TT-2.7 | |
 | UC-2.8 Nhận mail xác nhận đã thanh toán | ☐ | — | — | |
-| UC-2.16 Nhân viên xác nhận giao dịch | ☐ | — | ☐ TT-2.16 | |
-| UC-2.15 Xử lý đơn hàng | ☐ | ☐ HĐ-2.15 | ☐ TT-2.15 (hoàn tất đơn: trừ kho, mời đánh giá) | |
-| UC-2.18 Phân công người giao | ☐ | — | — | |
-| UC-2.19 Nhận và giao đơn | ☐ | ☐ HĐ-2.19 (làn bơi Quầy · Người giao · Hệ thống, có nhánh giao thất bại) | — | |
-| UC-2.20 Xử lý đơn giao thất bại | ☐ | ☐ HĐ-2.20 | — | |
-| UC-2.21 Bàn giao tiền COD | ☐ | — | ☐ TT-2.21 (chặn bàn giao hai lần cho cùng một đơn) | |
-| UC-2.13 Theo dõi trạng thái đơn | ☐ | — | — | |
-| UC-2.11 Nhận thông báo trạng thái đơn (đã gộp vào UC-2.13, D-37) | — | — | — | |
-| UC-2.12 Xem đơn hàng đã mua | ☐ | — | — | |
-| UC-2.14 Huỷ đơn, đặt lại đơn cũ | ☐ | — | — | |
-| UC-2.17 Hoàn tiền, in hoá đơn | ☐ | — | — | |
+| UC-2.15 Nhân viên xác nhận giao dịch | ☐ | — | ☐ TT-2.15 | |
+| UC-2.14 Xử lý đơn hàng | ☐ | ☐ HĐ-2.14 | ☐ TT-2.14 (hoàn tất đơn: trừ kho, mời đánh giá) | |
+| UC-2.17 Phân công người giao | ☐ | — | — | |
+| UC-2.18 Nhận và giao đơn | ☐ | ☐ HĐ-2.18 (làn bơi Quầy · Người giao · Hệ thống, có nhánh giao thất bại) | — | |
+| UC-2.19 Xử lý đơn giao thất bại | ☐ | ☐ HĐ-2.19 | — | |
+| UC-2.20 Bàn giao tiền COD | ☐ | — | ☐ TT-2.20 (chặn bàn giao hai lần cho cùng một đơn) | |
+| UC-2.12 Theo dõi trạng thái đơn | ☐ | — | — | |
+| UC-2.11 Xem đơn hàng đã mua | ☐ | — | — | |
+| UC-2.13 Huỷ đơn, đặt lại đơn cũ | ☐ | — | — | |
+| UC-2.16 Hoàn tiền, in hoá đơn | ☐ | — | — | |
 
 ### QT-3 Bán tại quầy và kênh sàn
 
@@ -83,12 +82,13 @@ Tổng: 67 đặc tả · 7 + 7 sơ đồ cấp quy trình · 15 sơ đồ hoạ
 | UC-4.2 Sửa, xoá đánh giá (khách tự làm) | ☐ | — | — | |
 | UC-4.3 Đổi điểm lấy mã giảm giá | ☐ | ☐ HĐ-4.3 | ☐ TT-4.3 | |
 | UC-4.4 Gửi liên hệ | ☐ | — | — | |
-| UC-4.5 Xem tin tức, bình luận | ☐ | — | — | |
+| UC-4.5 Xem tin tức, bình luận | ☐ | ☐ HĐ-4.5 | — | |
 | UC-4.6 Xử lý liên hệ | ☐ | — | — | |
 | UC-4.7 Gửi email CSKH | ☐ | — | — | |
 | UC-4.8 Xử lý khách không hài lòng (tặng, nâng cấp mã giảm giá) | ☐ | — | — | |
 | UC-4.9 Xử lý đánh giá | ☐ | ☐ HĐ-4.9 | — | |
 | UC-4.10 Xử lý sự cố | ☐ | ☐ HĐ-4.10 | — | |
+| UC-4.11 Quản lý tin tức và bình luận | ☐ | dùng HĐ-MAU (phía khách xem HĐ-4.5) | dùng TT-MAU | |
 
 ### QT-5 Vận hành kho và sản phẩm
 
@@ -122,9 +122,8 @@ Tổng: 67 đặc tả · 7 + 7 sơ đồ cấp quy trình · 15 sơ đồ hoạ
 | UC-6.2 Quản lý mã giảm giá | ☐ | dùng HĐ-MAU | dùng TT-MAU | |
 | UC-6.3 Quản lý hạng thành viên | ☐ | dùng HĐ-MAU | dùng TT-MAU | |
 | UC-6.4 Module flash sale | ☐ | ☐ HĐ-6.4 | ☐ TT-6.4 (giữ suất flash sale) | |
-| UC-6.5 Tạo tin tức và duyệt bình luận | ☐ | dùng HĐ-MAU | dùng TT-MAU | |
-| UC-6.6 Quản lý banner và giao diện | ☐ | dùng HĐ-MAU | dùng TT-MAU | |
-| UC-6.7 Xem trang thông tin | ☐ | — | — | |
+| UC-6.5 Quản lý banner và giao diện | ☐ | dùng HĐ-MAU | dùng TT-MAU | |
+| UC-6.6 Xem trang thông tin | ☐ | — | — | |
 
 ### QT-7 Quản trị hệ thống
 
@@ -168,13 +167,14 @@ Story đã có trong code không liệt kê ở đây; chúng chỉ cần chạy
 | [US-2.2.3] Giỏ còn nguyên khi đóng trình duyệt mở lại | | ☐ | ☐ |
 | [US-2.4.1] Chỉ đặt một số món trong giỏ | | ☐ | ☐ |
 | [US-2.3.3] Khi hai khách cùng đặt món chỉ còn 1 phần thì chỉ một người đặt được | | ☐ | ☐ |
+| [US-2.3.5] Khách quét mã QR ở quầy / bàn để tự đặt món "Tại quán" | | ☐ | ☐ |
 | [US-2.5.3] Đơn VietQR đã có tiền tự chuyển sang "Đã xác nhận" | | ☐ | ☐ |
 | [US-2.7.1] Trả bằng thẻ qua VNPAY | | ☐ | ☐ |
 | [US-2.7.2] Thử lại khi thanh toán VNPAY thất bại | | ☐ | ☐ |
 | [US-2.8.1] Nhận thư biên nhận kèm hoá đơn khi thanh toán xong | | ☐ | ☐ |
-| [US-2.18.1] Phân công đơn giao tận nơi cho một người giao | | ☐ | ☐ |
-| [US-2.18.2] Xem đơn của mình và báo đã giao hoặc giao thất bại | | ☐ | ☐ |
-| [US-2.18.3] Xác nhận đã nhận tiền COD người giao nộp về | | ☐ | ☐ |
+| [US-2.17.1] Phân công đơn giao tận nơi cho một người giao | | ☐ | ☐ |
+| [US-2.17.2] Xem đơn của mình và báo đã giao hoặc giao thất bại | | ☐ | ☐ |
+| [US-2.17.3] Xác nhận đã nhận tiền COD người giao nộp về | | ☐ | ☐ |
 
 ### QT-3 Bán tại quầy và kênh sàn
 
@@ -204,6 +204,7 @@ Story đã có trong code không liệt kê ở đây; chúng chỉ cần chạy
 | [US-4.10.1] Ghi nhận sự cố gắn với một đơn | | ☐ | ☐ |
 | [US-4.10.2] Thấy ngay tiền khách chuyển cho đơn đã huỷ | | ☐ | ☐ |
 | [US-4.10.3] Chặn COD với khách bom hàng nhiều lần | | ☐ | ☐ |
+| [US-4.11.3] Bình luận mới phải chờ duyệt mới hiện | | ☐ | ☐ |
 
 ### QT-5 Vận hành kho và sản phẩm
 
@@ -221,8 +222,7 @@ Story đã có trong code không liệt kê ở đây; chúng chỉ cần chạy
 | [US-6.4.1] Tạo đợt flash sale với giá đặc biệt, số suất và khung giờ | | ☐ | ☐ |
 | [US-6.4.2] Mua món giá flash trong khung giờ và thấy số suất còn lại | | ☐ | ☐ |
 | [US-6.4.3] Hệ thống không bao giờ bán vượt số suất khi nhiều người đặt cùng lúc | | ☐ | ☐ |
-| [US-6.5.3] Bình luận mới phải chờ duyệt mới hiện | | ☐ | ☐ |
-| [US-6.6.3] Đặt thời gian bắt đầu/kết thúc cho banner | | ☐ | ☐ |
+| [US-6.5.3] Đặt thời gian bắt đầu/kết thúc cho banner | | ☐ | ☐ |
 
 ### QT-7 Quản trị hệ thống
 

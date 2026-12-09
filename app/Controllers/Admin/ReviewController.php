@@ -2,7 +2,7 @@
 namespace App\Controllers\Admin;
 
 use App\Core\ValidationException;
-use App\Services\ReviewService;
+use App\Services\Support\ReviewService;
 
 /** Quản lý đánh giá (chủ tiệm và nhân viên): xem, lọc, ẩn/hiện. Ẩn/hiện xong điểm của món được tính lại ngay. */
 class ReviewController extends AdminController

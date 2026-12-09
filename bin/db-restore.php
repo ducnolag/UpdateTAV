@@ -15,8 +15,8 @@ if (PHP_SAPI !== 'cli') {
 
 require dirname(__DIR__) . '/app/bootstrap.php';
 
-use App\Services\ActivityLog;
-use App\Services\DatabaseBackupService;
+use App\Services\System\ActivityLog;
+use App\Services\System\DatabaseBackupService;
 
 $backups = new DatabaseBackupService();
 $args    = array_slice($argv, 1);

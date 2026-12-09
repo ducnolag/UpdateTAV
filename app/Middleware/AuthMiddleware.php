@@ -4,7 +4,7 @@ namespace App\Middleware;
 use App\Core\Auth;
 use App\Core\Session;
 use App\Models\User;
-use App\Repositories\UserRepository;
+use App\Repositories\Account\UserRepository;
 
 /**
  * Chỉ cho người đã đăng nhập đi tiếp; chưa đăng nhập thì chuyển tới trang đăng nhập rồi quay lại.

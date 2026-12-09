@@ -162,10 +162,10 @@ function shop_info(): array
     }
     $get = static function (string $key): string {
         try {
-            return App\Services\Settings::get($key);
+            return App\Services\System\Settings::get($key);
         } catch (\Throwable $e) {
             // CSDL lỗi thì header vẫn phải hiện được: dùng giá trị mặc định
-            return (string) (App\Services\Settings::DEFAULTS[$key] ?? '');
+            return (string) (App\Services\System\Settings::DEFAULTS[$key] ?? '');
         }
     };
     $open  = $get('open_time');
@@ -193,13 +193,13 @@ function shop_info(): array
 }
 
 /**
- * Chữ của giao diện khách mà chủ tiệm sửa trong Quản trị > Giao diện (khoá khai báo ở App\Services\ThemeRegistry).
+ * Chữ của giao diện khách mà chủ tiệm sửa trong Quản trị > Giao diện (khoá khai báo ở App\Services\Promotion\ThemeRegistry).
  * Trả về chuỗi THÔ: view phải tự escape, ví dụ <?= e(theme('home.order_band.title')) ?>.
  * Chưa sửa thì trả về nội dung mặc định (đúng chữ website đang hiện).
  */
 function theme(string $key): string
 {
-    return App\Services\ThemeService::get($key);
+    return App\Services\Promotion\ThemeService::get($key);
 }
 
 /**
@@ -209,9 +209,9 @@ function theme(string $key): string
  */
 function theme_img(string $key, int $width = 0): string
 {
-    $url = App\Services\ThemeService::get($key);
+    $url = App\Services\Promotion\ThemeService::get($key);
     if ($width > 0 && $url !== '') {
-        $info = (new App\Services\ImageVariants())->describe($url);
+        $info = (new App\Services\Shared\ImageVariants())->describe($url);
         if ($info !== null && isset($info['variants'][$width])) {
             return $info['variants'][$width];
         }
@@ -240,10 +240,10 @@ function theme_img_type(string $key): string
  */
 function theme_img_attrs(string $key, int $width, int $height): string
 {
-    if (App\Services\ThemeService::isDefault($key)) {
+    if (App\Services\Promotion\ThemeService::isDefault($key)) {
         return 'width="' . $width . '" height="' . $height . '"';
     }
-    $info = (new App\Services\ImageVariants())->describe(theme_img($key));
+    $info = (new App\Services\Shared\ImageVariants())->describe(theme_img($key));
     if ($info === null || $info['height'] < 1) {
         return '';
     }
@@ -260,7 +260,7 @@ function discount_percent(int $price, ?int $priceOld): int
 }
 
 /**
- * Thẻ <img> có srcset các bản WebP thu nhỏ (bin/images.php, App\Services\ImageVariants), kèm width/height thật
+ * Thẻ <img> có srcset các bản WebP thu nhỏ (bin/images.php, App\Services\Shared\ImageVariants), kèm width/height thật
  * để trang không bị xô lệch khi ảnh tải xong.
  *
  * $opt: sizes (mặc định '100vw'), class, priority (true: ảnh LCP - tải ngay, fetchpriority=high),
@@ -270,7 +270,7 @@ function img(?string $url, string $alt, array $opt = []): string
 {
     // Chưa có ảnh: dùng "Ảnh thay thế khi chưa có ảnh" của Quản trị > Giao diện (mặc định /assets/logo.svg)
     $url = ($url === null || $url === '') ? theme_img('brand.placeholder') : $url;
-    $info = (new App\Services\ImageVariants())->describe($url);
+    $info = (new App\Services\Shared\ImageVariants())->describe($url);
     $priority = !empty($opt['priority']);
     $lazy = $opt['lazy'] ?? !$priority;
 
@@ -316,7 +316,7 @@ function img(?string $url, string $alt, array $opt = []): string
 /** Chuỗi srcset của một ảnh (dùng cho thẻ <link rel="preload" imagesrcset> của ảnh LCP); '' nếu không có bản thu nhỏ. */
 function img_srcset(string $url): string
 {
-    $info = (new App\Services\ImageVariants())->describe($url);
+    $info = (new App\Services\Shared\ImageVariants())->describe($url);
     if ($info === null || !$info['variants']) {
         return '';
     }

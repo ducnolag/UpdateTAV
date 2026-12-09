@@ -3,8 +3,8 @@ namespace App\Controllers\Admin;
 
 use App\Core\Auth;
 use App\Core\ValidationException;
-use App\Services\AdminOrderService;
-use App\Services\AdminPosService;
+use App\Services\Order\AdminOrderService;
+use App\Services\Pos\AdminPosService;
 
 /** Bán tại quầy (chủ tiệm và nhân viên): chọn món, tạo đơn đã thanh toán, rồi in hoá đơn. */
 class PosController extends AdminController

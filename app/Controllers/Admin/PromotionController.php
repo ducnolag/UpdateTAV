@@ -3,8 +3,8 @@ namespace App\Controllers\Admin;
 
 use App\Core\ValidationException;
 use App\Models\Promotion;
-use App\Services\AdminCategoryService;
-use App\Services\AdminPromotionService;
+use App\Services\Catalog\AdminCategoryService;
+use App\Services\Promotion\AdminPromotionService;
 
 /** Quản lý chương trình khuyến mãi tự áp dụng (chỉ chủ tiệm). */
 class PromotionController extends AdminController

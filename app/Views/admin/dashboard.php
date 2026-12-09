@@ -72,7 +72,7 @@ $shortcuts = $isOwner
     <div class="alert alert--warn" role="status" id="summaryReminder">
         <i class="fa-solid fa-calendar-xmark"></i>
         <div>
-            <strong>Còn <?= e(count($sales['missing'])) ?> tổng kết sàn chưa nhập trong <?= e(App\Services\AdminSummaryService::REMIND_DAYS) ?> ngày qua:</strong>
+            <strong>Còn <?= e(count($sales['missing'])) ?> tổng kết sàn chưa nhập trong <?= e(App\Services\Pos\AdminSummaryService::REMIND_DAYS) ?> ngày qua:</strong>
             <ul class="reminder-list">
                 <?php foreach ($missingByChannel as $group): ?>
                     <li>
@@ -131,8 +131,8 @@ $shortcuts = $isOwner
                 <?php foreach ($lowStock['items'] as $item): ?>
                     <tr class="<?= $item['negative'] ? 'is-negative' : 'is-low' ?>">
                         <td><a href="/admin/kho/nguyen-lieu/<?= e($item['id']) ?>"><?= e($item['name']) ?></a></td>
-                        <td class="num"><?= e(App\Services\InventoryService::qty($item['stock'])) ?> <small><?= e($item['unit']) ?></small></td>
-                        <td class="num"><?= e(App\Services\InventoryService::qty($item['min'])) ?></td>
+                        <td class="num"><?= e(App\Services\Catalog\InventoryService::qty($item['stock'])) ?> <small><?= e($item['unit']) ?></small></td>
+                        <td class="num"><?= e(App\Services\Catalog\InventoryService::qty($item['min'])) ?></td>
                         <td><span class="badge <?= $item['negative'] ? 'badge--red' : 'badge--amber' ?>"><?= $item['negative'] ? 'Âm kho' : 'Sắp hết' ?></span></td>
                     </tr>
                 <?php endforeach ?>

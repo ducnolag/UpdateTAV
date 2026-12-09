@@ -2,7 +2,7 @@
 namespace App\Controllers\Admin;
 
 use App\Core\ValidationException;
-use App\Services\ContactService;
+use App\Services\Support\ContactService;
 
 /** Hộp thư liên hệ: tin nhắn khách gửi từ trang Liên hệ (chủ tiệm và nhân viên). */
 class ContactController extends AdminController

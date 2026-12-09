@@ -6,7 +6,7 @@
  * @var array[]    $ingredients xem InventoryService::ingredients()
  * @var array|null $editing
  */
-use App\Services\InventoryService as Inv;
+use App\Services\Catalog\InventoryService as Inv;
 
 require BASE_PATH . '/app/Views/admin/partials/form_helpers.php';
 $isEdit = $editing !== null;
