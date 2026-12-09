@@ -286,7 +286,7 @@ class ImageStorage
             CURLOPT_RETURNTRANSFER => true,
             CURLOPT_CONNECTTIMEOUT => 10,
             CURLOPT_TIMEOUT        => 30,
-        ]);
+        ] + CurlTls::options());
         $body   = curl_exec($curl);
         $status = (int) curl_getinfo($curl, CURLINFO_HTTP_CODE);
         $error  = curl_error($curl);

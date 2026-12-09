@@ -3,6 +3,7 @@ namespace App\Services\Account;
 
 use App\Core\Session;
 use App\Core\ValidationException;
+use App\Services\Shared\CurlTls;
 
 /**
  * Đăng nhập bằng Google theo luồng OAuth 2.0 "authorization code":
@@ -56,7 +57,7 @@ class GoogleOAuthService
                 'redirect_uri'  => $this->redirectUri(),
                 'grant_type'    => 'authorization_code',
             ]),
-        ]);
+        ] + CurlTls::options());
         $body = curl_exec($ch);
         $error = curl_error($ch);
         curl_close($ch);
