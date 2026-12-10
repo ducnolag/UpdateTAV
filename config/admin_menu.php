@@ -11,7 +11,7 @@
 //            (hằng ở App\Models\User). Menu chỉ để hiển thị; quyền vào trang do middleware ở route quyết định,
 //            nên 'roles' ở đây phải khớp với nhóm middleware của route đó.
 //   'group'  tên nhóm ('' = không có tiêu đề nhóm). Nhóm hiện theo thứ tự xuất hiện lần đầu trong file.
-//   'badge'  (tuỳ chọn) tên huy hiệu số đếm khai báo ở config/admin-badges.php
+//   'badge'  (tuỳ chọn) tên huy hiệu số đếm khai báo ở config/admin_badges.php
 
 return [
     ['key' => 'dashboard',    'label' => 'Tổng quan',           'icon' => 'fa-gauge-high',          'href' => '/admin',                       'roles' => ['owner', 'staff', 'warehouse'], 'group' => ''],

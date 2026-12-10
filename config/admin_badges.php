@@ -1,5 +1,5 @@
 <?php
-// Huy hiệu số đếm trên menu khu vực nội bộ. Mục menu ghi 'badge' => <tên> (config/admin-menu.php) thì hàm cùng tên
+// Huy hiệu số đếm trên menu khu vực nội bộ. Mục menu ghi 'badge' => <tên> (config/admin_menu.php) thì hàm cùng tên
 // ở đây được gọi mỗi lần vẽ menu, CHỈ khi người đang xem thấy mục đó. Thêm huy hiệu mới: thêm một phần tử vào mảng này.
 //
 // Mỗi hàm nhận $context = ['role' => vai trò đang xem, 'orderPulse' => số đơn đang chờ do AdminController truyền cho layout]

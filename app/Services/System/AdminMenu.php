@@ -2,8 +2,8 @@
 namespace App\Services\System;
 
 /**
- * Menu bên trái của khu vực nội bộ, dựng từ dữ liệu: các mục ở config/admin-menu.php,
- * huy hiệu số đếm ở config/admin-badges.php. Thêm màn hình chỉ cần thêm một dòng vào file cấu hình.
+ * Menu bên trái của khu vực nội bộ, dựng từ dữ liệu: các mục ở config/admin_menu.php,
+ * huy hiệu số đếm ở config/admin_badges.php. Thêm màn hình chỉ cần thêm một dòng vào file cấu hình.
  */
 class AdminMenu
 {
@@ -13,11 +13,11 @@ class AdminMenu
      *
      * @param array $context dữ liệu cho hàm huy hiệu, ví dụ ['orderPulse' => [...]]
      * @return array<string, array<int, array{key: string, label: string, icon: string, href: string, badge: ?array}>>
-     *         tên nhóm => các mục; badge: null hoặc ['count', 'title', 'urgent', 'id', 'always'] (xem config/admin-badges.php)
+     *         tên nhóm => các mục; badge: null hoặc ['count', 'title', 'urgent', 'id', 'always'] (xem config/admin_badges.php)
      */
     public static function forRole(string $role, array $context = []): array
     {
-        $items  = require BASE_PATH . '/config/admin-menu.php';
+        $items  = require BASE_PATH . '/config/admin_menu.php';
         $badges = null;
         $groups = [];
 
@@ -27,7 +27,7 @@ class AdminMenu
             }
             $badge = null;
             if (isset($item['badge'])) {
-                $badges   = $badges ?? require BASE_PATH . '/config/admin-badges.php';
+                $badges   = $badges ?? require BASE_PATH . '/config/admin_badges.php';
                 $provider = $badges[$item['badge']] ?? null;
                 if ($provider !== null) {
                     $badge = $provider($context + ['role' => $role]) + ['count' => 0, 'title' => '', 'urgent' => false, 'id' => null, 'always' => false];

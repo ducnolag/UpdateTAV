@@ -137,7 +137,7 @@ class AdminStaffService
     }
 
     /**
-     * Dùng cho lệnh database/create_owner.php: tạo chủ tiệm mới, hoặc nâng tài khoản đã có email này thành chủ tiệm.
+     * Dùng cho lệnh bin/create-owner.php: tạo chủ tiệm mới, hoặc nâng tài khoản đã có email này thành chủ tiệm.
      * Mật khẩu được sinh ngẫu nhiên và chỉ trả về đúng một lần ở đây (CSDL chỉ lưu bản băm).
      *
      * @return array{id: int, password: string, created: bool}

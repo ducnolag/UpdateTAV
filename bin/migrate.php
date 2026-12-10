@@ -4,8 +4,9 @@
 //   php bin/migrate.php            áp mọi file chưa áp, theo thứ tự tên file, in ra từng file
 //   php bin/migrate.php --status   chỉ liệt kê file đã áp / chưa áp (không đổi gì)
 //
-// Cài mới: import database/schema.sql rồi chạy lệnh này. Cập nhật mã nguồn: sao lưu (php bin/db-backup.php) rồi chạy lệnh này.
-// database/schema.sql giữ nguyên; MỌI thay đổi lược đồ từ nay là một file mới trong database/migrations/.
+// Cài mới: php bin/setup.php (hoặc import database/schema.sql). Cập nhật mã nguồn: sao lưu (php bin/db-backup.php) rồi chạy lệnh này.
+// database/schema.sql là mốc lược đồ đầy đủ và được giữ nguyên; MỌI thay đổi lược đồ sau mốc là một file mới trong database/migrations/.
+// Các file cập nhật có trước mốc đã gộp vào schema.sql và không còn trong thư mục (tên của chúng vẫn nằm trong bảng schema_migrations).
 //
 // Quy ước tên file: NNN_<mo-dun>_<mo-ta>.sql - NNN là 3 chữ số, phần còn lại là chữ thường không dấu, số, "_" hoặc "-".
 // Ví dụ: 400_qt3_ban_tai_quay_gan_khach.sql. File đã áp thì KHÔNG sửa nữa: cần đổi tiếp thì thêm file mới.
@@ -46,8 +47,10 @@ try {
     if ($args === ['--status']) {
         $status = $migrations->status();
 
-        echo 'Đã áp (' . count($status['applied']) . "):\n";
-        foreach ($status['applied'] as $file => $appliedAt) {
+        $own = array_diff_key($status['applied'], array_flip($status['merged']));
+        echo 'Đã gộp vào database/schema.sql: ' . count($status['merged']) . " file.\n";
+        echo 'Đã áp (' . count($own) . "):\n";
+        foreach ($own as $file => $appliedAt) {
             echo "  $file   $appliedAt\n";
         }
         echo 'Chưa áp (' . count($status['pending']) . "):\n";
@@ -60,11 +63,15 @@ try {
         if ($status['invalid']) {
             echo "Bỏ qua vì tên sai quy ước NNN_<mo-dun>_<mo-ta>.sql:\n  " . implode("\n  ", $status['invalid']) . "\n";
         }
+        if ($status['unapplied'] && Database::run("SHOW TABLES LIKE 'users'")->fetchColumn()) {
+            echo "\n" . MigrationService::unappliedMessage($status['unapplied']) . "\n";
+            exit(1);
+        }
         exit(0);
     }
 
     if (!Database::run("SHOW TABLES LIKE 'users'")->fetchColumn()) {
-        fwrite(STDERR, "CSDL chưa có các bảng nền. Hãy import database/schema.sql trước rồi chạy lại.\n");
+        fwrite(STDERR, "CSDL chưa có các bảng nền. Cài mới thì chạy php bin/setup.php (hoặc import database/schema.sql).\n");
         exit(1);
     }
     foreach ($migrations->invalidFiles() as $file) {
