@@ -8,23 +8,25 @@ Website bán hàng và quản lý cửa hàng đồ ăn vặt, viết bằng PHP
 ## Chạy trên máy (XAMPP)
 
 1. Bật **MySQL** trong XAMPP Control Panel.
-2. Tạo CSDL: mở phpMyAdmin, chọn *Import* file `database/schema.sql`
-   (hoặc `C:\xampp\mysql\bin\mysql -uroot < database/schema.sql`).
-3. Sao chép `.env.example` thành `.env`, sửa thông tin kết nối nếu cần.
-4. Cập nhật lược đồ CSDL lên bản mới nhất: `php bin/migrate.php` (áp các file trong `database/migrations/` chưa được áp;
-   `php bin/migrate.php --status` để xem file nào đã áp / chưa áp).
-5. Nạp dữ liệu mẫu: `php database/seed.php`, rồi nạp mã giảm giá và chương trình khuyến mãi: `php database/seed_promotions.php`
-   và nội dung có sẵn (banner trang chủ, popup, tin tức): `php database/seed_content.php` (chạy lại không tạo trùng)
-6. Chạy web: `php -S localhost:8000 -t public public/index.php` rồi mở http://localhost:8000
-7. Tạo tài khoản chủ tiệm đầu tiên để vào trang quản trị (`/admin`): `php database/create_owner.php <email> "<Họ tên>"`
-   (mật khẩu ngẫu nhiên chỉ in ra một lần; các tài khoản nhân viên khác tạo trong Quản trị > Nhân viên).
+2. Sao chép `.env.example` thành `.env`, sửa thông tin kết nối nếu cần.
+3. Cài CSDL, chọn một trong hai cách:
+   - Dòng lệnh: `php bin/setup.php --owner <email> "<Họ tên>"`. Lệnh tạo CSDL (tên ở `DB_NAME`), chạy `database/schema.sql`
+     rồi tạo tài khoản chủ tiệm để vào trang quản trị (`/admin`).
+   - phpMyAdmin: chọn *Import* file `database/schema.sql` (file tự tạo CSDL `tiem_an_vat`), rồi tạo chủ tiệm bằng
+     `php bin/create-owner.php <email> "<Họ tên>"`.
+
+   Một file `database/schema.sql` dựng đủ 74 bảng kèm dữ liệu ban đầu của tiệm (thực đơn, mã giảm giá và khuyến mãi, banner,
+   tin tức). Mật khẩu chủ tiệm là ngẫu nhiên và chỉ in ra một lần; các tài khoản nhân viên khác tạo trong Quản trị > Nhân viên.
+   `bin/setup.php` chỉ dành cho CSDL mới: CSDL đã có bảng thì lệnh không chạy lại `schema.sql`.
+4. Chạy web: `php -S localhost:8000 -t public public/index.php` rồi mở http://localhost:8000
 
 Website dùng đường dẫn tuyệt đối (`/assets/...`), nên phải chạy ở gốc tên miền:
-dùng lệnh ở bước 6, hoặc trỏ DocumentRoot của Apache vào thư mục `public/`.
+dùng lệnh ở bước 4, hoặc trỏ DocumentRoot của Apache vào thư mục `public/`.
 
-**Cập nhật CSDL khi lấy mã mới về:** `database/schema.sql` là lược đồ gốc và được giữ nguyên; mọi thay đổi lược đồ sau đó
-là một file `NNN_<mo-dun>_<mo-ta>.sql` trong `database/migrations/`. Mỗi lần lấy mã mới: `php bin/db-backup.php` rồi
-`php bin/migrate.php`. `php bin/check-system.php` báo lỗi nếu còn file chưa áp.
+**Cập nhật CSDL khi lấy mã mới về:** `database/schema.sql` là mốc lược đồ đầy đủ (ngày 10/12/2026) và được giữ nguyên; mọi thay đổi
+lược đồ sau mốc là một file `NNN_<mo-dun>_<mo-ta>.sql` trong `database/migrations/`. Mỗi lần lấy mã mới: `php bin/db-backup.php` rồi
+`php bin/migrate.php`. `php bin/check-system.php` báo lỗi nếu còn file chưa áp. 69 file cập nhật có trước mốc đã gộp vào `schema.sql`
+và không còn trong thư mục; CSDL dựng từ lược đồ cũ mà chưa áp đủ các file đó sẽ được hai lệnh trên báo kèm cách xử lý.
 
 ## Cấu trúc thư mục
 
@@ -39,8 +41,8 @@ là một file `NNN_<mo-dun>_<mo-ta>.sql` trong `database/migrations/`. Mỗi l�
 | `app/Models/` | Đối tượng dữ liệu (sản phẩm, đơn hàng...) |
 | `app/Views/` | Giao diện: `layouts/`, `partials/` và view theo từng trang |
 | `config/routes.php` | Bảng định tuyến URL |
-| `database/` | `schema.sql` (lược đồ), `seed*.php` (dữ liệu mẫu), `create_owner.php` (tạo tài khoản chủ tiệm) |
-| `bin/` | Lệnh chạy tay bằng dòng lệnh: huỷ đơn quá hạn, xử lý và đóng gói ảnh |
+| `database/` | `schema.sql` (lược đồ đầy đủ kèm dữ liệu ban đầu của tiệm, một file dựng được cả CSDL), `migrations/` (các file thay đổi lược đồ có sau mốc `schema.sql`) |
+| `bin/` | Lệnh chạy tay bằng dòng lệnh: cài đặt, cập nhật và sao lưu CSDL, tạo chủ tiệm, huỷ đơn quá hạn, xử lý và đóng gói ảnh |
 | `storage/` | File sinh ra khi chạy: `logs/` (nhật ký lỗi), `cache/` (dữ liệu lưu đệm), `backups/` (bản sao lưu CSDL) |
 | `docs/BA/` | Phân tích nghiệp vụ **đề xuất, tạm thời** (luồng, quy tắc, câu hỏi cần chốt); không phải yêu cầu đã chốt |
 | `docs/diagrams/` | Nơi đặt sơ đồ (hiện để trống) |
@@ -52,8 +54,10 @@ muốn chạy định kỳ thì đặt lịch trên máy chủ (cron hoặc Task
 
 | Lệnh | Việc làm | Khi nào chạy |
 |---|---|---|
+| `php bin/setup.php` | Cài CSDL cho máy mới: tạo CSDL, chạy `database/schema.sql` (đủ bảng và dữ liệu ban đầu), áp các file trong `database/migrations/`; thêm `--owner <email> "<Họ tên>"` để tạo luôn chủ tiệm. CSDL đã có bảng thì không chạy lại `schema.sql`; CSDL đã có tài khoản hoặc đơn hàng thì không tự cập nhật lược đồ. | Một lần, khi cài trên máy mới |
+| `php bin/create-owner.php <email> "<Họ tên>"` | Tạo tài khoản chủ tiệm, hoặc nâng tài khoản có sẵn thành chủ tiệm và đặt mật khẩu mới (in ra một lần). | Khi cài đặt, hoặc khi chủ tiệm mất mật khẩu |
 | `php bin/check-system.php` | Kiểm tra PHP, extension, `.env`, kết nối CSDL, đủ bảng, đã áp đủ file cập nhật CSDL, quyền ghi thư mục, ảnh món, bản sao lưu. Chỉ đọc. | Sau khi cài đặt, sau khi chuyển máy chủ, khi web báo lỗi |
-| `php bin/migrate.php` | Áp các file cập nhật lược đồ trong `database/migrations/` chưa được áp (theo thứ tự tên file); `--status` chỉ liệt kê. File lỗi thì dừng và không ghi là đã áp. | Sau khi import `schema.sql`, và mỗi lần lấy mã mới về (sao lưu trước) |
+| `php bin/migrate.php` | Áp các file thay đổi lược đồ trong `database/migrations/` chưa được áp (theo thứ tự tên file); `--status` chỉ liệt kê. File lỗi thì dừng và không ghi là đã áp. | Mỗi lần lấy mã mới về (sao lưu trước); cài mới thì `bin/setup.php` đã chạy sẵn |
 | `php bin/db-backup.php` | Sao lưu toàn bộ CSDL thành file `.sql.gz` trong `storage/backups/`, giữ 10 bản gần nhất. Đang có lệnh sao lưu / khôi phục khác chạy thì báo và dừng, không chạy chồng. | Mỗi ngày lúc 03:00 (đặt lịch), và trước mỗi lần cập nhật |
 | `php bin/db-restore.php <file>` | Khôi phục CSDL từ một bản sao lưu. Không kèm tên file: liệt kê các bản sao. Mặc định chỉ chạy thử; thêm `--apply` để làm thật: bật chế độ bảo trì (website tạm ngưng nhận thao tác ghi), tự sao lưu hiện trạng, nạp bản cũ rồi tắt bảo trì. Lỗi giữa chừng thì giữ bảo trì và in lệnh quay lại bản an toàn; `--tat-bao-tri` để tắt bảo trì bằng tay. | Khi mất hoặc hỏng dữ liệu |
 | `php bin/expire-payments.php` | Huỷ đơn chuyển khoản / VNPAY quá hạn thanh toán, trả lại lượt dùng mã giảm giá | Mỗi 5 phút (đặt lịch) |

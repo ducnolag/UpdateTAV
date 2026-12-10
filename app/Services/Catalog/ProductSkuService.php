@@ -83,7 +83,7 @@ class ProductSkuService
     }
 
     /**
-     * Điền mã cho mọi món chưa có mã (dữ liệu nạp ngoài form, ví dụ database/seed.php), theo thứ tự id trong từng tiền tố.
+     * Điền mã cho mọi món chưa có mã (dữ liệu nạp ngoài form, ví dụ nhập thẳng vào CSDL), theo thứ tự id trong từng tiền tố.
      *
      * @return int số món vừa được điền mã
      */

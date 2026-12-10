@@ -1,6 +1,6 @@
 <?php
 // Tạo tài khoản chủ tiệm đầu tiên (hoặc nâng một tài khoản sẵn có thành chủ tiệm).
-// Chạy:  php database/create_owner.php <email> "<Họ tên>"
+// Chạy:  php bin/create-owner.php <email> "<Họ tên>"
 // Mật khẩu được sinh ngẫu nhiên và CHỈ IN RA MỘT LẦN ở đây; CSDL chỉ lưu bản băm.
 // Chạy lại với cùng email sẽ đặt mật khẩu mới (dùng khi chủ tiệm mất mật khẩu và không nhận được email).
 
@@ -15,7 +15,7 @@ use App\Core\ValidationException;
 use App\Services\System\AdminStaffService;
 
 if ($argc !== 3) {
-    fwrite(STDERR, "Cách dùng: php database/create_owner.php <email> \"<Họ tên>\"\n");
+    fwrite(STDERR, "Cách dùng: php bin/create-owner.php <email> \"<Họ tên>\"\n");
     exit(1);
 }
 

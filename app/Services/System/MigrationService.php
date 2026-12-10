@@ -11,6 +11,9 @@ use PDO;
  * file đã áp ghi vào bảng schema_migrations. File thêm sau nhưng có số nhỏ hơn file đã áp vẫn được áp
  * (xét theo "chưa có trong bảng", không theo số lớn nhất), nên các mô-đun thêm file độc lập với nhau.
  *
+ * database/schema.sql là mốc lược đồ: nó đã gồm một số file cập nhật cũ (không còn trong thư mục) và ghi tên các file đó
+ * vào schema_migrations, xem baseline(). CSDL dựng từ lược đồ cũ hơn mà chưa áp đủ các file đó thì không cập nhật tiếp được.
+ *
  * MySQL tự commit sau mỗi lệnh DDL nên một file lỗi giữa chừng KHÔNG huỷ được các lệnh đã chạy trước đó.
  * Vì vậy mỗi file nên chỉ chứa một thay đổi, hoặc viết sao cho chạy lại được (CREATE TABLE IF NOT EXISTS,
  * ALTER ... MODIFY, INSERT IGNORE...).
@@ -25,9 +28,44 @@ class MigrationService
     /** Số giây chờ khoá khi một tiến trình khác đang chạy migrate. */
     private const LOCK_TIMEOUT = 30;
 
+    /** @var string[]|null */
+    private ?array $baseline = null;
+
     public function dir(): string
     {
         return BASE_PATH . '/database/migrations';
+    }
+
+    /**
+     * Các file cập nhật đã gộp vào database/schema.sql: đọc từ câu lệnh INSERT INTO schema_migrations của file đó.
+     *
+     * @return string[] theo thứ tự tên file
+     */
+    public function baseline(): array
+    {
+        if ($this->baseline === null) {
+            $this->baseline = [];
+            $sql   = (string) @file_get_contents(BASE_PATH . '/database/schema.sql');
+            $start = stripos($sql, 'INSERT INTO `' . self::TABLE . '`');
+            if ($start !== false) {
+                $end = strpos($sql, ';', $start);
+                preg_match_all("/'(\\d{3}_[a-z0-9]+(?:[_-][a-z0-9]+)*\\.sql)'/", substr($sql, $start, ($end === false ? strlen($sql) : $end) - $start), $m);
+                $this->baseline = $m[1];
+                sort($this->baseline, SORT_STRING);
+            }
+        }
+        return $this->baseline;
+    }
+
+    /**
+     * File đã gộp vào database/schema.sql, không còn trong thư mục, mà CSDL này chưa từng áp: CSDL dựng từ lược đồ cũ hơn và đang thiếu thay đổi.
+     *
+     * @return string[]
+     */
+    public function unappliedBaseline(): array
+    {
+        // File còn nằm trong thư mục (lấy lại từ lịch sử Git) thì chỉ là file chưa áp bình thường
+        return array_values(array_diff($this->baseline(), array_keys($this->applied()), $this->files()));
     }
 
     /** @return string[] tên các file migration hợp lệ, theo thứ tự áp */
@@ -95,8 +133,9 @@ class MigrationService
     /**
      * Hiện trạng, chỉ đọc (không tạo bảng).
      *
-     * @return array{applied: array<string, string>, pending: string[], missing: string[], invalid: string[]}
-     *         missing: đã ghi là đã áp nhưng file không còn trong thư mục
+     * @return array{applied: array<string, string>, pending: string[], missing: string[], invalid: string[], merged: string[], unapplied: string[]}
+     *         missing: đã ghi là đã áp nhưng file không còn trong thư mục và cũng không thuộc mốc database/schema.sql;
+     *         merged: đã áp và đã gộp vào database/schema.sql; unapplied: xem unappliedBaseline()
      */
     public function status(): array
     {
@@ -105,8 +144,10 @@ class MigrationService
         return [
             'applied' => $applied,
             'pending' => array_values(array_diff($files, array_keys($applied))),
-            'missing' => array_values(array_diff(array_keys($applied), $files)),
+            'missing' => array_values(array_diff(array_keys($applied), $files, $this->baseline())),
             'invalid' => $this->invalidFiles(),
+            'merged'  => array_values(array_intersect($this->baseline(), array_keys($applied))),
+            'unapplied' => array_values(array_diff($this->baseline(), array_keys($applied), $files)),
         ];
     }
 
@@ -128,6 +169,10 @@ class MigrationService
         }
         try {
             $this->ensureTable();
+            $unapplied = $this->unappliedBaseline();
+            if ($unapplied !== []) {
+                throw new \RuntimeException(self::unappliedMessage($unapplied));
+            }
             $done = [];
             // Đọc danh sách SAU khi có khoá: tiến trình vừa nhả khoá có thể đã áp xong các file này
             foreach ($this->pending() as $file) {
@@ -145,6 +190,15 @@ class MigrationService
         } finally {
             Database::run('SELECT RELEASE_LOCK(?)', [$lock])->fetchColumn();
         }
+    }
+
+    /** Lời báo khi CSDL dựng từ lược đồ cũ hơn mốc database/schema.sql và chưa áp đủ các file đã gộp. */
+    public static function unappliedMessage(array $unapplied): string
+    {
+        return 'CSDL này được dựng từ lược đồ cũ và chưa áp ' . count($unapplied) . ' thay đổi đã gộp vào database/schema.sql ('
+            . implode(', ', array_slice($unapplied, 0, 3)) . (count($unapplied) > 3 ? ', ...' : '') . "), các file đó không còn trong database/migrations.\n"
+            . 'Cách xử lý: lấy lại các file đó từ lịch sử Git vào database/migrations rồi chạy lại php bin/migrate.php; '
+            . 'hoặc dựng CSDL mới bằng php bin/setup.php (đổi DB_NAME trong .env sang một CSDL trống).';
     }
 
     /** Chạy lần lượt từng câu lệnh của một file. */
