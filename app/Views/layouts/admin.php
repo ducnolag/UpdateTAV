@@ -5,7 +5,7 @@
  *
  * @var string                $content   HTML của trang
  * @var string|null           $title
- * @var string|null           $active    khoá của mục menu đang mở ('key' trong config/admin-menu.php)
+ * @var string|null           $active    khoá của mục menu đang mở ('key' trong config/admin_menu.php)
  * @var App\Models\User|null  $adminUser người đang đăng nhập
  * @var string|null           $adminRole vai trò nội bộ: 'owner', 'staff', 'warehouse' hoặc 'shipper'
  * @var array|null            $orderPulse số đơn đang chờ: pending, notified, latest_id (xem AdminOrderRepository::pulse())
@@ -19,8 +19,8 @@ $role = $adminRole ?? User::ROLE_STAFF;
 // Số đơn chờ xác nhận: dùng cho huy hiệu ở mục "Đơn hàng" và phần báo đơn mới của admin.js
 $pulse = ($orderPulse ?? []) + ['pending' => 0, 'notified' => 0, 'latest_id' => 0];
 
-// Menu theo nhóm, đã lọc theo vai trò. Thêm màn hình mới: thêm một dòng vào config/admin-menu.php
-// (huy hiệu số đếm: config/admin-badges.php).
+// Menu theo nhóm, đã lọc theo vai trò. Thêm màn hình mới: thêm một dòng vào config/admin_menu.php
+// (huy hiệu số đếm: config/admin_badges.php).
 $menu = AdminMenu::forRole($role, ['orderPulse' => $pulse]);
 
 // Chỉ vai trò thấy mục "Đơn hàng" mới chạy phần báo đơn mới (admin.js hỏi /admin/don-hang/thong-bao định kỳ)

@@ -126,15 +126,18 @@ if ($pdo !== null) {
         $ok('Đủ ' . count($expected) . ' bảng theo database/schema.sql');
     }
 
-    // Lược đồ = database/schema.sql + các file trong database/migrations/ (bảng, cột thêm sau nằm ở đó).
+    // Lược đồ = database/schema.sql (mốc đầy đủ) + các file trong database/migrations/ (thay đổi sau mốc).
     // Còn file chưa áp nghĩa là mã nguồn mới hơn CSDL: website có thể lỗi ở các màn hình dùng cột / bảng mới.
     try {
         $migration = (new MigrationService())->status();
-        if ($migration['pending']) {
+        if ($migration['unapplied']) {
+            $fail(MigrationService::unappliedMessage($migration['unapplied']));
+        } elseif ($migration['pending']) {
             $fail('Còn ' . count($migration['pending']) . ' file cập nhật CSDL chưa áp (' . implode(', ', $migration['pending'])
                 . '). Sao lưu rồi chạy: php bin/migrate.php');
         } else {
-            $ok('Đã áp đủ ' . count($migration['applied']) . ' file cập nhật CSDL trong database/migrations');
+            $ok('Lược đồ CSDL đã mới nhất: ' . count($migration['merged']) . ' thay đổi thuộc mốc database/schema.sql, '
+                . (count($migration['applied']) - count($migration['merged'])) . ' file trong database/migrations');
         }
         if ($migration['invalid']) {
             $warn('File trong database/migrations đặt tên sai quy ước NNN_<mo-dun>_<mo-ta>.sql nên không được áp: ' . implode(', ', $migration['invalid']));
@@ -147,12 +150,12 @@ if ($pdo !== null) {
         $owners = (int) $pdo->query("SELECT COUNT(*) FROM users WHERE role = 'owner'")->fetchColumn();
         $owners > 0
             ? $ok("Có $owners tài khoản chủ tiệm")
-            : $warn('Chưa có tài khoản chủ tiệm. Tạo bằng: php database/create_owner.php <email> "<Họ tên>"');
+            : $warn('Chưa có tài khoản chủ tiệm. Tạo bằng: php bin/create-owner.php <email> "<Họ tên>"');
 
         $products = (int) $pdo->query('SELECT COUNT(*) FROM products')->fetchColumn();
         $products > 0
             ? $ok("Có $products món trong thực đơn")
-            : $warn('Thực đơn đang trống. Nạp dữ liệu mẫu bằng: php database/seed.php');
+            : $warn('Thực đơn đang trống. Thêm món ở Quản trị > Sản phẩm, hoặc dựng CSDL mới bằng php bin/setup.php để có thực đơn ban đầu.');
 
         // Ảnh món lưu trên máy chủ (đường dẫn /uploads/...) mà file không còn
         $lost = 0;

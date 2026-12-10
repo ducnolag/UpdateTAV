@@ -29,7 +29,7 @@ class PageController extends Controller
         'Guide/cancel-guide.html'          => '/huong-dan/huy-don',
     ];
 
-    /** Bài viết của trang tin tức cũ (news-detail.html?id=...) => slug bài trong CSDL (xem database/seed_content.php). */
+    /** Bài viết của trang tin tức cũ (news-detail.html?id=...) => slug bài trong CSDL (dữ liệu ban đầu ở phần 3 của database/schema.sql). */
     private const LEGACY_POSTS = [
         '1' => 'mung-tiem-len-3-tuoi',
         '2' => 'doi-tac-uy-tin-tren-shopeefood-grabfood',

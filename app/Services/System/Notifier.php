@@ -6,7 +6,7 @@ use App\Repositories\System\NotificationRepository;
 /**
  * Thông báo nội bộ cho người dùng khu vực quản trị: chuông ở thanh đầu trang (layouts/admin.php) hiện số chưa đọc và
  * danh sách thông báo mới nhất; bấm một dòng thì đánh dấu đã đọc rồi mở liên kết của thông báo.
- * Dùng chung cho mọi mô-đun, không phụ thuộc mô-đun nào (bảng notifications, migration 606).
+ * Dùng chung cho mọi mô-đun, không phụ thuộc mô-đun nào (bảng notifications).
  *
  * CÁCH DÙNG (từ Service của mô-đun bất kỳ):
  *
