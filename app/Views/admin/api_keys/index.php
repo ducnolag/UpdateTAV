@@ -2,7 +2,7 @@
 /**
  * Trang Khoá API (UC-7.8) kèm tài liệu Web API (UC-7.9).
  *
- * @var array[]               $keys     xem ApiKeyService::all(): id, name, scope_label, created_at, expires_at, last_used_at, revoked_at, state
+ * @var array[]               $keys     xem ApiKeyService::all(): id, name, key_prefix, scope_label, created_at, expires_at, last_used_at, revoked_at, state
  * @var array<string, string> $scopes   mã quyền => nhãn
  * @var array|null            $created  ['name', 'key']: khoá vừa tạo, chỉ có ở lần mở trang ngay sau khi tạo
  * @var int    $ttlDays       số ngày khoá có hiệu lực
@@ -24,7 +24,7 @@ $orderStatuses = implode(', ', array_keys(App\Models\Order::STATUS_LABELS));
 <div class="page-head">
     <div>
         <h2>Khoá API</h2>
-        <p>Cấp khoá cho ứng dụng ngoài đọc dữ liệu của tiệm qua Web API. Hệ thống chỉ lưu bản băm của khoá, không lưu khoá gốc.</p>
+        <p>Cấp khoá cho ứng dụng ngoài đọc dữ liệu của tiệm qua Web API. Hệ thống chỉ lưu bản băm và 6 ký tự đầu để nhận diện, không lưu khoá gốc.</p>
     </div>
 </div>
 
@@ -67,7 +67,7 @@ $orderStatuses = implode(', ', array_keys(App\Models\Order::STATUS_LABELS));
                         <option value="<?= e($code) ?>" <?= old('scope') === $code ? 'selected' : '' ?>><?= e($label) ?></option>
                     <?php endforeach ?>
                 </select>
-                <span class="field__hint">"Chỉ đọc thực đơn": chỉ gọi được các địa chỉ thực đơn. "Đọc đơn hàng": gọi được cả thực đơn và đơn hàng (đơn không kèm thông tin cá nhân của khách).</span>
+                <span class="field__hint">"Chỉ đọc thực đơn": chỉ gọi được các địa chỉ thực đơn. "Đọc đơn hàng": gọi được thực đơn, đơn hàng (không kèm thông tin cá nhân của khách) và thống kê doanh thu.</span>
             </div>
         </div>
     </div>
@@ -103,6 +103,7 @@ $orderStatuses = implode(', ', array_keys(App\Models\Order::STATUS_LABELS));
                     <tr>
                         <td>
                             <span class="table__title"><?= e($key['name']) ?></span>
+                            <?php if ($key['key_prefix'] !== null): ?><br><small>Nhận diện: <code><?= e($key['key_prefix']) ?></code>...</small><?php else: ?><br><small class="muted">Khoá cũ, chưa có phần nhận diện</small><?php endif ?>
                             <?php if ($key['created_by_name'] !== null): ?><br><small>Người tạo: <?= e($key['created_by_name']) ?></small><?php endif ?>
                         </td>
                         <td><?= e($key['scope_label']) ?></td>
@@ -146,6 +147,7 @@ $orderStatuses = implode(', ', array_keys(App\Models\Order::STATUS_LABELS));
         <p>Địa chỉ gốc: <code><?= e($apiBase) ?></code>. Mỗi yêu cầu gửi kèm header <code>Authorization: Bearer &lt;khoá&gt;</code>.
             Mỗi khoá gửi tối đa <strong><?= e($rateLimit) ?> yêu cầu mỗi phút</strong>.</p>
         <pre class="api-doc__code">curl -H "Authorization: Bearer &lt;khoá&gt;" "<?= e($apiBase) ?>/thuc-don?trang=1"</pre>
+        <pre class="api-doc__code">curl -H "Authorization: Bearer &lt;khoá&gt;" "<?= e($apiBase) ?>/thong-ke/doanh-thu?tu=2026-12-01&amp;den=2026-12-31"</pre>
 
         <h4 class="form-section">Các địa chỉ</h4>
         <div class="table-wrap">
@@ -176,11 +178,19 @@ $orderStatuses = implode(', ', array_keys(App\Models\Order::STATUS_LABELS));
                     <td>Mã đơn trên đường dẫn</td>
                     <td>Trạng thái và nội dung một đơn (cùng các trường như danh sách đơn)</td>
                 </tr>
+                <tr>
+                    <td><code>GET /api/v1/thong-ke/doanh-thu</code></td>
+                    <td>Đọc đơn hàng</td>
+                    <td><code>tu</code>, <code>den</code> (YYYY-MM-DD, tuỳ chọn; mặc định dùng khoảng ngày của trang Thống kê)</td>
+                    <td>Tổng quan và số liệu theo ngày/kênh; chỉ gồm đơn hoàn tất đã thanh toán. Khoảng vượt giới hạn của trang Thống kê sẽ được cắt và đánh dấu <code>clamped</code>.</td>
+                </tr>
                 </tbody>
             </table>
         </div>
         <p>Danh sách có phân trang: câu trả lời gồm <code>data</code> (mảng dòng) và <code>pagination</code> (<code>page</code>, <code>per_page</code>, <code>total</code>, <code>total_pages</code>).
             Một món hoặc một đơn trả về trong <code>data</code>. Tiền là số nguyên đồng; thời điểm theo ISO 8601.</p>
+        <p>Với <code>/thong-ke/doanh-thu</code>, <code>data</code> gồm <code>from</code>, <code>to</code>, <code>clamped</code>, <code>total</code> (số đơn, doanh thu trước hoàn, phí và thực nhận),
+            <code>refunds</code> (số tiền đã hoàn và doanh thu sau hoàn) và <code>days</code> (tổng theo ngày, kèm số liệu từng kênh). Mọi số liệu doanh thu chỉ tính đơn hoàn tất đã thanh toán.</p>
         <p><strong>Dữ liệu đơn không có thông tin cá nhân của khách:</strong> không tên, số điện thoại, email, địa chỉ chi tiết, ghi chú.</p>
 
         <h4 class="form-section">Mã lỗi</h4>

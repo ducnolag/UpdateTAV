@@ -1,7 +1,13 @@
 <?php
+use App\Core\View;
+use App\Models\Order;
+
 /**
  * @var App\Models\CustomerAccount $customer
  * @var int     $orderCount
+ * @var array[] $orderHistory
+ * @var int     $orderHistoryPage
+ * @var int     $orderHistoryTotalPages
  * @var array[] $addresses  receiver_name, phone, address_line, zone_name, is_default
  * @var bool    $hasGoogle
  * @var bool    $restricted  true: người xem là nhân viên (email đã che bớt; không có tổng chi tiêu, liên kết Google, nút Khoá / Mở khoá)
@@ -59,6 +65,37 @@ if ($hasGoogle) {
         <span><span class="stat__value"><?= e(number_format($orderCount, 0, ',', '.')) ?></span><span class="stat__label">Đơn hàng đã đặt</span></span>
     </div>
 </div>
+
+<?php if (!$restricted): ?>
+<div class="card">
+    <div class="card__head"><h3>Lịch sử đơn hàng</h3></div>
+    <?php if (!$orderHistory): ?>
+        <div class="empty"><p>Khách chưa có đơn hàng nào.</p></div>
+    <?php else: ?>
+        <div class="table-wrap">
+            <table class="table">
+                <thead><tr><th>Mã đơn</th><th>Ngày đặt</th><th>Trạng thái</th><th class="num">Tổng tiền</th></tr></thead>
+                <tbody>
+                <?php foreach ($orderHistory as $order): ?>
+                    <tr>
+                        <td><?= e($order['code']) ?></td>
+                        <td class="nowrap"><?= e(date('d/m/Y H:i', strtotime($order['created_at']))) ?></td>
+                        <td><?= e(Order::STATUS_LABELS[$order['status']] ?? $order['status']) ?></td>
+                        <td class="num"><?= e(money((int) $order['total'])) ?></td>
+                    </tr>
+                <?php endforeach ?>
+                </tbody>
+            </table>
+        </div>
+    <?php endif ?>
+    <div class="card__foot">
+        <?php View::partial('admin/partials/pagination', [
+            'page' => $orderHistoryPage, 'totalPages' => $orderHistoryTotalPages, 'total' => $orderCount,
+            'baseUrl' => '/admin/khach-hang/' . $customer->id, 'query' => [], 'unit' => 'đơn hàng',
+        ]) ?>
+    </div>
+</div>
+<?php endif ?>
 
 <div class="card">
     <div class="card__head"><h3>Thông tin tài khoản</h3></div>

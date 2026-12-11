@@ -14,6 +14,7 @@ class AdminCustomerService
 {
     /** Số khách mỗi trang khi chưa đọc được tham số customers_per_page. */
     public const PER_PAGE = 20;
+    public const ORDER_HISTORY_PER_PAGE = 20;
     public const STATUSES = ['active' => 'Hoạt động', 'locked' => 'Bị khoá'];
 
     /** Số khách mỗi trang (tham số customers_per_page, mặc định 20; D-27). */
@@ -76,9 +77,10 @@ class AdminCustomerService
      * Thông tin một khách để xem chi tiết; null nếu không có (hoặc không phải tài khoản khách).
      *
      * @param bool $restricted true: người xem là nhân viên (hasGoogle luôn false, email che bớt, tổng chi tiêu bị bỏ)
-     * @return array{customer: CustomerAccount, orderCount: int, addresses: array[], hasGoogle: bool}|null
+     * @return array{customer: CustomerAccount, orderCount: int, orderHistory: array[], orderHistoryPage: int,
+     *               orderHistoryTotalPages: int, addresses: array[], hasGoogle: bool}|null
      */
-    public function detail(int $id, bool $restricted = false): ?array
+    public function detail(int $id, bool $restricted = false, int $orderHistoryPage = 1): ?array
     {
         $customer = $this->repo->findCustomer($id);
         if ($customer === null) {
@@ -87,11 +89,22 @@ class AdminCustomerService
         if ($restricted) {
             $this->restrict($customer);
         }
+        $orderCount             = $this->repo->countOrdersOf($id);
+        $orderHistoryTotalPages = max(1, (int) ceil($orderCount / self::ORDER_HISTORY_PER_PAGE));
+        $orderHistoryPage       = min(max(1, $orderHistoryPage), $orderHistoryTotalPages);
+
         return [
-            'customer'   => $customer,
-            'orderCount' => $this->repo->countOrdersOf($id),
-            'addresses'  => $this->repo->addressesOf($id),
-            'hasGoogle'  => $restricted ? false : $this->repo->hasGoogleIdentity($id),
+            'customer'               => $customer,
+            'orderCount'             => $orderCount,
+            'orderHistory'           => $restricted ? [] : $this->repo->ordersOf(
+                $id,
+                self::ORDER_HISTORY_PER_PAGE,
+                ($orderHistoryPage - 1) * self::ORDER_HISTORY_PER_PAGE
+            ),
+            'orderHistoryPage'       => $orderHistoryPage,
+            'orderHistoryTotalPages' => $orderHistoryTotalPages,
+            'addresses'              => $this->repo->addressesOf($id),
+            'hasGoogle'              => $restricted ? false : $this->repo->hasGoogleIdentity($id),
         ];
     }
 

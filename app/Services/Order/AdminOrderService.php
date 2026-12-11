@@ -175,6 +175,7 @@ class AdminOrderService
             // Giá vốn ước tính theo định mức và giá vốn bình quân hiện tại (chỉ món có định mức)
             'cost'              => (new InventoryService())->orderCost($id, $items),
             'payment'           => $payment,
+            'canPrintReceipt'   => $this->canPrintReceipt($order),
             'history'           => $this->repo->history($id),
             'bankTransactions'  => $this->repo->bankTransactionsOfOrder($id),
             'nextStatuses'      => $next,
@@ -272,6 +273,9 @@ class AdminOrderService
         if ($order === null) {
             return null;
         }
+        if (!$this->canPrintReceipt($order)) {
+            throw new ValidationException('Chỉ in hoá đơn sau khi đã xác nhận thanh toán đơn trả trước.');
+        }
         return [
             'order'  => $order,
             'items'  => $this->orders->itemsOf($id),
@@ -280,6 +284,11 @@ class AdminOrderService
             'footer' => Settings::get('receipt_footer'),
             'words'  => VietnameseNumber::money($order->total),
         ];
+    }
+
+    private function canPrintReceipt(Order $order): bool
+    {
+        return !$order->isPrepaidTransfer() || $order->hasReceivedMoney();
     }
 
     // ------------------------------------------------------------------

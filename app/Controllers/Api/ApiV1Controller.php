@@ -13,6 +13,7 @@ use App\Services\System\ApiKeyService;
  *   GET /api/v1/mon/{id}           chi tiết một món                                 quyền: đọc thực đơn
  *   GET /api/v1/don-hang           đơn theo ngày (ngay, trang-thai, trang, moi-trang) quyền: đọc đơn hàng
  *   GET /api/v1/don-hang/{code}    trạng thái và nội dung một đơn                   quyền: đọc đơn hàng
+ *   GET /api/v1/thong-ke/doanh-thu thống kê doanh thu theo khoảng ngày (tu, den)     quyền: đọc đơn hàng
  *
  * Tài liệu cho người dùng API hiện ở trang Quản trị > Khoá API.
  */
@@ -43,6 +44,13 @@ class ApiV1Controller extends ApiController
     {
         $this->respond(static function (ApiDataService $data) use ($code): array {
             return $data->order($code);
+        });
+    }
+
+    public function revenue(): void
+    {
+        $this->respond(static function (ApiDataService $data): array {
+            return $data->revenue($_GET);
         });
     }
 

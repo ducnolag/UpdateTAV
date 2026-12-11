@@ -57,7 +57,7 @@ class AdminStatsService
         }
         $perChannel = [];
         foreach ($channels as $id => $channel) {
-            $perChannel[$id] = ['orders' => 0, 'revenue' => 0, 'fee' => 0, 'net' => 0, 'summary_days' => 0, 'detail_days' => 0];
+            $perChannel[$id] = ['orders' => 0, 'revenue' => 0, 'fee' => 0, 'net' => 0, 'detail_days' => 0];
         }
         $total = ['orders' => 0, 'revenue' => 0, 'fee' => 0, 'net' => 0];
 
@@ -80,7 +80,7 @@ class AdminStatsService
             $perChannel[$id]['revenue'] += $revenue;
             $perChannel[$id]['fee']     += $fee;
             $perChannel[$id]['net']     += $revenue - $fee;
-            $perChannel[$id][$row['source'] === 'summary' ? 'summary_days' : 'detail_days']++;
+            $perChannel[$id]['detail_days']++;
 
             $total['orders']  += $orders;
             $total['revenue'] += $revenue;
@@ -117,21 +117,12 @@ class AdminStatsService
         $refunded = min($total['revenue'], $this->repo->refundedOfCompleted($from, $to));
         $after    = $total['revenue'] - $refunded;
         $cost     = $this->repo->costOfCompleted($from, $to);
-        $summaryRevenue = 0;
-        foreach ($days as $row) {
-            foreach ($row['channels'] as $part) {
-                if ($part['source'] === 'summary') {
-                    $summaryRevenue += $part['revenue'];
-                }
-            }
-        }
-
         return [
             'from'       => $from,
             'to'         => $to,
             'channels'   => $channels,
             'days'       => $days,                 // 'Y-m-d' => orders, revenue, fee, channels[id => orders, revenue, fee, source]
-            'perChannel' => $perChannel,           // id kênh => orders, revenue, fee, net, summary_days, detail_days
+            'perChannel' => $perChannel,           // id kênh => orders, revenue, fee, net, detail_days
             'total'      => $total,
             'average'    => $total['orders'] > 0 ? (int) round($total['revenue'] / $total['orders']) : 0,
             'clamped'    => $clamped,              // true: khoảng người dùng chọn dài quá mức tối đa nên đã bị cắt bớt
@@ -149,19 +140,17 @@ class AdminStatsService
             // Doanh thu trước hoàn / đã hoàn / sau hoàn của nhóm đơn hoàn tất (D-89)
             'revenue'    => ['before' => $total['revenue'], 'refunded' => $refunded, 'after' => $after],
             // Giá vốn = số lượng bán x giá vốn món lúc bán. missing > 0: có món chưa khai báo định mức nên giá vốn,
-            // lãi gộp "chưa đủ dữ liệu" (cogs, gross = null). summary_revenue: doanh thu sàn lấy từ tổng kết ngày,
-            // không có danh sách món nên không có giá vốn tương ứng.
+            // lãi gộp "chưa đủ dữ liệu" (cogs, gross = null).
             'cost'       => [
-                'missing'         => $cost['missing'],
-                'cogs'            => $cost['missing'] > 0 ? null : $cost['cogs'],
-                'gross'           => $cost['missing'] > 0 ? null : $after - $cost['cogs'],
-                'summary_revenue' => $summaryRevenue,
+                'missing' => $cost['missing'],
+                'cogs'    => $cost['missing'] > 0 ? null : $cost['cogs'],
+                'gross'   => $cost['missing'] > 0 ? null : $after - $cost['cogs'],
             ],
         ];
     }
 
     /**
-     * Doanh thu HÔM NAY của các đơn hoàn tất (ô doanh thu ở trang Tổng quan của chủ tiệm, UC-7.11).
+     * Doanh thu HÔM NAY của các đơn hoàn tất đã thanh toán.
      *
      * @return array{orders: int, revenue: int}
      */
@@ -174,6 +163,45 @@ class AdminStatsService
             $day['revenue'] += (int) $row['revenue'];
         }
         return $day;
+    }
+
+    /**
+     * Chỉ số doanh thu cho các ô tổng quan và món bán chạy tháng này.
+     *
+     * @return array{today: array{orders: int, revenue: int}, week: array{orders: int, revenue: int},
+     *               month: array{orders: int, revenue: int}, topProducts: array[]}
+     */
+    public function dashboardPeriods(): array
+    {
+        $today     = date('Y-m-d');
+        $weekStart = date('Y-m-d', strtotime('monday this week'));
+        $monthStart = date('Y-m-01');
+        $totals = [
+            'today' => ['orders' => 0, 'revenue' => 0],
+            'week'  => ['orders' => 0, 'revenue' => 0],
+            'month' => ['orders' => 0, 'revenue' => 0],
+        ];
+
+        foreach ($this->repo->completedTotalsByDay(min($weekStart, $monthStart), $today) as $row) {
+            $day = $row['day'];
+            $value = ['orders' => (int) $row['orders'], 'revenue' => (int) $row['revenue']];
+            if ($day === $today) {
+                $totals['today']['orders'] += $value['orders'];
+                $totals['today']['revenue'] += $value['revenue'];
+            }
+            if ($day >= $weekStart) {
+                $totals['week']['orders'] += $value['orders'];
+                $totals['week']['revenue'] += $value['revenue'];
+            }
+            if ($day >= $monthStart) {
+                $totals['month']['orders'] += $value['orders'];
+                $totals['month']['revenue'] += $value['revenue'];
+            }
+        }
+
+        return $totals + [
+            'topProducts' => $this->castTop($this->repo->topProducts($monthStart, $today, 'quantity', 5)),
+        ];
     }
 
     // ------------------------------------------------------------------

@@ -53,6 +53,7 @@ class ActivityLog
         'staff.unlock'         => 'Mở khoá nhân viên',
         'staff.reset_password' => 'Đặt lại mật khẩu nhân viên',
         'owner.cli'            => 'Tạo chủ tiệm từ dòng lệnh',
+        'admin.login'          => 'Đăng nhập trang quản trị',
         'settings.update'      => 'Sửa cấu hình',
         'zone.create'          => 'Thêm khu vực giao hàng',
         'zone.update'          => 'Sửa khu vực giao hàng',

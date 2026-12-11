@@ -22,6 +22,7 @@ class DashboardController extends AdminController
             'tiles'    => $dashboard->tiles($role),
             'channels' => $isOwner ? $dashboard->channelOrders() : [],
             'missing'  => $isOwner ? $dashboard->missingSummaries() : [],
+            'topProducts' => $isOwner ? $dashboard->topProducts() : [],
             // Danh sách nguyên liệu tồn <= ngưỡng cảnh báo (kể cả âm kho): chủ tiệm và nhân viên kho
             'lowStock' => $seesStock ? (new InventoryService())->lowStock(8) : ['items' => [], 'total' => 0],
             'refreshSeconds' => AdminDashboardService::refreshSeconds(),

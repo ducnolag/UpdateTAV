@@ -6,7 +6,7 @@
  * @var string $to
  * @var array<int, App\Models\SalesChannel> $channels
  * @var array<string, array> $days        'Y-m-d' => orders, revenue, fee, channels[id => orders, revenue, fee, source]
- * @var array<int, array>    $perChannel  id kênh => orders, revenue, fee, net, summary_days, detail_days
+ * @var array<int, array>    $perChannel  id kênh => orders, revenue, fee, net, detail_days
  * @var array $total          orders, revenue, fee, net
  * @var int   $average        giá trị đơn trung bình
  * @var array[] $topByQuantity name, quantity, revenue
@@ -15,7 +15,7 @@
  * @var array $cancel         recorded, cancelled, rate
  * @var bool  $hasData
  * @var array $revenue      before, refunded, after: doanh thu trước hoàn, đã hoàn, sau hoàn (D-89)
- * @var array $cost         missing (số món chưa khai báo định mức), cogs (?int), gross (?int), summary_revenue
+ * @var array $cost         missing (số món chưa khai báo định mức), cogs (?int), gross (?int)
  * @var bool  $clamped      khoảng ngày đã chọn dài quá mức tối đa nên bị cắt bớt
  * @var int   $maxDays      số ngày tối đa của một khoảng
  * @var int   $topLimit     số món của bảng bán chạy
@@ -138,8 +138,7 @@ $barMax = function (array $rows, string $key): int {
     <div class="card">
         <div class="empty">
             <i class="fa-solid fa-chart-column"></i>
-            <p>Chưa có đơn hàng hay tổng kết sàn nào trong khoảng ngày này.</p>
-            <a class="btn" href="/admin/tong-ket-san">Nhập tổng kết sàn</a>
+            <p>Chưa có đơn hoàn tất đã thanh toán trong khoảng ngày này.</p>
         </div>
     </div>
 <?php else: ?>
@@ -339,20 +338,11 @@ $barMax = function (array $rows, string $key): int {
                     <td class="num"><?= $total['revenue'] > 0 ? e(number_format($c['revenue'] * 100 / $total['revenue'], 1, ',', '.')) . '%' : '—' ?></td>
                     <td>
                         <?php if (!$channel->isPlatform()): ?>
-                            <small>Đơn hoàn tất</small>
-                        <?php elseif ($c['summary_days'] + $c['detail_days'] === 0): ?>
-                            <small>Chưa có số liệu</small>
+                            <small>Đơn hoàn tất đã thanh toán</small>
+                        <?php elseif ($c['detail_days'] === 0): ?>
+                            <small>Chưa có đơn hoàn tất đã thanh toán</small>
                         <?php else: ?>
-                            <?php
-                            $sources = [];
-                            if ($c['summary_days'] > 0) {
-                                $sources[] = $c['summary_days'] . ' ngày theo tổng kết';
-                            }
-                            if ($c['detail_days'] > 0) {
-                                $sources[] = $c['detail_days'] . ' ngày theo đơn ghi chi tiết';
-                            }
-                            ?>
-                            <small><?= e(implode(', ', $sources)) ?></small>
+                            <small><?= e($c['detail_days']) ?> ngày theo đơn hoàn tất đã thanh toán</small>
                         <?php endif ?>
                     </td>
                 </tr>
@@ -422,16 +412,13 @@ $barMax = function (array $rows, string $key): int {
         <?php endif ?>
     </div>
 </div>
-<?php if ($cost['missing'] > 0 || $cost['summary_revenue'] > 0): ?>
+<?php if ($cost['missing'] > 0): ?>
     <div class="alert alert--warn" id="costStats" role="status">
         <i class="fa-solid fa-circle-exclamation"></i>
         <span>
             <?php if ($cost['missing'] > 0): ?>
                 Giá vốn và lãi gộp <strong>chưa đủ dữ liệu</strong>: <?= e($n($cost['missing'])) ?> món đã bán trong khoảng này chưa khai báo định mức.
                 <a href="/admin/kho/dinh-muc">Khai báo định mức món</a> để tính được giá vốn.
-            <?php endif ?>
-            <?php if ($cost['summary_revenue'] > 0): ?>
-                Doanh thu sàn lấy từ tổng kết ngày (<?= e(money($cost['summary_revenue'])) ?>) không có danh sách món nên chưa có giá vốn tương ứng.
             <?php endif ?>
         </span>
     </div>

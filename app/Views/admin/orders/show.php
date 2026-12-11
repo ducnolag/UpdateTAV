@@ -7,6 +7,7 @@
  * @var array[]                 $bankTransactions  giao dịch ngân hàng đã khớp: amount, content, received_at, provider
  * @var array<string, string>   $nextStatuses      trạng thái được phép chuyển tới => nhãn nút (không gồm huỷ)
  * @var bool                    $canConfirmPayment đơn chuyển khoản còn chờ tiền
+ * @var bool                    $canPrintReceipt   đơn trả trước đã được xác nhận thanh toán
  * @var bool                    $canCancel
  * @var bool                    $canRefund         đơn đã huỷ có khoản thu đã xác minh: được lập khoản hoàn (UC-2.16)
  * @var App\Models\Payment[]    $payments          mọi lần yêu cầu thanh toán của đơn, cũ trước
@@ -69,7 +70,11 @@ if ($platform !== null) {
         </p>
     </div>
     <div class="page-head__actions">
-        <a class="btn" href="<?= e($base) ?>/in" target="_blank" rel="noopener"><i class="fa-solid fa-print"></i> In hoá đơn</a>
+        <?php if ($canPrintReceipt): ?>
+            <a class="btn" href="<?= e($base) ?>/in" target="_blank" rel="noopener"><i class="fa-solid fa-print"></i> In hoá đơn</a>
+        <?php else: ?>
+            <button class="btn" type="button" disabled title="Chỉ in sau khi xác nhận đã nhận tiền"><i class="fa-solid fa-print"></i> Chờ xác nhận thanh toán</button>
+        <?php endif ?>
         <a class="btn" href="/admin/don-hang"><i class="fa-solid fa-arrow-left"></i> Về danh sách</a>
     </div>
 </div>

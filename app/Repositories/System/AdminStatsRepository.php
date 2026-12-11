@@ -5,10 +5,7 @@ use App\Core\Database;
 use App\Models\SalesChannel;
 
 /**
- * SQL của màn hình Thống kê. Mọi con số tính trực tiếp từ đơn hàng và tổng kết sàn.
- *
- * Quy tắc chống đếm trùng cho các sàn: mỗi (sàn, ngày) chỉ lấy MỘT nguồn - tổng kết ngày do chủ tiệm nhập
- * nếu có, còn không mới cộng các đơn sàn được nhân viên ghi chi tiết của ngày đó.
+ * SQL của màn hình Thống kê. Doanh thu chỉ lấy từ đơn hoàn tất đã thanh toán.
  */
 class AdminStatsRepository extends AdminRepository
 {
@@ -27,12 +24,7 @@ class AdminStatsRepository extends AdminRepository
 
     /**
      * Số đơn, doanh thu và phí sàn theo ngày và kênh trong khoảng [from, to] (ngày tính theo lúc đặt đơn).
-     *  - Kênh của tiệm (web, tại quầy): đơn đã hoàn tất.
-     *  - Sàn: tổng kết ngày; ngày nào chưa có tổng kết thì lấy các đơn sàn hoàn tất được ghi chi tiết.
-     *    Với tổng kết ngày, fee = phí sàn + khoản khấu trừ khác, để "thực nhận" = doanh thu - fee khớp công thức
-     *    tiền nhận của UC-3.2 (doanh thu - phí sàn - khấu trừ khác).
-     *
-     * @return array[] day ('Y-m-d'), channel_id, orders, revenue, fee, source ('orders' | 'summary')
+     * @return array[] day ('Y-m-d'), channel_id, orders, revenue, fee, source ('orders')
      */
     public function dailyByChannel(string $from, string $to): array
     {
@@ -40,23 +32,34 @@ class AdminStatsRepository extends AdminRepository
             "SELECT DATE(o.created_at) AS day, o.channel_id, COUNT(*) AS orders,
                     SUM(o.total) AS revenue, SUM(o.channel_fee) AS fee, 'orders' AS source
                FROM orders o JOIN sales_channels c ON c.id = o.channel_id
-              WHERE o.status = 'completed'
+              WHERE o.status = 'completed' AND o.payment_status <> 'unpaid'
                 AND o.created_at >= ? AND o.created_at < DATE_ADD(?, INTERVAL 1 DAY)
-                AND (c.type = 'own' OR NOT EXISTS (
-                        SELECT 1 FROM channel_daily_summaries s
-                         WHERE s.channel_id = o.channel_id AND s.summary_date = DATE(o.created_at)))
               GROUP BY DATE(o.created_at), o.channel_id
-             UNION ALL
-             SELECT s.summary_date, s.channel_id, s.order_count, s.gross_revenue, s.channel_fee + s.other_deduction, 'summary'
-               FROM channel_daily_summaries s JOIN sales_channels c ON c.id = s.channel_id
-              WHERE c.type = 'platform' AND s.summary_date BETWEEN ? AND ?
               ORDER BY day, channel_id",
-            [$from . ' 00:00:00', $to, $from, $to]
+            [$from . ' 00:00:00', $to]
         )->fetchAll();
     }
 
     /**
-     * Món bán chạy trong các đơn hoàn tất được ghi chi tiết (tổng kết sàn không có danh sách món).
+     * Tổng số đơn hoàn tất đã thanh toán và doanh thu theo ngày trong khoảng [from, to].
+     *
+     * @return array[] day ('Y-m-d'), orders, revenue
+     */
+    public function completedTotalsByDay(string $from, string $to): array
+    {
+        return Database::run(
+            "SELECT DATE(created_at) AS day, COUNT(*) AS orders, SUM(total) AS revenue
+               FROM orders
+              WHERE status = 'completed' AND payment_status <> 'unpaid'
+                AND created_at >= ? AND created_at < DATE_ADD(?, INTERVAL 1 DAY)
+              GROUP BY DATE(created_at)
+              ORDER BY day",
+            [$from . ' 00:00:00', $to]
+        )->fetchAll();
+    }
+
+    /**
+     * Món bán chạy trong các đơn hoàn tất đã thanh toán có ghi chi tiết món.
      *
      * @param string $by 'quantity' hoặc 'revenue'
      * @return array[] name, quantity, revenue
@@ -67,7 +70,7 @@ class AdminStatsRepository extends AdminRepository
         return Database::run(
             "SELECT i.product_name AS name, SUM(i.quantity) AS quantity, SUM(i.line_total) AS revenue
                FROM order_items i JOIN orders o ON o.id = i.order_id
-              WHERE o.status = 'completed'
+              WHERE o.status = 'completed' AND o.payment_status <> 'unpaid'
                 AND o.created_at >= ? AND o.created_at < DATE_ADD(?, INTERVAL 1 DAY)
               GROUP BY COALESCE(i.product_id, 0), i.product_name
               ORDER BY $orderBy, name
@@ -86,7 +89,7 @@ class AdminStatsRepository extends AdminRepository
         return Database::run(
             "SELECT o.payment_method, COUNT(*) AS orders, SUM(o.total) AS revenue
                FROM orders o JOIN sales_channels c ON c.id = o.channel_id
-              WHERE o.status = 'completed' AND c.type = 'own'
+              WHERE o.status = 'completed' AND o.payment_status <> 'unpaid' AND c.type = 'own'
                 AND o.created_at >= ? AND o.created_at < DATE_ADD(?, INTERVAL 1 DAY)
               GROUP BY o.payment_method
               ORDER BY revenue DESC",
@@ -133,7 +136,7 @@ class AdminStatsRepository extends AdminRepository
                LEFT JOIN (SELECT pi.product_id, ROUND(SUM(pi.quantity * g.avg_cost)) AS cost
                             FROM product_ingredients pi JOIN ingredients g ON g.id = pi.ingredient_id
                            GROUP BY pi.product_id) rc ON rc.product_id = i.product_id
-              WHERE o.status = 'completed'
+              WHERE o.status = 'completed' AND o.payment_status <> 'unpaid'
                 AND o.created_at >= ? AND o.created_at < DATE_ADD(?, INTERVAL 1 DAY)",
             [$from . ' 00:00:00', $to]
         )->fetch();
@@ -173,7 +176,7 @@ class AdminStatsRepository extends AdminRepository
         return (int) Database::run(
             "SELECT COALESCE(SUM(r.amount), 0)
                FROM refunds r JOIN orders o ON o.id = r.order_id
-              WHERE r.status = 'refunded' AND o.status = 'completed'
+              WHERE r.status = 'refunded' AND o.status = 'completed' AND o.payment_status <> 'unpaid'
                 AND o.created_at >= ? AND o.created_at < DATE_ADD(?, INTERVAL 1 DAY)",
             [$from . ' 00:00:00', $to]
         )->fetchColumn();

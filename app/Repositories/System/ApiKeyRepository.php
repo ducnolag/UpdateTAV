@@ -10,7 +10,7 @@ use App\Core\Database;
 class ApiKeyRepository extends AdminRepository
 {
     /** Cột trạng thái tính sẵn: expired (đã quá hạn), days_left (số ngày còn lại, làm tròn xuống; âm khi đã hết hạn). */
-    private const SELECT = 'SELECT k.id, k.name, k.scope, k.created_at, k.expires_at, k.last_used_at, k.revoked_at,
+    private const SELECT = 'SELECT k.id, k.name, k.key_prefix, k.scope, k.created_at, k.expires_at, k.last_used_at, k.revoked_at,
                                    (k.expires_at <= NOW()) AS expired,
                                    TIMESTAMPDIFF(SECOND, NOW(), k.expires_at) AS seconds_left,
                                    u.full_name AS created_by_name
@@ -35,12 +35,12 @@ class ApiKeyRepository extends AdminRepository
         return $row ?: null;
     }
 
-    public function insert(string $name, string $scope, string $hash, ?int $createdBy, int $ttlDays): int
+    public function insert(string $name, string $scope, string $hash, string $keyPrefix, ?int $createdBy, int $ttlDays): int
     {
         Database::run(
-            'INSERT INTO api_keys (name, scope, key_hash, created_by, created_at, expires_at)
-             VALUES (?, ?, ?, ?, NOW(), NOW() + INTERVAL ? DAY)',
-            [$name, $scope, $hash, $createdBy, $ttlDays]
+            'INSERT INTO api_keys (name, scope, key_hash, key_prefix, created_by, created_at, expires_at)
+             VALUES (?, ?, ?, ?, ?, NOW(), NOW() + INTERVAL ? DAY)',
+            [$name, $scope, $hash, $keyPrefix, $createdBy, $ttlDays]
         );
         return $this->lastInsertId();
     }
