@@ -126,7 +126,7 @@ Là thành viên, tôi muốn đăng nhập bằng email và mật khẩu để 
 | Ca kiểm thử | Tiêu chí (Cho / Khi / Thì) | Kết quả |
 |---|---|:-:|
 | KT-1.2.1-1 | Cho email "LAN@Mail.com " (chữ hoa, có khoảng trắng) và mật khẩu đúng, khi đăng nhập, thì đăng nhập thành công. | ☐ |
-| KT-1.2.1-2 | Cho mật khẩu sai, hoặc email không tồn tại, khi đăng nhập, thì cả hai trường hợp đều báo "Email hoặc mật khẩu không đúng. Bạn còn n lần thử; …" với cùng cách đếm (D-108). | ☐ |
+| KT-1.2.1-2 | Cho mật khẩu sai, hoặc email không tồn tại, khi đăng nhập, thì cả hai trường hợp đều báo "Email hoặc mật khẩu không đúng. Bạn còn n lần thử; …" và dưới ô mật khẩu hiện "Đã sai n/5 lần với email này, còn m lần thử…" (D-113), với cùng cách đếm (D-108). | ☐ |
 | KT-1.2.1-3 | Cho tài khoản bị khoá và mật khẩu đúng, khi đăng nhập, thì báo "Tài khoản đã bị khoá. Vui lòng liên hệ cửa hàng." | ☐ |
 
 **US-1.2.2** · S · **Cần sửa** · D-33  
@@ -461,7 +461,7 @@ Là nhân viên, tôi muốn đơn VietQR đã có tiền tự chuyển sang "Đ
 
 | Ca kiểm thử | Tiêu chí (Cho / Khi / Thì) | Kết quả |
 |---|---|:-:|
-| KT-2.5.3-1 | Cho đơn `pending` được webhook ghi nhận đủ tiền, Khi ghi nhận xong, Thì đơn chuyển `confirmed` kèm lịch sử "Xác nhận đơn sau khi nhận thanh toán". | ☐ |
+| KT-2.5.3-1 | Cho đơn `pending` được webhook ghi nhận đủ tiền, Khi ghi nhận xong, Thì đơn chuyển `confirmed` kèm lịch sử "Xác nhận đơn sau khi nhận thanh toán" rồi `preparing` ngay (D-109). | ☐ |
 | KT-2.5.3-2 | Cho đơn đã ở trạng thái khác `pending`, Khi tiền về, Thì chỉ đổi `payment_status`. | ☐ |
 
 **US-2.5.4** · S · Đã có  
@@ -490,7 +490,7 @@ Là khách hàng, tôi muốn trả bằng thẻ qua VNPAY để có thêm cách
 | Ca kiểm thử | Tiêu chí (Cho / Khi / Thì) | Kết quả |
 |---|---|:-:|
 | KT-2.7.1-1 | Cho đặt với VNPAY, Khi đặt xong, Thì được chuyển sang cổng sandbox với đúng số tiền × 100 và chữ ký HMAC-SHA512. | ☐ |
-| KT-2.7.1-2 | Cho thanh toán thành công, Khi IPN tới, Thì đơn `paid` và chuyển `confirmed`, IPN nhận `RspCode 00`. | ☐ |
+| KT-2.7.1-2 | Cho thanh toán thành công, Khi IPN tới, Thì đơn `paid` và chuyển `confirmed` rồi `preparing` (D-109), IPN nhận `RspCode 00`. | ☐ |
 | KT-2.7.1-3 | Cho IPN và Return cùng tới, Khi xử lý cả hai, Thì chỉ ghi nhận một lần. | ☐ |
 | KT-2.7.1-4 | Cho chữ ký sai hoặc sai số tiền, Khi IPN tới, Thì không đổi trạng thái và trả mã lỗi tương ứng. | ☐ |
 
@@ -521,7 +521,7 @@ Là nhân viên, tôi muốn xác nhận tay đã nhận tiền chuyển khoản
 
 | Ca kiểm thử | Tiêu chí (Cho / Khi / Thì) | Kết quả |
 |---|---|:-:|
-| KT-2.15.1-1 | Cho đơn `momo_qr` `pending` có yêu cầu thanh toán đang chờ, khi tôi bấm "Xác nhận đã nhận tiền", thì đơn thành "Đã thanh toán" và "Đã xác nhận", `payments.confirmed_by` là tôi. | ☐ |
+| KT-2.15.1-1 | Cho đơn `momo_qr` `pending` có yêu cầu thanh toán đang chờ, khi tôi bấm "Xác nhận đã nhận tiền", thì đơn thành "Đã thanh toán" và "Đang chuẩn bị" (qua "Đã xác nhận", D-109), `payments.confirmed_by` là tôi. | ☐ |
 | KT-2.15.1-2 | Cho đơn chuyển khoản chưa có tiền, khi tôi mở chi tiết, thì không thấy nút chuyển trạng thái nào ngoài xác nhận tiền và huỷ. | ☐ |
 | KT-2.15.1-3 | Cho yêu cầu thanh toán đã hết hạn, khi tôi bấm xác nhận, thì hệ thống báo lỗi và đơn không đổi. | ☐ |
 
@@ -541,10 +541,10 @@ Là nhân viên, tôi muốn chuyển đơn qua từng bước xác nhận → c
 
 | Ca kiểm thử | Tiêu chí (Cho / Khi / Thì) | Kết quả |
 |---|---|:-:|
-| KT-2.14.1-1 | Cho đơn COD `pending`, khi tôi bấm "Xác nhận đơn", thì đơn thành "Đã xác nhận" và có thêm một dòng lịch sử ghi tên tôi. | ☐ |
+| KT-2.14.1-1 | Cho đơn COD `pending`, khi tôi bấm "Xác nhận đơn", thì đơn thành "Đang chuẩn bị" và lịch sử có hai dòng "Đã xác nhận", "Đang chuẩn bị" ghi tên tôi (D-109). | ☐ |
 | KT-2.14.1-2 | Cho đơn ở "Đang chuẩn bị" loại giao tận nơi, khi tôi mở chi tiết, thì chỉ thấy nút "Giao hàng" và "Huỷ đơn". | ☐ |
 | KT-2.14.1-3 | Cho đơn đến lấy ở "Đang chuẩn bị", khi tôi mở chi tiết, thì thấy thêm nút "Hoàn tất đơn". | ☐ |
-| KT-2.14.1-4 | Cho hai nhân viên cùng bấm "Xác nhận đơn" trên một đơn, khi người thứ hai gửi, thì nhận lỗi `Không thể chuyển đơn từ "Đã xác nhận" sang "Đã xác nhận".` | ☐ |
+| KT-2.14.1-4 | Cho hai nhân viên cùng bấm "Xác nhận đơn" trên một đơn, khi người thứ hai gửi, thì nhận lỗi `Không thể chuyển đơn từ "Đang chuẩn bị" sang "Đã xác nhận".` (D-109) | ☐ |
 
 **US-2.14.2** · S · Đã có  
 Là nhân viên, tôi muốn huỷ đơn kèm lý do bắt buộc để khách hiểu vì sao đơn bị huỷ.
@@ -581,7 +581,8 @@ Là nhân viên, tôi muốn phân công đơn giao tận nơi cho một ngườ
 
 | Ca kiểm thử | Tiêu chí (Cho / Khi / Thì) | Kết quả |
 |---|---|:-:|
-| KT-2.17.1-1 | Cho đơn giao tận nơi "Đã xác nhận", khi tôi chọn người giao và bấm phân công, thì đơn có người giao và lịch sử ghi "Phân công giao cho <tên>". | ☐ |
+| KT-2.17.1-1 | Cho đơn giao tận nơi "Đang chuẩn bị", khi tôi chọn người giao và bấm phân công, thì đơn có người giao và lịch sử ghi "Phân công giao cho <tên>"; người giao bấm "Đã lấy hàng" thì đơn sang "Đang giao" (D-109). | ☐ |
+| KT-2.17.1-4 | Cho đơn giao tận nơi "Đang chuẩn bị" và không ai làm ca, khi tôi chuyển tài xế ngoài, thì đơn sang "Đang giao" ngay, lịch sử ghi "Tài xế ngoài đã nhận hàng" (D-109). | ☐ |
 | KT-2.17.1-2 | Cho đơn chưa phân công, khi tôi bấm "Giao hàng", thì hệ thống yêu cầu phân công trước. | ☐ |
 | KT-2.17.1-3 | Cho đơn đã "Đang giao", khi tôi đổi người giao, thì bị từ chối. | ☐ |
 
@@ -857,7 +858,7 @@ Là khách (kể cả chưa đăng nhập), tôi muốn gửi tin nhắn cho ti�
 
 | Ca kiểm thử | Tiêu chí (Cho / Khi / Thì) | Kết quả |
 |---|---|:-:|
-| KT-4.4.1-1 | Cho form hợp lệ, khi gửi, thì có dòng `contacts` trạng thái `new` và hiện "Đã gửi tin nhắn thành công…". | ☐ |
+| KT-4.4.1-1 | Cho form hợp lệ, khi gửi, thì có dòng `contacts` trạng thái `new` và hiện "Đã gửi tin nhắn thành công… Email này đã gửi 1/5 tin trong 24 giờ, còn gửi được 4 tin." (D-113). | ☐ |
 | KT-4.4.1-2 | Cho nội dung 5 ký tự, khi gửi, thì báo "Nội dung liên hệ phải có ít nhất 10 ký tự." và form giữ dữ liệu. | ☐ |
 
 **US-4.4.2** · S · Đã có  
@@ -867,6 +868,9 @@ Là chủ tiệm, tôi muốn form liên hệ chống spam để hộp thư khô
 |---|---|:-:|
 | KT-4.4.2-1 | Cho cùng một IP đã gửi 3 tin trong 10 phút, khi gửi tin thứ 4, thì bị từ chối kèm số điện thoại tiệm. | ☐ |
 | KT-4.4.2-2 | Cho ô bẫy `website` có dữ liệu, khi gửi, thì không lưu nhưng vẫn hiện thông báo thành công. | ☐ |
+| KT-4.4.2-3 | Cho một email đã gửi 5 tin trong 24 giờ (từ các máy khác nhau), khi gửi tin thứ 6, thì ô email báo "Email này đã gửi 5 tin trong 24 giờ qua…" và không lưu (D-112). | ☐ |
+| KT-4.4.2-4 | Cho email đã gửi một nội dung trong 24 giờ, khi gửi lại đúng nội dung đó, thì báo "Bạn đã gửi đúng nội dung này rồi…" và không lưu (D-112). | ☐ |
+| KT-4.4.2-5 | Cho nội dung có `http://` hoặc `www.`, khi gửi, thì ô nội dung báo "Nội dung liên hệ không được chứa liên kết…" (D-112). | ☐ |
 
 #### UC-4.5 Xem tin tức, bình luận
 

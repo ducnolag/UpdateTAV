@@ -203,6 +203,22 @@ class AuthService
      *
      * @param mixed $captcha nội dung ô captcha của form (null khi form không có ô này)
      */
+    /**
+     * Số lần đã sai mật khẩu của email này / tối đa, để trang đăng nhập hiện dòng "Đã sai n/5 lần, còn m lần" (D-113).
+     *
+     * @return array{fails: int, max: int, left: int}
+     */
+    public function loginFailStatus(string $email): array
+    {
+        $max = max(1, Settings::int('qt1_login_max_fails'));
+        try {
+            $fails = $this->tokens->countFailedByEmail(AccountRules::normalizeEmail($email));
+        } catch (ValidationException $e) {
+            $fails = 0;
+        }
+        return ['fails' => min($fails, $max), 'max' => $max, 'left' => max(0, $max - $fails)];
+    }
+
     public function loginWithPassword(string $email, string $password, $captcha = null): void
     {
         try {

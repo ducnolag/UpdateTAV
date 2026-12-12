@@ -159,13 +159,17 @@ $editDays = $policy['editDays'] ?? App\Services\Support\ReviewService::editDays(
         <input type="hidden" name="mode" value="<?= e($mode) ?>">
         <fieldset class="review-panel__rating">
           <legend class="label">Số sao</legend>
-          <div class="opt-choices">
-            <?php for ($i = 5; $i >= 1; $i--): ?>
-              <label class="opt">
-                <input type="radio" name="rating" value="<?= $i ?>" required<?= $rating === $i ? ' checked' : '' ?>>
-                <span><?= icon('star', 'ico--sm') ?> <?= $i ?> sao</span>
-              </label>
-            <?php endfor ?>
+          <?php $starWords = [1 => 'Rất tệ', 2 => 'Tệ', 3 => 'Bình thường', 4 => 'Ngon', 5 => 'Tuyệt vời']; ?>
+          <div class="star-pick" data-star-pick data-words="<?= e(json_encode($starWords, JSON_UNESCAPED_UNICODE)) ?>">
+            <div class="star-pick__row" role="radiogroup" aria-label="Số sao">
+              <?php for ($i = 1; $i <= 5; $i++): ?>
+                <label class="star-pick__star<?= $rating >= $i ? ' is-on' : '' ?>" title="<?= $i ?> sao">
+                  <input type="radio" name="rating" value="<?= $i ?>" required<?= $rating === $i ? ' checked' : '' ?> aria-label="<?= $i ?> sao – <?= e($starWords[$i]) ?>">
+                  <?= icon('star-fill') ?>
+                </label>
+              <?php endfor ?>
+            </div>
+            <p class="star-pick__text" data-star-text aria-live="polite"><?= $rating >= 1 ? e($rating . ' sao · ' . $starWords[$rating]) : 'Chạm vào sao để chấm điểm' ?></p>
           </div>
           <p class="hint review-panel__low" data-low-star-note<?= $rating >= 1 && $rating <= 2 ? '' : ' hidden' ?>>Đánh giá 1–2 sao không nhận thưởng.</p>
           <noscript><p class="hint">Đánh giá 1–2 sao không nhận thưởng.</p></noscript>

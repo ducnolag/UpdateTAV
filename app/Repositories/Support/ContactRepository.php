@@ -17,6 +17,18 @@ class ContactRepository extends AdminRepository
         return $this->lastInsertId();
     }
 
+    /** Số tin một email đã gửi kể từ mốc thời gian (chống spam theo email, D-112). */
+    public function countByEmailSince(string $email, string $since): int
+    {
+        return (int) Database::run('SELECT COUNT(*) FROM contacts WHERE email = ? AND created_at >= ?', [$email, $since])->fetchColumn();
+    }
+
+    /** Email này đã gửi đúng nội dung này kể từ mốc thời gian chưa (chặn gửi lặp, D-112). */
+    public function hasSameMessageSince(string $email, string $message, string $since): bool
+    {
+        return (bool) Database::run('SELECT 1 FROM contacts WHERE email = ? AND created_at >= ? AND message = ? LIMIT 1', [$email, $since, $message])->fetchColumn();
+    }
+
     /** @return ContactMessage[] mới nhất trước */
     public function search(?string $status, string $keyword, int $limit, int $offset): array
     {

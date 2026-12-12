@@ -34,6 +34,35 @@ class ContactService
         return max(1, Settings::int('contact_rate_max'));
     }
 
+    /** Số tin tối đa một email gửi được trong 24 giờ (D-112). */
+    public static function dailyMaxPerEmail(): int
+    {
+        return max(1, Settings::int('contact_daily_max_per_email'));
+    }
+
+    /** Số liên kết (http, www) tối đa trong một tin; nhiều hơn coi là quảng cáo rác (D-112). */
+    public static function maxLinks(): int
+    {
+        return max(0, Settings::int('contact_max_links'));
+    }
+
+    /**
+     * Số tin đã gửi / còn gửi được của email và của máy này, để báo cho khách sau khi gửi (D-113).
+     *
+     * @return array{email_sent: int, email_max: int, email_left: int, ip_sent: int, ip_max: int, ip_left: int, window_minutes: int}
+     */
+    public function quota(string $email, string $ip): array
+    {
+        $email     = mb_strtolower(trim($email));
+        $emailSent = $email === '' ? 0 : $this->repo->countByEmailSince($email, date('Y-m-d H:i:s', time() - 86400));
+        $ipSent    = RateLimiter::count('contact:' . $ip, self::rateWindow());
+        return [
+            'email_sent' => $emailSent, 'email_max' => self::dailyMaxPerEmail(), 'email_left' => max(0, self::dailyMaxPerEmail() - $emailSent),
+            'ip_sent' => $ipSent, 'ip_max' => self::rateMax(), 'ip_left' => max(0, self::rateMax() - $ipSent),
+            'window_minutes' => (int) (self::rateWindow() / 60),
+        ];
+    }
+
     public static function rateWindow(): int
     {
         return max(1, Settings::int('contact_rate_minutes')) * 60;
@@ -95,6 +124,19 @@ class ContactService
         if (mb_strlen($message) < self::messageMin() || mb_strlen($message) > self::messageMax()) {
             $errors['message'] = 'Nội dung liên hệ phải từ ' . self::messageMin() . ' đến '
                 . number_format(self::messageMax(), 0, ',', '.') . ' ký tự.';
+        }
+        // Chống spam theo nội dung và theo email (D-112): tin toàn liên kết, gửi lặp cùng nội dung, hoặc một email gửi quá nhiều trong ngày
+        if (!isset($errors['message']) && preg_match_all('~https?://|www\.~iu', $message) > self::maxLinks()) {
+            $errors['message'] = self::maxLinks() === 0
+                ? 'Nội dung liên hệ không được chứa liên kết. Cần gửi đường dẫn thì nhắn qua Zalo hoặc gọi ' . Settings::get('store_phone') . '.'
+                : 'Nội dung liên hệ chỉ được chứa tối đa ' . self::maxLinks() . ' liên kết.';
+        }
+        $dayAgo = date('Y-m-d H:i:s', time() - 86400);
+        if (!isset($errors['email']) && $this->repo->countByEmailSince($email, $dayAgo) >= self::dailyMaxPerEmail()) {
+            $errors['email'] = 'Email này đã gửi ' . self::dailyMaxPerEmail() . ' tin trong 24 giờ qua. Tiệm sẽ trả lời các tin đã nhận; cần gấp xin gọi '
+                . Settings::get('store_phone') . '.';
+        } elseif (!isset($errors['email']) && !isset($errors['message']) && $this->repo->hasSameMessageSince($email, $message, $dayAgo)) {
+            $errors['message'] = 'Bạn đã gửi đúng nội dung này rồi, tiệm đã nhận và sẽ trả lời qua email. Không cần gửi lại.';
         }
         // Mã captcha dùng một lần: lần gửi nào cũng phải nhập mã mới
         if (!Captcha::check(self::CAPTCHA_KEY, $input['captcha'] ?? '')) {

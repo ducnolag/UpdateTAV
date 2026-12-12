@@ -35,6 +35,11 @@ $eye = static function (string $target): string {
           <input class="input" type="password" name="password" id="loginPassword" required autocomplete="current-password">
           <?= $eye('loginPassword') ?>
         </div>
+        <?php if (!empty($loginStatus['fails'])): ?>
+          <p class="hint auth-quota" id="loginQuota">Đã sai <?= (int) $loginStatus['fails'] ?>/<?= (int) $loginStatus['max'] ?> lần với email này<?= $loginStatus['left'] > 0
+            ? ', còn ' . (int) $loginStatus['left'] . ' lần thử; sai đủ ' . (int) $loginStatus['max'] . ' lần sẽ khoá đăng nhập bằng mật khẩu, mở khoá qua email'
+            : '; đăng nhập bằng mật khẩu đã khoá, hãy mở khoá qua email hoặc dùng Google' ?>.</p>
+        <?php endif ?>
       </div>
       <?php if (!empty($loginCaptcha)) View::partial('shared/captcha', ['key' => 'login', 'id' => 'loginCaptcha']); ?>
       <?php if (!$isRegister) View::partial('auth/_messages'); ?>

@@ -60,6 +60,8 @@ class AuthController extends Controller
             'title'        => $panel === 'login' ? 'Đăng nhập' : 'Đăng ký',
             'panel'        => flash('panel') ?? $panel,
             'loginCaptcha' => $this->auth->loginCaptchaRequired(),
+            // Dòng "Đã sai n/5 lần" dưới ô mật khẩu, chỉ khi email vừa nhập đã có lần sai (D-113)
+            'loginStatus'  => $this->auth->loginFailStatus((string) (old('email') ?? '')),
         ], 'layouts/auth');
     }
 

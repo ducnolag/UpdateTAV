@@ -287,6 +287,9 @@ class PaymentService
         if ($confirmed) {
             $this->orders->updateStatus($order->id, 'confirmed');
             $this->orders->addHistory($order->id, 'confirmed', $staffId, 'Xác nhận đơn sau khi nhận thanh toán', $now);
+            // Đơn đã có tiền thì vào bếp luôn, nhân viên không phải bấm thêm (D-109)
+            $this->orders->updateStatus($order->id, 'preparing');
+            $this->orders->addHistory($order->id, 'preparing', $staffId, 'Vào chuẩn bị ngay sau khi nhận thanh toán', $now);
         }
 
         try {
@@ -302,6 +305,9 @@ class PaymentService
         if ($confirmed) {
             Events::dispatch('order.status_changed', [
                 'order_id' => $order->id, 'from' => 'pending', 'to' => 'confirmed', 'actor_id' => $staffId,
+            ]);
+            Events::dispatch('order.status_changed', [
+                'order_id' => $order->id, 'from' => 'confirmed', 'to' => 'preparing', 'actor_id' => $staffId,
             ]);
         }
     }
