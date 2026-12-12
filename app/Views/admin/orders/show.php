@@ -50,7 +50,7 @@ $outcomes      = ['delivered' => 'Đã giao', 'failed' => 'Giao thất bại', '
 // UC-3.3 Đơn sàn nhận tự động: phần riêng của đơn (null: đơn không nhận qua API của sàn).
 // Đơn này đi theo Nhận đơn -> Sẵn sàng -> "Đã giao tài xế" và chỉ huỷ khi sàn báo huỷ, nên không dùng các nút chuyển trạng thái / huỷ chung.
 $platform     = (new App\Services\Pos\PlatformOrderService())->panel($order, $items);
-$platformOpen = $platform !== null && ($platform['canAccept'] || $platform['canReady'] || $platform['canHandover']);
+$platformOpen = $platform !== null && ($platform['canAccept'] || $platform['canReady'] || $platform['canHandover'] || $platform['canMap']);
 if ($platform !== null) {
     // Máy chủ cũng từ chối route chung với đơn này (AdminOrderService::changeStatus() / cancel()), nên không hiện nút chung nào
     $nextStatuses = [];
@@ -125,7 +125,7 @@ if ($platform !== null) {
             <i class="fa-solid fa-link-slash"></i>
             <span>
                 <strong>Đơn có <?= e($platform['unmapped']) ?> món trên sàn chưa gắn với món của tiệm.</strong>
-                Hãy ghép tay ở bảng "Món trong đơn" bên dưới: món chưa ghép sẽ không được trừ kho theo định mức khi đơn hoàn tất.
+                Hãy ghép đầy đủ ở bảng <a href="#mon-trong-don">Món trong đơn</a> trước khi hoàn tất để trừ kho đúng định mức.
             </span>
         </div>
     <?php endif ?>
@@ -152,7 +152,7 @@ if ($platform !== null) {
 <div class="form-layout">
     <div>
         <div class="card">
-            <div class="card__head"><h3>Món trong đơn</h3></div>
+            <div class="card__head" id="mon-trong-don"><h3>Món trong đơn</h3></div>
             <div class="table-wrap">
                 <table class="table table--fit">
                     <thead>
@@ -302,6 +302,9 @@ if ($platform !== null) {
                             <button type="submit" class="btn btn--primary btn--block"><i class="fa-solid fa-motorcycle"></i> Đã giao tài xế</button>
                         </form>
                         <p class="field__hint">Đã báo sẵn sàng lúc <?= e($time($platform['readyAt'])) ?>. Tài xế sàn đến lấy món thì bấm "Đã giao tài xế".</p>
+                    <?php elseif ($order->status === 'preparing' && $platform['unmapped'] > 0): ?>
+                        <button type="button" class="btn btn--primary btn--block" disabled><i class="fa-solid fa-motorcycle"></i> Đã giao tài xế</button>
+                        <p class="field__hint">Đơn còn món chưa ghép. <a href="#mon-trong-don">Ghép đầy đủ món</a> trước khi hoàn tất.</p>
                     <?php endif ?>
                     <?php if ($platformOpen): ?>
                         <p class="field__hint">Đơn nhận tự động từ sàn chỉ huỷ khi sàn báo huỷ. Tiệm không làm được đơn thì từ chối / huỷ trên ứng dụng của sàn, đơn ở đây sẽ tự huỷ theo.</p>

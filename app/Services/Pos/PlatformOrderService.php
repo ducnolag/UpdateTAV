@@ -294,6 +294,9 @@ class PlatformOrderService
             if ($order->platformReadyAt === null) {
                 throw new ValidationException('Hãy bấm "Sẵn sàng" để báo cho sàn trước khi giao món cho tài xế.');
             }
+            if ($this->repo->hasUnmappedItems($order->id)) {
+                throw new ValidationException('Đơn còn món chưa ghép. Vui lòng ghép đầy đủ món trước khi hoàn tất.');
+            }
             $result = $this->orderService->changeStatus($order->id, Order::STATUS_COMPLETED, $staffId, 'Đã giao tài xế ' . $this->channelName($order));
             $this->orders->setStaffIfEmpty($order->id, $staffId);
             return $result;
@@ -358,7 +361,7 @@ class PlatformOrderService
         $open     = !in_array($order->status, [Order::STATUS_COMPLETED, Order::STATUS_CANCELLED], true);
         $unmapped = 0;
         foreach ($items as $item) {
-            if ($item->productId === null && $item->externalItemCode !== null) {
+            if ($item->productId === null) {
                 $unmapped++;
             }
         }
@@ -372,7 +375,7 @@ class PlatformOrderService
         return [
             'canAccept'           => $order->status === Order::STATUS_PENDING,
             'canReady'            => $order->status === Order::STATUS_PREPARING && $order->platformReadyAt === null,
-            'canHandover'         => $order->status === Order::STATUS_PREPARING && $order->platformReadyAt !== null,
+            'canHandover'         => $order->status === Order::STATUS_PREPARING && $order->platformReadyAt !== null && $unmapped === 0,
             'readyAt'             => $order->platformReadyAt,
             'unmapped'            => $unmapped,
             'canMap'              => $open && $unmapped > 0,

@@ -238,11 +238,15 @@ $time     = function (string $datetime): string { return date('H:i d/m/Y', strto
                                     ? ['nhan-don', 'fa-check', 'Nhận đơn']
                                     : ($order->platformReadyAt === null ? ['san-sang', 'fa-bell-concierge', 'Sẵn sàng'] : ['da-giao-tai-xe', 'fa-motorcycle', 'Đã giao tài xế']);
                                 ?>
-                                <form class="inline-form" method="post" action="/admin/don-hang/<?= e($order->id) ?>/<?= e($platformStep[0]) ?>">
-                                    <?= csrf_field() ?>
-                                    <input type="hidden" name="_back" value="<?= e($back) ?>">
-                                    <button type="submit" class="btn btn--sm btn--primary"><i class="fa-solid <?= e($platformStep[1]) ?>"></i> <?= e($platformStep[2]) ?></button>
-                                </form>
+                                <?php if ($platformStep[0] === 'da-giao-tai-xe' && $order->unmappedCount > 0): ?>
+                                    <a class="btn btn--sm btn--primary" href="/admin/don-hang/<?= e($order->id) ?>#mon-trong-don"><i class="fa-solid fa-link"></i> Ghép món</a>
+                                <?php else: ?>
+                                    <form class="inline-form" method="post" action="/admin/don-hang/<?= e($order->id) ?>/<?= e($platformStep[0]) ?>">
+                                        <?= csrf_field() ?>
+                                        <input type="hidden" name="_back" value="<?= e($back) ?>">
+                                        <button type="submit" class="btn btn--sm btn--primary"><i class="fa-solid <?= e($platformStep[1]) ?>"></i> <?= e($platformStep[2]) ?></button>
+                                    </form>
+                                <?php endif ?>
                             <?php elseif ($order->status === 'pending'): ?>
                                 <form class="inline-form" method="post" action="/admin/don-hang/<?= e($order->id) ?>/trang-thai">
                                     <?= csrf_field() ?>

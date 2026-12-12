@@ -253,6 +253,15 @@ class PlatformRepository extends AdminRepository
         return $row ?: null;
     }
 
+    /** Kiểm tra dòng món thực tế, không dựa vào cờ đếm trên đơn khi chốt xuất kho. */
+    public function hasUnmappedItems(int $orderId): bool
+    {
+        return (bool) Database::run(
+            'SELECT EXISTS (SELECT 1 FROM order_items WHERE order_id = ? AND product_id IS NULL)',
+            [$orderId]
+        )->fetchColumn();
+    }
+
     /**
      * Gắn món của tiệm cho mọi dòng món CHƯA ghép mang mã $code trong các đơn sàn CHƯA kết thúc của kênh
      * (đơn đã hoàn tất thì kho đã chốt, đơn đã huỷ thì không cần), rồi tính lại cờ cảnh báo của các đơn đó.
