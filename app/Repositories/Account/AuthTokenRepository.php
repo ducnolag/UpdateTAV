@@ -85,6 +85,17 @@ class AuthTokenRepository
         )->fetchColumn();
     }
 
+    /** Số phút nữa thì lần yêu cầu cũ nhất trong $minutes phút gần nhất rời khỏi cửa sổ đếm (để báo "thử lại sau n phút"). */
+    public function minutesUntilResetQuotaFrees(string $email, int $minutes): int
+    {
+        $v = Database::run(
+            'SELECT TIMESTAMPDIFF(SECOND, NOW(), MIN(created_at) + INTERVAL ? MINUTE)
+               FROM password_reset_codes WHERE email = ? AND created_at > NOW() - INTERVAL ? MINUTE',
+            [$minutes, $email, $minutes]
+        )->fetchColumn();
+        return $v === null ? 0 : max(1, (int) ceil((int) $v / 60));
+    }
+
     /** Số giây từ lần yêu cầu mã gần nhất của email; null nếu chưa yêu cầu lần nào. */
     public function secondsSinceLastResetCode(string $email): ?int
     {

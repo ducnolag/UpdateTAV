@@ -397,6 +397,7 @@ class IncidentService
             $incident->code . ($valid ? ': sự cố đúng - ' . $cause . ' (lỗi: ' . Incident::FAULTS[$fault] . ')' : ': từ chối - ' . $reason)
         );
         if (!$valid) {
+            $this->markContactHandled($incident, $actorId);
             $this->mailResult($incident, 'Tiệm đã kiểm tra và từ chối sự cố ' . $incident->code . ".\n\nLý do: " . $reason, $actorId);
         }
         return $valid ? 'Đã xác nhận sự cố đúng, ticket chuyển "Đang xử lý".' : 'Đã đóng ticket ' . $incident->code . ' ở trạng thái "Từ chối".';
@@ -573,11 +574,28 @@ class IncidentService
             return $incident;
         });
         ActivityLog::record('incident.close', 'incident', $id, $incident->code . ': đã giải quyết - ' . mb_substr($conclusion, 0, 200));
+        $this->markContactHandled($incident, $actorId);
         $mailed = $sendEmail && $this->mailResult(
             $incident, 'Tiệm đã giải quyết xong sự cố ' . $incident->code . ".\n\nKết quả xử lý: " . $conclusion, $actorId
         );
         return 'Đã đóng ticket ' . $incident->code . ' ở trạng thái "Đã giải quyết".'
             . ($sendEmail ? ($mailed ? ' Đã gửi email kết quả cho khách.' : ' Khách không có email nên chưa gửi được thư; hãy báo qua điện thoại.') : '');
+    }
+
+    /**
+     * Ticket mở từ một tin liên hệ (UC-4.6 -> UC-4.10) được đóng (đã giải quyết / từ chối) thì tin liên hệ đó tự thành
+     * "Đã xử lý" (D-111); tin đã được đánh dấu rồi thì giữ nguyên. Lỗi ở bước phụ này không làm hỏng việc đóng ticket.
+     */
+    private function markContactHandled(Incident $incident, int $actorId): void
+    {
+        if ($incident->contactId === null) {
+            return;
+        }
+        try {
+            (new ContactService())->setHandled($incident->contactId, true, $actorId);
+        } catch (\Throwable $e) {
+            error_log('[su-co] Không đánh dấu được tin liên hệ #' . $incident->contactId . ' của ticket ' . $incident->code . ': ' . $e->getMessage());
+        }
     }
 
     // ------------------------------------------------------------------

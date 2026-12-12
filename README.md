@@ -28,6 +28,17 @@ lược đồ sau mốc là một file `NNN_<mo-dun>_<mo-ta>.sql` trong `databas
 `php bin/migrate.php`. `php bin/check-system.php` báo lỗi nếu còn file chưa áp. 69 file cập nhật có trước mốc đã gộp vào `schema.sql`
 và không còn trong thư mục; CSDL dựng từ lược đồ cũ mà chưa áp đủ các file đó sẽ được hai lệnh trên báo kèm cách xử lý.
 
+**Chạy bằng Apache của XAMPP (dùng khi kiểm thử):** `C:\xampp\apache\conf\extra\httpd-vhosts.conf` có thêm một VirtualHost
+nghe ở `127.0.0.1:8000` và `127.0.0.1:8099`, trỏ vào `D:/PHP/public` (`AllowOverride All` để đọc `public/.htaccess`). Bật Apache và
+MySQL trong XAMPP Control Panel rồi mở http://localhost:8000 (trùng `APP_URL` trong `.env`, nên liên kết kích hoạt / mở khoá trong
+email mở đúng); cổng 8099 là cổng đã ghi trong hồ sơ kiểm thử Postman và ZAP. Khác với `php -S`, cách này gửi đủ các header bảo mật
+khai trong `.htaccess` như trên hosting. Lưu ý: không chạy `php -S` ở cổng 8000 cùng lúc với Apache; và trình duyệt dùng chung cookie
+cho mọi cổng của `localhost`, nên chạy hai máy chủ song song thì phiên đăng nhập của bên này làm mất phiên của bên kia.
+
+**Kiểm thử Postman và OWASP ZAP:** kết quả ở `KiemThu_Postman_ZAP.xlsx`, collection và báo cáo ở `KiemThu_MinhChung/`. Collection
+dùng 5 tài khoản `kt_<vai trò>@example.test` và 4 khoá API tên `KT ...` có sẵn trong CSDL; file môi trường Postman chứa khoá nên
+không đưa lên Git. Chạy bằng Collection Runner theo đúng thứ tự thư mục 1 đến 10.
+
 ## Cấu trúc thư mục
 
 | Thư mục | Nội dung |

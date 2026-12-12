@@ -13,6 +13,7 @@ page_meta(['title' => 'Sự cố của tôi', 'css' => ['/css/account.css', '/cs
 <div class="wrap page-body">
   <?php if (!$incidents): ?>
     <div class="card empty">
+      <span class="empty__icon" aria-hidden="true"><?= icon('headset') ?></span>
       <h2>Bạn chưa có sự cố nào</h2>
       <p>Khi đơn của bạn gặp sự cố (giao thất bại, sai hoặc thiếu món, món lỗi) và tiệm đã ghi nhận, bạn theo dõi việc xử lý ở đây.</p>
       <a class="btn" href="/lien-he">Báo sự cố cho tiệm</a>

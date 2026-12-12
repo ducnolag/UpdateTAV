@@ -13,7 +13,7 @@ page_meta(['title' => 'Đơn hàng của tôi', 'css' => ['/css/account.css', '/
 <div class="wrap page-body">
   <?php if (!$orders): ?>
     <div class="card empty">
-     
+      <span class="empty__icon" aria-hidden="true"><?= icon('receipt') ?></span>
       <h2>Bạn chưa có đơn nào</h2>
       <p>Đơn bạn đặt trên web sẽ hiện ở đây để theo dõi, đặt lại hoặc đánh giá món.</p>
       <a class="btn" href="/san-pham">Xem thực đơn</a>

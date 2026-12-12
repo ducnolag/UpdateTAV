@@ -91,6 +91,28 @@
     form.addEventListener('change', (e) => { if (e.target.name === 'rating') syncLowStar(form); });
   });
 
+  // ---------- Ô chấm sao: tô sao đến vị trí đang chọn / đang rê chuột, ghi chữ "n sao · Ngon" ----------
+  document.querySelectorAll('[data-star-pick]').forEach((pick) => {
+    const stars = Array.from(pick.querySelectorAll('.star-pick__star'));
+    const text = pick.querySelector('[data-star-text]');
+    let words = {};
+    try { words = JSON.parse(pick.dataset.words || '{}'); } catch (e) { words = {}; }
+    const value = () => { const c = pick.querySelector('input:checked'); return c ? Number(c.value) : 0; };
+    const paint = (n, cls) => stars.forEach((s, i) => s.classList.toggle(cls, i < n));
+    const sync = () => {
+      const v = value();
+      paint(v, 'is-on');
+      pick.classList.toggle('has-value', v > 0);
+      if (text) text.textContent = v > 0 ? v + ' sao · ' + (words[v] || '') : 'Chạm vào sao để chấm điểm';
+    };
+    stars.forEach((s, i) => {
+      s.addEventListener('mouseenter', () => { paint(i + 1, 'is-hover'); if (text) text.textContent = (i + 1) + ' sao · ' + (words[i + 1] || ''); });
+      s.addEventListener('mouseleave', () => { paint(0, 'is-hover'); sync(); });
+    });
+    pick.addEventListener('change', sync);
+    sync();
+  });
+
   // ---------- Ô đếm ký tự: <textarea data-count-target="#id"> ----------
   document.querySelectorAll('textarea[data-count-target]').forEach((area) => {
     const out = document.querySelector(area.dataset.countTarget);

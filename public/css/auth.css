@@ -39,6 +39,9 @@
 .auth-tabs { display: grid; grid-template-columns: 1fr 1fr; border: 2px solid var(--brand); border-radius: var(--r-pill); padding: 3px; gap: 3px; overflow: hidden; margin-bottom: 24px; }
 .auth-tab { display: grid; place-items: center; min-height: 44px; border-radius: var(--r-pill); font: 600 15px/1 var(--f-body); color: var(--ink); }
 .auth-tab[aria-selected="true"] { background: var(--brand); color: #fff; }
+.google-btn { --btn-bg: var(--paper); --btn-fg: var(--ink); --btn-bd: var(--line-2); gap: 10px; font-weight: 600; }
+.google-btn:hover { --btn-bg: var(--alt); --btn-fg: var(--ink); --btn-bd: var(--ink-2); }
+.google-btn__g { display: inline-grid; place-items: center; width: 20px; height: 20px; }
 .google-btn .ico { color: var(--brand); }
 .auth-divider { display: flex; align-items: center; gap: 12px; margin: 18px 0; font-size: var(--t-sm); color: var(--muted); }
 .auth-divider::before, .auth-divider::after { content: ""; flex: 1; height: 1px; background: var(--line); }
@@ -50,4 +53,31 @@
 /* QT-1: câu báo "đang đăng nhập", trang kết quả của liên kết trong thư, ô captcha (app/Views/shared/captcha.php) */
 .auth-note { margin: 12px 0 0; font-size: var(--t-sm); color: var(--ink-2); overflow-wrap: anywhere; }
 .auth-actions { margin-top: 20px; }
+.auth-resend { display: grid; gap: 12px; }
+.auth-resend [data-resend-timer] b { font-variant-numeric: tabular-nums; }
+.auth-resend [hidden] { display: none; }
+
+/* Điện thoại và máy tính bảng (chưa có cột ảnh bên trái): hàng logo trên nền kem, bên dưới là tấm trắng bo góc trên kéo tới đáy
+   màn hình (kiểu ứng dụng đặt món); khoảng cách gọn; form đăng ký dài nên nút Đăng ký dính đáy màn hình khi cuộn */
+@media (max-width: 959px) {
+  .auth-main { grid-template-rows: auto 1fr; gap: 0; padding: 0; background: var(--alt); justify-items: stretch; }
+  .auth-top { max-width: none; min-height: 60px; padding: 8px 20px; }
+  .auth-logo img { width: 104px; }
+  .auth-card { width: auto; max-width: none; padding: 22px 20px 28px; background: var(--paper); border: 1px solid var(--line); border-bottom: 0; border-radius: 24px 24px 0 0; box-shadow: 0 -6px 24px rgba(42, 23, 18, .05); }
+  .auth-tabs { margin-bottom: 18px; border-width: 1.5px; }
+  .auth-tab { min-height: 40px; font-size: 14px; }
+  .auth-title { margin: 0 0 4px; font-size: 24px; }
+  .auth-sub { margin: 0 0 16px; font-size: var(--t-sm); color: var(--muted); }
+  .auth-divider { margin: 14px 0 12px; }
+  .auth-switch { margin-top: 14px; font-size: var(--t-sm); }
+  .auth-card .stack-form { gap: 12px; }
+  .auth-card .field { gap: 5px; }
+  .auth-card .hint { font-size: 12px; }
+  .auth-card .btn--lg { min-height: 50px; font-size: 16px; }
+  .auth-card .stack-form > .btn[type="submit"] { margin-top: 4px; }
+  #panelRegister .stack-form > .btn[type="submit"] { position: sticky; bottom: 12px; z-index: 2; box-shadow: 0 10px 24px rgba(255, 87, 34, .28); }
+}
+@media (min-width: 540px) and (max-width: 959px) {
+  .auth-card { width: min(100%, 480px); margin: 8px auto 0; padding: 28px 28px 32px; border-bottom: 1px solid var(--line); border-radius: var(--r); align-self: start; }
+}
 .captcha-img { border: 1.5px solid var(--line); background: var(--alt); }

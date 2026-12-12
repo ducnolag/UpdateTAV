@@ -29,11 +29,14 @@ class AdminOrderService
     private const ADDRESS_MIN_LENGTH = 5;
     private const ADDRESS_MAX_LENGTH = 255;
 
-    /** Nhãn nút cho từng bước chuyển trạng thái. */
+    /**
+     * Nhãn nút cho từng bước chuyển trạng thái. "Xác nhận đơn" đưa đơn qua "Đã xác nhận" rồi vào "Đang chuẩn bị" ngay trong
+     * một lần bấm (D-109); nút "Bắt đầu chuẩn bị" chỉ còn hiện với đơn cũ đang dừng ở "Đã xác nhận".
+     */
     public const ACTION_LABELS = [
         'confirmed' => 'Xác nhận đơn',
         'preparing' => 'Bắt đầu chuẩn bị',
-        'shipping'  => 'Đang giao',
+        'shipping'  => 'Đã giao cho tài xế',
         'completed' => 'Hoàn tất',
     ];
 
@@ -307,6 +310,10 @@ class AdminOrderService
             $order = $this->delivery()->completeExternal($id, $staffId, $codReceived)['order'];
         } else {
             $order = $this->orderService->changeStatus($id, $status, $staffId, null);
+            if ($status === Order::STATUS_CONFIRMED && in_array(Order::STATUS_PREPARING, $this->orderService->allowedNextStatuses($order), true)) {
+                // Một lần bấm "Xác nhận đơn" = nhận đơn và vào bếp luôn (D-109); lịch sử vẫn có đủ hai mốc
+                $order = $this->orderService->changeStatus($id, Order::STATUS_PREPARING, $staffId, 'Vào chuẩn bị ngay sau khi xác nhận');
+            }
         }
         $this->orders->setStaffIfEmpty($id, $staffId);
 
@@ -377,6 +384,10 @@ class AdminOrderService
     public function assignExternalDriver(int $id, $carrier, $driverName, $driverPhone, $fee, int $staffId): Order
     {
         $order = $this->delivery()->assignExternal($id, $staffId, $carrier, $driverName, $driverPhone, $fee);
+        if ($order->status === Order::STATUS_PREPARING) {
+            // Tài xế ngoài được gọi khi món đã xong và nhận hàng ngay: đơn sang "Đang giao" luôn, không cần bấm thêm (D-109)
+            $order = $this->orderService->changeStatus($id, Order::STATUS_SHIPPING, $staffId, 'Tài xế ngoài đã nhận hàng');
+        }
         $this->orders->setStaffIfEmpty($id, $staffId);
         return $order;
     }
