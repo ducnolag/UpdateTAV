@@ -24,7 +24,7 @@ $imageHints = [
         <p>Ảnh trình chiếu nên có tỉ lệ ngang (khoảng 2:1). Ảnh lưu <?= $imageDriver === 'cloudinary' ? 'trên Cloudinary' : 'trên máy chủ' ?>.</p>
     </div>
     <div class="page-head__actions">
-        <a class="btn" href="/admin/banner"><i class="fa-solid fa-arrow-left"></i> Về danh sách</a>
+        <a class="btn" href="/admin/giao-dien?nhom=trang-chu#banner"><i class="fa-solid fa-arrow-left"></i> Về danh sách</a>
     </div>
 </div>
 
@@ -83,7 +83,7 @@ $imageHints = [
     <div class="card__foot">
         <div class="form-actions">
             <button type="submit" class="btn btn--primary"><i class="fa-solid fa-floppy-disk"></i> Lưu banner</button>
-            <a class="btn" href="/admin/banner">Huỷ</a>
+            <a class="btn" href="/admin/giao-dien?nhom=trang-chu#banner">Huỷ</a>
         </div>
     </div>
 </form>

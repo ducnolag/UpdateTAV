@@ -12,7 +12,7 @@ use App\Services\Shared\HtmlSanitizer;
 require BASE_PATH . '/app/Views/admin/partials/form_helpers.php';
 
 $action     = '/admin/trang-thong-tin/' . $page['key'];
-$customized = $page['customTitle'] || $page['customDescription'] || $page['customBody'];
+$customized = empty($page['isNewPage']) && ($page['customTitle'] || $page['customDescription'] || $page['customBody']);
 // Form vừa bị trả về vì lỗi: điền lại nội dung đang soạn, lọc trước khi in vào trang quản trị
 $body       = $submitted ? HtmlSanitizer::clean(old('body')) : $page['body'];
 ?>
@@ -94,7 +94,9 @@ $body       = $submitted ? HtmlSanitizer::clean(old('body')) : $page['body'];
                 <span class="field__hint">
                     Dùng được: đoạn văn, tiêu đề, chữ đậm / nghiêng, danh sách, bảng và liên kết (đường dẫn trong website như /lien-he, hoặc https://...).
                     Ảnh, mã nhúng và định dạng khác bị bỏ khi lưu.
-                    <?php if (!$page['customBody']): ?>
+                    <?php if (!empty($page['isNewPage'])): ?>
+                        Đây là trang do chủ tiệm tạo.
+                    <?php elseif (!$page['customBody']): ?>
                         Nội dung gốc tự lấy số liệu của tiệm (khu vực và phí giao, giờ mở cửa, cách thanh toán đang bật); sau khi bạn sửa, trang hiện đúng
                         bản bạn lưu và các số liệu đó không còn tự cập nhật theo Cấu hình.
                     <?php else: ?>

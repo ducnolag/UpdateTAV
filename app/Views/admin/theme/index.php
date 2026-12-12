@@ -16,6 +16,13 @@ require BASE_PATH . '/app/Views/admin/partials/form_helpers.php';
 $current = $groups[$group];
 $images  = array_filter($rows, static function (array $row): bool { return $row['field']['type'] === 'image'; });
 $texts   = array_diff_key($rows, $images);
+$legacyFounderNames = [];
+foreach ($rows as $key => $row) {
+    if (preg_match('/^home\.founders\.[1-4]\.(name|photo)$/', $key, $match)) {
+        if ($match[1] === 'name') { $legacyFounderNames[$key] = $row; }
+        unset($images[$key], $texts[$key]);
+    }
+}
 $anchor  = static function (string $key): string { return 'f-' . str_replace('.', '-', $key); };
 $maxMb   = ImageStorage::MAX_BYTES / 1048576;
 
@@ -23,8 +30,6 @@ $maxMb   = ImageStorage::MAX_BYTES / 1048576;
 $elsewhere = [
     ['fa-bowl-food',   'Ảnh món',                             'Sản phẩm',  '/admin/san-pham'],
     ['fa-layer-group', 'Ảnh danh mục (thực đơn, menu, trang đăng nhập)', 'Danh mục', '/admin/danh-muc'],
-    ['fa-images',      'Ảnh trình chiếu trang chủ, popup quảng cáo', 'Banner', '/admin/banner'],
-    ['fa-newspaper',   'Ảnh bài viết tin tức',                'Tin tức',   '/admin/tin-tuc'],
     ['fa-qrcode',      'Ảnh mã QR nhận tiền',                 'Cấu hình',  '/admin/cau-hinh#ma-qr'],
     ['fa-gear',        'Tên tiệm, điện thoại, địa chỉ, giờ mở cửa, mạng xã hội', 'Cấu hình', '/admin/cau-hinh'],
 ];
@@ -51,16 +56,41 @@ $elsewhere = [
     </ul>
 </details>
 
-<nav class="tabs" aria-label="Nhóm giao diện">
-    <?php foreach ($groups as $slug => $info): ?>
-        <a class="tabs__item<?= $slug === $group ? ' is-active' : '' ?>" href="/admin/giao-dien?<?= e(http_build_query(['nhom' => $slug])) ?>"
-           <?= $slug === $group ? 'aria-current="page"' : '' ?>><i class="fa-solid <?= e($info['icon']) ?>"></i> <?= e($info['label']) ?></a>
-    <?php endforeach ?>
-</nav>
+<?php App\Core\View::partial('admin/partials/theme_tabs', ['themeTab' => $group]) ?>
 
 <p class="muted theme-intro"><?= e($current['intro']) ?></p>
 
 <?php if ($group === 'trang-chu'): ?>
+<?php App\Core\View::partial('admin/banners/index', ['banners' => $banners, 'type' => '', 'types' => $bannerTypes, 'shownPopupId' => $shownPopupId, 'embedded' => true]) ?>
+<section class="card" id="nguoi-lap-tiem">
+    <div class="card__head"><div><h3>Người lập tiệm</h3><p>Danh sách xuất hiện ở trang chủ và trang Giới thiệu. Số thứ tự nhỏ hiển thị trước.</p></div></div>
+    <div class="card__body">
+        <?php if (!$founders): ?><p>Chưa có người lập tiệm.</p><?php endif ?>
+        <?php foreach ($founders as $founder): ?>
+            <div class="card">
+                <form method="post" action="/admin/giao-dien/nguoi-lap-tiem/<?= e($founder['id']) ?>/sua" enctype="multipart/form-data" class="card__body">
+                    <?= csrf_field() ?>
+                    <div class="form-grid">
+                        <?php if (!empty($founder['image_url'])): ?><div class="field"><img src="<?= e($founder['image_url']) ?>" alt="" width="90" height="90" style="object-fit:cover;border-radius:50%"></div><?php endif ?>
+                        <div class="field"><label for="founder-name-<?= e($founder['id']) ?>">Tên</label><input class="input" id="founder-name-<?= e($founder['id']) ?>" name="name" value="<?= e($founder['name']) ?>" maxlength="50" required></div>
+                        <div class="field"><label for="founder-order-<?= e($founder['id']) ?>">Thứ tự</label><input class="input" id="founder-order-<?= e($founder['id']) ?>" name="sort_order" type="number" min="0" max="9999" value="<?= e($founder['sort_order']) ?>" required></div>
+                        <div class="field"><label for="founder-image-<?= e($founder['id']) ?>">Thay ảnh</label><input class="input" id="founder-image-<?= e($founder['id']) ?>" name="image" type="file" accept="image/jpeg,image/png,image/webp"></div>
+                    </div><button class="btn btn--primary btn--sm" type="submit">Lưu</button>
+                </form>
+                <form class="card__foot" method="post" action="/admin/giao-dien/nguoi-lap-tiem/<?= e($founder['id']) ?>/xoa" data-confirm="Xoá &quot;<?= e($founder['name']) ?>&quot; khỏi danh sách người lập tiệm?" data-confirm-label="Xoá"><?= csrf_field() ?><button class="btn btn--sm btn--danger" type="submit">Xoá người này</button></form>
+            </div>
+        <?php endforeach ?>
+        <details><summary><strong>Thêm người lập tiệm</strong></summary>
+            <form method="post" action="/admin/giao-dien/nguoi-lap-tiem/them" enctype="multipart/form-data">
+                <?= csrf_field() ?><div class="form-grid">
+                    <div class="field"><label for="founder-new-name">Tên</label><input class="input" id="founder-new-name" name="name" maxlength="50" required></div>
+                    <div class="field"><label for="founder-new-order">Thứ tự</label><input class="input" id="founder-new-order" name="sort_order" type="number" min="0" max="9999" value="100" required></div>
+                    <div class="field"><label for="founder-new-image">Ảnh (không bắt buộc)</label><input class="input" id="founder-new-image" name="image" type="file" accept="image/jpeg,image/png,image/webp"></div>
+                </div><p class="field__hint">Ảnh JPG, PNG hoặc WebP, tối đa 3 MB.</p><button class="btn btn--primary" type="submit">Thêm người</button>
+            </form>
+        </details>
+    </div>
+</section>
 <div class="card" id="nhan-trang-chu">
     <div class="card__head"><div><h3>Nhãn món trên trang chủ</h3>
         <p>Chọn các nhóm món muốn giới thiệu. Mỗi nhãn có món đang hiển thị sẽ xuất hiện thành một mục riêng trên trang chủ.</p></div></div>
@@ -171,6 +201,9 @@ $elsewhere = [
     </div>
     <div class="theme-images">
         <?php foreach ($images as $key => $row): ?>
+            <?php if ($group === 'trang-chu' && $key === 'home.founders.1.photo'): ?>
+                <div class="card__head"><div><h3>Người lập tiệm</h3><p>Ảnh và nội dung này cũng xuất hiện trên trang Giới thiệu.</p></div></div>
+            <?php endif ?>
             <?php
             $field   = $row['field'];
             $rules   = ThemeRegistry::imageRules($key);
@@ -232,9 +265,13 @@ $elsewhere = [
     <form method="post" action="/admin/giao-dien/chu">
         <?= csrf_field() ?>
         <input type="hidden" name="nhom" value="<?= e($group) ?>">
+        <?php foreach ($legacyFounderNames as $key => $row): ?><input type="hidden" name="<?= e(ThemeService::inputName($key)) ?>" value="<?= e($row['value']) ?>"><?php endforeach ?>
         <div class="card__body">
             <div class="form-grid">
                 <?php foreach ($texts as $key => $row): ?>
+                    <?php if ($group === 'trang-chu' && $key === 'home.founders.title'): ?>
+                        <div class="field field--full"><h4>Người lập tiệm</h4><span class="field__hint">Nội dung này cũng xuất hiện trên trang Giới thiệu.</span></div>
+                    <?php endif ?>
                     <?php
                     $field = $row['field'];
                     $id    = $anchor($key);

@@ -14,6 +14,7 @@ $query = array_filter(['q' => $keyword, 'trang-thai' => $status]);
 $back  = '/admin/tin-tuc' . (($query || $page > 1) ? '?' . http_build_query($query + ($page > 1 ? ['trang' => $page] : [])) : '');
 $tabs  = ['' => 'Tất cả', 'da-dang' => 'Đã đăng', 'hen-gio' => 'Hẹn giờ đăng', 'nhap' => 'Bản nháp'];
 ?>
+<?php App\Core\View::partial('admin/partials/theme_tabs', ['themeTab' => 'posts']) ?>
 <div class="page-head">
     <div>
         <h2>Tin tức</h2>

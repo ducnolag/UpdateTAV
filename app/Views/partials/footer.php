@@ -17,6 +17,15 @@ $footSocial = [
     ['social_tiktok',    'TikTok',    'tiktok'],
 ];
 $footCategories = (new App\Services\Catalog\CatalogService())->categories();
+try {
+    $footPages = (new App\Services\Promotion\ContentPageService())->list();
+} catch (\Throwable $e) {
+    error_log('Không tải được danh sách trang thông tin: ' . $e->getMessage());
+    $footPages = [];
+    foreach (App\Services\Promotion\ContentPageService::PAGES as $key => $page) {
+        $footPages[] = ['path' => '/' . $key, 'title' => $page['title'], 'section' => $page['section']];
+    }
+}
 ?>
 <footer class="site-footer">
   <div class="wrap">
@@ -47,8 +56,7 @@ $footCategories = (new App\Services\Catalog\CatalogService())->categories();
       <div class="footer-col">
         <h2>Hỗ trợ</h2>
         <ul>
-          <li><a href="/huong-dan/mua-hang">Hướng dẫn mua hàng</a></li>
-          <li><a href="/huong-dan/huy-don">Hướng dẫn hủy đơn</a></li>
+          <?php foreach ($footPages as $footPage): ?><?php if ($footPage['section'] === 'guide' && empty($footPage['isHidden'])): ?><li><a href="<?= e($footPage['path']) ?>"><?= e($footPage['title']) ?></a></li><?php endif ?><?php endforeach ?>
           <li><a href="/phuong-thuc-mua-hang">Phương thức mua hàng</a></li>
           <li><a href="/tin-tuc">Tin tức</a></li>
           <li><a href="/lien-he">Liên hệ</a></li>
@@ -58,11 +66,7 @@ $footCategories = (new App\Services\Catalog\CatalogService())->categories();
       <div class="footer-col">
         <h2>Chính sách</h2>
         <ul>
-          <li><a href="/chinh-sach/thanh-toan">Thanh toán</a></li>
-          <li><a href="/chinh-sach/giao-hang">Giao hàng</a></li>
-          <li><a href="/chinh-sach/doi-tra">Đổi trả</a></li>
-          <li><a href="/chinh-sach/san-pham">Về sản phẩm</a></li>
-          <li><a href="/chinh-sach/bao-mat">Bảo mật thông tin</a></li>
+          <?php foreach ($footPages as $footPage): ?><?php if ($footPage['section'] === 'policy' && empty($footPage['isHidden'])): ?><li><a href="<?= e($footPage['path']) ?>"><?= e($footPage['title']) ?></a></li><?php endif ?><?php endforeach ?>
         </ul>
       </div>
 

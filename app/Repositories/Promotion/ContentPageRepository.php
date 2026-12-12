@@ -10,6 +10,43 @@ use App\Repositories\System\AdminRepository;
  */
 class ContentPageRepository extends AdminRepository
 {
+    public function navigation(): array
+    {
+        return Database::run('SELECT page_key, sort_order FROM content_page_navigation')->fetchAll(\PDO::FETCH_KEY_PAIR);
+    }
+
+    public function hiddenPages(): array
+    {
+        return array_fill_keys(Database::run('SELECT page_key FROM content_page_navigation WHERE is_hidden = 1')->fetchAll(\PDO::FETCH_COLUMN), true);
+    }
+
+    public function setHidden(string $key, bool $hidden): void
+    {
+        Database::run('INSERT INTO content_page_navigation (page_key, is_hidden) VALUES (?, ?) ON DUPLICATE KEY UPDATE is_hidden = VALUES(is_hidden)', [$key, (int) $hidden]);
+    }
+
+    public function setOrder(string $key, int $order): void
+    {
+        Database::run('INSERT INTO content_page_navigation (page_key, sort_order) VALUES (?, ?) ON DUPLICATE KEY UPDATE sort_order = VALUES(sort_order)', [$key, $order]);
+    }
+
+    public function createPage(string $key, string $title, string $description, string $body, int $order, ?int $userId): void
+    {
+        $this->transaction(function () use ($key, $title, $description, $body, $order, $userId): void {
+            Database::run('INSERT INTO content_pages (page_key, title, meta_description, body, updated_by) VALUES (?, ?, ?, ?, ?)', [$key, $title, $description, $body, $userId]);
+            Database::run('INSERT INTO content_page_navigation (page_key, sort_order) VALUES (?, ?)', [$key, $order]);
+        });
+    }
+
+    public function deleteCreated(string $key): bool
+    {
+        return $this->transaction(function () use ($key): bool {
+            $removed = Database::run('DELETE FROM content_page_navigation WHERE page_key = ?', [$key])->rowCount();
+            if (!$removed) { return false; }
+            Database::run('DELETE FROM content_pages WHERE page_key = ?', [$key]);
+            return true;
+        });
+    }
     /** @return array{page_key: string, title: ?string, meta_description: ?string, body: ?string, updated_at: string, updated_by_name: ?string}|null */
     public function find(string $pageKey): ?array
     {

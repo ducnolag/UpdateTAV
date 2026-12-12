@@ -8,6 +8,12 @@ use App\Controllers\Admin\ContentPageController;
 // ----- UC-6.6 Trang thông tin: chỉ chủ tiệm sửa nội dung -----
 // {section}/{slug} là đường dẫn công khai của trang, ví dụ chinh-sach/thanh-toan, huong-dan/mua-hang.
 $router->get('/admin/trang-thong-tin',                             [ContentPageController::class, 'index'],  $adminOwner);
+$router->get('/admin/trang-thong-tin/them',                        [ContentPageController::class, 'create'], $adminOwner);
+$router->post('/admin/trang-thong-tin/them',                       [ContentPageController::class, 'store'],  $adminOwner);
+$router->post('/admin/trang-thong-tin/sap-xep',                    [ContentPageController::class, 'reorder'], $adminOwner);
 $router->get('/admin/trang-thong-tin/{section}/{slug}',            [ContentPageController::class, 'edit'],   $adminOwner);
 $router->post('/admin/trang-thong-tin/{section}/{slug}',           [ContentPageController::class, 'update'], $adminOwner);
 $router->post('/admin/trang-thong-tin/{section}/{slug}/khoi-phuc', [ContentPageController::class, 'reset'],  $adminOwner);
+$router->post('/admin/trang-thong-tin/{section}/{slug}/xoa',       [ContentPageController::class, 'delete'], $adminOwner);
+$router->post('/admin/trang-thong-tin/{section}/{slug}/go',        [ContentPageController::class, 'hide'], $adminOwner);
+$router->post('/admin/trang-thong-tin/{section}/{slug}/hien-lai',  [ContentPageController::class, 'restore'], $adminOwner);

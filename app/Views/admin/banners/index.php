@@ -6,9 +6,15 @@
  * @var int|null              $shownPopupId popup đang hiện cho khách (bật, thứ tự nhỏ nhất)
  */
 $shownPopupId = $shownPopupId ?? null;
-$back = '/admin/banner' . ($type !== '' ? '?' . http_build_query(['loai' => $type]) : '');
+$bannerUrl = static function (string $type): string {
+    $query = ['nhom' => 'trang-chu'];
+    if ($type !== '') { $query['loai-banner'] = $type; }
+    return '/admin/giao-dien?' . http_build_query($query) . '#banner';
+};
+$back = $bannerUrl($type);
 ?>
-<div class="page-head">
+<?php if (empty($embedded)): ?><?php App\Core\View::partial('admin/partials/theme_tabs', ['themeTab' => 'trang-chu']) ?><?php endif ?>
+<div class="page-head" id="banner">
     <div>
         <h2>Banner</h2>
         <p>Ảnh trình chiếu đầu trang chủ và popup quảng cáo. Popup chỉ dùng banner đang bật có thứ tự nhỏ nhất, mỗi khách thấy tối đa một lần mỗi ngày.</p>
@@ -17,13 +23,6 @@ $back = '/admin/banner' . ($type !== '' ? '?' . http_build_query(['loai' => $typ
         <a class="btn btn--primary" href="/admin/banner/them"><i class="fa-solid fa-plus"></i> Thêm banner</a>
     </div>
 </div>
-
-<nav class="tabs" aria-label="Lọc theo loại">
-    <a class="tabs__item<?= $type === '' ? ' is-active' : '' ?>" href="/admin/banner">Tất cả</a>
-    <?php foreach ($types as $code => $label): ?>
-        <a class="tabs__item<?= $type === $code ? ' is-active' : '' ?>" href="/admin/banner?<?= e(http_build_query(['loai' => $code])) ?>"><?= e($label) ?></a>
-    <?php endforeach ?>
-</nav>
 
 <div class="card">
     <?php if (!$banners): ?>
@@ -53,7 +52,10 @@ $back = '/admin/banner' . ($type !== '' ? '?' . http_build_query(['loai' => $typ
                 </tr>
                 </thead>
                 <tbody>
-                <?php foreach ($banners as $banner): ?>
+                <?php $previousType = null; foreach ($banners as $banner): ?>
+                    <?php if ($banner->type !== $previousType): $previousType = $banner->type; ?>
+                        <tr><th colspan="7" scope="rowgroup"><?= e($types[$banner->type] ?? $banner->type) ?></th></tr>
+                    <?php endif ?>
                     <tr>
                         <td><img src="<?= e($banner->imageUrl) ?>" alt="" style="width:120px;height:60px;object-fit:cover;border-radius:6px" loading="lazy"></td>
                         <td><a class="table__title" href="/admin/banner/<?= e($banner->id) ?>/sua"><?= e($banner->title !== '' ? $banner->title : '(không tiêu đề)') ?></a></td>

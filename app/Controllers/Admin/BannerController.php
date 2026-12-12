@@ -20,8 +20,7 @@ class BannerController extends AdminController
 
     public function index(): void
     {
-        $type = $this->query('loai');
-        $type = isset(Banner::TYPES[$type]) ? $type : '';
+        $type = '';
         $this->admin('admin/banners/index', [
             'title'   => 'Banner',
             'active'  => 'banners',
@@ -44,7 +43,7 @@ class BannerController extends AdminController
         } catch (ValidationException $e) {
             $this->fail(self::BASE . '/them', $this->withReselect($e->getMessage()), $this->oldInput());
         }
-        $this->done(self::BASE, 'Đã thêm banner.');
+        $this->done('/admin/giao-dien?nhom=trang-chu#banner', 'Đã thêm banner.');
     }
 
     public function edit(string $id): void
@@ -65,12 +64,15 @@ class BannerController extends AdminController
         } catch (ValidationException $e) {
             $this->fail(self::BASE . '/' . $id . '/sua', $this->withReselect($e->getMessage()), $this->oldInput());
         }
-        $this->done(self::BASE, 'Đã lưu banner.');
+        $this->done('/admin/giao-dien?nhom=trang-chu#banner', 'Đã lưu banner.');
     }
 
     public function destroy(string $id): void
     {
-        $back = $this->backTo(self::BASE);
+        $back = $this->backTo('/admin/giao-dien');
+        if ($back === '/admin/giao-dien') {
+            $back = '/admin/giao-dien?nhom=trang-chu#banner';
+        }
         try {
             $this->banners->delete($this->id($id));
         } catch (ValidationException $e) {

@@ -60,7 +60,7 @@ $flashes    = [
                 <div class="adm-nav__group"><?= e($group) ?></div>
             <?php endif ?>
             <?php foreach ($items as $item): ?>
-                <?php $isActive = ($active ?? '') === $item['key']; $badge = $item['badge']; ?>
+                <?php $isActive = ($active ?? '') === $item['key'] || ($item['key'] === 'theme' && in_array($active ?? '', ['banners', 'posts', 'pages'], true)); $badge = $item['badge']; ?>
                 <a class="adm-nav__link<?= $isActive ? ' is-active' : '' ?>" href="<?= e($item['href']) ?>"
                    <?= $isActive ? 'aria-current="page"' : '' ?>>
                     <i class="fa-solid <?= e($item['icon']) ?>"></i><span><?= e($item['label']) ?></span>
