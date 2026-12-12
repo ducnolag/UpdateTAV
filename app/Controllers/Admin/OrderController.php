@@ -52,7 +52,13 @@ class OrderController extends AdminController
     /** Trang in hoá đơn khổ 80mm: không có khung quản trị, tự mở hộp thoại in. */
     public function receipt(string $id): void
     {
-        $receipt = $this->orders->receipt($this->id($id));
+        $orderId = $this->id($id);
+        try {
+            $receipt = $this->orders->receipt($orderId);
+        } catch (ValidationException $e) {
+            $this->fail(self::BASE . '/' . $orderId, $e->getMessage());
+            return;
+        }
         if ($receipt === null) {
             $this->notFound();
             return;

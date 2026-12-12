@@ -11,6 +11,7 @@ use App\Repositories\Account\UserRepository;
 use App\Services\Order\CartService;
 use App\Services\Shared\Captcha;
 use App\Services\Shared\Mailer;
+use App\Services\System\ActivityLog;
 use App\Services\System\Settings;
 
 /**
@@ -467,5 +468,8 @@ class AuthService
     {
         Auth::login($user->id, $user->role);
         (new CartService())->mergeGuestCartIntoUser($user->id);
+        if (in_array($user->role, User::ADMIN_ROLES, true)) {
+            ActivityLog::record('admin.login', 'user', $user->id, User::roleLabelOf($user->role));
+        }
     }
 }

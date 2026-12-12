@@ -180,7 +180,7 @@ class CsvExportService
                     (int) $part['revenue'],
                     (int) $part['fee'],
                     (int) $part['revenue'] - (int) $part['fee'],
-                    $part['source'] === 'summary' ? 'Tổng kết ngày' : 'Đơn hoàn tất',
+                    'Đơn hoàn tất đã thanh toán',
                 ];
             }
         }

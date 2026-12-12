@@ -5,6 +5,7 @@
  *
  * @var array<string, array> $tiles    mã ô => label, icon, href, value, text, sub (xem AdminDashboardService::tiles())
  * @var array[]     $channels  số đơn hôm nay theo kênh (chỉ chủ tiệm): id, name, orders, href
+ * @var array[]     $topProducts món bán chạy tháng này (chỉ chủ tiệm): name, quantity, revenue
  * @var array[]     $missing   các (ngày, sàn) chưa nhập tổng kết (chỉ chủ tiệm): date, channel
  * @var array       $lowStock  items, total: nguyên liệu dưới mức tối thiểu (chủ tiệm, nhân viên kho)
  * @var int         $refreshSeconds
@@ -111,6 +112,32 @@ if ($isOwner) {
                 </div>
             </div>
         <?php endif ?>
+    </div>
+<?php endif ?>
+
+<?php if ($isOwner && $topProducts): ?>
+    <div class="card" id="topProducts">
+        <div class="card__head">
+            <div>
+                <h3>Món bán chạy tháng này</h3>
+                <p>Chỉ tính món trong đơn hoàn tất đã thanh toán.</p>
+            </div>
+            <a class="btn btn--sm" href="/admin/thong-ke?tu=<?= e(date('Y-m-01')) ?>&amp;den=<?= e(date('Y-m-d')) ?>">Xem thống kê</a>
+        </div>
+        <div class="table-wrap">
+            <table class="table table--fit">
+                <thead><tr><th>Món</th><th class="num">Số lượng</th><th class="num">Doanh thu</th></tr></thead>
+                <tbody>
+                <?php foreach ($topProducts as $product): ?>
+                    <tr>
+                        <td><?= e($product['name']) ?></td>
+                        <td class="num"><?= e(number_format($product['quantity'], 0, ',', '.')) ?></td>
+                        <td class="num"><?= e(money($product['revenue'])) ?></td>
+                    </tr>
+                <?php endforeach ?>
+                </tbody>
+            </table>
+        </div>
     </div>
 <?php endif ?>
 

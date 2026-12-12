@@ -39,7 +39,7 @@ $expire  = App\Services\System\Settings::int('payment_expire_minutes');
 <?php endif ?>
 
 <h2>Mã giảm giá và ưu đãi</h2>
-<p>Mã giảm giá nhập ở ô <strong>Mã giảm giá</strong> trên trang thanh toán. Khuyến mãi tự động và ưu đãi theo hạng thành viên được trừ sẵn. Mỗi khoản giảm hiện thành một dòng riêng trong bảng tính tiền.</p>
+<p>Mã giảm giá nhập ở ô <strong>Mã giảm giá</strong> trên trang thanh toán. Mã giảm giá không dùng chung với đơn có món flash sale. Khuyến mãi tự động và ưu đãi theo hạng thành viên được trừ sẵn. Mỗi khoản giảm hiện thành một dòng riêng trong bảng tính tiền.</p>
 
 <h2>Hoàn tiền</h2>
 <p>Đơn đã thanh toán mà bị huỷ (bạn tự huỷ khi đơn còn chờ xác nhận, hoặc tiệm huỷ), tiệm sẽ liên hệ theo số điện thoại trên đơn để hoàn lại tiền. Các trường hợp đổi món, hoàn tiền vì món lỗi xem ở <a href="/chinh-sach/doi-tra">Chính sách đổi trả</a>.</p>
