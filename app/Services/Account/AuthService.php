@@ -203,6 +203,22 @@ class AuthService
      *
      * @param mixed $captcha nội dung ô captcha của form (null khi form không có ô này)
      */
+    /**
+     * Số lần đã sai mật khẩu của email này / tối đa, để trang đăng nhập hiện dòng "Đã sai n/5 lần, còn m lần" (D-113).
+     *
+     * @return array{fails: int, max: int, left: int}
+     */
+    public function loginFailStatus(string $email): array
+    {
+        $max = max(1, Settings::int('qt1_login_max_fails'));
+        try {
+            $fails = $this->tokens->countFailedByEmail(AccountRules::normalizeEmail($email));
+        } catch (ValidationException $e) {
+            $fails = 0;
+        }
+        return ['fails' => min($fails, $max), 'max' => $max, 'left' => max(0, $max - $fails)];
+    }
+
     public function loginWithPassword(string $email, string $password, $captcha = null): void
     {
         try {
@@ -228,8 +244,8 @@ class AuthService
         // Bước 3. Captcha: CHỈ kiểm tra khi form đang hiện captcha (đúng đặc tả UC-1.2 bước 3). Form hiện captcha từ lần sai
         // thứ 3 của email (cờ trong phiên, đặt ở nhánh sai mật khẩu bên dưới). Sai captcha không tính là sai mật khẩu.
         $captchaAfter = max(1, Settings::int('qt1_login_captcha_after_fails'));
-        if ($this->loginCaptchaRequired() && !Captcha::check(self::CAPTCHA_LOGIN, $captcha)) {
-            throw new ValidationException(Captcha::ERROR);
+        if ($this->loginCaptchaRequired()) {
+            Captcha::assertValid(self::CAPTCHA_LOGIN, $captcha);   // sai: "Mã captcha không đúng."; sai 5 lần: khoá form 10 phút (D-105)
         }
 
         if ($user && $user->hasPassword()) {
@@ -262,7 +278,10 @@ class AuthService
                 }
                 throw new ValidationException(self::MSG_LOGIN_LOCKED);
             }
-            throw new ValidationException(self::MSG_WRONG_LOGIN);
+            // Báo số lần còn lại (D-108): email chưa có tài khoản cũng được đếm (D-49) nên không lộ email nào có tài khoản
+            $left = $maxFails - $fails;
+            throw new ValidationException(self::MSG_WRONG_LOGIN . ' Bạn còn ' . $left . ' lần thử; sai đủ ' . $maxFails
+                . ' lần, đăng nhập bằng mật khẩu sẽ bị khoá và phải mở khoá qua email.');
         }
 
         if ($user->isLocked()) {

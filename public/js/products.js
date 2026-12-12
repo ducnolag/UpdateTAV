@@ -16,7 +16,67 @@
     sort.addEventListener('change', () => tools.requestSubmit ? tools.requestSubmit() : tools.submit());
   }
 
+  // Kiểu xem lưới / danh sách chỉ là tuỳ chọn giao diện nên nhớ ở trình duyệt, không gửi lên máy chủ
+  const viewButtons = Array.from(document.querySelectorAll('.menu-tools__view [data-view]'));
+  if (viewButtons.length) {
+    const grids = Array.from(document.querySelectorAll('.menu-body .p-grid'));
+    const applyView = (mode) => {
+      grids.forEach((grid) => grid.classList.toggle('is-list', mode === 'list'));
+      viewButtons.forEach((button) => button.setAttribute('aria-pressed', button.dataset.view === mode ? 'true' : 'false'));
+    };
+    let saved = 'grid';
+    try { saved = localStorage.getItem('tav_product_view') || 'grid'; } catch (e) { /* trình duyệt chặn lưu trữ */ }
+    applyView(saved);
+    viewButtons.forEach((button) => button.addEventListener('click', () => {
+      applyView(button.dataset.view);
+      try { localStorage.setItem('tav_product_view', button.dataset.view); } catch (e) { /* bỏ qua */ }
+    }));
+  }
+
   const tabs = document.getElementById('menuTabs');
+  // Điện thoại: ô chọn danh mục sổ xuống, dựng từ chính các viên của thanh (cùng liên kết, cùng data-spy)
+  let pickValue = null;
+  let closePick = () => {};
+  if (tabs) {
+    const chips = Array.from(tabs.querySelectorAll('.menu-tabs__inner .chip'));
+    const sprite = (document.querySelector('use[href*="icons.svg"]') || { getAttribute: () => '/assets/icons.svg#x' }).getAttribute('href').split('#')[0];
+    const pick = document.createElement('div');
+    pick.className = 'menu-pick';
+    pick.innerHTML = '<button type="button" class="menu-pick__btn" aria-expanded="false" aria-haspopup="true"><span>Danh mục</span>'
+      + '<strong class="menu-pick__value"></strong><svg class="ico" aria-hidden="true" focusable="false"><use href="' + sprite + '#chevron-down"></use></svg></button>'
+      + '<ul class="menu-pick__list" hidden></ul>';
+    const button = pick.querySelector('.menu-pick__btn');
+    pickValue = pick.querySelector('.menu-pick__value');
+    const list = pick.querySelector('.menu-pick__list');
+    chips.forEach((chip) => {
+      const item = chip.cloneNode(true);
+      item.className = 'menu-pick__item';
+      const li = document.createElement('li');
+      li.append(item);
+      list.append(li);
+    });
+    const current = () => chips.find((c) => c.hasAttribute('aria-current')) || chips[0];
+    pickValue.textContent = current() ? current().textContent.trim() : '';
+    const setOpen = (open) => {
+      list.hidden = !open;
+      button.setAttribute('aria-expanded', open ? 'true' : 'false');
+    };
+    closePick = () => setOpen(false);
+    button.addEventListener('click', () => setOpen(list.hidden));
+    list.addEventListener('click', (event) => {
+      const item = event.target.closest('.menu-pick__item');
+      if (!item) return;
+      if (item.dataset.spy) {
+        // Trang cả thực đơn: cuộn tới mục, nhãn ô chọn đổi theo
+        pickValue.textContent = item.textContent.trim();
+      }
+      closePick();
+    });
+    document.addEventListener('click', (event) => { if (!pick.contains(event.target)) closePick(); });
+    document.addEventListener('keydown', (event) => { if (event.key === 'Escape') closePick(); });
+    tabs.append(pick);
+  }
+
   const spyLinks = tabs ? Array.from(tabs.querySelectorAll('[data-spy]')) : [];
   if (spyLinks.length) {
     const scroller = tabs.querySelector('.menu-tabs__inner');
@@ -26,9 +86,13 @@
         const on = link.dataset.spy === id;
         if (on) {
           link.setAttribute('aria-current', 'true');
-          // Đưa chip đang chọn vào giữa thanh cuộn ngang (không cuộn cả trang)
-          const left = link.offsetLeft - (scroller.clientWidth - link.clientWidth) / 2;
-          scroller.scrollTo({ left, behavior: 'smooth' });
+          if (link.closest('.menu-tabs__inner')) {
+            // Đưa chip đang chọn vào giữa thanh cuộn ngang (không cuộn cả trang)
+            const left = link.offsetLeft - (scroller.clientWidth - link.clientWidth) / 2;
+            scroller.scrollTo({ left, behavior: 'smooth' });
+          } else if (pickValue) {
+            pickValue.textContent = link.textContent.trim();
+          }
         } else {
           link.removeAttribute('aria-current');
         }
@@ -67,12 +131,13 @@
     return value;
   }
   function refresh() {
-    const unit = checked().reduce((sum, input) => sum + Number(input.dataset.delta || 0), base);
+    const unit = base + (window.Site && Site.optionDelta ? Site.optionDelta(form) : checked().reduce((sum, input) => sum + Number(input.dataset.delta || 0), 0));
     priceEl.textContent = money(unit);
     const total = money(unit * clampQty());
     totals.forEach((node) => { node.textContent = total; });
-    // Nhóm chọn nhiều: đủ số tối đa thì khoá các ô còn lại
+    // Nhóm chọn nhiều: đủ số phần tối đa thì khoá các ô còn lại và nút + (số phần từng topping: site.js, D-104)
     groups.forEach((group) => {
+      if (window.Site && Site.lockFullGroup) { Site.lockFullGroup(group); return; }
       const boxes = Array.from(group.querySelectorAll('input[type="checkbox"]:not([data-unavailable])'));
       if (!boxes.length) return;
       const full = boxes.filter((b) => b.checked).length >= Number(group.dataset.max);
@@ -89,6 +154,8 @@
       group.classList.remove('has-error');
       if (min > 0 && group.querySelectorAll('input:checked').length < min) {
         group.classList.add('has-error');
+        group.classList.add('is-open');
+        group.querySelector('.opt-group__head').setAttribute('aria-expanded', 'true');
         return { group, message: 'Bạn chọn ' + (min > 1 ? 'ít nhất ' + min + ' lựa chọn' : 'một lựa chọn') + ' cho "' + group.dataset.name + '" nhé.' };
       }
     }
@@ -120,7 +187,7 @@
     try {
       result = await App.post(form.getAttribute('action'), {
         product_id: form.elements.product_id.value,
-        choice_ids: checked().map((input) => input.value),
+        choice_ids: Site.optionPicks(form),
         quantity: clampQty(),
         note: form.elements.note.value,
       });

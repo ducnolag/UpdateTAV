@@ -22,6 +22,18 @@ class RateLimiter
         return $count >= $max;
     }
 
+    /** Số lượt đã dùng của khoá trong $seconds giây gần nhất (để báo "còn n lượt", D-113). */
+    public static function count(string $key, int $seconds): int
+    {
+        $count = 0;
+        self::withFile($key, function (array $times) use ($seconds, &$count): array {
+            $times = self::recent($times, $seconds);
+            $count = count($times);
+            return $times;
+        });
+        return $count;
+    }
+
     /** Tính thêm một lượt cho khoá. */
     public static function hit(string $key, int $seconds): void
     {

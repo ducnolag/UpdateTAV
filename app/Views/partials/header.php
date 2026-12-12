@@ -174,29 +174,43 @@ $menuCurrent = $isCurrent('/san-pham');
 <!-- Menu điện thoại -->
 <div class="panel panel--left" id="mnav" role="dialog" aria-modal="true" aria-label="Menu" tabindex="-1">
   <div class="panel__head">
-    <img class="panel__logo" src="<?= e(theme_img('brand.logo_small')) ?>" alt="<?= e($shop['name']) ?>" <?= theme_img_attrs('brand.logo_small', 110, 38) ?>>
+    <a class="panel__logo" href="/" aria-label="Về trang chủ"><img src="<?= e(theme_img('brand.logo_small')) ?>" alt="<?= e($shop['name']) ?>" <?= theme_img_attrs('brand.logo_small', 110, 38) ?>></a>
     <button type="button" class="icon-btn" data-close aria-label="Đóng menu"><?= icon('x', 'ico--lg') ?></button>
   </div>
   <div class="panel__body">
-    <p class="mnav__label">Thực đơn</p>
-    <ul class="menu-tree menu-tree--mobile"><?php $renderMenuTree(0) ?></ul>
-    <a class="mnav__all-link" href="/san-pham">Xem cả thực đơn</a>
-    <?php if ($menuTags): ?>
-      <p class="mnav__label">Nhãn món</p>
-      <div class="menu-tree__tags"><?php foreach ($menuTags as $menuTag): ?><a href="/san-pham?nhan=<?= e($menuTag['slug']) ?>"><?= e($menuTag['name']) ?></a><?php endforeach ?></div>
-    <?php endif ?>
     <ul class="mnav__links">
+      <li><a href="/"<?= $path === '/' ? ' aria-current="page"' : '' ?>>Trang chủ</a></li>
+      <?php if ($menuCategories): ?>
+        <li class="mnav__group<?= $menuCurrent ? ' is-open' : '' ?>">
+          <button type="button" class="mnav__trigger<?= $menuCurrent ? ' is-current' : '' ?>" data-mnav-toggle aria-expanded="<?= $menuCurrent ? 'true' : 'false' ?>" aria-controls="mnavMenuSub">
+            <span>Thực đơn</span>
+            <?= icon('chevron-down', 'mnav__chev') ?>
+          </button>
+          <div class="mnav__sub-wrap" id="mnavMenuSub"<?= $menuCurrent ? '' : ' aria-hidden="true" inert' ?>>
+            <ul class="mnav__sub">
+              <li><a href="/san-pham"<?= $path === '/san-pham' ? ' aria-current="page"' : '' ?>>Tất cả thực đơn</a></li>
+            </ul>
+            <ul class="menu-tree menu-tree--mobile"><?php $renderMenuTree(0) ?></ul>
+            <?php if ($menuTags): ?>
+              <p class="mnav__label">Nhãn món</p>
+              <div class="menu-tree__tags"><?php foreach ($menuTags as $menuTag): ?><a href="/san-pham?nhan=<?= e($menuTag['slug']) ?>"><?= e($menuTag['name']) ?></a><?php endforeach ?></div>
+            <?php endif ?>
+          </div>
+        </li>
+      <?php else: ?>
+        <li><a href="/san-pham"<?= $menuCurrent ? ' aria-current="page"' : '' ?>>Thực đơn</a></li>
+      <?php endif ?>
       <li><a href="/khuyen-mai"<?= $isCurrent('/khuyen-mai') ? ' aria-current="page"' : '' ?>>Khuyến mãi</a></li>
       <li><button type="button" data-picker>Hôm nay ăn gì?</button></li>
       <?php if ($user !== null): ?>
-        <li><a href="/tai-khoan/don-hang">Đơn hàng của tôi</a></li>
-        <li><a href="/tai-khoan">Tài khoản</a></li>
+        <li><a href="/tai-khoan/don-hang"<?= $isCurrent('/tai-khoan/don-hang') ? ' aria-current="page"' : '' ?>>Đơn hàng của tôi</a></li>
+        <li><a href="/tai-khoan"<?= $path === '/tai-khoan' ? ' aria-current="page"' : '' ?>>Tài khoản</a></li>
       <?php else: ?>
-        <li><a href="/dang-nhap">Đăng nhập / Đăng ký</a></li>
+        <li><a href="/dang-nhap"<?= $isCurrent('/dang-nhap') ? ' aria-current="page"' : '' ?>>Đăng nhập / Đăng ký</a></li>
       <?php endif ?>
       <li><a href="/tin-tuc"<?= $isCurrent('/tin-tuc') ? ' aria-current="page"' : '' ?>>Tin tức</a></li>
       <li><a href="/gioi-thieu"<?= $isCurrent('/gioi-thieu') ? ' aria-current="page"' : '' ?>>Giới thiệu</a></li>
-      <li><a href="/phuong-thuc-mua-hang">Phương thức mua hàng</a></li>
+      <li><a href="/phuong-thuc-mua-hang"<?= $isCurrent('/phuong-thuc-mua-hang') ? ' aria-current="page"' : '' ?>>Phương thức mua hàng</a></li>
       <li><a href="/lien-he"<?= $isCurrent('/lien-he') ? ' aria-current="page"' : '' ?>>Liên hệ</a></li>
       <?php if ($user !== null): ?>
         <li><button type="submit" form="logoutForm">Đăng xuất</button></li>

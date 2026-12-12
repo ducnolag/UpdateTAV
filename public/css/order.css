@@ -127,6 +127,19 @@ a.order-item__name:hover { color: var(--brand); text-decoration: underline; }
 .review-panel__current, .review-panel__ask { padding: 14px; border: 1px solid var(--line); border-radius: var(--r-in); }
 .review-panel__rating { border: 0; padding: 0; margin: 0; min-width: 0; display: grid; gap: 8px; }
 .review-panel__stars { color: var(--brand); font-size: var(--t-xl); letter-spacing: 2px; line-height: 1; }
+/* Ô chấm sao: 5 ngôi sao bấm được, sao đã chọn và các sao bên trái tô cam */
+.star-pick { display: grid; gap: 6px; }
+.star-pick__row { display: inline-flex; gap: 4px; }
+.star-pick__star { position: relative; display: grid; place-items: center; width: 44px; height: 44px; border-radius: 50%; color: #d9cfc4; cursor: pointer;
+  transition: color var(--d-1) var(--ease), transform var(--d-1) var(--ease), background-color var(--d-1) var(--ease); }
+.star-pick__star .ico { width: 30px; height: 30px; }
+.star-pick__star input { position: absolute; opacity: 0; width: 1px; height: 1px; }
+.star-pick__star.is-on, .star-pick__star.is-hover { color: var(--brand); }
+.star-pick__star:hover { transform: scale(1.12); }
+.star-pick__star:active { transform: scale(0.95); }
+.star-pick__star input:focus-visible ~ .ico { outline: 2px solid var(--brand); outline-offset: 4px; border-radius: 50%; }
+.star-pick__text { font-size: var(--t-sm); color: var(--ink-2); min-height: 1.4em; }
+.star-pick.has-value .star-pick__text { color: var(--brand); font-weight: 600; }
 .review-panel__text { white-space: normal; overflow-wrap: anywhere; color: var(--ink); }
 .review-panel__text mark { background: var(--warn-bg); color: var(--danger); font-weight: 600; padding: 0 2px; border-radius: 4px; }
 .review-panel__meta { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; font-size: var(--t-sm); color: var(--muted); }

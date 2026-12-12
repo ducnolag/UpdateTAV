@@ -24,3 +24,6 @@ docs/BA/input/*.env
 # File tạm Python tự sinh khi chạy công cụ
 __pycache__/
 *.pyc
+
+# Môi trường Postman chứa khoá API thử, chỉ dùng trên máy
+/KiemThu_MinhChung/*.postman_environment.json

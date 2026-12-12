@@ -18,7 +18,7 @@ use App\Services\System\Settings;
 class PasswordResetService
 {
     public const CAPTCHA_REQUEST = 'forgot';
-    public const CAPTCHA_RESEND  = 'forgot_resend';
+    public const CAPTCHA_RESEND  = 'forgot_resend';   // không còn dùng từ D-107 (gửi lại mã không captcha), giữ để tương thích
 
     public const MSG_SENT          = 'Nếu email này đã đăng ký, mã đặt lại mật khẩu đã được gửi. Vui lòng kiểm tra hộp thư (kể cả mục Thư rác).';
     public const MSG_TOO_MANY      = 'Bạn đã yêu cầu mã quá nhiều lần. Vui lòng thử lại sau.';
@@ -42,6 +42,13 @@ class PasswordResetService
         return max(1, Settings::int('qt1_reset_code_ttl_minutes'));
     }
 
+    /** Còn bao nhiêu giây nữa mới được gửi lại mã cho $email (0 = gửi được ngay). Màn nhập mã đếm ngược theo số này (D-105). */
+    public function resendWaitSeconds(string $email): int
+    {
+        $since = $this->tokens->secondsSinceLastResetCode(AccountRules::normalizeEmail($email));
+        return $since === null ? 0 : max(0, Settings::int('qt1_reset_resend_seconds') - $since);
+    }
+
     /**
      * Bước 2-3: kiểm tra giới hạn gửi mã rồi, tuỳ email:
      *  - tài khoản đang hoạt động: tạo mã 6 số (chỉ lưu bản băm), gửi thư;
@@ -56,10 +63,16 @@ class PasswordResetService
     {
         $email = AccountRules::normalizeEmail($email);
 
-        $since = $this->tokens->secondsSinceLastResetCode($email);
-        if (($since !== null && $since < Settings::int('qt1_reset_resend_seconds'))
-            || $this->tokens->countResetCodes($email, 60) >= Settings::int('qt1_reset_max_per_hour')) {
-            throw new ValidationException(self::MSG_TOO_MANY);
+        // Giới hạn gửi, báo rõ lý do và thời gian chờ (D-108)
+        $since   = $this->tokens->secondsSinceLastResetCode($email);
+        $gap     = Settings::int('qt1_reset_resend_seconds');
+        $perHour = Settings::int('qt1_reset_max_per_hour');
+        if ($since !== null && $since < $gap) {
+            throw new ValidationException('Bạn vừa yêu cầu mã. Vui lòng chờ ' . ($gap - $since) . ' giây rồi gửi lại.');
+        }
+        if ($this->tokens->countResetCodes($email, 60) >= $perHour) {
+            throw new ValidationException('Bạn đã gửi mã ' . $perHour . ' lần trong 1 giờ. Vui lòng thử lại sau '
+                . $this->tokens->minutesUntilResetQuotaFrees($email, 60) . ' phút.');
         }
 
         $ttl    = $this->codeTtlMinutes();
@@ -125,9 +138,31 @@ class PasswordResetService
             if ($attempts >= $max) {
                 throw new ValidationException($this->tooManyWrongMessage($max));
             }
-            throw new ValidationException('Mã không đúng. Bạn còn ' . ($max - $attempts) . ' lần thử.');
+            throw new ValidationException('Mã không đúng. Bạn còn ' . ($max - $attempts) . ' lần thử; sai đủ ' . $max . ' lần, mã sẽ bị huỷ và bạn phải gửi lại mã.');
         }
         return (int) $record['id'];
+    }
+
+    /**
+     * Số liệu cho màn nhập mã (D-108): đã gửi bao nhiêu mã trong giờ này / tối đa, còn gửi được mấy lần,
+     * mã hiện tại đã nhập sai mấy lần / tối đa.
+     *
+     * @return array{sent: int, send_max: int, send_left: int, wrong: int, wrong_max: int}
+     */
+    public function status(string $email): array
+    {
+        $email   = AccountRules::normalizeEmail($email);
+        $perHour = max(1, Settings::int('qt1_reset_max_per_hour'));
+        $sent    = $this->tokens->countResetCodes($email, 60);
+        $record  = $this->tokens->latestResetCode($email);
+        $usable  = $record && $record['used_at'] === null && !$record['is_expired'];
+        return [
+            'sent'      => $sent,
+            'send_max'  => $perHour,
+            'send_left' => max(0, $perHour - $sent),
+            'wrong'     => $usable ? (int) $record['attempts'] : 0,
+            'wrong_max' => max(1, Settings::int('qt1_reset_code_max_attempts')),
+        ];
     }
 
     /**

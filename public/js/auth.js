@@ -1,5 +1,29 @@
 // Trang đăng nhập / đăng ký: chuyển qua lại hai bảng không tải lại trang, bật/tắt hiện mật khẩu.
+// Màn nhập mã đặt lại mật khẩu (auth/reset.php): nút "Gửi lại mã" đếm ngược theo giới hạn gửi lại, hết giờ mới bấm được (D-105, D-107).
 (function () {
+  const short = (seconds) => seconds + 's';
+  // Gửi lại mã: đếm ngược rồi mới hiện nút gửi
+  const resend = document.querySelector('[data-resend-wait]');
+  if (resend) {
+    let wait = parseInt(resend.getAttribute('data-resend-wait'), 10) || 0;
+    const timer = resend.querySelector('[data-resend-timer]');
+    const form = resend.querySelector('[data-resend-form]');
+    const count = timer ? timer.querySelector('b') : null;
+    const step = () => {
+      if (wait <= 0) {
+        if (timer) timer.hidden = true;
+        if (form) form.hidden = false;
+        return;
+      }
+      if (form) form.hidden = true;
+      if (timer) timer.hidden = false;
+      if (count) count.textContent = short(wait);
+      wait -= 1;
+      setTimeout(step, 1000);
+    };
+    step();
+  }
+
   const card = document.querySelector('[data-auth]');
   if (card) {
     const tabs = Array.from(card.querySelectorAll('[role="tab"]'));
