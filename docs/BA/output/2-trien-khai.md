@@ -843,6 +843,9 @@ Là khách hàng, tôi muốn đổi điểm lấy mã vào ví để dùng khi 
 | KT-4.3.2-1 | Cho khách có 120 điểm và mã cần 100 điểm, khi bấm "Đổi", thì còn 20 điểm, sổ điểm có dòng −100, ví có mã chưa dùng. | ☐ |
 | KT-4.3.2-2 | Cho khách có 50 điểm, khi đổi mã 100 điểm, thì báo "Bạn chưa đủ điểm: mã <CODE> cần 100 điểm." và điểm không đổi. | ☐ |
 | KT-4.3.2-3 | Cho khách đã đổi mã đủ `per_user_limit` lần, khi đổi tiếp, thì bị từ chối. | ☐ |
+| KT-4.3.2-4 | Cho mã đổi điểm có tổng 10 lượt, đã dùng 6 và 4 bản chưa dùng trong ví khách khác, khi khách bấm "Đổi", thì báo "…Mã đã hết lượt: 10 lượt đã được dùng hoặc đang nằm trong ví khách khác. Điểm của bạn được giữ nguyên." và điểm không đổi (D-120). | ☐ |
+| KT-4.3.2-5 | Cho mã "chỉ khách mới" và khách đã có một đơn chưa huỷ, khi bấm "Đổi", thì báo "Mã X chỉ dành cho khách chưa có đơn hàng nào…" và điểm không đổi (D-120). | ☐ |
+| KT-4.3.2-6 | Cho mã còn 3 lượt, khi mở trang Điểm, thì cạnh mã hiện "Còn 3 lượt"; mã trong ví đã bị tiệm tắt có huy hiệu "Mã tạm ngưng" (D-120). | ☐ |
 
 **US-4.3.3** · S · Đã có  
 Là khách hàng, tôi muốn bấm đổi hai lần liên tiếp mà không bị trừ quá số dư.
@@ -890,6 +893,8 @@ Là khách hàng đã đăng nhập, tôi muốn bình luận dưới bài để
 | KT-4.5.2-1 | Cho nội dung hợp lệ, khi gửi, thì bình luận hiện ngay dưới bài. | ☐ |
 | KT-4.5.2-2 | Cho khách vừa bình luận 10 giây trước, khi gửi tiếp, thì báo "Bạn vừa gửi bình luận. Vui lòng đợi 30 giây rồi gửi tiếp." | ☐ |
 | KT-4.5.2-3 | Cho khách chưa đăng nhập, khi bấm "Đăng nhập để bình luận", thì sau khi đăng nhập được đưa về đúng ô bình luận của bài. | ☐ |
+| KT-4.5.2-4 | Cho khách vừa bình luận 10 giây trước, khi gửi tiếp, thì báo "Bạn vừa gửi bình luận. Vui lòng đợi thêm 20 giây rồi gửi tiếp." và nút gửi đếm ngược (D-123). | ☐ |
+| KT-4.5.2-5 | Cho bình luận của khách đã bị tiệm ẩn, khi khách sửa và lưu, thì bình luận chuyển "Chờ xem lại", báo "Đã lưu bản sửa. Bình luận sẽ hiện sau khi tiệm xem lại." và khách khác chưa thấy (D-123). | ☐ |
 
 **US-4.5.3** · S · **Cần làm**  
 Là khách hàng, tôi muốn xoá bình luận của mình để sửa sai sót.
@@ -1028,6 +1033,7 @@ Là chủ tiệm, tôi muốn soạn bài, lưu nháp và hẹn giờ đăng đ�
 | KT-4.11.1-1 | Cho bài có `published_at` ngày mai, Thì danh sách quản trị gắn "Hẹn giờ đăng" và khách chưa thấy bài. | ☐ |
 | KT-4.11.1-2 | Cho nội dung dưới 10 ký tự, Khi Lưu, Thì báo "Nội dung bài viết phải có ít nhất 10 ký tự." | ☐ |
 | KT-4.11.1-3 | Cho xoá bài, Thì bình luận của bài cũng bị xoá. | ☐ |
+| KT-4.11.1-4 | Cho một bài hẹn đăng ngày mai, khi chủ tiệm mở tab "Hẹn giờ đăng", thì thấy bài đó; tab "Đã đăng" không có bài đó (D-123). | ☐ |
 
 **US-4.11.2** · S · Đã có  
 Là chủ tiệm, tôi muốn ẩn/xoá bình luận không phù hợp để giữ trang sạch.
@@ -1094,6 +1100,7 @@ Là chủ tiệm, tôi muốn xoá món mà không làm hỏng đơn cũ để l
 |---|---|:-:|
 | KT-5.1.3-1 | Cho món đã có trong đơn, Khi bấm Xoá, Thì món chuyển "Đang ẩn" với thông báo tương ứng. | ☐ |
 | KT-5.1.3-2 | Cho món chưa có đơn, Khi bấm Xoá, Thì món, nhóm lựa chọn, giá theo kênh và ảnh bị xoá. | ☐ |
+| KT-5.1.3-3 | Cho món chưa có đơn nhưng nằm trong một đợt flash sale hoặc đang ghép với món trên sàn, Khi bấm Xoá, Thì món chuyển "Đang ẩn" và thông báo nêu lý do "có trong 1 đợt flash sale" / "đang ghép với 1 món trên sàn" (D-117). | ☐ |
 
 **US-5.1.4** · M · Đã có  
 Là chủ tiệm, tôi muốn tăng/giảm giá cả danh mục và xem trước để đổi giá nhanh mà không sai.
@@ -1103,6 +1110,11 @@ Là chủ tiệm, tôi muốn tăng/giảm giá cả danh mục và xem trước
 | KT-5.1.4-1 | Cho tăng 10%, làm tròn 1.000đ, Khi xem trước, Thì thấy giá cũ/mới từng món và CSDL chưa đổi. | ☐ |
 | KT-5.1.4-2 | Cho có người sửa giá một món sau khi xem trước, Khi Áp dụng, Thì báo "Giá sản phẩm đã thay đổi sau khi xem trước…" và không món nào đổi. | ☐ |
 | KT-5.1.4-3 | Cho một món sẽ có giá ≤ 0, Khi xem trước, Thì báo "Không thể áp dụng: 1 sản phẩm…" kèm tên món. | ☐ |
+| KT-5.1.4-4 | Cho bảng xem trước 5 món và chủ tiệm bỏ tích 2 món, Khi Áp dụng, Thì chỉ 3 món đổi giá, 2 món giữ giá cũ, nhật ký ghi "(chủ tiệm tự chọn)" (D-116). | ☐ |
+| KT-5.1.4-5 | Cho một món ra giá ≤ 0 và chủ tiệm bỏ tích món đó, Khi Áp dụng, Thì vẫn báo "Không thể áp dụng…" và không món nào đổi (D-116). | ☐ |
+| KT-5.1.4-6 | Cho bỏ tích mọi món, Khi Áp dụng, Thì báo "Chưa chọn món nào để đổi giá. Hãy tích ít nhất một món ở bảng xem trước." (D-116). | ☐ |
+| KT-5.7.1-1 | Cho file CSV sai dòng tiêu đề, Khi tải lên, Thì báo "File không đúng mẫu." kèm "Sai tiêu đề cột: dòng đầu phải gồm đúng 4 cột…" (D-116). | ☐ |
+| KT-5.7.1-2 | Cho file mà mọi giá mới trùng giá hiện tại, Khi xem trước, Thì nút Áp dụng bị khoá; gửi thẳng lệnh áp dụng thì báo "Không có món nào đổi giá…" (D-116). | ☐ |
 
 #### UC-5.2 Sửa tag gắn trên mỗi sản phẩm
 
@@ -1114,6 +1126,8 @@ Là chủ tiệm, tôi muốn gắn nhãn "Bán chạy"/"Mới" cho món để k
 | KT-5.2.1-1 | Cho nhóm đã chốt phương án, Khi chủ tiệm chọn nhãn trong form sửa món và Lưu, Thì thẻ món ngoài trang khách hiện nhãn đó. | ☐ |
 | KT-5.2.1-2 | Cho món đang "Tạm hết", Thì nhãn "Tạm hết" được ưu tiên hiển thị. | ☐ |
 | KT-5.2.1-3 | Cho nhãn không hợp lệ gửi lên, Thì báo "Nhãn không hợp lệ. Vui lòng tải lại trang." | ☐ |
+| KT-5.2.1-4 | Cho chủ tiệm tích nhãn "Món mới" ở Giao diện → Trang chủ, Khi lưu, Thì trang chủ có mục "Món mới" tối đa 8 món và link "Xem thêm" tới `/san-pham?nhan=mon-moi` (D-118). | ☐ |
+| KT-5.2.1-5 | Cho món thuộc danh mục "Combo", Thì món là combo; không còn nhãn Combo tự gắn (D-118). | ☐ |
 
 **US-5.2.2** · L · **Cần làm** · chỉ khi chọn P-B  
 Là khách, tôi muốn lọc món theo tag (ví dụ "Cay", "Chay") để tìm món hợp khẩu vị.
@@ -1220,6 +1234,16 @@ Là khách, tôi muốn chỉ nhận ưu đãi tốt nhất mỗi món để gi�
 |---|---|:-:|
 | KT-6.1.3-1 | Cho món trúng hai chương trình 10% và 15%, Thì chỉ áp 15% và trang thanh toán hiện nhãn chương trình 15%. | ☐ |
 
+**US-6.1.4** · S · Đã có  
+Là chủ tiệm, tôi muốn khuyến mãi tự lặp lại theo ngày, tuần hoặc tháng để không phải tạo lại mỗi đợt.
+
+| Ca kiểm thử | Tiêu chí (Cho / Khi / Thì) | Kết quả |
+|---|---|:-:|
+| KT-6.1.4-1 | Cho khuyến mãi đợt đầu 08:00–10:00 thứ Sáu, lặp hằng tuần, Khi đợt kết thúc và có người mở trang ưu đãi, Thì chương trình dời sang 08:00–10:00 thứ Sáu tuần sau (D-126). | ☐ |
+| KT-6.1.4-2 | Cho đợt đầu ngày 31/10, lặp hằng tháng, chọn "Bỏ qua tháng đó", Thì không có đợt tháng 11, đợt kế tiếp là 31/12 (D-126). | ☐ |
+| KT-6.1.4-3 | Cho ngày dừng lặp đã qua, Khi đợt cuối kết thúc, Thì không mở đợt mới và danh sách ghi "(đã hết đợt)" (D-126). | ☐ |
+| KT-6.1.4-4 | Cho đợt dài 2 ngày mà lặp hằng ngày, Khi Lưu, Thì báo "Mỗi đợt đang dài hơn khoảng cách giữa hai đợt liền nhau…" (D-126). | ☐ |
+
 #### UC-6.2 Quản lý mã giảm giá
 
 **US-6.2.1** · M · Đã có  
@@ -1247,6 +1271,17 @@ Là chủ tiệm, tôi muốn mã không bị dùng vượt tổng lượt khi n
 |---|---|:-:|
 | KT-6.2.3-1 | Cho mã còn 1 lượt và hai khách đặt cùng lúc, Thì chỉ một đơn được tạo với mã; người kia nhận "Mã X vừa hết lượt sử dụng. Hãy gỡ mã rồi đặt lại." | ☐ |
 | KT-6.2.3-2 | Cho đơn dùng mã bị huỷ, Thì `used_count` giảm 1 và khách dùng lại được. | ☐ |
+
+**US-6.2.4** · S · Đã có  
+Là chủ tiệm, tôi muốn mã giảm giá lặp theo lịch với lượt dùng làm mới mỗi đợt để chạy chương trình định kỳ bằng cùng một mã.
+
+| Ca kiểm thử | Tiêu chí (Cho / Khi / Thì) | Kết quả |
+|---|---|:-:|
+| KT-6.2.4-1 | Cho mã THU6VUI lặp hằng tuần, mỗi khách 1 lượt, khách đã dùng ở đợt trước, Khi sang đợt mới, Thì khách dùng lại được và `used_count` của mã về 0 (D-126). | ☐ |
+| KT-6.2.4-2 | Cho đơn dùng mã ở đợt trước bị huỷ sau khi mã đã sang đợt mới, Thì `used_count` của đợt mới không giảm (D-126). | ☐ |
+| KT-6.2.4-3 | Cho mã có số điểm để đổi, Khi chọn lặp và Lưu, Thì báo "Mã đổi bằng điểm không đặt lịch lặp được…" (D-126). | ☐ |
+| KT-6.2.4-4 | Cho mã đã có người dùng, Khi bấm Xoá, Thì mã bị tắt, báo "Mã X đã có người dùng nên đã tắt, không xoá." và lịch lặp của mã bị xoá (D-120, D-126). | ☐ |
+| KT-6.2.4-5 | Cho khách nhập mã khi tiền hàng 80.000đ và mã yêu cầu 100.000đ, Thì câu báo có thêm "Mua thêm 20.000đ để dùng mã." (D-120). | ☐ |
 
 #### UC-6.3 Quản lý hạng thành viên
 
@@ -1299,6 +1334,18 @@ Là chủ tiệm, tôi muốn hệ thống không bao giờ bán vượt số su
 | KT-6.4.3-4 | Cho chạy thử tải 20 phiên đồng thời với quota 5, Thì tổng suất bán ra = 5. | ☐ |
 | KT-6.4.3-5 | Cho món có giới hạn còn 2 phần và đợt flash còn 5 suất, Khi khách đặt 3 suất, Thì bị từ chối vì vượt số phần còn lại; đặt 2 suất thì cả số phần và số suất cùng giảm 2 (D-14, D-18). | ☐ |
 
+**US-6.4.4** · S · Đã có  
+Là chủ tiệm, tôi muốn dừng ngay đợt đang chạy và lặp đợt flash sale theo lịch để chạy "giờ vàng" định kỳ.
+
+| Ca kiểm thử | Tiêu chí (Cho / Khi / Thì) | Kết quả |
+|---|---|:-:|
+| KT-6.4.4-1 | Cho đợt đang chạy, Khi bấm "Dừng ngay" và xác nhận, Thì giờ kết thúc = bây giờ, báo "Đã dừng đợt "X". Giá flash đã tắt; đơn đã đặt vẫn giữ giá flash." (D-122). | ☐ |
+| KT-6.4.4-2 | Cho khách đang ở trang thanh toán với dòng giá flash và đợt vừa hết suất, Khi bấm đặt hàng, Thì không tạo đơn, báo "Món "x" vừa hết suất giá flash. Giá hiện tại là …" (D-122). | ☐ |
+| KT-6.4.4-3 | Cho đợt kết thúc 1 giờ trước và món còn trong giỏ, Thì dòng có ghi chú "Đợt flash sale của món này vừa kết thúc nên dòng này tính giá thường." (D-122). | ☐ |
+| KT-6.4.4-4 | Cho đợt 11:00–13:00 lặp hằng ngày, đã giữ 2 và dùng 3 suất, Khi đợt kết thúc, Thì có đợt mới 11:00–13:00 hôm sau với đủ số suất, giữ / dùng bằng 0; đợt cũ giữ nguyên số liệu (D-126). | ☐ |
+| KT-6.4.4-5 | Cho đợt A lặp hằng ngày có món X, Khi tạo đợt B có món X chồng giờ với đợt A ngày mai, Thì báo món đã nằm trong đợt "A (đợt lặp lại)" (D-126). | ☐ |
+| KT-6.4.4-6 | Cho một món của đợt lặp đã bị ẩn, Khi mở đợt kế tiếp, Thì món đó không được chép sang (D-126). | ☐ |
+
 #### UC-6.5 Quản lý banner và giao diện
 
 **US-6.5.1** · S · Đã có  
@@ -1325,6 +1372,17 @@ Là chủ tiệm, tôi muốn đặt thời gian bắt đầu/kết thúc cho ba
 | Ca kiểm thử | Tiêu chí (Cho / Khi / Thì) | Kết quả |
 |---|---|:-:|
 | KT-6.5.3-1 | Cho banner có `ends_at` hôm qua, Thì banner không hiện ở trang khách dù vẫn bật. | ☐ |
+
+**US-6.5.4** · S · Đã có  
+Là chủ tiệm, tôi muốn quản lý người lập tiệm, ảnh và cách gộp thẻ ưu đãi, và các trang Chính sách, Hướng dẫn ngay trong Giao diện.
+
+| Ca kiểm thử | Tiêu chí (Cho / Khi / Thì) | Kết quả |
+|---|---|:-:|
+| KT-6.5.4-1 | Cho thêm người lập tiệm "An" kèm ảnh, Khi lưu, Thì trang chủ và trang Giới thiệu hiện thêm "An" theo thứ tự đã đặt (D-125). | ☐ |
+| KT-6.5.4-2 | Cho gộp mã A với mã B, Thì trang Khuyến mãi hiện một thẻ của A liệt kê cả hai mã; khách vẫn nhập được từng mã như cũ (D-121). | ☐ |
+| KT-6.5.4-3 | Cho thêm trang "Chính sách tích điểm" đường dẫn `tich-diem`, Khi lưu, Thì `/chinh-sach/tich-diem` hiện được và chân trang có link (D-124). | ☐ |
+| KT-6.5.4-4 | Cho gỡ trang mặc định "Đổi trả", Thì `/chinh-sach/doi-tra` trả 404 và chân trang không còn link; bấm "Hiện lại" thì có lại (D-124). | ☐ |
+| KT-6.5.4-5 | Cho thêm trang trùng đường dẫn đã có, Khi lưu, Thì báo "Đường dẫn trang đã tồn tại. Hãy chọn đường dẫn khác." (D-124). | ☐ |
 
 ### QT-7 — Quản trị hệ thống
 
