@@ -52,6 +52,12 @@ class CatalogService
         return $this->products->bestSellers($limit);
     }
 
+    /** @return Product[] Món đang hiển thị theo nhãn, dùng cho trang chủ. */
+    public function productsByTag(int $tagId, int $limit = 8): array
+    {
+        return $this->products->search(null, [], self::DEFAULT_SORT, $limit, 0, $tagId);
+    }
+
     /** @return Category[] Danh mục đang bật kèm số món, dùng cho menu và thanh bên. */
     public function categories(): array
     {
@@ -138,8 +144,9 @@ class CatalogService
     {
         $sort = isset(self::SORTS[$sort]) ? $sort : self::DEFAULT_SORT;
         $menu = [];
+        $activeIds = array_fill_keys(array_map(static fn (Category $c): int => $c->id, $this->categories()), true);
         foreach ($this->categories() as $category) {
-            if ($category->productCount === 0) {
+            if ($category->parentId !== null && isset($activeIds[$category->parentId])) {
                 continue;
             }
             $products = $this->products->search($category->id, [], $sort, 500, 0);

@@ -75,6 +75,9 @@ class NewsController extends Controller
             'categories'   => $this->posts->categories(),
             'latest'       => $this->posts->latest(3),
             'loggedIn'     => Auth::check(),
+            // Số giây còn phải đợi trước khi gửi bình luận tiếp: view khoá nút Gửi và đếm ngược
+            'waitSeconds'  => $comments->waitSeconds($userId),
+            'shopName'     => shop_info()['name'] !== '' ? shop_info()['name'] : 'Tiệm',
         ]);
     }
 
@@ -120,8 +123,9 @@ class NewsController extends Controller
         $service   = new CommentService();
         $own       = $service->ownForEdit($commentId, $userId);
         if ($own === null) {
-            $this->notFound();
-            return;
+            // Không phải trang bài bị gỡ: báo đúng lỗi bình luận rồi quay lại trang trước (hoặc danh sách tin)
+            flash('comment_error', 'Bình luận không tồn tại, đã bị xoá hoặc không phải của bạn.');
+            redirect($this->backToNews());
         }
         $slug  = (string) $own->postSlug;
         $to    = '/tin-tuc/' . rawurlencode($slug);
@@ -141,7 +145,7 @@ class NewsController extends Controller
             Session::forget(self::DRAFT_KEY);
             flash('comment_error', $e->getMessage());
             flash('_old', ['edit_content' => is_string($content) ? mb_substr($content, 0, 1000) : '']);
-            redirect($to . '?sua-binh-luan=' . $commentId . '#binh-luan');
+            redirect($to . '?sua-binh-luan=' . $commentId . '#binh-luan-' . $commentId);
         }
         if (!$result['saved']) {
             Session::set(self::DRAFT_KEY, ['slug' => $slug, 'comment_id' => $commentId, 'content' => $result['content'], 'banned' => $result['banned']]);
@@ -160,7 +164,7 @@ class NewsController extends Controller
             $slug = (new CommentService())->delete($commentId, (int) Auth::id());
         } catch (ValidationException $e) {
             flash('comment_error', $e->getMessage());
-            redirect('/tin-tuc');
+            redirect($this->backToNews());
         }
         Session::forget(self::DRAFT_KEY);
         flash('comment_success', 'Đã xoá bình luận.');
@@ -193,5 +197,15 @@ class NewsController extends Controller
     {
         http_response_code(404);
         View::render('news/not_found', ['title' => 'Không tìm thấy bài viết']);
+    }
+
+    /** Quay lại trang bài khách vừa đứng (cùng website) thay vì đưa về danh sách tin. */
+    private function backToNews(): string
+    {
+        $ref  = (string) ($_SERVER['HTTP_REFERER'] ?? '');
+        $path = (string) parse_url($ref, PHP_URL_PATH);
+        $host = (string) parse_url($ref, PHP_URL_HOST);
+        $same = $host === '' || $host === ($_SERVER['HTTP_HOST'] ?? '') || $host === strtok((string) ($_SERVER['HTTP_HOST'] ?? ''), ':');
+        return $same && preg_match('~^/tin-tuc/[^/?#]+$~', $path) ? $path . '#binh-luan' : '/tin-tuc';
     }
 }

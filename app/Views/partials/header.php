@@ -10,7 +10,32 @@
 use App\Core\Auth;
 
 $shop    = shop_info();
-$covers  = (new App\Services\Catalog\CatalogService())->categoryCovers();
+$menuCategories = (new App\Services\Catalog\CatalogService())->categories();
+$menuTags = (new App\Services\Catalog\ProductTagService())->filterable();
+$menuIds = [];
+foreach ($menuCategories as $item) { $menuIds[$item->id] = true; }
+$menuChildren = [];
+foreach ($menuCategories as $item) {
+    $parent = $item->parentId !== null && isset($menuIds[$item->parentId]) ? $item->parentId : 0;
+    $menuChildren[$parent][] = $item;
+}
+$renderMenuTree = static function (int $parent, array $seen = []) use (&$renderMenuTree, $menuChildren): void {
+    foreach ($menuChildren[$parent] ?? [] as $item) {
+        if (isset($seen[$item->id])) { continue; }
+        $branch = $seen;
+        $branch[$item->id] = true;
+        echo '<li class="menu-tree__item">';
+        if (!empty($menuChildren[$item->id])) {
+            echo '<details class="menu-tree__branch"><summary><span>' . e($item->name) . '</span></summary>';
+            echo '<ul class="menu-tree__children"><li><a href="' . e($item->url()) . '">Tất cả ' . e($item->name) . '</a></li>';
+            $renderMenuTree($item->id, $branch);
+            echo '</ul></details>';
+        } else {
+            echo '<a href="' . e($item->url()) . '">' . e($item->name) . '</a>';
+        }
+        echo '</li>';
+    }
+};
 $user    = Auth::check() ? (new App\Repositories\Account\UserRepository())->findById((int) Auth::id()) : null;
 // Tài khoản nội bộ (chủ tiệm, nhân viên, nhân viên kho, người giao hàng) có lối vào khu làm việc của mình
 $isStaff   = $user !== null && $user->isInternal();
@@ -72,14 +97,13 @@ $menuCurrent = $isCurrent('/san-pham');
           Thực đơn
         </a>
         <div class="mega" id="megaMenu">
-          <div class="mega__grid">
-            <?php foreach ($covers as $cover): ?>
-              <a class="mega__cat" href="<?= e($cover['category']->url()) ?>">
-                <?= img($cover['image'], '', ['sizes' => '130px', 'width' => 130, 'height' => 130]) ?>
-                <span><?= e($cover['category']->name) ?></span>
-              </a>
-            <?php endforeach ?>
-          </div>
+          <p class="menu-tree__label">Danh mục</p>
+          <ul class="menu-tree menu-tree--grid"><?php $renderMenuTree(0) ?></ul>
+          <?php if ($menuTags): ?>
+            <div class="mega__tags"><p class="menu-tree__label">Nhãn món</p><div class="menu-tree__tags">
+              <?php foreach ($menuTags as $menuTag): ?><a href="/san-pham?nhan=<?= e($menuTag['slug']) ?>"><?= e($menuTag['name']) ?></a><?php endforeach ?>
+            </div></div>
+          <?php endif ?>
           <div class="mega__foot">
             <a class="link-arrow" href="/san-pham">Xem cả thực đơn</a>
           </div>
@@ -156,7 +180,7 @@ $menuCurrent = $isCurrent('/san-pham');
   <div class="panel__body">
     <ul class="mnav__links">
       <li><a href="/"<?= $path === '/' ? ' aria-current="page"' : '' ?>>Trang chủ</a></li>
-      <?php if ($covers): ?>
+      <?php if ($menuCategories): ?>
         <li class="mnav__group<?= $menuCurrent ? ' is-open' : '' ?>">
           <button type="button" class="mnav__trigger<?= $menuCurrent ? ' is-current' : '' ?>" data-mnav-toggle aria-expanded="<?= $menuCurrent ? 'true' : 'false' ?>" aria-controls="mnavMenuSub">
             <span>Thực đơn</span>
@@ -165,10 +189,12 @@ $menuCurrent = $isCurrent('/san-pham');
           <div class="mnav__sub-wrap" id="mnavMenuSub"<?= $menuCurrent ? '' : ' aria-hidden="true" inert' ?>>
             <ul class="mnav__sub">
               <li><a href="/san-pham"<?= $path === '/san-pham' ? ' aria-current="page"' : '' ?>>Tất cả thực đơn</a></li>
-              <?php foreach ($covers as $cover): $catUrl = $cover['category']->url(); ?>
-                <li><a href="<?= e($catUrl) ?>"<?= $isCurrent($catUrl) ? ' aria-current="page"' : '' ?>><?= e($cover['category']->name) ?></a></li>
-              <?php endforeach ?>
             </ul>
+            <ul class="menu-tree menu-tree--mobile"><?php $renderMenuTree(0) ?></ul>
+            <?php if ($menuTags): ?>
+              <p class="mnav__label">Nhãn món</p>
+              <div class="menu-tree__tags"><?php foreach ($menuTags as $menuTag): ?><a href="/san-pham?nhan=<?= e($menuTag['slug']) ?>"><?= e($menuTag['name']) ?></a><?php endforeach ?></div>
+            <?php endif ?>
           </div>
         </li>
       <?php else: ?>

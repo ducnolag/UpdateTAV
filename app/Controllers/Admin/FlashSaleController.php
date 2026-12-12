@@ -9,6 +9,9 @@ class FlashSaleController extends AdminController
 {
     private const BASE = '/admin/flash-sale';
 
+    /** Số dòng món để trống hiện sẵn ở cuối form (nút "Thêm dòng món" thêm tiếp, tối đa 50 món). */
+    private const BLANK_ROWS = 3;
+
     private AdminFlashSaleService $sales;
 
     public function __construct()
@@ -18,11 +21,14 @@ class FlashSaleController extends AdminController
 
     public function index(): void
     {
+        $sales = $this->sales->all();
         $this->admin('admin/flash_sales/index', [
             'title'  => 'Flash sale',
             'active' => 'flash_sales',
-            'sales'  => $this->sales->all(),
+            'sales'  => $sales,
+            'schedules' => $this->sales->schedules($sales),
             'states' => AdminFlashSaleService::STATES,
+            'now'    => time(),
         ]);
     }
 
@@ -34,13 +40,13 @@ class FlashSaleController extends AdminController
     public function store(): void
     {
         try {
-            $result = $this->sales->create($_POST);
+            $this->sales->create($_POST);
         } catch (ValidationException $e) {
             $this->fail(self::BASE . '/them', $e->getMessage(), $this->oldInput(['items_json' => $this->itemsJson()]));
         } catch (\PDOException $e) {
             $this->failOnLock($e, self::BASE . '/them');
         }
-        $this->done(self::BASE, 'Đã tạo đợt flash sale.' . $this->skippedMessage($result['skipped']));
+        $this->done(self::BASE, 'Đã tạo đợt flash sale.');
     }
 
     public function edit(string $id): void
@@ -57,13 +63,31 @@ class FlashSaleController extends AdminController
     {
         $id = $this->id($id);
         try {
-            $skipped = $this->sales->update($id, $_POST);
+            $this->sales->update($id, $_POST);
         } catch (ValidationException $e) {
             $this->fail(self::BASE . '/' . $id . '/sua', $e->getMessage(), $this->oldInput(['items_json' => $this->itemsJson()]));
         } catch (\PDOException $e) {
             $this->failOnLock($e, self::BASE . '/' . $id . '/sua');
         }
-        $this->done(self::BASE, 'Đã lưu đợt flash sale.' . $this->skippedMessage($skipped));
+        $this->done(self::BASE, 'Đã lưu đợt flash sale.');
+    }
+
+    /** POST /admin/flash-sale/{id}/dung: dừng đợt đang chạy ngay (giờ kết thúc = bây giờ). */
+    public function stop(string $id): void
+    {
+        $id = $this->id($id);
+        try {
+            $name = $this->sales->stop($id);
+        } catch (ValidationException $e) {
+            $this->fail(self::BASE, $e->getMessage());
+        } catch (\PDOException $e) {
+            if (!in_array((int) ($e->errorInfo[1] ?? 0), [1213, 1205], true)) {
+                throw $e;
+            }
+            $this->fail(self::BASE, 'Hệ thống đang bận xử lý một đơn hàng. Vui lòng bấm Dừng ngay lần nữa.');
+        }
+        $next = $this->sales->schedule($id) !== null ? ' Đợt kế tiếp theo lịch lặp vẫn mở đúng giờ; muốn dừng cả lịch, sửa đợt và chọn "Không lặp".' : '';
+        $this->done(self::BASE, 'Đã dừng đợt "' . $name . '". Giá flash đã tắt; đơn đã đặt vẫn giữ giá flash.' . $next);
     }
 
     public function destroy(string $id): void
@@ -94,20 +118,22 @@ class FlashSaleController extends AdminController
             foreach ($found['items'] ?? [] as $item) {
                 $rows[] = [
                     'product_id'  => (string) $item['product_id'],
-                    'product_name' => (string) $item['product_name'],
-                    'product_price' => (string) $item['product_price'],
                     'flash_price' => (string) $item['flash_price'],
-                    'price_mode'  => 'fixed',
                     'quantity'    => (string) $item['quantity'],
                     'limit'       => $item['per_customer_limit'] === null ? '' : (string) $item['per_customer_limit'],
                 ];
             }
         }
+        for ($i = 0; $i < self::BLANK_ROWS; $i++) {
+            $rows[] = ['product_id' => '', 'flash_price' => '', 'quantity' => '', 'limit' => ''];
+        }
 
         // Số suất đã giữ / đã dùng của từng món đang có trong đợt, để hiện cạnh ô "Số suất"
         $taken = [];
         foreach ($found['items'] ?? [] as $item) {
-            $taken[(int) $item['product_id']] = ['held' => (int) $item['held_qty'], 'used' => (int) $item['used_qty']];
+            $taken[(int) $item['product_id']] = [
+                'held' => (int) $item['held_qty'], 'used' => (int) $item['used_qty'], 'quantity' => (int) $item['quantity'],
+            ];
         }
 
         $this->admin('admin/flash_sales/form', [
@@ -117,7 +143,12 @@ class FlashSaleController extends AdminController
             'rows'     => $rows,
             'taken'    => $taken,
             'products' => $this->sales->productChoices(),
+            'busy'     => $this->sales->busyProducts(isset($found['sale']) ? (int) $found['sale']['id'] : null),
+            'busyWindows' => $this->sales->busyWindows(isset($found['sale']) ? (int) $found['sale']['id'] : null),
             'states'   => AdminFlashSaleService::STATES,
+            'now'      => time(),
+            'maxItems' => AdminFlashSaleService::MAX_ITEMS,
+            'schedule' => isset($found['sale']) ? $this->sales->schedule((int) $found['sale']['id']) : null,
         ]);
     }
 
@@ -125,12 +156,12 @@ class FlashSaleController extends AdminController
     private function itemsJson(): string
     {
         $rows = [];
-        foreach (is_array($_POST['items'] ?? null) ? $_POST['items'] : [] as $row) {
+        foreach (is_array($_POST['items'] ?? null) ? array_slice($_POST['items'], 0, 60) : [] as $row) {
             if (!is_array($row)) {
                 continue;
             }
             $clean = [];
-            foreach (['product_id', 'flash_price', 'price_mode', 'quantity', 'limit'] as $key) {
+            foreach (['product_id', 'flash_price', 'quantity', 'limit'] as $key) {
                 $clean[$key] = is_string($row[$key] ?? null) ? mb_substr($row[$key], 0, 20) : '';
             }
             if (implode('', $clean) !== '') {
@@ -138,22 +169,6 @@ class FlashSaleController extends AdminController
             }
         }
         return (string) json_encode($rows);
-    }
-
-    /** Hiện rõ các món đã bị bỏ qua nhưng vẫn lưu các món không trùng giờ. */
-    private function skippedMessage(array $items): string
-    {
-        if (!$items) {
-            return '';
-        }
-        $labels = [];
-        foreach (array_slice($items, 0, 8) as $item) {
-            $labels[] = '"' . $item['product_name'] . '" (đợt "' . $item['sale_name'] . '")';
-        }
-        if (count($items) > count($labels)) {
-            $labels[] = 'và ' . (count($items) - count($labels)) . ' món khác';
-        }
-        return ' Bỏ qua món trùng giờ: ' . implode(', ', $labels) . '.';
     }
 
     /** CSDL huỷ giao dịch vì tranh chấp khoá với một đơn đang đặt: chưa có gì được ghi, chủ tiệm chỉ cần lưu lại. */

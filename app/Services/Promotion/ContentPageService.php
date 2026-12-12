@@ -77,6 +77,65 @@ class ContentPageService
         return isset(self::PAGES[$key]);
     }
 
+    public function known(string $key): bool
+    {
+        return self::exists($key) || (preg_match('~^(chinh-sach|huong-dan)/[a-z0-9]+(?:-[a-z0-9]+)*$~D', $key)
+            && $this->repo->find($key) !== null);
+    }
+
+    public function create(array $input): string
+    {
+        $section = AdminInput::choice($input['section'] ?? null, array_keys(self::SECTIONS), 'nhóm trang');
+        $title = AdminInput::text($input['title'] ?? null, 'tiêu đề trang', self::TITLE_MIN, self::TITLE_MAX);
+        $prefix = $section === 'policy' ? 'chinh-sach/' : 'huong-dan/';
+        $slug = AdminInput::slug($input['slug'] ?? null, $title, 60 - strlen($prefix));
+        $key = $prefix . $slug;
+        if ($this->known($key)) { throw new ValidationException('Đường dẫn trang đã tồn tại. Hãy chọn đường dẫn khác.'); }
+        $description = AdminInput::text($input['description'] ?? null, 'mô tả trang', 0, self::DESCRIPTION_MAX);
+        $body = $this->validateBody($input['body'] ?? null);
+        $order = AdminInput::int($input['sort_order'] ?? '100', 'thứ tự hiển thị', 0, 9999);
+        $this->repo->createPage($key, $title, $description, $body, $order, Auth::id());
+        ActivityLog::record('page.create', 'content_page', null, $title . ' (/' . $key . ')');
+        return $key;
+    }
+
+    public function reorder(array $orders): void
+    {
+        $valid = [];
+        foreach ($this->list() as $page) {
+            if (!array_key_exists($page['key'], $orders)) { throw new ValidationException('Thiếu thứ tự của trang. Vui lòng tải lại.'); }
+            $valid[$page['key']] = AdminInput::int($orders[$page['key']], 'thứ tự hiển thị', 0, 9999);
+        }
+        foreach ($valid as $key => $order) { $this->repo->setOrder($key, $order); }
+        ActivityLog::record('page.reorder', 'content_page', null, 'Sắp xếp trang thông tin');
+    }
+
+    public function deleteCreated(string $key): void
+    {
+        if (self::exists($key)) {
+            throw new ValidationException('Không thể xoá trang thông tin mặc định.');
+        }
+        if (!$this->known($key) || !$this->repo->deleteCreated($key)) {
+            throw new ValidationException('Trang tự tạo không tồn tại hoặc đã bị xoá.');
+        }
+        ActivityLog::record('page.delete', 'content_page', null, '/' . $key);
+    }
+
+    public function setDefaultHidden(string $key, bool $hidden): void
+    {
+        if (!self::exists($key)) {
+            throw new ValidationException('Chỉ có thể ẩn hoặc khôi phục trang mặc định.');
+        }
+        $orders = $this->repo->navigation();
+        if (!isset($orders[$key])) {
+            foreach ($this->list() as $page) {
+                if ($page['key'] === $key) { $this->repo->setOrder($key, $page['sortOrder']); break; }
+            }
+        }
+        $this->repo->setHidden($key, $hidden);
+        ActivityLog::record($hidden ? 'page.hide' : 'page.restore', 'content_page', null, '/' . $key);
+    }
+
     // ------------------------------------------------------------------
     // Trang khách
     // ------------------------------------------------------------------
@@ -89,10 +148,13 @@ class ContentPageService
      */
     public function display(string $key): ?array
     {
-        if (!self::exists($key)) {
+        if (!$this->known($key)) {
             return null;
         }
-        $page = self::PAGES[$key];
+        if (isset($this->repo->hiddenPages()[$key])) {
+            return null;
+        }
+        $page = self::PAGES[$key] ?? ['section' => str_starts_with($key, 'chinh-sach/') ? 'policy' : 'guide', 'title' => '', 'description' => ''];
         try {
             $saved = $this->repo->find($key);
         } catch (\Throwable $e) {
@@ -107,7 +169,7 @@ class ContentPageService
             'section'     => $page['section'],
             'title'       => $saved['title'] ?? $page['title'],
             'description' => $saved['meta_description'] ?? $page['description'],
-            'body'        => $body !== '' ? $body : $this->defaultBody($key),
+            'body'        => $body !== '' ? $body : (self::exists($key) ? $this->defaultBody($key) : ''),
             'custom'      => $body !== '',
         ];
     }
@@ -141,8 +203,17 @@ class ContentPageService
     public function list(): array
     {
         $saved = $this->repo->summaries();
+        $orders = $this->repo->navigation();
+        $hidden = $this->repo->hiddenPages();
         $rows  = [];
-        foreach (self::PAGES as $key => $page) {
+        $definitions = self::PAGES;
+        foreach ($saved as $key => $row) {
+            if (!isset($definitions[$key]) && isset($orders[$key]) && preg_match('~^(chinh-sach|huong-dan)/[a-z0-9]+(?:-[a-z0-9]+)*$~D', $key, $match)) {
+                $definitions[$key] = ['section' => $match[1] === 'chinh-sach' ? 'policy' : 'guide', 'title' => $row['title'] ?? ''];
+            }
+        }
+        $position = 0;
+        foreach ($definitions as $key => $page) {
             $row        = $saved[$key] ?? null;
             $customized = [];
             if ($row !== null) {
@@ -165,8 +236,13 @@ class ContentPageService
                 'customized'   => $customized,
                 'updatedAt'    => $customized ? $row['updated_at'] : null,
                 'updatedBy'    => $customized ? $row['updated_by_name'] : null,
+                'sortOrder'    => isset($orders[$key]) ? (int) $orders[$key] : $position * 10,
+                'position'     => $position++,
+                'isNewPage'    => !self::exists($key),
+                'isHidden'     => isset($hidden[$key]),
             ];
         }
+        usort($rows, static fn ($a, $b) => [$a['section'], $a['sortOrder'], $a['position']] <=> [$b['section'], $b['sortOrder'], $b['position']]);
         return $rows;
     }
 
@@ -180,11 +256,14 @@ class ContentPageService
      */
     public function forEdit(string $key): ?array
     {
-        if (!self::exists($key)) {
+        if (!$this->known($key)) {
             return null;
         }
-        $page  = self::PAGES[$key];
+        $page  = self::PAGES[$key] ?? null;
         $saved = $this->repo->find($key);
+        if ($page === null) {
+            $page = ['section' => str_starts_with($key, 'chinh-sach/') ? 'policy' : 'guide', 'title' => $saved['title'], 'description' => $saved['meta_description'] ?? ''];
+        }
 
         return [
             'key'                => $key,
@@ -201,6 +280,7 @@ class ContentPageService
             'customBody'         => isset($saved['body']),
             'updatedAt'          => $saved['updated_at'] ?? null,
             'updatedBy'          => $saved['updated_by_name'] ?? null,
+            'isNewPage'          => !self::exists($key),
         ];
     }
 
@@ -214,13 +294,25 @@ class ContentPageService
      */
     public function update(string $key, array $input): array
     {
-        if (!self::exists($key)) {
+        if (!$this->known($key)) {
             throw new ValidationException('Trang thông tin không tồn tại.');
+        }
+        if (!self::exists($key)) {
+            $title = AdminInput::text($input['title'] ?? null, 'tiêu đề trang', self::TITLE_MIN, self::TITLE_MAX);
+            $description = AdminInput::text($input['description'] ?? null, 'mô tả trang', 0, self::DESCRIPTION_MAX);
+            $body = $this->validateBody($input['body'] ?? null);
+            $this->repo->save($key, $title, $description, $body, Auth::id());
+            ActivityLog::record('page.update', 'content_page', null, $title . ' (/' . $key . ')');
+            return ['nội dung'];
         }
         $page = self::PAGES[$key];
 
         $title       = AdminInput::text($input['title'] ?? null, 'tiêu đề trang', self::TITLE_MIN, self::TITLE_MAX);
-        $description = AdminInput::text($input['description'] ?? null, 'mô tả trang', 1, self::DESCRIPTION_MAX);
+        // Mô tả không bắt buộc (UC-6.6 chỉ giới hạn tối đa 300 ký tự): để trống là dùng mô tả mặc định của trang
+        $description = AdminInput::text($input['description'] ?? null, 'mô tả trang', 0, self::DESCRIPTION_MAX);
+        if ($description === '') {
+            $description = $page['description'];
+        }
         $body        = $this->validateBody($input['body'] ?? null);
 
         // Phần trùng mặc định lưu NULL. Nội dung so theo dạng đã chuẩn hoá vì trình soạn thảo có thể ghi lại HTML khác khoảng trắng.

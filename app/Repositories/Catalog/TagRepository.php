@@ -14,7 +14,7 @@ class TagRepository extends AdminRepository
     public function all(): array
     {
         return Database::run(
-            "SELECT t.id, t.name, t.slug, t.sort_order, t.source,
+            "SELECT t.id, t.name, t.slug, t.sort_order, t.source, t.show_home,
                     CASE WHEN t.source = 'combo'
                          THEN (SELECT COUNT(*) FROM products p WHERE p.is_combo = 1)
                          ELSE (SELECT COUNT(*) FROM product_tags pt WHERE pt.tag_id = t.id)
@@ -26,7 +26,7 @@ class TagRepository extends AdminRepository
 
     public function find(int $id): ?array
     {
-        $row = Database::run('SELECT id, name, slug, sort_order, source FROM tags WHERE id = ?', [$id])->fetch();
+        $row = Database::run('SELECT id, name, slug, sort_order, source, show_home FROM tags WHERE id = ?', [$id])->fetch();
         return $row ?: null;
     }
 
@@ -71,6 +71,26 @@ class TagRepository extends AdminRepository
     public function update(int $id, string $name, string $slug, int $sortOrder): void
     {
         Database::run('UPDATE tags SET name = ?, slug = ?, sort_order = ? WHERE id = ?', [$name, $slug, $sortOrder, $id]);
+    }
+
+    public function setHome(int $id, bool $show): void
+    {
+        Database::run('UPDATE tags SET show_home = ? WHERE id = ? AND source = ?', [(int) $show, $id, 'manual']);
+    }
+
+    public function forHome(): array
+    {
+        return array_values(array_filter($this->forMenu(), static fn (array $tag): bool => (bool) $tag['show_home']));
+    }
+
+    public function updateHomeSelection(array $shown, array $selected): void
+    {
+        $this->transaction(function () use ($shown, $selected): void {
+            $selected = array_fill_keys($selected, true);
+            foreach ($shown as $id) {
+                $this->setHome($id, isset($selected[$id]));
+            }
+        });
     }
 
     /** Xoá nhãn; các dòng product_tags của nhãn tự xoá theo khoá ngoại. */
@@ -149,7 +169,7 @@ class TagRepository extends AdminRepository
     public function forMenu(): array
     {
         return Database::run(
-            "SELECT t.id, t.name, t.slug
+            "SELECT t.id, t.name, t.slug, t.show_home
                FROM tags t
               WHERE CASE WHEN t.source = 'combo'
                          THEN EXISTS (SELECT 1 FROM products p

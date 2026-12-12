@@ -82,9 +82,10 @@ class PostRepository extends AdminRepository
     // ------------------------------------------------------------------
 
     /** @return Post[] Mọi bài (kể cả bản nháp), mới nhất trước, kèm số bình luận. */
-    public function search(string $keyword, ?bool $published, int $limit, int $offset): array
+    /** @param string $timing '' | 'due' (đã tới giờ đăng) | 'future' (hẹn giờ, chưa tới giờ) */
+    public function search(string $keyword, ?bool $published, int $limit, int $offset, string $timing = ''): array
     {
-        [$where, $params] = $this->adminFilter($keyword, $published);
+        [$where, $params] = $this->adminFilter($keyword, $published, $timing);
         $rows = Database::run(
             'SELECT p.*, u.full_name AS author_name,
                     (SELECT COUNT(*) FROM post_comments c WHERE c.post_id = p.id) AS comment_count
@@ -95,13 +96,13 @@ class PostRepository extends AdminRepository
         return array_map([Post::class, 'fromRow'], $rows);
     }
 
-    public function count(string $keyword, ?bool $published): int
+    public function count(string $keyword, ?bool $published, string $timing = ''): int
     {
-        [$where, $params] = $this->adminFilter($keyword, $published);
+        [$where, $params] = $this->adminFilter($keyword, $published, $timing);
         return (int) Database::run("SELECT COUNT(*) FROM posts p WHERE $where", $params)->fetchColumn();
     }
 
-    private function adminFilter(string $keyword, ?bool $published): array
+    private function adminFilter(string $keyword, ?bool $published, string $timing = ''): array
     {
         $where  = ['1 = 1'];
         $params = [];
@@ -114,6 +115,10 @@ class PostRepository extends AdminRepository
         if ($published !== null) {
             $where[]  = 'p.is_published = ?';
             $params[] = (int) $published;
+        }
+        if ($timing === 'due' || $timing === 'future') {
+            $where[]  = $timing === 'due' ? 'p.published_at <= ?' : 'p.published_at > ?';
+            $params[] = date('Y-m-d H:i:s');
         }
         return [implode(' AND ', $where), $params];
     }

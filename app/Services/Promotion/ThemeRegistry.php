@@ -180,14 +180,6 @@ final class ThemeRegistry
                     'label' => 'Tiêu đề khối tin tức', 'type' => 'text', 'max' => 50, 'required' => true,
                     'default' => 'Tin từ Tiệm',
                 ],
-            ],
-        ],
-        'nguoi-lap-tiem' => [
-            'label'   => 'Người lập tiệm',
-            'icon'    => 'fa-people-group',
-            'intro'   => 'Khối "Bốn người đứng sau Tiệm" hiện ở cuối trang chủ và trên trang Giới thiệu.',
-            'preview' => '/gioi-thieu',
-            'fields'  => [
                 'home.founders.title' => [
                     'label' => 'Tiêu đề khối', 'type' => 'text', 'max' => 80, 'required' => true,
                     'default' => 'Bốn người đứng sau Tiệm',
@@ -233,7 +225,7 @@ final class ThemeRegistry
         'gioi-thieu' => [
             'label'   => 'Giới thiệu',
             'icon'    => 'fa-store',
-            'intro'   => 'Trang /gioi-thieu. Khối người lập tiệm sửa ở thẻ "Người lập tiệm".',
+            'intro'   => 'Trang /gioi-thieu. Khối người lập tiệm được sửa trong phần Trang chủ.',
             'preview' => '/gioi-thieu',
             'fields'  => [
                 'about.hero.photo' => [

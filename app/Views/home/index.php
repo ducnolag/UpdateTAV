@@ -122,21 +122,23 @@ page_meta([
 </section>
 <?php endif ?>
 
-<?php if ($bestSellers): ?>
-<section class="section section--alt" aria-labelledby="bestTitle">
+<?php foreach ($homeTags as $homeTag): ?>
+<?php if ($homeTag['products']): ?>
+<section class="section section--alt" aria-labelledby="home-tag-<?= e($homeTag['id']) ?>">
   <div class="wrap">
     <div class="section__head">
-      <h2 class="h2" id="bestTitle"><?= e(theme('home.best.title')) ?></h2>
-      <a class="link-arrow" href="/san-pham?sap-xep=ban-chay">Xem thêm</a>
+      <h2 class="h2" id="home-tag-<?= e($homeTag['id']) ?>"><?= e($homeTag['name']) ?></h2>
+      <a class="link-arrow" href="/san-pham?nhan=<?= e($homeTag['slug']) ?>">Xem thêm</a>
     </div>
     <div class="p-grid scroller">
-      <?php foreach ($bestSellers as $p): ?>
+      <?php foreach ($homeTag['products'] as $p): ?>
         <?php View::partial('partials/product_card', ['p' => $p, 'hasOptions' => isset($withOptions[$p->id])]) ?>
       <?php endforeach ?>
     </div>
   </div>
 </section>
 <?php endif ?>
+<?php endforeach ?>
 
 <section class="pick-band" aria-labelledby="pickTitle">
   <div class="wrap pick-band__inner">

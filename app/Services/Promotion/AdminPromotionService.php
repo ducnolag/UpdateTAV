@@ -15,10 +15,28 @@ use App\Repositories\Promotion\AdminPromotionRepository;
 class AdminPromotionService
 {
     private AdminPromotionRepository $repo;
+    private ?RecurringPromotionService $recurring;
 
-    public function __construct(?AdminPromotionRepository $repo = null)
+    public function __construct(?AdminPromotionRepository $repo = null, ?RecurringPromotionService $recurring = null)
     {
-        $this->repo = $repo ?? new AdminPromotionRepository();
+        $this->repo      = $repo ?? new AdminPromotionRepository();
+        $this->recurring = $recurring;
+    }
+
+    private function recurring(): RecurringPromotionService
+    {
+        return $this->recurring ??= new RecurringPromotionService();
+    }
+
+    /** Lịch lặp của các chương trình (xem RecurringPromotionService::present()), theo id. @param Promotion[] $promotions */
+    public function schedules(array $promotions): array
+    {
+        return $this->recurring()->forTargets('promotion', array_map(static fn (Promotion $p): int => $p->id, $promotions));
+    }
+
+    public function schedule(int $id): ?array
+    {
+        return $this->recurring()->forTarget('promotion', $id);
     }
 
     /** @return Promotion[] */
@@ -34,18 +52,27 @@ class AdminPromotionService
 
     public function create(array $input): int
     {
-        $data = $this->validate($input);
-        $id   = $this->repo->insert($data);
-        ActivityLog::record('promotion.create', 'promotion', $id, $data['name']);
+        $data   = $this->validate($input);
+        $repeat = RecurringPromotionService::parse($input, $data['starts_at'], $data['ends_at']);
+        $id     = $this->repo->transaction(function () use ($data, $repeat): int {
+            $id = $this->repo->insert($data);
+            $this->recurring()->save('promotion', $id, $repeat, $data['starts_at'], $data['ends_at']);
+            return $id;
+        });
+        ActivityLog::record('promotion.create', 'promotion', $id, $data['name'] . ($repeat ? ' (' . RecurringPromotionService::describe($repeat) . ')' : ''));
         return $id;
     }
 
     public function update(int $id, array $input): void
     {
         $this->mustFind($id);
-        $data = $this->validate($input);
-        $this->repo->update($id, $data);
-        ActivityLog::record('promotion.update', 'promotion', $id, $data['name']);
+        $data   = $this->validate($input);
+        $repeat = RecurringPromotionService::parse($input, $data['starts_at'], $data['ends_at']);
+        $this->repo->transaction(function () use ($id, $data, $repeat): void {
+            $this->repo->update($id, $data);
+            $this->recurring()->save('promotion', $id, $repeat, $data['starts_at'], $data['ends_at']);
+        });
+        ActivityLog::record('promotion.update', 'promotion', $id, $data['name'] . ($repeat ? ' (' . RecurringPromotionService::describe($repeat) . ')' : ''));
     }
 
     public function setActive(int $id, bool $isActive): Promotion
@@ -63,7 +90,10 @@ class AdminPromotionService
     public function delete(int $id): void
     {
         $promotion = $this->mustFind($id);
-        $this->repo->delete($id);
+        $this->repo->transaction(function () use ($id): void {
+            $this->repo->delete($id);
+            $this->recurring()->delete('promotion', $id);
+        });
         ActivityLog::record('promotion.delete', 'promotion', $id, $promotion->name);
     }
 

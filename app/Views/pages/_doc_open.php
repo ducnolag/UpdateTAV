@@ -8,20 +8,13 @@
  * @var string $section  'policy' | 'guide'
  * @var string $current  đường dẫn trang hiện tại
  */
-$docLinks = [
-    'Hướng dẫn' => [
-        '/huong-dan/mua-hang'   => 'Hướng dẫn mua hàng',
-        '/huong-dan/huy-don'    => 'Hướng dẫn hủy đơn',
-        '/phuong-thuc-mua-hang' => 'Phương thức mua hàng',
-    ],
-    'Chính sách' => [
-        '/chinh-sach/thanh-toan' => 'Thanh toán',
-        '/chinh-sach/giao-hang'  => 'Giao hàng',
-        '/chinh-sach/doi-tra'    => 'Đổi trả',
-        '/chinh-sach/san-pham'   => 'Về sản phẩm',
-        '/chinh-sach/bao-mat'    => 'Bảo mật thông tin',
-    ],
-];
+$docLinks = ['Hướng dẫn' => [], 'Chính sách' => []];
+foreach ((new App\Services\Promotion\ContentPageService())->list() as $docPage) {
+    if ($docPage['isHidden']) { continue; }
+    $group = $docPage['section'] === 'guide' ? 'Hướng dẫn' : 'Chính sách';
+    $docLinks[$group][$docPage['path']] = $docPage['title'];
+}
+$docLinks['Hướng dẫn']['/phuong-thuc-mua-hang'] = 'Phương thức mua hàng';
 page_meta(['title' => $heading, 'description' => $lead, 'css' => ['/css/content.css']]);
 ?>
 <div class="page-head">

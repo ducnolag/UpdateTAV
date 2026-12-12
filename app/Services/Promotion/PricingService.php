@@ -17,8 +17,8 @@ use App\Repositories\Promotion\PricingRepository;
  *   c) một mã giảm giá: giảm tiền hàng còn lại sau (a)+(b), hoặc giảm phí giao hàng.
  * Tiền lẻ khi tính phần trăm được làm tròn xuống đến đồng.
  *
- * Dòng giá flash (UC-6.4, CartLine::isFlash()) đã mang sẵn giá flash: không hưởng (a), (b); mã giảm giá không cộng dồn
- * với đơn có món flash. quoteForCounter() không biết tới flash sale.
+ * Dòng giá flash (UC-6.4, CartLine::isFlash()) đã mang sẵn giá flash: không hưởng (a), (b) và không nằm trong tiền hàng
+ * mà mã giảm giá tính lên (D-18); các dòng giá thường trong cùng đơn vẫn hưởng đủ. quoteForCounter() không biết tới flash sale.
  */
 class PricingService
 {
@@ -173,18 +173,8 @@ class PricingService
      */
     private function inDailyWindow(Promotion $promotion, string $time): bool
     {
-        if ($promotion->dailyStart === null || $promotion->dailyEnd === null) {
-            return true;
-        }
-        $start = substr($promotion->dailyStart, 0, 8);
-        $end   = substr($promotion->dailyEnd, 0, 8);
-        if ($start === $end) {
-            return true;
-        }
-        if ($start < $end) {
-            return $time >= $start && $time <= $end;
-        }
-        return $time >= $start || $time <= $end;
+        // Một quy tắc dùng chung với trang quản trị (ghi chú "ngoài khung giờ" ở danh sách khuyến mãi)
+        return $promotion->isWithinDailyWindow($time);
     }
 
     // ------------------------------------------------------------------
@@ -219,23 +209,28 @@ class PricingService
 
     private function applyCoupon(PriceBreakdown $quote, string $code, int $userId, string $fulfillment, \DateTimeImmutable $now): void
     {
-        if (!preg_match('/^[A-Z0-9_-]{1,30}$/', $code)) {
-            $quote->couponError = 'Mã giảm giá không hợp lệ.';
+        // Cùng quy tắc với lúc chủ tiệm tạo mã (UC-6.2): chữ A-Z và số, độ dài theo cấu hình (mặc định 3-30).
+        // Mã đã có trong CSDL luôn được tra (kể cả khi cấu hình độ dài đổi sau khi tạo mã); quy tắc chỉ dùng để báo lý do.
+        $lengthRule = static function (): string {
+            [$minLength, $maxLength] = AdminCouponService::codeLengths();
+            return 'Mã giảm giá gồm ' . $minLength . '-' . $maxLength . ' ký tự, chỉ chữ A-Z và số, không dấu, không khoảng trắng.';
+        };
+        if (!preg_match('/^[A-Z0-9]{1,30}$/', $code)) {
+            $quote->couponError = 'Mã giảm giá không hợp lệ. ' . $lengthRule();
             return;
         }
         $coupon = $this->repo->findCouponByCode($code);
         if ($coupon === null) {
-            $quote->couponError = 'Mã giảm giá "' . $code . '" không tồn tại.';
-            return;
-        }
-        if ($quote->flashSubtotal > 0) {
-            $quote->couponError = 'Mã giảm giá không cộng dồn với món flash sale. Vui lòng bỏ mã hoặc món flash sale khỏi đơn.';
+            [$minLength, $maxLength] = AdminCouponService::codeLengths();
+            $length = strlen($code);
+            $quote->couponError = 'Mã giảm giá "' . $code . '" không tồn tại.'
+                . ($length < $minLength || $length > $maxLength ? ' ' . $lengthRule() : ' Kiểm tra lại từng ký tự của mã.');
             return;
         }
 
         // Mã giảm giá chỉ tính trên các dòng giá thường (D-18): cả "đơn tối thiểu" lẫn số tiền được giảm
         $merchandise = $quote->couponBase();
-        $error = $this->couponError($coupon, $userId, $merchandise, $now);
+        $error = $this->couponError($coupon, $userId, $merchandise, $now, $quote->flashSubtotal > 0);
         if ($error !== null) {
             $quote->couponError     = $error;
             $quote->couponExhausted = $coupon->isActive && $coupon->usageLimit !== null && $coupon->usedCount >= $coupon->usageLimit
@@ -282,7 +277,7 @@ class PricingService
      * Lý do khách này chưa dùng được mã cho đơn có tiền hàng $merchandise; null nếu đủ điều kiện.
      * $hasFlash: đơn có dòng giá flash (không được tính vào $merchandise) - chỉ để câu báo nói rõ.
      */
-    private function couponError(Coupon $coupon, int $userId, int $merchandise, \DateTimeImmutable $now): ?string
+    private function couponError(Coupon $coupon, int $userId, int $merchandise, \DateTimeImmutable $now, bool $hasFlash = false): ?string
     {
         $code = $coupon->code;
         $at   = $now->format('Y-m-d H:i:s');
@@ -294,13 +289,13 @@ class PricingService
             return 'Mã ' . $code . ' chưa đến thời gian áp dụng (bắt đầu từ ' . date('H:i d/m/Y', strtotime($coupon->startsAt)) . ').';
         }
         if ($at > $coupon->endsAt) {
-            return 'Mã ' . $code . ' đã hết hạn.';
+            return 'Mã ' . $code . ' đã hết hạn (hết hạn lúc ' . date('H:i d/m/Y', strtotime($coupon->endsAt)) . ').';
         }
         if ($userId === self::COUNTER_CUSTOMER && ($coupon->pointsCost !== null || $coupon->newCustomerOnly)) {
             return 'Mã ' . $code . ' gắn với tài khoản khách (mã đổi điểm hoặc mã khách mới) nên chỉ dùng được khi đặt trên website.';
         }
         if ($coupon->pointsCost !== null && !$this->repo->userOwnsUnusedCoupon($userId, $coupon->id)) {
-            return 'Mã ' . $code . ' là mã đổi bằng điểm; bạn chưa có mã này trong ví hoặc đã dùng rồi.';
+            return $this->walletCouponError($coupon, $userId);
         }
         if ($coupon->newCustomerOnly && $this->repo->userHasActiveOrder($userId)) {
             return 'Mã ' . $code . ' chỉ dành cho đơn hàng đầu tiên.';
@@ -313,8 +308,29 @@ class PricingService
         }
         if ($merchandise < $coupon->minOrder) {
             return 'Mã ' . $code . ' áp dụng cho đơn có tiền hàng từ ' . money($coupon->minOrder)
-                . ' (tiền hàng sau khuyến mãi của bạn là ' . money($merchandise) . ').';
+                . ' (tiền hàng sau khuyến mãi của bạn là ' . money($merchandise) . ($hasFlash ? ', không tính món giá flash' : '') . ').'
+                . ' Mua thêm ' . money($coupon->minOrder - $merchandise) . ' để dùng mã.';
         }
         return null;
+    }
+
+    /**
+     * Lý do mã chỉ dùng khi có trong ví (mã đổi điểm, mã cá nhân) không dùng được: khách chưa có mã trong ví,
+     * hay đã có nhưng dùng hết rồi. Mã đổi điểm thì chỉ chỗ đổi và số điểm cần.
+     */
+    private function walletCouponError(Coupon $coupon, int $userId): string
+    {
+        $code     = $coupon->code;
+        $usedUp   = $this->repo->userUsedWalletCoupon($userId, $coupon->id);
+        $byPoints = $coupon->pointsCost !== null && $coupon->pointsCost > 0;
+        $howTo    = $byPoints
+            ? ' Đổi ' . number_format($coupon->pointsCost, 0, ',', '.') . ' điểm lấy mã ở trang Điểm & ưu đãi (/tai-khoan/diem).'
+            : '';
+        if ($usedUp) {
+            return 'Bạn đã dùng mã ' . $code . ' trong ví cho đơn trước' . ($byPoints ? '; muốn dùng tiếp cần đổi thêm.' . $howTo : '.');
+        }
+        return $byPoints
+            ? 'Mã ' . $code . ' là mã đổi bằng điểm, bạn chưa có mã này trong ví.' . $howTo
+            : 'Mã ' . $code . ' là mã riêng trong ví của khách được tặng, tài khoản của bạn không có mã này.';
     }
 }

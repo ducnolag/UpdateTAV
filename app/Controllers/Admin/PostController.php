@@ -36,7 +36,7 @@ class PostController extends AdminController
         try {
             $this->posts->create($_POST, $_FILES['thumbnail'] ?? null);
         } catch (ValidationException $e) {
-            $this->fail(self::BASE . '/them', $e->getMessage(), $this->oldInput());
+            $this->fail(self::BASE . '/them', $e->getMessage(), $this->oldPostInput());
         }
         $this->done(self::BASE, 'Đã thêm bài viết.');
     }
@@ -57,9 +57,13 @@ class PostController extends AdminController
         try {
             $this->posts->update($id, $_POST, $_FILES['thumbnail'] ?? null);
         } catch (ValidationException $e) {
-            $this->fail(self::BASE . '/' . $id . '/sua', $e->getMessage(), $this->oldInput());
+            $this->fail(self::BASE . '/' . $id . '/sua', $e->getMessage(), $this->oldPostInput());
         }
-        $this->done(self::BASE, 'Đã lưu bài viết.');
+        // TT-MAU: "Đã cập nhật …", nối thêm khách đang thấy bài hay chưa
+        $saved = $this->posts->find((int) $id);
+        $state = $saved === null ? '' : (!$saved->isPublished ? ' Bài đang là bản nháp, khách chưa thấy.'
+            : ($saved->publishedAt > date('Y-m-d H:i:s') ? ' Bài sẽ tự hiện lúc ' . date('H:i d/m/Y', strtotime($saved->publishedAt)) . '.' : ' Khách đang thấy bài này.'));
+        $this->done(self::BASE, 'Đã cập nhật bài viết.' . $state);
     }
 
     /** Đăng / ẩn bài. */
@@ -71,7 +75,12 @@ class PostController extends AdminController
         } catch (ValidationException $e) {
             $this->fail($back, $e->getMessage());
         }
-        $this->done($back, ($post->isPublished ? 'Đã đăng bài "' : 'Đã ẩn bài "') . $post->title . '".');
+        $message = !$post->isPublished
+            ? 'Đã ẩn bài "' . $post->title . '".'
+            : ($post->publishedAt > date('Y-m-d H:i:s')
+                ? 'Đã hẹn đăng bài "' . $post->title . '" vào ' . date('H:i d/m/Y', strtotime($post->publishedAt)) . '.'
+                : 'Đã đăng bài "' . $post->title . '".');
+        $this->done($back, $message);
     }
 
     public function destroy(string $id): void
@@ -92,6 +101,14 @@ class PostController extends AdminController
             'active'     => 'posts',
             'post'       => $post,
             'categories' => $this->posts->categories(),
+        ]);
+    }
+
+    /** Nội dung bài có thể dài hơn giới hạn 6.000 ký tự của oldInput() dùng chung. */
+    private function oldPostInput(): array
+    {
+        return $this->oldInput([
+            'content' => mb_substr($this->input('content'), 0, AdminPostService::CONTENT_MAX_LENGTH),
         ]);
     }
 }

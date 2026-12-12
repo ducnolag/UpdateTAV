@@ -78,15 +78,30 @@ class CommentService
                 $visible++;
             }
             if ($viewerId !== null && $comment->userId === $viewerId) {
-                $editable = !$locked && $this->editBlock($comment, $now) === null;
+                $block    = $this->editBlock($comment, $now);
+                $editable = !$locked && $block === null;
                 $rights[$comment->id] = [
                     'canEdit'     => $editable,
                     'canDelete'   => true,
-                    'lockMessage' => $editable ? '' : ($locked ? self::LOCKED_MESSAGE : self::EDIT_LOCK_MESSAGE),
+                    'lockMessage' => $editable ? '' : ($locked ? self::LOCKED_MESSAGE : (string) $block),
+                    // Cho khách biết còn sửa được mấy lần, đến lúc nào (UX, không đổi luật)
+                    'editsLeft'   => max(0, max(0, Settings::int('comment_edit_max')) - $comment->editCount),
+                    'editUntil'   => (int) strtotime($comment->createdAt) + max(0, Settings::int('comment_edit_hours')) * 3600,
                 ];
             }
         }
         return ['comments' => $comments, 'visibleCount' => $visible, 'rights' => $rights, 'locked' => $locked];
+    }
+
+    /** Số giây người xem còn phải đợi trước khi gửi bình luận tiếp (0 nếu gửi được ngay). Dùng để khoá nút và đếm ngược. */
+    public function waitSeconds(?int $userId): int
+    {
+        $interval = max(0, Settings::int('comment_interval_seconds'));
+        if ($userId === null || $interval === 0) {
+            return 0;
+        }
+        $last = $this->comments->latestCommentAt($userId);
+        return $last === null ? 0 : max(0, (int) strtotime($last) + $interval - time());
     }
 
     public function isLocked(int $userId): bool
@@ -114,10 +129,16 @@ class CommentService
         return $this->comments->transaction(function () use ($post, $userId, $text, $allowBanned): array {
             // Khoá dòng tài khoản: hai lần bấm gửi cùng lúc chạy lần lượt nên các giới hạn bên dưới không bị vượt
             \App\Core\Database::run('SELECT id FROM users WHERE id = ? FOR UPDATE', [$userId]);
+            // Chủ tiệm có thể vừa khoá quyền trong lúc yêu cầu gửi đang chờ khoá tài khoản.
+            if ($this->isLocked($userId)) {
+                throw new ValidationException(self::LOCKED_MESSAGE);
+            }
             $now      = time();
             $interval = max(0, Settings::int('comment_interval_seconds'));
-            if ($interval > 0 && $this->comments->hasCommentSince($userId, date('Y-m-d H:i:s', $now - $interval))) {
-                throw new ValidationException('Bạn vừa gửi bình luận. Vui lòng đợi ' . $interval . ' giây rồi gửi tiếp.');
+            $lastComment = $interval > 0 ? $this->comments->latestCommentAt($userId) : null;
+            $remaining = $lastComment === null ? 0 : max(0, (int) strtotime($lastComment) + $interval - $now);
+            if ($remaining > 0) {
+                throw new ValidationException('Bạn vừa gửi bình luận. Vui lòng đợi thêm ' . $remaining . ' giây rồi gửi tiếp.');
             }
             $dupMinutes = max(0, Settings::int('comment_duplicate_minutes'));
             if ($dupMinutes > 0 && $this->comments->hasDuplicateSince($userId, $text, date('Y-m-d H:i:s', $now - $dupMinutes * 60))) {
@@ -169,17 +190,24 @@ class CommentService
             if ($text === $comment->content) {
                 return ['saved' => true, 'banned' => [], 'content' => $text, 'message' => 'Bình luận không có gì thay đổi.', 'slug' => $slug];
             }
+            // Bản sửa cũng qua bước chống gửi trùng như lúc gửi (HĐ-4.5 A8), không tính chính bình luận đang sửa
+            $dupMinutes = max(0, Settings::int('comment_duplicate_minutes'));
+            if ($dupMinutes > 0 && $this->comments->hasDuplicateSince($userId, $text, date('Y-m-d H:i:s', time() - $dupMinutes * 60), $commentId)) {
+                throw new ValidationException('Bạn vừa gửi bình luận có cùng nội dung. Vui lòng không gửi trùng trong ' . $dupMinutes . ' phút.');
+            }
             $banned = BannedWords::find($text);
             if ($banned && !$allowBanned) {
                 return ['saved' => false, 'banned' => $banned, 'content' => $text, 'message' => '', 'slug' => $slug];
             }
-            $now    = date('Y-m-d H:i:s');
-            $status = $banned ? PostComment::STATUS_PENDING : PostComment::STATUS_VISIBLE;
+            $now        = date('Y-m-d H:i:s');
+            // Bình luận tiệm đã ẩn: bản sửa chờ tiệm xem lại, không tự hiện lại (giữ quyết định "Giữ ẩn", D-39, D-56)
+            $wasHidden  = $comment->status === PostComment::STATUS_HIDDEN;
+            $status     = ($banned || $wasHidden) ? PostComment::STATUS_PENDING : PostComment::STATUS_VISIBLE;
             $this->comments->saveEdit($commentId, $text, $status, $banned, $now);
             $this->comments->addHistory($commentId, 'edit', $text, $banned ? 'Vướng từ cấm: ' . implode(', ', $banned) : null, $userId, $now);
             return [
                 'saved' => true, 'banned' => $banned, 'content' => $text, 'slug' => $slug,
-                'message' => $banned ? 'Đã lưu bản sửa. Bình luận sẽ hiện sau khi tiệm xem lại.' : 'Đã cập nhật bình luận.',
+                'message' => ($banned || $wasHidden) ? 'Đã lưu bản sửa. Bình luận sẽ hiện sau khi tiệm xem lại.' : 'Đã cập nhật bình luận.',
             ];
         });
     }
@@ -417,8 +445,15 @@ class CommentService
     {
         $maxEdits = max(0, Settings::int('comment_edit_max'));
         $hours    = max(0, Settings::int('comment_edit_hours'));
-        if ($comment->editCount >= $maxEdits || $now > strtotime($comment->createdAt) + $hours * 3600 || $comment->reply !== null) {
-            return self::EDIT_LOCK_MESSAGE;
+        // Giữ câu chuẩn, nối thêm lý do cụ thể (HĐ-4.5 A12)
+        if ($comment->reply !== null) {
+            return self::EDIT_LOCK_MESSAGE . ' Lý do: tiệm đã trả lời bình luận này.';
+        }
+        if ($comment->editCount >= $maxEdits) {
+            return self::EDIT_LOCK_MESSAGE . ' Lý do: bạn đã sửa đủ ' . $maxEdits . ' lần.';
+        }
+        if ($now > strtotime($comment->createdAt) + $hours * 3600) {
+            return self::EDIT_LOCK_MESSAGE . ' Lý do: đã quá ' . $hours . ' giờ kể từ lúc gửi.';
         }
         return null;
     }

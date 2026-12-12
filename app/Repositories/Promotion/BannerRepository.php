@@ -25,7 +25,7 @@ class BannerRepository extends AdminRepository
     public function all(?string $type): array
     {
         if ($type === null) {
-            $rows = Database::run('SELECT * FROM banners ORDER BY type, sort_order, id')->fetchAll();
+            $rows = Database::run("SELECT * FROM banners ORDER BY CASE WHEN type = 'slide' THEN 0 ELSE 1 END, sort_order, id")->fetchAll();
         } else {
             $rows = Database::run('SELECT * FROM banners WHERE type = ? ORDER BY sort_order, id', [$type])->fetchAll();
         }

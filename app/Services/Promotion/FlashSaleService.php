@@ -21,6 +21,15 @@ class FlashSaleService
     /** @var array<int, array>|null Món của các đợt đang chạy, theo id món; đọc một lần cho mỗi request. */
     private static ?array $running = null;
 
+    /** Ghi chú dòng giỏ: đợt vẫn chạy nhưng món đã hết suất nên dòng tính giá thường. */
+    public const SOLD_OUT_NOTE = 'Món này vừa hết suất giá flash nên dòng này tính giá thường.';
+    /** Ghi chú dòng giỏ: đợt của món vừa kết thúc nên dòng tính giá thường. */
+    public const ENDED_NOTE = 'Đợt flash sale của món này vừa kết thúc nên dòng này tính giá thường.';
+    /** Đầu câu ghi chú "đã mua đủ giới hạn": dòng này được phép đặt giá thường (assertStillFlash() bỏ qua). */
+    private const LIMIT_REACHED_PREFIX = 'Bạn đã mua đủ ';
+    /** Đợt kết thúc trong khoảng này (giây) vẫn được coi là "vừa kết thúc" để giải thích trong giỏ. */
+    private const JUST_ENDED_WINDOW = 2 * 3600;
+
     private FlashSaleRepository $repo;
 
     public function __construct(?FlashSaleRepository $repo = null)
@@ -46,6 +55,44 @@ class FlashSaleService
     // ------------------------------------------------------------------
     // Hiển thị cho khách (UC-6.4 bước 3)
     // ------------------------------------------------------------------
+
+    /**
+     * Món của các đợt chưa bắt đầu (đợt sớm nhất trước), kèm tên, đường dẫn, giá thường của món: cho trang Khuyến mãi.
+     *
+     * @return array<int, array> xem FlashSaleRepository::upcomingItems()
+     */
+    public function upcoming(): array
+    {
+        return $this->repo->upcomingItems(date('Y-m-d H:i:s'));
+    }
+
+    /**
+     * Món của các đợt đang chạy kèm tên, đường dẫn, giá thường của món: cho trang Khuyến mãi (UC-6.6 bước 3).
+     *
+     * @return array<int, array> xem FlashSaleRepository::runningItemsWithProduct()
+     */
+    public function runningList(): array
+    {
+        return $this->repo->runningItemsWithProduct(date('Y-m-d H:i:s'));
+    }
+
+    /** Chữ đếm ngược tới giờ bắt đầu: "bắt đầu sau 01:20:00" (cùng dạng với /js/flash-sale.js). */
+    public static function startCountdownText(int $secondsLeft): string
+    {
+        if ($secondsLeft <= 0) {
+            return 'đã bắt đầu';
+        }
+        return 'bắt đầu sau ' . self::duration($secondsLeft);
+    }
+
+    /** "2 ngày 03:12:10" hoặc "03:12:10". */
+    public static function duration(int $seconds): string
+    {
+        $seconds = max(0, $seconds);
+        $days    = intdiv($seconds, 86400);
+        return ($days > 0 ? $days . ' ngày ' : '')
+            . sprintf('%02d:%02d:%02d', intdiv($seconds % 86400, 3600), intdiv($seconds % 3600, 60), $seconds % 60);
+    }
 
     /**
      * Giá flash đang áp cho một món để hiện ở thẻ món / trang món; null nếu lúc này món bán giá thường
@@ -96,9 +143,7 @@ class FlashSaleService
         if ($secondsLeft <= 0) {
             return 'đã kết thúc';
         }
-        $days = intdiv($secondsLeft, 86400);
-        return 'kết thúc sau ' . ($days > 0 ? $days . ' ngày ' : '')
-            . sprintf('%02d:%02d:%02d', intdiv($secondsLeft % 86400, 3600), intdiv($secondsLeft % 3600, 60), $secondsLeft % 60);
+        return 'kết thúc sau ' . self::duration($secondsLeft);
     }
 
     /**
@@ -116,16 +161,25 @@ class FlashSaleService
             return;
         }
         $running = $this->running();
-        if (!$running) {
-            return;
-        }
 
         $wanted = [];       // id món flash => tổng số lượng của mọi dòng cùng món
+        $missed = [];       // id món không còn đợt nào đang chạy: có thể đợt vừa kết thúc
         foreach ($lines as $line) {
-            $item = $running[$line->productId] ?? null;
-            if ($line->available && $item !== null && $this->priceApplies($item, $line)) {
-                $wanted[$item['id']] = ($wanted[$item['id']] ?? 0) + $line->quantity;
+            if (!$line->available) {
+                continue;
             }
+            $item = $running[$line->productId] ?? null;
+            if ($item === null) {
+                $missed[$line->productId] = true;
+            } elseif ($this->priceApplies($item, $line)) {
+                $wanted[$item['id']] = ($wanted[$item['id']] ?? 0) + $line->quantity;
+            } elseif ($item['remaining'] <= 0 && $item['flash_price'] > 0 && $item['flash_price'] < $line->basePrice) {
+                // Đợt vẫn chạy nhưng đã hết suất: dòng tính giá thường, nói rõ cho khách biết vì sao
+                $line->flashNote = self::SOLD_OUT_NOTE;
+            }
+        }
+        if ($missed) {
+            $this->noteJustEnded($lines, array_keys($missed));
         }
         if (!$wanted) {
             return;
@@ -142,7 +196,7 @@ class FlashSaleService
             $total  = $wanted[$item['id']];
             if ($limit !== null && $mine >= $limit) {
                 // Khách đã mua đủ số suất của mình: dòng này tính giá thường, không giữ suất
-                $line->flashNote = 'Bạn đã mua đủ ' . $limit . ' suất giá flash của món này nên dòng này tính giá thường.';
+                $line->flashNote = self::LIMIT_REACHED_PREFIX . $limit . ' suất giá flash của món này nên dòng này tính giá thường.';
                 continue;
             }
             $line->flashItemId      = $item['id'];
@@ -151,9 +205,35 @@ class FlashSaleService
             $line->flashRemaining   = $item['remaining'];
             $line->flashEndsAt      = $item['ends_at'];
             if ($limit !== null && $mine + $total > $limit) {
-                $line->flashNote = $this->limitMessage($limit, $mine, null);
+                $line->flashNote = $userId === null
+                    ? 'Mỗi khách chỉ mua tối đa ' . $limit . ' suất giá flash; phần vượt sẽ bị từ chối khi đặt.'
+                    : $this->limitMessage($limit, $mine, null) . ' Bạn giảm còn ' . max(0, $limit - $mine) . ' phần để giữ giá flash.';
             } elseif ($total > $item['remaining']) {
-                $line->flashNote = 'Chỉ còn ' . $item['remaining'] . ' suất giá flash.';
+                $line->flashNote = 'Chỉ còn ' . $item['remaining'] . ' suất giá flash. Bạn giảm số lượng trước khi đặt nhé.';
+            }
+        }
+    }
+
+    /**
+     * Dòng giỏ của món vừa hết đợt flash (đợt kết thúc trong JUST_ENDED_WINDOW giây gần đây, giá flash thấp hơn giá gốc):
+     * ghi chú cho khách biết dòng đã về giá thường. Chỉ là lời giải thích, đọc lỗi thì bỏ qua.
+     *
+     * @param CartLine[] $lines
+     * @param int[]      $productIds món không còn đợt nào đang chạy
+     */
+    private function noteJustEnded(array $lines, array $productIds): void
+    {
+        try {
+            $now   = time();
+            $ended = $this->repo->endedItems($productIds, date('Y-m-d H:i:s', $now - self::JUST_ENDED_WINDOW), date('Y-m-d H:i:s', $now));
+        } catch (\Throwable $e) {
+            error_log('[flash-sale] Không đọc được đợt vừa kết thúc: ' . $e->getMessage());
+            return;
+        }
+        foreach ($lines as $line) {
+            $item = $ended[$line->productId] ?? null;
+            if ($line->available && $line->flashNote === null && $item !== null && $item['flash_price'] < $line->basePrice) {
+                $line->flashNote = self::ENDED_NOTE;
             }
         }
     }
@@ -201,7 +281,11 @@ class FlashSaleService
         }
         $running = $this->running();
         foreach ($lines as $line) {
-            if (!$line->available || $line->flashItemId !== null || !isset($seen[$line->productId]) || $line->flashNote !== null) {
+            if (!$line->available || $line->flashItemId !== null || !isset($seen[$line->productId])) {
+                continue;
+            }
+            // Đã mua đủ giới hạn từ các đơn trước: dòng tính giá thường và khách vẫn đặt được (UC-6.4 luồng phụ)
+            if ($line->flashNote !== null && str_starts_with($line->flashNote, self::LIMIT_REACHED_PREFIX)) {
                 continue;
             }
             $item = $running[$line->productId] ?? null;

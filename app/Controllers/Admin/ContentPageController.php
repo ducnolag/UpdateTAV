@@ -42,10 +42,67 @@ class ContentPageController extends AdminController
         ]);
     }
 
+    public function create(): void
+    {
+        $this->admin('admin/pages/create', ['title' => 'Thêm trang thông tin', 'active' => 'pages']);
+    }
+
+    public function store(): void
+    {
+        try {
+            $key = $this->pages->create($_POST);
+        } catch (ValidationException $e) {
+            $this->fail(self::BASE . '/them', $e->getMessage(), $this->oldInput(['body' => mb_substr($this->input('body'), 0, ContentPageService::BODY_MAX)]));
+        }
+        $this->done(self::BASE . '/' . $key, 'Đã thêm trang thông tin.');
+    }
+
+    public function reorder(): void
+    {
+        try {
+            $orders = $_POST['order'] ?? null;
+            if (!is_array($orders)) { throw new ValidationException('Thứ tự không hợp lệ.'); }
+            $this->pages->reorder($orders);
+        } catch (ValidationException $e) {
+            $this->fail(self::BASE, $e->getMessage());
+        }
+        $this->done(self::BASE, 'Đã lưu thứ tự trang thông tin.');
+    }
+
+    public function delete(string $section, string $slug): void
+    {
+        try {
+            $this->pages->deleteCreated($section . '/' . $slug);
+        } catch (ValidationException $e) {
+            $this->fail(self::BASE, $e->getMessage());
+        }
+        $this->done(self::BASE, 'Đã xoá trang thông tin.');
+    }
+
+    public function hide(string $section, string $slug): void
+    {
+        try {
+            $this->pages->setDefaultHidden($section . '/' . $slug, true);
+        } catch (ValidationException $e) {
+            $this->fail(self::BASE, $e->getMessage());
+        }
+        $this->done(self::BASE, 'Đã gỡ trang mặc định khỏi website. Bạn có thể khôi phục tại đây.');
+    }
+
+    public function restore(string $section, string $slug): void
+    {
+        try {
+            $this->pages->setDefaultHidden($section . '/' . $slug, false);
+        } catch (ValidationException $e) {
+            $this->fail(self::BASE, $e->getMessage());
+        }
+        $this->done(self::BASE, 'Đã khôi phục hiển thị trang mặc định.');
+    }
+
     public function update(string $section, string $slug): void
     {
         $key = $section . '/' . $slug;
-        if (!ContentPageService::exists($key)) {
+        if (!$this->pages->known($key)) {
             $this->notFound();
             return;
         }

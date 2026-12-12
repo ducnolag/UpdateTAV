@@ -38,7 +38,7 @@ class TierController extends AdminController
         } catch (ValidationException $e) {
             $this->fail(self::BASE . '/them', $e->getMessage(), $this->oldInput());
         }
-        $this->done(self::BASE, 'Đã thêm hạng thành viên.');
+        $this->done(self::BASE, 'Đã thêm hạng thành viên.' . $this->reassignedNote());
     }
 
     public function edit(string $id): void
@@ -59,7 +59,7 @@ class TierController extends AdminController
         } catch (ValidationException $e) {
             $this->fail(self::BASE . '/' . $id . '/sua', $e->getMessage(), $this->oldInput());
         }
-        $this->done(self::BASE, 'Đã lưu hạng thành viên.');
+        $this->done(self::BASE, 'Đã cập nhật hạng thành viên.' . $this->reassignedNote());
     }
 
     public function destroy(string $id): void
@@ -69,15 +69,26 @@ class TierController extends AdminController
         } catch (ValidationException $e) {
             $this->fail(self::BASE, $e->getMessage());
         }
-        $this->done(self::BASE, 'Đã xoá hạng thành viên.');
+        $this->done(self::BASE, 'Đã xoá hạng thành viên.' . $this->reassignedNote());
+    }
+
+    /** Câu báo thêm sau khi lưu / xoá: bao nhiêu khách vừa được đổi hạng. */
+    private function reassignedNote(): string
+    {
+        $n = $this->tiers->lastReassigned();
+        return $n === 0
+            ? ' Đã xếp lại hạng, không khách nào đổi hạng.'
+            : ' Đã xếp lại hạng: ' . number_format($n, 0, ',', '.') . ' khách được đổi hạng.';
     }
 
     private function form(?MembershipTier $tier): void
     {
         $this->admin('admin/tiers/form', [
-            'title'  => $tier === null ? 'Thêm hạng thành viên' : 'Sửa hạng thành viên',
-            'active' => 'tiers',
-            'tier'   => $tier,
+            'title'         => $tier === null ? 'Thêm hạng thành viên' : 'Sửa hạng thành viên',
+            'active'        => 'tiers',
+            'tier'          => $tier,
+            'customerCount' => $this->tiers->customerCount(),
+            'hasBase'       => $this->tiers->hasBase(),
         ]);
     }
 }
