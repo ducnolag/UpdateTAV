@@ -22,8 +22,7 @@ $eye = static function (string $target): string {
   <!-- ĐĂNG NHẬP (UC-1.2) -->
   <section id="panelLogin" role="tabpanel" aria-labelledby="tabLogin"<?= $isRegister ? ' hidden' : '' ?>>
     <h1 class="h2 auth-title">Chào bạn quay lại</h1>
-    <a class="btn btn--ghost btn--block google-btn" href="/dang-nhap/google">Đăng nhập với Google</a>
-    <p class="auth-divider"><span>hoặc dùng email</span></p>
+    <p class="auth-sub">Đăng nhập để đặt món nhanh và tích điểm.</p>
     <form class="stack-form" method="post" action="/dang-nhap">
       <?= csrf_field() ?>
       <div class="field">
@@ -41,14 +40,15 @@ $eye = static function (string $target): string {
       <?php if (!$isRegister) View::partial('auth/_messages'); ?>
       <button class="btn btn--lg btn--block" type="submit">Đăng nhập</button>
     </form>
+    <p class="auth-divider"><span>hoặc</span></p>
+    <a class="btn btn--ghost btn--block google-btn" href="/dang-nhap/google"><span class="google-btn__g" aria-hidden="true"><svg viewBox="0 0 48 48" width="20" height="20"><path fill="#EA4335" d="M24 9.5c3.5 0 6.6 1.2 9.1 3.6l6.8-6.8C35.8 2.4 30.3 0 24 0 14.6 0 6.5 5.4 2.6 13.2l7.9 6.1C12.4 13.4 17.7 9.5 24 9.5z"/><path fill="#4285F4" d="M46.5 24.5c0-1.6-.1-3.1-.4-4.5H24v9h12.7c-.6 3-2.3 5.5-4.8 7.2l7.7 6c4.5-4.2 6.9-10.3 6.9-17.7z"/><path fill="#FBBC05" d="M10.5 28.7A14.5 14.5 0 0 1 9.7 24c0-1.6.3-3.2.8-4.7l-7.9-6.1A24 24 0 0 0 0 24c0 3.9.9 7.5 2.6 10.8l7.9-6.1z"/><path fill="#34A853" d="M24 48c6.3 0 11.7-2.1 15.6-5.8l-7.7-6c-2.1 1.4-4.8 2.3-7.9 2.3-6.3 0-11.6-3.9-13.5-9.5l-7.9 6.1C6.5 42.6 14.6 48 24 48z"/></svg></span>Tiếp tục với Google</a>
     <p class="auth-switch">Chưa có tài khoản? <a class="link" href="/dang-ky" data-panel="register">Đăng ký</a></p>
   </section>
 
   <!-- ĐĂNG KÝ (UC-1.1) -->
   <section id="panelRegister" role="tabpanel" aria-labelledby="tabRegister"<?= $isRegister ? '' : ' hidden' ?>>
     <h1 class="h2 auth-title">Tạo tài khoản</h1>
-    <a class="btn btn--ghost btn--block google-btn" href="/dang-nhap/google">Đăng ký với Google</a>
-    <p class="auth-divider"><span>hoặc điền thông tin</span></p>
+    <p class="auth-sub">Điền thông tin bên dưới, hoặc đăng ký nhanh bằng Google ở cuối trang.</p>
     <form class="stack-form" method="post" action="/dang-ky">
       <?= csrf_field() ?>
       <div class="field">
@@ -84,6 +84,8 @@ $eye = static function (string $target): string {
       <?php if ($isRegister) View::partial('auth/_messages'); ?>
       <button class="btn btn--lg btn--block" type="submit">Đăng ký</button>
     </form>
+    <p class="auth-divider"><span>hoặc</span></p>
+    <a class="btn btn--ghost btn--block google-btn" href="/dang-nhap/google"><span class="google-btn__g" aria-hidden="true"><svg viewBox="0 0 48 48" width="20" height="20"><path fill="#EA4335" d="M24 9.5c3.5 0 6.6 1.2 9.1 3.6l6.8-6.8C35.8 2.4 30.3 0 24 0 14.6 0 6.5 5.4 2.6 13.2l7.9 6.1C12.4 13.4 17.7 9.5 24 9.5z"/><path fill="#4285F4" d="M46.5 24.5c0-1.6-.1-3.1-.4-4.5H24v9h12.7c-.6 3-2.3 5.5-4.8 7.2l7.7 6c4.5-4.2 6.9-10.3 6.9-17.7z"/><path fill="#FBBC05" d="M10.5 28.7A14.5 14.5 0 0 1 9.7 24c0-1.6.3-3.2.8-4.7l-7.9-6.1A24 24 0 0 0 0 24c0 3.9.9 7.5 2.6 10.8l7.9-6.1z"/><path fill="#34A853" d="M24 48c6.3 0 11.7-2.1 15.6-5.8l-7.7-6c-2.1 1.4-4.8 2.3-7.9 2.3-6.3 0-11.6-3.9-13.5-9.5l-7.9 6.1C6.5 42.6 14.6 48 24 48z"/></svg></span>Đăng ký với Google</a>
     <p class="auth-switch">Đã có tài khoản? <a class="link" href="/dang-nhap" data-panel="login">Đăng nhập</a></p>
   </section>
 </div>

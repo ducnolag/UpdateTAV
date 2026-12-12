@@ -126,7 +126,7 @@ Là thành viên, tôi muốn đăng nhập bằng email và mật khẩu để 
 | Ca kiểm thử | Tiêu chí (Cho / Khi / Thì) | Kết quả |
 |---|---|:-:|
 | KT-1.2.1-1 | Cho email "LAN@Mail.com " (chữ hoa, có khoảng trắng) và mật khẩu đúng, khi đăng nhập, thì đăng nhập thành công. | ☐ |
-| KT-1.2.1-2 | Cho mật khẩu sai, hoặc email không tồn tại, khi đăng nhập, thì cả hai trường hợp đều báo "Email hoặc mật khẩu không đúng." | ☐ |
+| KT-1.2.1-2 | Cho mật khẩu sai, hoặc email không tồn tại, khi đăng nhập, thì cả hai trường hợp đều báo "Email hoặc mật khẩu không đúng. Bạn còn n lần thử; …" với cùng cách đếm (D-108). | ☐ |
 | KT-1.2.1-3 | Cho tài khoản bị khoá và mật khẩu đúng, khi đăng nhập, thì báo "Tài khoản đã bị khoá. Vui lòng liên hệ cửa hàng." | ☐ |
 
 **US-1.2.2** · S · **Cần sửa** · D-33  
@@ -171,6 +171,7 @@ Là thành viên quên mật khẩu, tôi muốn nhận mã qua email để đ�
 | KT-1.4.1-2 | Cho mã đúng và mật khẩu mới hợp lệ, khi xác nhận, thì mật khẩu đổi, mã bị đánh dấu đã dùng, và về `/dang-nhap` với "Đã đổi mật khẩu. …" | ☐ |
 | KT-1.4.1-3 | Cho mã đã quá 10 phút, khi xác nhận, thì báo "Mã không đúng hoặc đã hết hạn. …" | ☐ |
 | KT-1.4.1-4 | Cho 5 lần nhập sai mã, khi nhập lần 6 dù đúng mã, thì vẫn bị từ chối và phải yêu cầu mã mới. | ☐ |
+| KT-1.4.1-5 | Cho mã đã nhập sai 2 lần, khi mở lại màn nhập mã, thì dưới ô mã ghi "Đã sai 2 lần, còn 3 lần." và lần sai kế tiếp báo "Mã không đúng. Bạn còn 2 lần thử; sai đủ 5 lần, mã sẽ bị huỷ và bạn phải gửi lại mã." (D-108). | ☐ |
 
 **US-1.4.2** · S · Đã có  
 Là chủ tiệm, tôi muốn chức năng quên mật khẩu không để lộ email nào có tài khoản và không bị dùng để spam thư.
@@ -178,9 +179,11 @@ Là chủ tiệm, tôi muốn chức năng quên mật khẩu không để lộ 
 | Ca kiểm thử | Tiêu chí (Cho / Khi / Thì) | Kết quả |
 |---|---|:-:|
 | KT-1.4.2-1 | Cho email không tồn tại, khi gửi yêu cầu, thì thông báo giống hệt trường hợp email có tồn tại và không có thư nào được gửi. | ☐ |
-| KT-1.4.2-2 | Cho vừa gửi mã chưa đủ 60 giây, khi bấm "Gửi lại", thì không có mã mới. | ☐ |
-| KT-1.4.2-3 | Cho đã gửi 5 mã trong 1 giờ, khi yêu cầu lần 6, thì không có mã mới. | ☐ |
+| KT-1.4.2-2 | Cho vừa gửi mã chưa đủ 60 giây, khi bấm "Gửi lại", thì không có mã mới và báo "Bạn vừa yêu cầu mã. Vui lòng chờ n giây rồi gửi lại." (D-108). | ☐ |
+| KT-1.4.2-3 | Cho đã gửi 5 mã trong 1 giờ, khi yêu cầu lần 6, thì không có mã mới, báo "Bạn đã gửi mã 5 lần trong 1 giờ. Vui lòng thử lại sau n phút." và màn nhập mã ghi "Đã gửi 5/5 mã trong giờ này; hết lượt" với nút Gửi lại mã tắt (D-108). | ☐ |
 | KT-1.4.2-4 | Cho tài khoản bị khoá, khi yêu cầu mã, thì không gửi thư. | ☐ |
+| KT-1.4.2-5 | Cho vừa gửi mã được 20 giây, khi mở màn nhập mã, thì nút "Gửi lại mã" tắt và đếm ngược từ 40s; hết giờ bấm được ngay, không hỏi captcha (D-105, D-107). | ☐ |
+| KT-1.4.2-6 | Cho form "Gửi mã" đầu tiên của Quên mật khẩu, khi nhập sai captcha 5 lần liên tiếp, thì báo `Bạn đã nhập sai captcha 5 lần. Vui lòng thử lại sau 10 phút.`, nút gửi tắt và đếm ngược (D-105). | ☐ |
 
 #### UC-1.6 Quản lý hồ sơ, đổi mật khẩu
 
@@ -283,6 +286,8 @@ Là khách, tôi muốn chọn size, độ cay, topping và thấy giá đổi t
 | KT-2.9.1-2 | Cho nhóm "Topping" tối đa 2, Khi gửi 3 lựa chọn, Thì báo `Chỉ được chọn tối đa 2 mục cho "Topping".` | ☐ |
 | KT-2.9.1-3 | Cho lựa chọn đã tắt, Khi gửi id đó, Thì báo `Lựa chọn "<tên>" hiện không còn phục vụ. Vui lòng chọn lại.` | ☐ |
 | KT-2.9.1-4 | Cho lựa chọn có phụ thu +5.000₫, Khi thêm giỏ, Thì đơn giá trong giỏ = giá món + 5.000₫. | ☐ |
+| KT-2.9.1-5 | Cho nhóm "Gọi thêm" tối đa 9 và mục "Xúc xích" +5.400₫, Khi gọi 2 phần Xúc xích (gửi id lặp 2 lần) và thêm giỏ, Thì đơn giá = giá món + 10.800₫ và dòng giỏ ghi `Gọi thêm: Xúc xích ×2` (D-104). | ☐ |
+| KT-2.9.1-6 | Cho nhóm "Gọi thêm" tối đa 9, Khi tổng số phần các mục gửi lên là 10, Thì báo `Chỉ được chọn tối đa 9 mục cho "Gọi thêm".` (D-104). | ☐ |
 
 **US-2.9.2** · S · **Cần làm** · tuỳ chọn, làm sau (D-13)  
 Là khách, tôi muốn lọc món theo khoảng giá để tìm món vừa túi tiền.

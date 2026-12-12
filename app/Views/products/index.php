@@ -108,6 +108,10 @@ $firstRow = 0;
           </select>
           <noscript><button type="submit" class="btn btn--ghost btn--sm">Áp dụng</button></noscript>
         </div>
+        <div class="menu-tools__view" role="group" aria-label="Kiểu xem">
+          <button type="button" class="view-btn" data-view="grid" aria-pressed="true" title="Xem dạng lưới" aria-label="Xem dạng lưới"><?= icon('layout-grid') ?></button>
+          <button type="button" class="view-btn" data-view="list" aria-pressed="false" title="Xem dạng danh sách" aria-label="Xem dạng danh sách"><?= icon('list') ?></button>
+        </div>
         <?php if ($tagSlug !== ''): ?><input type="hidden" name="nhan" value="<?= e($tagSlug) ?>"><?php endif ?>
       </form>
     </div>

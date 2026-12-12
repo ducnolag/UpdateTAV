@@ -149,17 +149,20 @@ $isSpice = static function (string $groupName): bool {
           $preselected = false;
           $spice       = $isSpice($option->name);
           if (!$single) {
-              $hint = $option->minSelect === $option->maxSelect ? 'chọn đúng ' . $option->maxSelect
-                  : ($option->isRequired() ? 'chọn ' . $option->minSelect . '–' . $option->maxSelect : 'chọn tối đa ' . $option->maxSelect);
+              $hint = $option->minSelect === $option->maxSelect ? 'Chọn đúng ' . $option->maxSelect
+                  : ($option->isRequired() ? 'Chọn ' . $option->minSelect . '–' . $option->maxSelect : 'Chọn tối đa ' . $option->maxSelect);
           } else {
-              $hint = '';
+              $hint = 'Chọn 1';
           }
           ?>
-          <fieldset class="opt-group option-group" data-name="<?= e($option->name) ?>" data-min="<?= e($option->minSelect) ?>" data-max="<?= e($option->maxSelect) ?>">
-            <legend>
-              <?= e($option->name) ?>
-              <?php if ($hint !== ''): ?><small>(<?= e($hint) ?>)</small><?php endif ?>
-              <span class="badge <?= $option->isRequired() ? 'badge--soft' : 'badge--muted' ?>"><?= $option->isRequired() ? 'Bắt buộc' : 'Tuỳ chọn' ?></span>
+          <fieldset class="opt-group option-group<?= $option->isRequired() ? ' is-open' : '' ?>" data-name="<?= e($option->name) ?>" data-min="<?= e($option->minSelect) ?>" data-max="<?= e($option->maxSelect) ?>">
+            <legend class="opt-group__legend">
+              <button type="button" class="opt-group__head" aria-expanded="<?= $option->isRequired() ? 'true' : 'false' ?>">
+                <span class="opt-group__title"><?= e($option->name) ?></span>
+                <span class="opt-group__rule<?= $option->isRequired() ? ' opt-group__rule--req' : '' ?>"><?= $option->isRequired() ? 'Bắt buộc' : 'Tuỳ chọn' ?> · <?= e($hint) ?></span>
+                <span class="opt-group__picked" data-picked></span>
+                <?= icon('chevron-down', 'opt-group__chevron') ?>
+              </button>
             </legend>
             <div class="opt-choices">
               <?php foreach ($option->choices as $choice): ?>
@@ -169,17 +172,19 @@ $isSpice = static function (string $groupName): bool {
                 $preselected = $preselected || $checked;
                 $level = $spice && preg_match('/(\d+)/', $choice->name, $m) ? min(7, (int) $m[1]) : null;
                 ?>
-                <label class="opt<?= $level !== null ? ' opt--spice spice-' . $level : '' ?>">
+                <label class="opt<?= $single ? '' : ' opt--multi opt--qty' ?><?= $level !== null ? ' spice-' . $level : '' ?>">
                   <input type="<?= $single ? 'radio' : 'checkbox' ?>" name="<?= e($inputName) ?>" value="<?= e($choice->id) ?>"
                          data-delta="<?= e($choice->priceDelta) ?>"<?= $checked ? ' checked' : '' ?>
                          <?= $single && $option->isRequired() ? 'required' : '' ?>
                          <?= $choice->isAvailable ? '' : 'disabled data-unavailable' ?>>
-                  <span>
-                    <?php if ($level !== null): ?><?php endif ?>
-                    <?= e($choice->name) ?>
-                    <?php if ($choice->priceDelta !== 0): ?><small><?= $choice->priceDelta > 0 ? '+' : '−' ?><?= e(money(abs($choice->priceDelta))) ?></small><?php endif ?>
-                    <?php if (!$choice->isAvailable): ?><small>tạm hết</small><?php endif ?>
-                  </span>
+                  <?php if ($level !== null): ?><span class="opt__swatch" aria-hidden="true"></span><?php endif ?>
+                  <span class="opt__name"><?= e($choice->name) ?><?php if (!$choice->isAvailable): ?><small>Tạm hết</small><?php endif ?></span>
+                  <?php if ($choice->priceDelta !== 0): ?><span class="opt__price"><?= $choice->priceDelta > 0 ? '+' : '−' ?><?= e(money(abs($choice->priceDelta))) ?></span><?php endif ?>
+                  <?php if (!$single): ?>
+                    <!-- Nhóm chọn nhiều: gọi được nhiều phần cùng một mục; site.js thêm ô ẩn choice_ids[] cho mỗi phần thêm (D-104) -->
+                    <span class="opt__qty"><button type="button" data-opt-step="-1" aria-label="Bớt một phần"><?= icon('minus') ?></button><b data-opt-count>1</b><button type="button" data-opt-step="1" aria-label="Thêm một phần"><?= icon('plus') ?></button></span>
+                  <?php endif ?>
+                  <span class="opt__mark" aria-hidden="true"></span>
                 </label>
               <?php endforeach ?>
             </div>

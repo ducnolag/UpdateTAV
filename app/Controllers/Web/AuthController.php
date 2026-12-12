@@ -51,6 +51,10 @@ class AuthController extends Controller
 
     private function showAuthPage(string $panel): void
     {
+        if ($panel === 'login' && $this->signedInUser() !== null) {
+            // Đang đăng nhập mà mở trang Đăng nhập: vào thẳng trang của vai trò, không hỏi lại (D-106)
+            $this->redirectAfterLogin();
+        }
         $this->guestOnly($panel === 'login' ? 'dang-nhap' : 'dang-ky');
         $this->view('auth/login', [
             'title'        => $panel === 'login' ? 'Đăng nhập' : 'Đăng ký',
@@ -62,7 +66,10 @@ class AuthController extends Controller
     /** UC-1.2 */
     public function login(): void
     {
-        $this->guestOnlyPost('/dang-nhap');
+        if ($this->signedInUser() !== null) {
+            // Gửi form đăng nhập khi phiên đang có người (ví dụ phiên cũ còn sót): bỏ phiên cũ rồi đăng nhập bằng tài khoản vừa nhập (D-106)
+            Auth::logout();
+        }
         $email = (string) ($_POST['email'] ?? '');
         try {
             $this->auth->loginWithPassword($email, (string) ($_POST['password'] ?? ''), $_POST['captcha'] ?? null);
@@ -243,7 +250,7 @@ class AuthController extends Controller
         $this->view('auth/forgot', ['title' => 'Quên mật khẩu'], 'layouts/auth');
     }
 
-    /** "Gửi mã" (form đầu) và "Gửi lại mã" (màn nhập mã, email giữ nguyên); lần nào cũng phải nhập captcha. */
+    /** "Gửi mã" (form đầu, có captcha) và "Gửi lại mã" (màn nhập mã, email giữ nguyên, không captcha: đã có đếm ngược 60 giây và giới hạn 5 mã mỗi giờ, D-107). */
     public function sendResetCode(): void
     {
         $this->guestOnlyPost('/quen-mat-khau');
@@ -251,7 +258,9 @@ class AuthController extends Controller
         $email  = (string) ($resend ? Session::get(self::SESSION_RESET_EMAIL, '') : ($_POST['email'] ?? ''));
         $back   = $resend && $email !== '' ? '/quen-mat-khau/xac-nhan' : '/quen-mat-khau';
         try {
-            Captcha::assertValid($resend ? PasswordResetService::CAPTCHA_RESEND : PasswordResetService::CAPTCHA_REQUEST, $_POST['captcha'] ?? '');
+            if (!$resend) {
+                Captcha::assertValid(PasswordResetService::CAPTCHA_REQUEST, $_POST['captcha'] ?? '');
+            }
             $email = (new PasswordResetService())->requestCode($email);
         } catch (ValidationException $e) {
             $this->fail($back, $e->getMessage(), ['email' => $email]);
@@ -271,10 +280,14 @@ class AuthController extends Controller
         if (!$email) {
             redirect('/quen-mat-khau');
         }
+        $service = new PasswordResetService();
         $this->view('auth/reset', [
             'title'      => 'Đặt lại mật khẩu',
             'email'      => $email,
-            'ttlMinutes' => (new PasswordResetService())->codeTtlMinutes(),
+            'ttlMinutes' => $service->codeTtlMinutes(),
+            'resendWait' => $service->resendWaitSeconds((string) $email),
+            'status'     => $service->status((string) $email),
+            'hasError'   => isset($_SESSION['_flash']['error']),
         ], 'layouts/auth');
     }
 

@@ -98,7 +98,8 @@ class ContactService
         }
         // Mã captcha dùng một lần: lần gửi nào cũng phải nhập mã mới
         if (!Captcha::check(self::CAPTCHA_KEY, $input['captcha'] ?? '')) {
-            $errors['captcha'] = Captcha::ERROR;
+            // Sai 5 lần liên tiếp thì form bị khoá 10 phút (D-105): báo thời gian chờ thay cho câu "không đúng"
+            $errors['captcha'] = Captcha::blockedSeconds(self::CAPTCHA_KEY) > 0 ? Captcha::blockedMessage(self::CAPTCHA_KEY) : Captcha::ERROR;
         }
         if ($errors) {
             throw new FieldValidationException($errors);
