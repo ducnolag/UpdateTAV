@@ -12,7 +12,16 @@ $published = $submitted ? old('published_at') : $dt($post->publishedAt ?? date('
 <div class="page-head">
     <div>
         <h2><?= $isEdit ? 'Sửa bài viết' : 'Thêm bài viết' ?></h2>
-        <?php if ($isEdit): ?><p>Đường dẫn hiện tại: <code>/tin-tuc/<?= e($post->slug) ?></code></p><?php endif ?>
+        <?php if ($isEdit): ?>
+            <p>Đường dẫn hiện tại: <code>/tin-tuc/<?= e($post->slug) ?></code> ·
+            <?php if (!$post->isPublished): ?>
+                <span class="badge">Bản nháp</span> Khách chưa thấy bài này.
+            <?php elseif ($post->publishedAt > date('Y-m-d H:i:s')): ?>
+                <span class="badge badge--blue">Hẹn giờ</span> Khách chưa thấy, bài tự hiện lúc <?= e(date('H:i d/m/Y', strtotime($post->publishedAt))) ?>.
+            <?php else: ?>
+                <span class="badge badge--green">Đã đăng</span> Khách đang thấy bài này.
+            <?php endif ?></p>
+        <?php endif ?>
     </div>
     <div class="page-head__actions">
         <a class="btn" href="/admin/tin-tuc"><i class="fa-solid fa-arrow-left"></i> Về danh sách</a>
@@ -26,11 +35,12 @@ $published = $submitted ? old('published_at') : $dt($post->publishedAt ?? date('
             <div class="field field--full">
                 <label for="title">Tiêu đề <span class="req">*</span></label>
                 <input class="input" type="text" id="title" name="title" minlength="3" maxlength="200" required
-                       value="<?= e($val('title', $post->title ?? '')) ?>">
+                       data-count-target="#titleCount" value="<?= e($val('title', $post->title ?? '')) ?>">
+                <span class="field__hint">Từ 3 đến 200 ký tự · đã gõ <span id="titleCount">0</span>.</span>
             </div>
             <div class="field">
                 <label for="slug">Đường dẫn (slug)</label>
-                <input class="input" type="text" id="slug" name="slug" maxlength="200" pattern="[a-z0-9]+(-[a-z0-9]+)*"
+                <input class="input" type="text" id="slug" name="slug" maxlength="200" pattern="[a-z0-9]+(-[a-z0-9]+)*"<?= $isEdit ? '' : ' data-slug-from="#title"' ?>
                        placeholder="Để trống để tự tạo từ tiêu đề" value="<?= e($val('slug', $post->slug ?? '')) ?>">
                 <span class="field__hint">Chữ thường không dấu, số và dấu gạch ngang. Đổi slug của bài đã đăng sẽ làm hỏng liên kết cũ.</span>
             </div>
@@ -47,7 +57,7 @@ $published = $submitted ? old('published_at') : $dt($post->publishedAt ?? date('
             <div class="field">
                 <label for="published_at">Thời điểm đăng</label>
                 <input class="input" type="datetime-local" id="published_at" name="published_at" value="<?= e($published) ?>">
-                <span class="field__hint">Đặt thời điểm trong tương lai để hẹn giờ đăng.</span>
+                <span class="field__hint">Chọn "Đăng bài" và đặt thời điểm trong tương lai để hẹn giờ. Nếu lưu bản nháp, bài không tự hiện dù đã tới giờ.</span>
             </div>
             <div class="field">
                 <label class="check" style="margin-top:28px">
@@ -62,8 +72,9 @@ $published = $submitted ? old('published_at') : $dt($post->publishedAt ?? date('
             </div>
             <div class="field field--full">
                 <label for="content">Nội dung <span class="req">*</span></label>
-                <textarea class="input" id="content" name="content" rows="18" required maxlength="<?= e(App\Services\Support\AdminPostService::CONTENT_MAX_LENGTH) ?>"><?= e($val('content', $post->content ?? '')) ?></textarea>
+                <textarea class="input" id="content" name="content" rows="18" required minlength="10" data-count-target="#contentCount" maxlength="<?= e(App\Services\Support\AdminPostService::CONTENT_MAX_LENGTH) ?>"><?= e($val('content', $post->content ?? '')) ?></textarea>
                 <span class="field__hint">
+                    Từ 10 đến <?= e(number_format(App\Services\Support\AdminPostService::CONTENT_MAX_LENGTH, 0, ',', '.')) ?> ký tự · đã gõ <span id="contentCount">0</span>.
                     Chữ thuần, không dùng HTML. Các đoạn cách nhau bằng một dòng trống.
                     Dòng bắt đầu bằng "- " thành gạch đầu dòng; dòng bắt đầu bằng "&gt; " thành trích dẫn (dòng cuối "&gt; — Tên" là người nói).
                 </span>
@@ -92,3 +103,4 @@ $published = $submitted ? old('published_at') : $dt($post->publishedAt ?? date('
         </div>
     </div>
 </form>
+<script src="/js/admin-comments.js" defer></script>

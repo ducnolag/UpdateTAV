@@ -103,6 +103,11 @@ class AdminProductRepository extends AdminRepository
         return (bool) Database::run('SELECT 1 FROM categories WHERE id = ?', [$categoryId])->fetchColumn();
     }
 
+    public function categoryIsCombo(int $categoryId): bool
+    {
+        return (bool) Database::run("SELECT 1 FROM categories WHERE id = ? AND slug = 'combo'", [$categoryId])->fetchColumn();
+    }
+
     // ----- Mã món (SKU), xem ProductSkuService -----
 
     public function skuExists(string $sku, ?int $exceptId = null): bool
@@ -195,6 +200,18 @@ class AdminProductRepository extends AdminRepository
     public function countOrderItems(int $id): int
     {
         return (int) Database::run('SELECT COUNT(*) FROM order_items WHERE product_id = ?', [$id])->fetchColumn();
+    }
+
+    /** Số đợt flash sale có món này - có thì không xoá hẳn (xoá sẽ kéo theo suất flash sale của đợt). */
+    public function countFlashSaleItems(int $id): int
+    {
+        return (int) Database::run('SELECT COUNT(*) FROM flash_sale_items WHERE product_id = ?', [$id])->fetchColumn();
+    }
+
+    /** Số món trên sàn đang ghép với món này - có thì không xoá hẳn (xoá sẽ làm món sàn mất ghép). */
+    public function countChannelMaps(int $id): int
+    {
+        return (int) Database::run('SELECT COUNT(*) FROM channel_product_maps WHERE product_id = ?', [$id])->fetchColumn();
     }
 
     /** @return array<string, int> trạng thái => số món */
@@ -336,11 +353,11 @@ class AdminProductRepository extends AdminRepository
      * Giá hiện tại của các món trong một danh mục (null: mọi danh mục).
      * $lock = true: khoá các dòng (FOR UPDATE) - chỉ dùng bên trong giao dịch áp dụng giá mới.
      *
-     * @return array[] id, name, price, price_old, category_name
+     * @return array[] id, sku, name, price, price_old, category_name
      */
     public function pricesInCategory(?int $categoryId, bool $lock): array
     {
-        $sql = 'SELECT p.id, p.name, p.price, p.price_old, c.name AS category_name
+        $sql = 'SELECT p.id, p.sku, p.name, p.price, p.price_old, c.name AS category_name
                   FROM products p JOIN categories c ON c.id = p.category_id';
         $params = [];
         if ($categoryId !== null) {

@@ -5,6 +5,7 @@ namespace App\Repositories\Promotion;
 use App\Repositories\System\AdminRepository;
 use App\Core\Database;
 use App\Models\Coupon;
+use App\Services\Promotion\RecurringPromotionService;
 
 /** SQL quản lý mã giảm giá ở trang quản trị (bảng coupons). */
 class AdminCouponRepository extends AdminRepository
@@ -17,6 +18,7 @@ class AdminCouponRepository extends AdminRepository
     /** @return Coupon[] Mã mới tạo đứng trước. */
     public function search(string $keyword, int $limit, int $offset): array
     {
+        RecurringPromotionService::rollDue();
         [$where, $params] = $this->filter($keyword);
         $rows = Database::run(
             "SELECT * FROM coupons WHERE $where ORDER BY id DESC LIMIT ? OFFSET ?",
@@ -97,9 +99,45 @@ class AdminCouponRepository extends AdminRepository
         )->fetchColumn();
     }
 
+    /**
+     * Trong các mã $ids, mã nào đã gắn với dữ liệu của khách (cùng điều kiện với countReferences()).
+     *
+     * @param int[] $ids
+     * @return array<int, true> id mã => true
+     */
+    public function referencedIds(array $ids): array
+    {
+        if (!$ids) {
+            return [];
+        }
+        $in   = implode(',', array_fill(0, count($ids), '?'));
+        $ids  = array_values($ids);
+        $rows = Database::run(
+            "SELECT coupon_id FROM coupon_usages WHERE coupon_id IN ($in)
+             UNION SELECT coupon_id FROM orders WHERE coupon_id IN ($in)
+             UNION SELECT coupon_id FROM user_coupons WHERE coupon_id IN ($in)",
+            array_merge($ids, $ids, $ids)
+        )->fetchAll(\PDO::FETCH_COLUMN);
+        $map = [];
+        foreach ($rows as $id) {
+            $map[(int) $id] = true;
+        }
+        return $map;
+    }
+
+    /** Số bản mã này đang nằm trong ví khách mà chưa dùng (mỗi bản sẽ lấy một lượt khi khách đặt đơn). */
+    public function unusedWalletCopies(int $id): int
+    {
+        return (int) Database::run(
+            'SELECT COUNT(*) FROM user_coupons WHERE coupon_id = ? AND used_order_id IS NULL',
+            [$id]
+        )->fetchColumn();
+    }
+
     /** Số mã đang bật và còn trong thời gian hiệu lực. */
     public function countRunning(): int
     {
+        RecurringPromotionService::rollDue();
         return (int) Database::run(
             'SELECT COUNT(*) FROM coupons WHERE is_active = 1 AND starts_at <= NOW() AND ends_at >= NOW()'
         )->fetchColumn();

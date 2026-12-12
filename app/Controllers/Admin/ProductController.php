@@ -7,6 +7,7 @@ use App\Models\Product;
 use App\Services\Catalog\AdminCategoryService;
 use App\Services\Catalog\AdminProductService;
 use App\Services\Catalog\ProductTagService;
+use App\Services\Shared\ImageStorage;
 
 /**
  * Quản lý sản phẩm (UC-5.1) và nhãn gắn trên món (UC-5.2). Chỉ chủ tiệm (quyền khai báo trong config/routes.php).
@@ -58,7 +59,7 @@ class ProductController extends AdminController
                 (new \App\Services\Catalog\ProductPortionService())->save($id, $portion);
             }
         } catch (ValidationException $e) {
-            $this->fail(self::BASE . '/them', $e->getMessage(), $this->oldProductInput());
+            $this->fail(self::BASE . '/them', $this->withImageNote($e->getMessage()), $this->oldProductInput());
         }
         $this->done(self::BASE . '/' . $id . '/sua', 'Đã thêm sản phẩm.');
     }
@@ -84,9 +85,9 @@ class ProductController extends AdminController
                 (new \App\Services\Catalog\ProductPortionService())->save($id, $portion);
             }
         } catch (ValidationException $e) {
-            $this->fail(self::BASE . '/' . $id . '/sua', $e->getMessage(), $this->oldProductInput());
+            $this->fail(self::BASE . '/' . $id . '/sua', $this->withImageNote($e->getMessage()), $this->oldProductInput());
         }
-        $this->done(self::BASE . '/' . $id . '/sua', 'Đã lưu sản phẩm.');
+        $this->done(self::BASE . '/' . $id . '/sua', 'Đã cập nhật sản phẩm.');
     }
 
     public function destroy(string $id): void
@@ -97,8 +98,9 @@ class ProductController extends AdminController
         } catch (ValidationException $e) {
             $this->fail($back, $e->getMessage());
         }
-        $this->done($back, $result === 'hidden'
-            ? 'Sản phẩm đã có trong đơn hàng nên không xoá hẳn được. Đã chuyển sang trạng thái "Đang ẩn".'
+        $this->done($back, $result['result'] === 'hidden'
+            ? 'Sản phẩm ' . implode(', ', $result['reasons']) . ' nên không xoá hẳn được. '
+                . 'Đã chuyển sang trạng thái "Đang ẩn": khách không thấy món, dữ liệu cũ vẫn giữ.'
             : 'Đã xoá sản phẩm.');
     }
 
@@ -120,6 +122,12 @@ class ProductController extends AdminController
             'productTagIds' => $product === null ? [] : $tags->idsOfProduct($product->id),
             'maxTags'       => ProductTagService::maxPerProduct(),
         ]);
+    }
+
+    /** Trình duyệt không giữ lại file đã chọn khi form bị trả về: nhắc chọn lại ảnh nếu lúc gửi có chọn ảnh. */
+    private function withImageNote(string $message): string
+    {
+        return ImageStorage::hasUpload($_FILES['image'] ?? null) ? $message . ' Vui lòng chọn lại ảnh.' : $message;
     }
 
     /** Ngoài các ô thường, giữ lại cả nhóm lựa chọn và giá theo kênh (là mảng nên gói thành JSON). */

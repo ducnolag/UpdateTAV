@@ -12,7 +12,7 @@ use App\Services\Shared\HtmlSanitizer;
 require BASE_PATH . '/app/Views/admin/partials/form_helpers.php';
 
 $action     = '/admin/trang-thong-tin/' . $page['key'];
-$customized = $page['customTitle'] || $page['customDescription'] || $page['customBody'];
+$customized = empty($page['isNewPage']) && ($page['customTitle'] || $page['customDescription'] || $page['customBody']);
 // Form vừa bị trả về vì lỗi: điền lại nội dung đang soạn, lọc trước khi in vào trang quản trị
 $body       = $submitted ? HtmlSanitizer::clean(old('body')) : $page['body'];
 ?>
@@ -43,21 +43,25 @@ $body       = $submitted ? HtmlSanitizer::clean(old('body')) : $page['body'];
                 </label>
                 <input class="input" type="text" id="title" name="title" required
                        minlength="<?= e(ContentPageService::TITLE_MIN) ?>" maxlength="<?= e(ContentPageService::TITLE_MAX) ?>"
-                       value="<?= e($val('title', $page['title'])) ?>">
+                       value="<?= e($val('title', $page['title'])) ?>" data-count-hint="#titleCount">
                 <span class="field__hint">
-                    Hiện ở đầu trang, trên tab trình duyệt và trong kết quả tìm kiếm Google. Tối đa <?= e(ContentPageService::TITLE_MAX) ?> ký tự.
+                    Hiện ở đầu trang, trên tab trình duyệt và trong kết quả tìm kiếm Google. Từ <?= e(ContentPageService::TITLE_MIN) ?> đến <?= e(ContentPageService::TITLE_MAX) ?> ký tự.
+                    <span id="titleCount" aria-live="polite"></span>
                     <?php if ($page['customTitle']): ?>Gốc: “<?= e($page['defaultTitle']) ?>”.<?php endif ?>
                 </span>
             </div>
             <div class="field field--full">
                 <label for="description">
-                    Mô tả trang cho Google <span class="req">*</span>
+                    Mô tả trang cho Google
                     <?php if ($page['customDescription']): ?><span class="badge badge--green">Đã sửa</span><?php endif ?>
                 </label>
-                <textarea class="textarea" id="description" name="description" rows="2" required
-                          maxlength="<?= e(ContentPageService::DESCRIPTION_MAX) ?>"><?= e($val('description', $page['description'])) ?></textarea>
+                <textarea class="textarea" id="description" name="description" rows="2"
+                          maxlength="<?= e(ContentPageService::DESCRIPTION_MAX) ?>" data-count-hint="#descriptionCount"
+                          placeholder="<?= e($page['defaultDescription']) ?>"><?= e($val('description', $page['description'])) ?></textarea>
                 <span class="field__hint">
                     Dòng mô tả dưới tiêu đề trong kết quả tìm kiếm. Nên dài 120-160 ký tự, tối đa <?= e(ContentPageService::DESCRIPTION_MAX) ?> ký tự.
+                    Để trống thì trang dùng mô tả mặc định.
+                    <span id="descriptionCount" aria-live="polite"></span>
                     <?php if ($page['customDescription']): ?>Gốc: “<?= e($page['defaultDescription']) ?>”.<?php endif ?>
                 </span>
             </div>
@@ -90,7 +94,9 @@ $body       = $submitted ? HtmlSanitizer::clean(old('body')) : $page['body'];
                 <span class="field__hint">
                     Dùng được: đoạn văn, tiêu đề, chữ đậm / nghiêng, danh sách, bảng và liên kết (đường dẫn trong website như /lien-he, hoặc https://...).
                     Ảnh, mã nhúng và định dạng khác bị bỏ khi lưu.
-                    <?php if (!$page['customBody']): ?>
+                    <?php if (!empty($page['isNewPage'])): ?>
+                        Đây là trang do chủ tiệm tạo.
+                    <?php elseif (!$page['customBody']): ?>
                         Nội dung gốc tự lấy số liệu của tiệm (khu vực và phí giao, giờ mở cửa, cách thanh toán đang bật); sau khi bạn sửa, trang hiện đúng
                         bản bạn lưu và các số liệu đó không còn tự cập nhật theo Cấu hình.
                     <?php else: ?>

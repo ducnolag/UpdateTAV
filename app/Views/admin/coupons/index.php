@@ -3,6 +3,7 @@ use App\Core\View;
 
 /**
  * @var App\Models\Coupon[] $coupons
+ * @var array<int, true> $usedIds  mã đã có người dùng hoặc đã đổi vào ví khách: chỉ tắt được
  * @var int    $total
  * @var int    $page
  * @var int    $totalPages
@@ -16,9 +17,11 @@ $states = [
     'exhausted' => ['Hết lượt', 'badge--amber'],
     'off'       => ['Đang tắt', ''],
 ];
+$usedIds = $usedIds ?? [];
 $date = function (string $value): string { return date('d/m/Y H:i', strtotime($value)); };
 $back = '/admin/ma-giam-gia' . ($keyword !== '' || $page > 1
     ? '?' . http_build_query(array_filter(['q' => $keyword, 'trang' => $page > 1 ? $page : null])) : '');
+$schedules = $schedules ?? [];
 ?>
 <div class="page-head">
     <div>
@@ -78,23 +81,31 @@ $back = '/admin/ma-giam-gia' . ($keyword !== '' || $page > 1
                             <?= e(number_format($coupon->usedCount, 0, ',', '.')) ?><span class="muted"> / <?= $coupon->usageLimit === null ? '∞' : e(number_format($coupon->usageLimit, 0, ',', '.')) ?></span>
                             <br><small><?= e($coupon->perUserLimit) ?> lượt/khách</small>
                         </td>
-                        <td class="nowrap"><?= e($date($coupon->startsAt)) ?><br><small>đến <?= e($date($coupon->endsAt)) ?></small></td>
+                        <td class="nowrap"><?= e($date($coupon->startsAt)) ?><br><small>đến <?= e($date($coupon->endsAt)) ?></small><?php if (isset($schedules[$coupon->id])): ?><br><small class="muted"><i class="fa-solid fa-repeat" aria-hidden="true"></i> <?= e($schedules[$coupon->id]['text']) ?></small><?php endif ?></td>
                         <td><span class="badge <?= e($stateClass) ?>"><?= e($stateLabel) ?></span></td>
                         <td class="actions">
-                            <form class="inline-form" method="post" action="/admin/ma-giam-gia/<?= e($coupon->id) ?>/bat-tat">
+                            <form class="inline-form" method="post" action="/admin/ma-giam-gia/<?= e($coupon->id) ?>/bat-tat"
+                                  data-confirm="<?= $coupon->isActive
+                                      ? 'Tắt mã &quot;' . e($coupon->code) . '&quot;? Khách sẽ không dùng được mã này, kể cả mã đã đổi trong ví.'
+                                      : 'Bật mã &quot;' . e($coupon->code) . '&quot;? Khách nhập được mã này ngay khi còn trong thời hạn và còn lượt.' ?>" data-confirm-label="<?= $coupon->isActive ? 'Tắt mã' : 'Bật mã' ?>">
                                 <?= csrf_field() ?>
                                 <input type="hidden" name="_back" value="<?= e($back) ?>">
                                 <input type="hidden" name="active" value="<?= $coupon->isActive ? '0' : '1' ?>">
                                 <button type="submit" class="btn btn--sm"><?= $coupon->isActive ? 'Tắt' : 'Bật' ?></button>
                             </form>
                             <a class="btn btn--sm" href="/admin/ma-giam-gia/<?= e($coupon->id) ?>/sua"><i class="fa-solid fa-pen"></i> Sửa</a>
-                            <form class="inline-form" method="post" action="/admin/ma-giam-gia/<?= e($coupon->id) ?>/xoa"
-                                  data-confirm="Xoá mã &quot;<?= e($coupon->code) ?>&quot;? Thao tác này không hoàn tác được."
-                                  data-confirm-label="Xoá">
-                                <?= csrf_field() ?>
-                                <input type="hidden" name="_back" value="<?= e($back) ?>">
-                                <button type="submit" class="btn btn--sm btn--danger" title="Xoá"><i class="fa-solid fa-trash"></i></button>
-                            </form>
+                            <?php if (isset($usedIds[$coupon->id])): ?>
+                                <?php // HĐ-MAU A9: dữ liệu đang được dùng thì chỉ ẩn (tắt), không xoá ?>
+                                <br><small class="muted" title="Mã đã có người dùng hoặc đã nằm trong ví khách nên không xoá được, để đơn cũ và ví khách còn nguyên.">Chỉ tắt được</small>
+                            <?php else: ?>
+                                <form class="inline-form" method="post" action="/admin/ma-giam-gia/<?= e($coupon->id) ?>/xoa"
+                                      data-confirm="Xoá mã &quot;<?= e($coupon->code) ?>&quot;? Mã chưa có ai dùng. Thao tác này không hoàn tác được."
+                                      data-confirm-label="Xoá">
+                                    <?= csrf_field() ?>
+                                    <input type="hidden" name="_back" value="<?= e($back) ?>">
+                                    <button type="submit" class="btn btn--sm btn--danger" title="Xoá"><i class="fa-solid fa-trash"></i></button>
+                                </form>
+                            <?php endif ?>
                         </td>
                     </tr>
                 <?php endforeach ?>

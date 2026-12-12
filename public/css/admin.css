@@ -224,6 +224,8 @@ body.adm {
 .field { display: block; margin: 0; }
 .field > label, .field__label { display: block; margin-bottom: 5px; font-weight: 600; color: var(--adm-ink); }
 .field__hint { display: block; margin-top: 4px; font-size: 12px; color: var(--adm-muted); }
+.field__hint.flash-custom-status { color: #805000; font-weight: 600; }
+.field__hint.flash-overlap-status { color: #a51b1b; font-weight: 600; }
 .req { color: var(--adm-red); }
 
 .input, .select, .textarea {
@@ -245,6 +247,8 @@ body.adm {
 .input-group { display: flex; }
 .input-group .input { border-radius: 8px 0 0 8px; }
 .input-group__addon { display: flex; align-items: center; padding: 0 10px; border: 1px solid #cfd6de; border-left: 0; border-radius: 0 8px 8px 0; background: #f4f6f8; color: var(--adm-muted); white-space: nowrap; }
+button.input-group__addon { cursor: pointer; font: inherit; font-weight: 600; }
+button.input-group__addon:focus-visible { outline: 2px solid #b33a19; outline-offset: 2px; }
 
 .check { display: inline-flex; align-items: center; gap: 8px; font-weight: 500; color: var(--adm-ink); cursor: pointer; }
 .check input { width: 16px; height: 16px; accent-color: var(--adm-primary); margin: 0; }

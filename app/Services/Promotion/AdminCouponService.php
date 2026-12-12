@@ -18,13 +18,34 @@ class AdminCouponService
     public const PER_PAGE = 20;
 
     private AdminCouponRepository $repo;
+    private ?RecurringPromotionService $recurring;
 
-    public function __construct(?AdminCouponRepository $repo = null)
+    public function __construct(?AdminCouponRepository $repo = null, ?RecurringPromotionService $recurring = null)
     {
-        $this->repo = $repo ?? new AdminCouponRepository();
+        $this->repo      = $repo ?? new AdminCouponRepository();
+        $this->recurring = $recurring;
     }
 
-    /** @return array{coupons: Coupon[], total: int, page: int, totalPages: int, keyword: string} */
+    private function recurring(): RecurringPromotionService
+    {
+        return $this->recurring ??= new RecurringPromotionService();
+    }
+
+    /** Lịch lặp của các mã (xem RecurringPromotionService::present()), theo id mã. @param Coupon[] $coupons */
+    public function schedules(array $coupons): array
+    {
+        return $this->recurring()->forTargets('coupon', array_map(static fn (Coupon $c): int => $c->id, $coupons));
+    }
+
+    public function schedule(int $id): ?array
+    {
+        return $this->recurring()->forTarget('coupon', $id);
+    }
+
+    /**
+     * @return array{coupons: Coupon[], usedIds: array<int, true>, total: int, page: int, totalPages: int, keyword: string}
+     *         usedIds: mã đã có người dùng hoặc đổi vào ví (chỉ tắt được, không xoá được)
+     */
     public function list(string $keyword, int $page): array
     {
         $keyword    = mb_check_encoding($keyword, 'UTF-8') ? mb_substr(trim($keyword), 0, 50) : '';
@@ -32,8 +53,19 @@ class AdminCouponService
         $totalPages = max(1, (int) ceil($total / self::PER_PAGE));
         $page       = min(max(1, $page), $totalPages);
 
+        $coupons = $total === 0 ? [] : $this->repo->search($keyword, self::PER_PAGE, ($page - 1) * self::PER_PAGE);
+        $usedIds = $this->repo->referencedIds(array_map(static function (Coupon $c): int {
+            return $c->id;
+        }, $coupons));
+        foreach ($coupons as $coupon) {
+            if ($coupon->usedCount > 0) {
+                $usedIds[$coupon->id] = true;
+            }
+        }
+
         return [
-            'coupons'    => $total === 0 ? [] : $this->repo->search($keyword, self::PER_PAGE, ($page - 1) * self::PER_PAGE),
+            'coupons'    => $coupons,
+            'usedIds'    => $usedIds,
             'total'      => $total,
             'page'       => $page,
             'totalPages' => $totalPages,
@@ -46,11 +78,28 @@ class AdminCouponService
         return $this->repo->find($id);
     }
 
+    /** Mã đã có người dùng hoặc đã nằm trong ví khách: không xoá được, không đổi được chữ mã. */
+    public function isUsed(Coupon $coupon): bool
+    {
+        return $coupon->usedCount > 0 || $this->repo->countReferences($coupon->id) > 0;
+    }
+
+    /** Số bản mã đang nằm trong ví khách mà chưa dùng (hiện ở trang sửa mã). */
+    public function unusedWalletCopies(int $id): int
+    {
+        return $this->repo->unusedWalletCopies($id);
+    }
+
     public function create(array $input): int
     {
-        $data = $this->validate($input, null);
-        $id   = $this->repo->insert($data);
-        ActivityLog::record('coupon.create', 'coupon', $id, $data['code']);
+        $data   = $this->validate($input, null);
+        $repeat = $this->repeatOf($input, $data);
+        $id     = $this->repo->transaction(function () use ($data, $repeat): int {
+            $id = $this->repo->insert($data);
+            $this->recurring()->save('coupon', $id, $repeat, $data['starts_at'], $data['ends_at']);
+            return $id;
+        });
+        ActivityLog::record('coupon.create', 'coupon', $id, $data['code'] . ($repeat ? ' (' . RecurringPromotionService::describe($repeat) . ')' : ''));
         return $id;
     }
 
@@ -58,8 +107,12 @@ class AdminCouponService
     {
         $coupon = $this->mustFind($id);
         $data   = $this->validate($input, $coupon);
-        $this->repo->update($id, $data);
-        ActivityLog::record('coupon.update', 'coupon', $id, $data['code']);
+        $repeat = $this->repeatOf($input, $data);
+        $this->repo->transaction(function () use ($id, $data, $repeat): void {
+            $this->repo->update($id, $data);
+            $this->recurring()->save('coupon', $id, $repeat, $data['starts_at'], $data['ends_at']);
+        });
+        ActivityLog::record('coupon.update', 'coupon', $id, $data['code'] . ($repeat ? ' (' . RecurringPromotionService::describe($repeat) . ')' : ''));
     }
 
     public function setActive(int $id, bool $isActive): Coupon
@@ -73,17 +126,29 @@ class AdminCouponService
         return $coupon;
     }
 
-    /** Xoá mã chưa từng được dùng; mã đã có lượt dùng chỉ được tắt để lịch sử đơn hàng còn nguyên. */
-    public function delete(int $id): void
+    /**
+     * Xoá mã chưa từng được dùng. Mã đã có người dùng (hoặc đã đổi vào ví) thì chỉ tắt để lịch sử đơn hàng và ví khách
+     * còn nguyên (UC-6.2, HĐ-MAU A9: "chỉ ẩn, báo lý do").
+     *
+     * @return bool true: đã xoá; false: mã đã có người dùng nên chỉ tắt
+     */
+    public function delete(int $id): bool
     {
         $coupon = $this->mustFind($id);
-        if ($coupon->usedCount > 0 || $this->repo->countReferences($id) > 0) {
-            throw new ValidationException(
-                'Mã "' . $coupon->code . '" đã có khách sử dụng hoặc đổi bằng điểm nên không thể xoá. Bạn chỉ có thể tắt mã.'
-            );
+        if ($this->isUsed($coupon)) {
+            if ($coupon->isActive) {
+                $this->repo->setActive($id, false);
+            }
+            $this->recurring()->delete('coupon', $id);      // yêu cầu xoá: dừng luôn lịch lặp, mã không tự bật lại đợt sau
+            ActivityLog::record('coupon.toggle', 'coupon', $id, $coupon->code . ' -> tắt (yêu cầu xoá, mã đã có người dùng nên chỉ tắt)');
+            return false;
         }
-        $this->repo->delete($id);
+        $this->repo->transaction(function () use ($id): void {
+            $this->repo->delete($id);
+            $this->recurring()->delete('coupon', $id);
+        });
         ActivityLog::record('coupon.delete', 'coupon', $id, $coupon->code);
+        return true;
     }
 
     /**
@@ -109,6 +174,19 @@ class AdminCouponService
         return $coupon;
     }
 
+    /**
+     * Lịch lặp trong form (null: không lặp). Mã đổi bằng điểm không lặp được: mã nằm trong ví khách theo từng lần đổi,
+     * không có "đợt" để làm mới lượt.
+     */
+    private function repeatOf(array $input, array $data): ?array
+    {
+        $repeat = RecurringPromotionService::parse($input, $data['starts_at'], $data['ends_at']);
+        if ($repeat !== null && $data['points_cost'] !== null) {
+            throw new ValidationException('Mã đổi bằng điểm không đặt lịch lặp được. Hãy bỏ số điểm để đổi mã, hoặc chọn "Không lặp".');
+        }
+        return $repeat;
+    }
+
     /** @return array dữ liệu theo đúng tên cột của bảng coupons */
     private function validate(array $input, ?Coupon $current): array
     {
@@ -118,6 +196,13 @@ class AdminCouponService
         if (!preg_match('/^[A-Z0-9]{' . $minLength . ',' . $maxLength . '}$/', $code)) {
             throw new ValidationException(
                 'Mã giảm giá gồm ' . $minLength . '-' . $maxLength . ' ký tự, chỉ chữ cái A-Z và chữ số, không dấu, không khoảng trắng.'
+            );
+        }
+        // Đơn cũ và ví khách giữ đúng chữ mã: mã đã có người dùng thì không đổi chữ mã được
+        if ($current !== null && $code !== $current->code && $this->isUsed($current)) {
+            throw new ValidationException(
+                'Mã "' . $current->code . '" đã có người dùng hoặc đã nằm trong ví khách nên không đổi được chữ mã. '
+                . 'Muốn dùng chữ mã mới, hãy tạo mã mới và tắt mã này.'
             );
         }
         if ($this->repo->codeExists($code, $current === null ? null : $current->id)) {

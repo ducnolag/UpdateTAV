@@ -30,7 +30,8 @@ class LoyaltyService
      *
      * @return array{points: int, totalSpent: int, tier: ?MembershipTier, nextTier: ?MembershipTier, progress: int,
      *               toNext: int, history: array[], historyTotal: int, page: int, pages: int,
-     *               redeemable: Coupon[], wallet: array[], ownedCounts: array<int, int>, pendingGifts: array[], now: string}
+     *               redeemable: Coupon[], remainingUses: array<int, ?int>, hasActiveOrder: bool,
+     *               wallet: array[], ownedCounts: array<int, int>, pendingGifts: array[], now: string}
      */
     public function page(int $userId, int $page): array
     {
@@ -72,7 +73,15 @@ class LoyaltyService
                 $owned[$entry['coupon']->id] = ($owned[$entry['coupon']->id] ?? 0) + 1;
             }
         }
-        $now = date('Y-m-d H:i:s');
+        $now        = date('Y-m-d H:i:s');
+        $redeemable = $this->repo->redeemableCoupons($now);
+        $copies     = $this->repo->unusedWalletCopiesOf(array_map(static function (Coupon $c): int {
+            return $c->id;
+        }, $redeemable));
+        $remaining  = [];
+        foreach ($redeemable as $coupon) {
+            $remaining[$coupon->id] = self::remainingUses($coupon, $copies[$coupon->id] ?? 0);
+        }
 
         return [
             'points'       => $member['points'],
@@ -85,12 +94,27 @@ class LoyaltyService
             'historyTotal' => $total,
             'page'         => $page,
             'pages'        => $pages,
-            'redeemable'   => $this->repo->redeemableCoupons($now),
+            'redeemable'   => $redeemable,
+            // Lượt còn đổi được của từng mã (null: không giới hạn) và khách đã có đơn chưa huỷ (mã chỉ khách mới)
+            'remainingUses'  => $remaining,
+            'hasActiveOrder' => $this->repo->hasActiveOrder($userId),
             'wallet'       => $wallet,
             'ownedCounts'  => $owned,
             'pendingGifts' => $this->repo->pendingGifts($userId),
             'now'          => $now,
         ];
+    }
+
+    /**
+     * Số lượt của mã còn đổi được bằng điểm: tổng lượt trừ lượt đã dùng trừ các bản còn nằm trong ví khách
+     * (mỗi bản trong ví sẽ lấy một lượt khi khách đặt đơn). null: mã không giới hạn tổng lượt.
+     */
+    public static function remainingUses(Coupon $coupon, int $unusedCopies): ?int
+    {
+        if ($coupon->usageLimit === null) {
+            return null;
+        }
+        return max(0, $coupon->usageLimit - $coupon->usedCount - $unusedCopies);
     }
 
     /**
@@ -131,7 +155,8 @@ class LoyaltyService
 
     /**
      * Đổi điểm lấy một mã: trừ điểm (không bao giờ quá số dư), ghi sổ điểm (số âm) và thêm mã vào ví - trong một giao dịch.
-     * Thứ tự kiểm tra theo đặc tả UC-4.3 bước 6: mã còn chạy -> đủ điểm -> chưa đổi quá số lần (per_user_limit).
+     * Thứ tự kiểm tra theo đặc tả UC-4.3 bước 6: mã còn chạy (kể cả còn lượt sau khi trừ các bản đang nằm trong ví)
+     * -> khách được dùng mã (mã chỉ khách mới) -> đủ điểm -> chưa đổi quá số lần (per_user_limit).
      *
      * @throws ValidationException
      */
@@ -143,12 +168,34 @@ class LoyaltyService
                 $this->repo->lockUser($userId);
 
                 $now    = date('Y-m-d H:i:s');
-                $coupon = $couponId > 0 ? $this->repo->findCoupon($couponId) : null;
+                // Khoá dòng mã (sau dòng khách): hai khách tranh lượt cuối chạy lần lượt
+                $coupon = $couponId > 0 ? $this->repo->lockCoupon($couponId) : null;
                 if ($coupon === null || $coupon->pointsCost === null || $coupon->pointsCost <= 0) {
                     throw new ValidationException('Mã này không đổi được bằng điểm.');
                 }
-                if ($coupon->state($now) !== 'running') {
-                    throw new ValidationException('Mã ' . $coupon->code . ' hiện không còn mở đổi điểm.');
+                $closed = 'Mã ' . $coupon->code . ' hiện không còn mở đổi điểm.';
+                $state  = $coupon->state($now);
+                if ($state !== 'running') {
+                    $why = [
+                        'off'       => ' Tiệm đang tạm ngưng mã này.',
+                        'upcoming'  => ' Mã mở đổi từ ' . date('H:i d/m/Y', strtotime($coupon->startsAt)) . '.',
+                        'expired'   => ' Mã đã hết hạn lúc ' . date('H:i d/m/Y', strtotime($coupon->endsAt)) . '.',
+                        'exhausted' => ' Mã đã hết lượt sử dụng.',
+                    ];
+                    throw new ValidationException($closed . ($why[$state] ?? '') . ' Điểm của bạn được giữ nguyên.');
+                }
+                // Tổng lượt phải đủ cho cả các bản khách đã đổi còn nằm trong ví, nếu không khách đổi xong vẫn không dùng được
+                if (self::remainingUses($coupon, $this->repo->unusedWalletCopies($coupon->id)) === 0) {
+                    throw new ValidationException(
+                        $closed . ' Mã đã hết lượt: ' . number_format((int) $coupon->usageLimit, 0, ',', '.')
+                        . ' lượt đã được dùng hoặc đang nằm trong ví khách khác. Điểm của bạn được giữ nguyên.'
+                    );
+                }
+                if ($coupon->newCustomerOnly && $this->repo->hasActiveOrder($userId)) {
+                    throw new ValidationException(
+                        'Mã ' . $coupon->code . ' chỉ dành cho khách chưa có đơn hàng nào (không tính đơn đã huỷ). '
+                        . 'Tài khoản của bạn đã có đơn nên không đổi được mã này; điểm được giữ nguyên.'
+                    );
                 }
                 $shortOfPoints = 'Bạn chưa đủ điểm: mã ' . $coupon->code . ' cần '
                     . number_format($coupon->pointsCost, 0, ',', '.') . ' điểm.';

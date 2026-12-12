@@ -11,3 +11,5 @@ $router->post('/admin/flash-sale/them',      [FlashSaleController::class, 'store
 $router->get('/admin/flash-sale/{id}/sua',   [FlashSaleController::class, 'edit'],    $adminOwner);
 $router->post('/admin/flash-sale/{id}/sua',  [FlashSaleController::class, 'update'],  $adminOwner);
 $router->post('/admin/flash-sale/{id}/xoa',  [FlashSaleController::class, 'destroy'], $adminOwner);
+// Dừng đợt đang chạy ngay: giờ kết thúc = bây giờ, ghi nhật ký
+$router->post('/admin/flash-sale/{id}/dung', [FlashSaleController::class, 'stop'],    $adminOwner);

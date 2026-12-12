@@ -282,6 +282,9 @@ $router->get('/admin/giao-dien',             [\App\Controllers\Admin\ThemeContro
 $router->post('/admin/giao-dien/chu',        [\App\Controllers\Admin\ThemeController::class, 'saveTexts'], $themeOwner);
 $router->post('/admin/giao-dien/anh',        [\App\Controllers\Admin\ThemeController::class, 'saveImage'], $themeOwner);
 $router->post('/admin/giao-dien/khoi-phuc',  [\App\Controllers\Admin\ThemeController::class, 'reset'],     $themeOwner);
+$router->post('/admin/giao-dien/nguoi-lap-tiem/them', [\App\Controllers\Admin\ThemeController::class, 'saveFounder'], $themeOwner);
+$router->post('/admin/giao-dien/nguoi-lap-tiem/{id}/sua', [\App\Controllers\Admin\ThemeController::class, 'saveFounder'], $themeOwner);
+$router->post('/admin/giao-dien/nguoi-lap-tiem/{id}/xoa', [\App\Controllers\Admin\ThemeController::class, 'deleteFounder'], $themeOwner);
 // ----- Hết giao diện -----
 
 // ----- SEO -----

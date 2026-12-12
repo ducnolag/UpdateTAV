@@ -33,7 +33,15 @@
                 </tr>
                 </thead>
                 <tbody>
-                <?php foreach ($tiers as $tier): ?>
+                <?php foreach ($tiers as $i => $tier): ?>
+                    <?php
+                    // Danh sách xếp từ thấp tới cao: khách của hạng bị xoá về hạng đứng ngay trước
+                    $lower = $i > 0 ? $tiers[$i - 1] : null;
+                    $moveNote = $tier->memberCount === 0
+                        ? 'Hiện không có khách nào ở hạng này.'
+                        : number_format($tier->memberCount, 0, ',', '.') . ' khách đang ở hạng này sẽ về hạng '
+                          . ($lower !== null ? '"' . $lower->name . '" (hạng thấp hơn gần nhất)' : 'thấp hơn gần nhất') . '.';
+                    ?>
                     <tr>
                         <td>
                             <a class="table__title" href="/admin/hang-thanh-vien/<?= e($tier->id) ?>/sua"><?= e($tier->name) ?></a>
@@ -47,7 +55,7 @@
                             <a class="btn btn--sm" href="/admin/hang-thanh-vien/<?= e($tier->id) ?>/sua"><i class="fa-solid fa-pen"></i> Sửa</a>
                             <?php if (!$tier->isBase()): ?>
                                 <form class="inline-form" method="post" action="/admin/hang-thanh-vien/<?= e($tier->id) ?>/xoa"
-                                      data-confirm="Xoá hạng &quot;<?= e($tier->name) ?>&quot;? Khách đang ở hạng này sẽ về hạng thấp hơn gần nhất."
+                                      data-confirm="Xoá hạng &quot;<?= e($tier->name) ?>&quot;? <?= e($moveNote) ?> Thao tác này không hoàn tác được."
                                       data-confirm-label="Xoá">
                                     <?= csrf_field() ?>
                                     <button type="submit" class="btn btn--sm btn--danger" title="Xoá"><i class="fa-solid fa-trash"></i></button>

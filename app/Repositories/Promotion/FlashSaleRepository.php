@@ -2,6 +2,7 @@
 namespace App\Repositories\Promotion;
 
 use App\Core\Database;
+use App\Services\Promotion\RecurringPromotionService;
 
 /**
  * SQL của mô-đun flash sale (UC-6.4): đợt (flash_sales), món của đợt (flash_sale_items) và dấu giữ suất trên dòng đơn
@@ -30,10 +31,66 @@ class FlashSaleRepository
      */
     public function runningItems(string $at): array
     {
+        RecurringPromotionService::rollDue();
         $rows = Database::run(self::ITEM_SELECT . ' WHERE s.starts_at <= ? AND s.ends_at > ? ORDER BY i.id', [$at, $at])->fetchAll();
         $items = [];
         foreach ($rows as $row) {
             $items[(int) $row['product_id']] = $this->normalize($row);
+        }
+        return $items;
+    }
+
+    /**
+     * Món của các đợt sắp chạy (starts_at > $at), đợt bắt đầu sớm nhất trước; dùng cho trang Khuyến mãi.
+     *
+     * @return array<int, array> mỗi phần tử là một dòng đã chuẩn hoá (xem normalize()), kèm product_name, product_slug,
+     *                           product_price, product_image
+     */
+    public function upcomingItems(string $at, int $limit = 60): array
+    {
+        RecurringPromotionService::rollDue();
+        return $this->itemsWithProduct('s.starts_at > ?', [$at], 's.starts_at, s.id, i.id', $limit);
+    }
+
+    /**
+     * Món của các đợt đang chạy kèm thông tin món (tên, đường dẫn, giá thường, ảnh) để liệt kê ở trang Khuyến mãi.
+     *
+     * @return array<int, array> xem upcomingItems()
+     */
+    public function runningItemsWithProduct(string $at, int $limit = 60): array
+    {
+        RecurringPromotionService::rollDue();
+        return $this->itemsWithProduct('s.starts_at <= ? AND s.ends_at > ?', [$at, $at], 's.ends_at, s.id, i.id', $limit);
+    }
+
+    /**
+     * Món (trong $productIds) của các đợt đã kết thúc trong khoảng ($since, $now]: để giỏ hàng giải thích dòng vừa về giá thường.
+     *
+     * @param int[] $productIds
+     * @return array<int, array{flash_price: int, sale_name: string, ends_at: string}> theo id món
+     */
+    public function endedItems(array $productIds, string $since, string $now): array
+    {
+        $ids = array_values(array_unique(array_map('intval', $productIds)));
+        if (!$ids) {
+            return [];
+        }
+        $rows = Database::run(
+            'SELECT i.product_id, i.flash_price, s.name AS sale_name, s.ends_at
+               FROM flash_sale_items i
+               JOIN flash_sales s ON s.id = i.flash_sale_id
+              WHERE i.product_id IN (' . implode(',', array_fill(0, count($ids), '?')) . ')
+                AND s.ends_at > ? AND s.ends_at <= ?
+              ORDER BY s.ends_at',
+            array_merge($ids, [$since, $now])
+        )->fetchAll();
+        $items = [];
+        foreach ($rows as $row) {
+            $items[(int) $row['product_id']] = [
+                'flash_price' => (int) $row['flash_price'],
+                'sale_name'   => (string) $row['sale_name'],
+                'ends_at'     => (string) $row['ends_at'],
+            ];
         }
         return $items;
     }
@@ -156,13 +213,16 @@ class FlashSaleRepository
     // Trang quản trị
     // ------------------------------------------------------------------
 
-    /** @return array<int, array> mọi đợt, đợt mới tạo đứng trước, kèm số món và tổng số suất */
+    /** @return array<int, array> mọi đợt, đợt mới tạo đứng trước, kèm số món, tổng số suất và has_orders (đã có dòng đơn giá flash) */
     public function allSales(): array
     {
+        RecurringPromotionService::rollDue();
         return Database::run(
             'SELECT s.id, s.name, s.starts_at, s.ends_at,
                     COUNT(i.id) AS item_count, COALESCE(SUM(i.quantity), 0) AS quantity,
-                    COALESCE(SUM(i.held_qty), 0) AS held_qty, COALESCE(SUM(i.used_qty), 0) AS used_qty
+                    COALESCE(SUM(i.held_qty), 0) AS held_qty, COALESCE(SUM(i.used_qty), 0) AS used_qty,
+                    EXISTS(SELECT 1 FROM order_items oi JOIN flash_sale_items fi ON fi.id = oi.flash_sale_item_id
+                            WHERE fi.flash_sale_id = s.id) AS has_orders
                FROM flash_sales s
                LEFT JOIN flash_sale_items i ON i.flash_sale_id = s.id
               GROUP BY s.id, s.name, s.starts_at, s.ends_at
@@ -198,7 +258,7 @@ class FlashSaleRepository
     public function productChoices(): array
     {
         return Database::run(
-            "SELECT p.id, p.name, p.price, p.status, c.name AS category
+            "SELECT p.id, p.name, p.price, p.status, c.id AS category_id, c.name AS category
                FROM products p
                JOIN categories c ON c.id = p.category_id
               WHERE p.status <> 'hidden'
@@ -325,6 +385,83 @@ class FlashSaleRepository
             }
             throw $e;
         }
+    }
+
+    /** @return array<int, array> món của đợt theo điều kiện $where, kèm thông tin món chưa ẩn */
+    private function itemsWithProduct(string $where, array $params, string $orderBy, int $limit): array
+    {
+        $rows = Database::run(
+            'SELECT i.id, i.flash_sale_id, i.product_id, i.flash_price, i.quantity, i.per_customer_limit,
+                    i.held_qty, i.used_qty, s.name AS sale_name, s.starts_at, s.ends_at,
+                    p.name AS product_name, p.slug AS product_slug, p.price AS product_price, p.image_url AS product_image
+               FROM flash_sale_items i
+               JOIN flash_sales s ON s.id = i.flash_sale_id
+               JOIN products p ON p.id = i.product_id
+              WHERE ' . $where . " AND p.status <> 'hidden'
+              ORDER BY " . $orderBy . '
+              LIMIT ' . max(1, $limit),
+            $params
+        )->fetchAll();
+        return array_map(function (array $row): array {
+            return $this->normalize($row) + [
+                'product_name'  => (string) $row['product_name'],
+                'product_slug'  => (string) $row['product_slug'],
+                'product_price' => (int) $row['product_price'],
+                'product_image' => $row['product_image'] === null ? null : (string) $row['product_image'],
+            ];
+        }, $rows);
+    }
+
+    /**
+     * Mỗi món đang nằm trong đợt đang chạy hoặc sắp chạy (trừ đợt $exceptSaleId): để form đợt đánh dấu món đã bận.
+     *
+     * @return array<int, array{sale_name: string, starts_at: string, ends_at: string}> theo id món; món nằm nhiều đợt lấy đợt sớm nhất
+     */
+    public function busyProducts(string $now, ?int $exceptSaleId): array
+    {
+        $rows = Database::run(
+            'SELECT i.product_id, s.name AS sale_name, s.starts_at, s.ends_at
+               FROM flash_sale_items i
+               JOIN flash_sales s ON s.id = i.flash_sale_id
+              WHERE s.ends_at > ? AND s.id <> ?
+              ORDER BY s.starts_at DESC',
+            [$now, $exceptSaleId ?? 0]
+        )->fetchAll();
+        $busy = [];
+        foreach ($rows as $row) {
+            $busy[(int) $row['product_id']] = [
+                'sale_name' => (string) $row['sale_name'],
+                'starts_at' => (string) $row['starts_at'],
+                'ends_at'   => (string) $row['ends_at'],
+            ];
+        }
+        return $busy;
+    }
+
+    /** Các khoảng thời gian của từng món để cảnh báo đợt chồng giờ trên form. */
+    public function busyWindows(?int $exceptSaleId): array
+    {
+        $rows = Database::run(
+            'SELECT i.product_id, s.name AS sale_name, s.starts_at, s.ends_at
+               FROM flash_sale_items i JOIN flash_sales s ON s.id = i.flash_sale_id
+              WHERE s.id <> ? ORDER BY s.starts_at',
+            [$exceptSaleId ?? 0]
+        )->fetchAll();
+        $windows = [];
+        foreach ($rows as $row) {
+            $windows[(int) $row['product_id']][] = [
+                'name' => (string) $row['sale_name'],
+                'start' => str_replace(' ', 'T', (string) $row['starts_at']),
+                'end' => str_replace(' ', 'T', (string) $row['ends_at']),
+            ];
+        }
+        return $windows;
+    }
+
+    /** Dừng đợt ngay: đặt giờ kết thúc = $now (chỉ khi đợt còn chạy hoặc chưa bắt đầu). */
+    public function endSale(int $id, string $now): void
+    {
+        Database::run('UPDATE flash_sales SET ends_at = ? WHERE id = ?', [$now, $id]);
     }
 
     private function normalize(array $row): array
