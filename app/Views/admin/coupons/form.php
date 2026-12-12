@@ -4,6 +4,7 @@
  * @var array<string, string>  $types
  * @var bool $isUsed        mã đã có người dùng hoặc đã nằm trong ví khách: khoá chữ mã
  * @var int  $walletCopies  số bản mã đang nằm trong ví khách, chưa dùng
+ * @var array|null $schedule lịch lặp đang lưu (RecurringPromotionService::present())
  */
 require BASE_PATH . '/app/Views/admin/partials/form_helpers.php';
 
@@ -20,6 +21,8 @@ $perUserMax = App\Services\System\Settings::int('coupon_per_user_limit_max');
 $isUsed       = $isUsed ?? false;
 $walletCopies = $walletCopies ?? 0;
 $num          = function (int $v): string { return number_format($v, 0, ',', '.'); };
+$schedule     = $schedule ?? null;
+$repeatNote   = 'Mỗi đợt mới: chữ mã giữ nguyên, tổng lượt đã dùng tính lại từ 0 và mỗi khách lại có đủ số lượt. Mã đổi bằng điểm không lặp được.';
 ?>
 <div class="page-head">
     <div>
@@ -107,6 +110,7 @@ $num          = function (int $v): string { return number_format($v, 0, ',', '.'
                 <label for="ends_at">Kết thúc <span class="req">*</span></label>
                 <input class="input" type="datetime-local" id="ends_at" name="ends_at" required value="<?= e($ends) ?>">
             </div>
+            <?php require BASE_PATH . '/app/Views/admin/partials/repeat_fields.php'; ?>
             <div class="field field--full">
                 <label for="description">Mô tả</label>
                 <input class="input" type="text" id="description" name="description" maxlength="255"

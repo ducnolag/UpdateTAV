@@ -12,6 +12,7 @@ $states = [
 ];
 $date = function (string $value): string { return date('d/m/Y H:i', strtotime($value)); };
 $clock = substr($now, 11, 8);       // giờ hiện tại 'HH:MM:SS' để xét khung giờ trong ngày
+$schedules = $schedules ?? [];
 ?>
 <div class="page-head">
     <div>
@@ -70,7 +71,7 @@ $clock = substr($now, 11, 8);       // giờ hiện tại 'HH:MM:SS' để xét 
                                 <span class="muted">Cả ngày</span>
                             <?php endif ?>
                         </td>
-                        <td class="nowrap"><?= e($date($promotion->startsAt)) ?><br><small>đến <?= e($date($promotion->endsAt)) ?></small></td>
+                        <td class="nowrap"><?= e($date($promotion->startsAt)) ?><br><small>đến <?= e($date($promotion->endsAt)) ?></small><?php if (isset($schedules[$promotion->id])): ?><br><small class="muted"><i class="fa-solid fa-repeat" aria-hidden="true"></i> <?= e($schedules[$promotion->id]['text']) ?></small><?php endif ?></td>
                         <td>
                             <span class="badge <?= e($stateClass) ?>"><?= e($stateLabel) ?></span>
                             <?php if ($offHours): ?><br><small class="muted">ngoài khung giờ, đơn đặt lúc này chưa được giảm</small><?php endif ?>

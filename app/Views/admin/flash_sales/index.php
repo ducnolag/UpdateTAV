@@ -11,6 +11,7 @@ use App\Services\Promotion\AdminFlashSaleService;
 $now = $now ?? time();
 $badges = ['running' => 'badge--green', 'upcoming' => 'badge--blue', 'ended' => ''];
 $date   = function (string $value): string { return date('d/m/Y H:i', strtotime($value)); };
+$schedules = $schedules ?? [];
 ?>
 <div class="page-head">
     <div>
@@ -51,7 +52,7 @@ $date   = function (string $value): string { return date('d/m/Y H:i', strtotime(
                     <?php $left = max(0, (int) $sale['quantity'] - (int) $sale['held_qty'] - (int) $sale['used_qty']); ?>
                     <tr>
                         <td><a class="table__title" href="/admin/flash-sale/<?= e($sale['id']) ?>/sua"><?= e($sale['name']) ?></a></td>
-                        <td class="nowrap"><?= e($date($sale['starts_at'])) ?><br><small>đến <?= e($date($sale['ends_at'])) ?></small></td>
+                        <td class="nowrap"><?= e($date($sale['starts_at'])) ?><br><small>đến <?= e($date($sale['ends_at'])) ?></small><?php if (isset($schedules[(int) $sale['id']])): ?><br><small class="muted"><i class="fa-solid fa-repeat" aria-hidden="true"></i> <?= e($schedules[(int) $sale['id']]['text']) ?></small><?php endif ?></td>
                         <td class="num"><?= e($sale['item_count']) ?></td>
                         <td class="num"><?= e(number_format((int) $sale['quantity'], 0, ',', '.')) ?></td>
                         <td class="num"><?= e(number_format((int) $sale['held_qty'], 0, ',', '.')) ?></td>

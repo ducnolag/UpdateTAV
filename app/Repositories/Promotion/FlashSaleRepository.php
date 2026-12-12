@@ -2,6 +2,7 @@
 namespace App\Repositories\Promotion;
 
 use App\Core\Database;
+use App\Services\Promotion\RecurringPromotionService;
 
 /**
  * SQL của mô-đun flash sale (UC-6.4): đợt (flash_sales), món của đợt (flash_sale_items) và dấu giữ suất trên dòng đơn
@@ -30,6 +31,7 @@ class FlashSaleRepository
      */
     public function runningItems(string $at): array
     {
+        RecurringPromotionService::rollDue();
         $rows = Database::run(self::ITEM_SELECT . ' WHERE s.starts_at <= ? AND s.ends_at > ? ORDER BY i.id', [$at, $at])->fetchAll();
         $items = [];
         foreach ($rows as $row) {
@@ -46,6 +48,7 @@ class FlashSaleRepository
      */
     public function upcomingItems(string $at, int $limit = 60): array
     {
+        RecurringPromotionService::rollDue();
         return $this->itemsWithProduct('s.starts_at > ?', [$at], 's.starts_at, s.id, i.id', $limit);
     }
 
@@ -56,6 +59,7 @@ class FlashSaleRepository
      */
     public function runningItemsWithProduct(string $at, int $limit = 60): array
     {
+        RecurringPromotionService::rollDue();
         return $this->itemsWithProduct('s.starts_at <= ? AND s.ends_at > ?', [$at, $at], 's.ends_at, s.id, i.id', $limit);
     }
 
@@ -212,6 +216,7 @@ class FlashSaleRepository
     /** @return array<int, array> mọi đợt, đợt mới tạo đứng trước, kèm số món, tổng số suất và has_orders (đã có dòng đơn giá flash) */
     public function allSales(): array
     {
+        RecurringPromotionService::rollDue();
         return Database::run(
             'SELECT s.id, s.name, s.starts_at, s.ends_at,
                     COUNT(i.id) AS item_count, COALESCE(SUM(i.quantity), 0) AS quantity,

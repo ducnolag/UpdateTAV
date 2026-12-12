@@ -6,6 +6,7 @@ use App\Models\Coupon;
 use App\Models\DeliveryZone;
 use App\Models\MembershipTier;
 use App\Models\Promotion;
+use App\Services\Promotion\RecurringPromotionService;
 
 /**
  * Mọi câu lệnh SQL phục vụ việc tính tiền: chương trình khuyến mãi, mã giảm giá,
@@ -20,6 +21,7 @@ class PricingRepository
     /** @return Promotion[] Các chương trình đang bật và còn trong thời hạn tại $now ('Y-m-d H:i:s'). */
     public function promotionsActiveAt(string $now): array
     {
+        RecurringPromotionService::rollDue();
         $rows = Database::run(
             'SELECT p.*, t.name AS target_category_name, x.name AS trigger_category_name
                FROM promotions p
@@ -97,15 +99,22 @@ class PricingRepository
 
     public function findCouponByCode(string $code): ?Coupon
     {
+        RecurringPromotionService::rollDue();
         $row = Database::run('SELECT * FROM coupons WHERE code = ?', [$code])->fetch();
         return $row ? Coupon::fromRow($row) : null;
     }
 
-    /** Số lượt người này đang dùng mã (đơn đã huỷ thì lượt đã được trả lại nên không tính). */
+    /**
+     * Số lượt người này đang dùng mã (đơn đã huỷ thì lượt đã được trả lại nên không tính).
+     * Mã có lịch lặp: chỉ đếm lượt dùng trong đợt hiện tại (từ starts_at của mã), mỗi đợt khách có đủ số lượt.
+     */
     public function couponUsageCountOfUser(int $couponId, int $userId): int
     {
         return (int) Database::run(
-            'SELECT COUNT(*) FROM coupon_usages WHERE coupon_id = ? AND user_id = ?',
+            "SELECT COUNT(*) FROM coupon_usages u JOIN coupons c ON c.id = u.coupon_id
+              WHERE u.coupon_id = ? AND u.user_id = ?
+                AND (u.created_at >= c.starts_at
+                     OR NOT EXISTS (SELECT 1 FROM recurring_schedules r WHERE r.target_type = 'coupon' AND r.target_id = c.id))",
             [$couponId, $userId]
         )->fetchColumn();
     }
@@ -172,12 +181,22 @@ class PricingRepository
     /**
      * Trả lại lượt dùng mã của một đơn bị huỷ / hết hạn thanh toán.
      * Chỉ giảm used_count đúng bằng số dòng coupon_usages vừa xoá, nên gọi lặp cũng không trừ hai lần.
+     * Mã có lịch lặp đã sang đợt mới: lượt của đợt cũ không trừ vào số đã dùng của đợt mới.
      */
     public function releaseCouponOfOrder(int $orderId): void
     {
-        $usages = Database::run('SELECT coupon_id, COUNT(*) AS n FROM coupon_usages WHERE order_id = ? GROUP BY coupon_id', [$orderId])
-            ->fetchAll();
+        $usages = Database::run(
+            "SELECT u.coupon_id,
+                    SUM(u.created_at >= c.starts_at
+                        OR NOT EXISTS (SELECT 1 FROM recurring_schedules r WHERE r.target_type = 'coupon' AND r.target_id = c.id)) AS n
+               FROM coupon_usages u JOIN coupons c ON c.id = u.coupon_id
+              WHERE u.order_id = ? GROUP BY u.coupon_id",
+            [$orderId]
+        )->fetchAll();
         foreach ($usages as $usage) {
+            if ((int) $usage['n'] === 0) {
+                continue;
+            }
             Database::run(
                 'UPDATE coupons SET used_count = IF(used_count >= ?, used_count - ?, 0) WHERE id = ?',
                 [(int) $usage['n'], (int) $usage['n'], (int) $usage['coupon_id']]

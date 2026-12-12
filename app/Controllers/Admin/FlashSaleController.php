@@ -21,10 +21,12 @@ class FlashSaleController extends AdminController
 
     public function index(): void
     {
+        $sales = $this->sales->all();
         $this->admin('admin/flash_sales/index', [
             'title'  => 'Flash sale',
             'active' => 'flash_sales',
-            'sales'  => $this->sales->all(),
+            'sales'  => $sales,
+            'schedules' => $this->sales->schedules($sales),
             'states' => AdminFlashSaleService::STATES,
             'now'    => time(),
         ]);
@@ -84,7 +86,8 @@ class FlashSaleController extends AdminController
             }
             $this->fail(self::BASE, 'Hệ thống đang bận xử lý một đơn hàng. Vui lòng bấm Dừng ngay lần nữa.');
         }
-        $this->done(self::BASE, 'Đã dừng đợt "' . $name . '". Giá flash đã tắt; đơn đã đặt vẫn giữ giá flash.');
+        $next = $this->sales->schedule($id) !== null ? ' Đợt kế tiếp theo lịch lặp vẫn mở đúng giờ; muốn dừng cả lịch, sửa đợt và chọn "Không lặp".' : '';
+        $this->done(self::BASE, 'Đã dừng đợt "' . $name . '". Giá flash đã tắt; đơn đã đặt vẫn giữ giá flash.' . $next);
     }
 
     public function destroy(string $id): void
@@ -145,6 +148,7 @@ class FlashSaleController extends AdminController
             'states'   => AdminFlashSaleService::STATES,
             'now'      => time(),
             'maxItems' => AdminFlashSaleService::MAX_ITEMS,
+            'schedule' => isset($found['sale']) ? $this->sales->schedule((int) $found['sale']['id']) : null,
         ]);
     }
 

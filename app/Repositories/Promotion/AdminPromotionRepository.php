@@ -5,6 +5,7 @@ namespace App\Repositories\Promotion;
 use App\Repositories\System\AdminRepository;
 use App\Core\Database;
 use App\Models\Promotion;
+use App\Services\Promotion\RecurringPromotionService;
 
 /** SQL quản lý chương trình khuyến mãi ở trang quản trị (bảng promotions). */
 class AdminPromotionRepository extends AdminRepository
@@ -22,6 +23,7 @@ class AdminPromotionRepository extends AdminRepository
     /** @return Promotion[] Mọi chương trình kèm tên danh mục, mới tạo đứng trước. */
     public function all(): array
     {
+        RecurringPromotionService::rollDue();
         $rows = Database::run(self::SELECT . ' ORDER BY p.id DESC')->fetchAll();
         return array_map([Promotion::class, 'fromRow'], $rows);
     }
@@ -68,6 +70,7 @@ class AdminPromotionRepository extends AdminRepository
     /** Số chương trình đang bật và còn trong thời gian hiệu lực (chưa xét khung giờ trong ngày). */
     public function countRunning(): int
     {
+        RecurringPromotionService::rollDue();
         return (int) Database::run(
             'SELECT COUNT(*) FROM promotions WHERE is_active = 1 AND starts_at <= NOW() AND ends_at >= NOW()'
         )->fetchColumn();

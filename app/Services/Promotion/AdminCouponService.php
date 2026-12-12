@@ -18,10 +18,28 @@ class AdminCouponService
     public const PER_PAGE = 20;
 
     private AdminCouponRepository $repo;
+    private ?RecurringPromotionService $recurring;
 
-    public function __construct(?AdminCouponRepository $repo = null)
+    public function __construct(?AdminCouponRepository $repo = null, ?RecurringPromotionService $recurring = null)
     {
-        $this->repo = $repo ?? new AdminCouponRepository();
+        $this->repo      = $repo ?? new AdminCouponRepository();
+        $this->recurring = $recurring;
+    }
+
+    private function recurring(): RecurringPromotionService
+    {
+        return $this->recurring ??= new RecurringPromotionService();
+    }
+
+    /** Lịch lặp của các mã (xem RecurringPromotionService::present()), theo id mã. @param Coupon[] $coupons */
+    public function schedules(array $coupons): array
+    {
+        return $this->recurring()->forTargets('coupon', array_map(static fn (Coupon $c): int => $c->id, $coupons));
+    }
+
+    public function schedule(int $id): ?array
+    {
+        return $this->recurring()->forTarget('coupon', $id);
     }
 
     /**
@@ -74,9 +92,14 @@ class AdminCouponService
 
     public function create(array $input): int
     {
-        $data = $this->validate($input, null);
-        $id   = $this->repo->insert($data);
-        ActivityLog::record('coupon.create', 'coupon', $id, $data['code']);
+        $data   = $this->validate($input, null);
+        $repeat = $this->repeatOf($input, $data);
+        $id     = $this->repo->transaction(function () use ($data, $repeat): int {
+            $id = $this->repo->insert($data);
+            $this->recurring()->save('coupon', $id, $repeat, $data['starts_at'], $data['ends_at']);
+            return $id;
+        });
+        ActivityLog::record('coupon.create', 'coupon', $id, $data['code'] . ($repeat ? ' (' . RecurringPromotionService::describe($repeat) . ')' : ''));
         return $id;
     }
 
@@ -84,8 +107,12 @@ class AdminCouponService
     {
         $coupon = $this->mustFind($id);
         $data   = $this->validate($input, $coupon);
-        $this->repo->update($id, $data);
-        ActivityLog::record('coupon.update', 'coupon', $id, $data['code']);
+        $repeat = $this->repeatOf($input, $data);
+        $this->repo->transaction(function () use ($id, $data, $repeat): void {
+            $this->repo->update($id, $data);
+            $this->recurring()->save('coupon', $id, $repeat, $data['starts_at'], $data['ends_at']);
+        });
+        ActivityLog::record('coupon.update', 'coupon', $id, $data['code'] . ($repeat ? ' (' . RecurringPromotionService::describe($repeat) . ')' : ''));
     }
 
     public function setActive(int $id, bool $isActive): Coupon
@@ -112,10 +139,14 @@ class AdminCouponService
             if ($coupon->isActive) {
                 $this->repo->setActive($id, false);
             }
+            $this->recurring()->delete('coupon', $id);      // yêu cầu xoá: dừng luôn lịch lặp, mã không tự bật lại đợt sau
             ActivityLog::record('coupon.toggle', 'coupon', $id, $coupon->code . ' -> tắt (yêu cầu xoá, mã đã có người dùng nên chỉ tắt)');
             return false;
         }
-        $this->repo->delete($id);
+        $this->repo->transaction(function () use ($id): void {
+            $this->repo->delete($id);
+            $this->recurring()->delete('coupon', $id);
+        });
         ActivityLog::record('coupon.delete', 'coupon', $id, $coupon->code);
         return true;
     }
@@ -141,6 +172,19 @@ class AdminCouponService
             throw new ValidationException('Mã giảm giá không tồn tại hoặc đã bị xoá.');
         }
         return $coupon;
+    }
+
+    /**
+     * Lịch lặp trong form (null: không lặp). Mã đổi bằng điểm không lặp được: mã nằm trong ví khách theo từng lần đổi,
+     * không có "đợt" để làm mới lượt.
+     */
+    private function repeatOf(array $input, array $data): ?array
+    {
+        $repeat = RecurringPromotionService::parse($input, $data['starts_at'], $data['ends_at']);
+        if ($repeat !== null && $data['points_cost'] !== null) {
+            throw new ValidationException('Mã đổi bằng điểm không đặt lịch lặp được. Hãy bỏ số điểm để đổi mã, hoặc chọn "Không lặp".');
+        }
+        return $repeat;
     }
 
     /** @return array dữ liệu theo đúng tên cột của bảng coupons */

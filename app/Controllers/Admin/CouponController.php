@@ -19,7 +19,9 @@ class CouponController extends AdminController
 
     public function index(): void
     {
-        $this->admin('admin/coupons/index', $this->coupons->list($this->query('q'), (int) $this->query('trang')) + [
+        $list = $this->coupons->list($this->query('q'), (int) $this->query('trang'));
+        $this->admin('admin/coupons/index', $list + [
+            'schedules' => $this->coupons->schedules($list['coupons']),
             'title'  => 'Mã giảm giá',
             'active' => 'coupons',
             'now'    => date('Y-m-d H:i:s'),
@@ -99,6 +101,7 @@ class CouponController extends AdminController
             // Mã đã có người dùng / nằm trong ví: khoá chữ mã; số bản trong ví giúp chủ tiệm đặt tổng lượt cho đúng
             'isUsed'       => $coupon !== null && $this->coupons->isUsed($coupon),
             'walletCopies' => $coupon === null ? 0 : $this->coupons->unusedWalletCopies($coupon->id),
+            'schedule'     => $coupon === null ? null : $this->coupons->schedule($coupon->id),
         ]);
     }
 }

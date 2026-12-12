@@ -5,6 +5,7 @@ namespace App\Repositories\Promotion;
 use App\Repositories\System\AdminRepository;
 use App\Core\Database;
 use App\Models\Coupon;
+use App\Services\Promotion\RecurringPromotionService;
 
 /** SQL quản lý mã giảm giá ở trang quản trị (bảng coupons). */
 class AdminCouponRepository extends AdminRepository
@@ -17,6 +18,7 @@ class AdminCouponRepository extends AdminRepository
     /** @return Coupon[] Mã mới tạo đứng trước. */
     public function search(string $keyword, int $limit, int $offset): array
     {
+        RecurringPromotionService::rollDue();
         [$where, $params] = $this->filter($keyword);
         $rows = Database::run(
             "SELECT * FROM coupons WHERE $where ORDER BY id DESC LIMIT ? OFFSET ?",
@@ -135,6 +137,7 @@ class AdminCouponRepository extends AdminRepository
     /** Số mã đang bật và còn trong thời gian hiệu lực. */
     public function countRunning(): int
     {
+        RecurringPromotionService::rollDue();
         return (int) Database::run(
             'SELECT COUNT(*) FROM coupons WHERE is_active = 1 AND starts_at <= NOW() AND ends_at >= NOW()'
         )->fetchColumn();

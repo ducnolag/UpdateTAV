@@ -10,6 +10,7 @@
  * @var array<string, string> $states
  * @var int $now       giờ máy chủ lúc dựng trang
  * @var int $maxItems  số món tối đa mỗi đợt
+ * @var array|null $schedule  lịch lặp đang lưu (RecurringPromotionService::present()); chỉ đợt mới nhất của chuỗi mang lịch
  */
 use App\Services\Promotion\AdminFlashSaleService;
 
@@ -17,6 +18,10 @@ $busy     = $busy ?? [];
 $now      = $now ?? time();
 $maxItems = $maxItems ?? 50;
 $short    = function (string $value): string { return date('d/m H:i', strtotime($value)); };
+$schedule   = $schedule ?? null;
+$repeatNote = 'Mỗi đợt mới là một đợt flash sale riêng với đủ số suất và giới hạn mỗi khách; đợt cũ giữ lại trong danh sách. '
+    . 'Món đã ẩn, giá flash không còn thấp hơn giá thường hoặc món đang nằm trong đợt khác thì không đưa vào đợt mới. '
+    . '"Dừng ngay" chỉ dừng đợt đang chạy; muốn dừng cả lịch, chọn "Không lặp".';
 require BASE_PATH . '/app/Views/admin/partials/form_helpers.php';
 
 $isEdit = $sale !== null;
@@ -70,6 +75,7 @@ foreach ($products as $product) {
                 <input class="input" type="datetime-local" id="ends_at" name="ends_at" required value="<?= e($ends) ?>">
                 <span class="field__hint">Muốn dừng đợt sớm thì sửa giờ kết thúc về thời điểm hiện tại<?= $isEdit && $sale['state'] === 'running' ? ' (hoặc bấm "Dừng ngay")' : '' ?>.<?= $isEdit && $sale['state'] === 'upcoming' ? ' Đợt chưa bắt đầu: muốn huỷ thì xoá đợt ở danh sách thay vì sửa giờ.' : '' ?></span>
             </div>
+            <?php require BASE_PATH . '/app/Views/admin/partials/repeat_fields.php'; ?>
         </div>
     </div>
 

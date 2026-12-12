@@ -3,6 +3,7 @@
  * @var App\Models\Promotion|null $promotion  null: thêm mới
  * @var array<string, string>     $types
  * @var array<int, array{category: App\Models\Category, depth: int}> $tree
+ * @var array|null $schedule lịch lặp đang lưu (RecurringPromotionService::present())
  */
 require BASE_PATH . '/app/Views/admin/partials/form_helpers.php';
 
@@ -14,6 +15,8 @@ $triggerId = $val('trigger_category_id', $promotion->triggerCategoryId ?? '');
 $starts    = $submitted ? old('starts_at') : $dt($promotion->startsAt ?? date('Y-m-d 00:00:00'));
 $ends      = $submitted ? old('ends_at') : $dt($promotion->endsAt ?? date('Y-m-d 23:59:00', strtotime('+7 days')));
 $time      = function (?string $value): string { return $value === null ? '' : substr($value, 0, 5); };
+$schedule   = $schedule ?? null;
+$repeatNote = 'Khung giờ trong ngày (nếu có) vẫn áp trong từng đợt.';
 
 $categoryOptions = function (string $selected) use ($tree): void {
     foreach ($tree as $node) {
@@ -92,6 +95,7 @@ $categoryOptions = function (string $selected) use ($tree): void {
                 <input class="input" type="time" id="daily_end" name="daily_end" value="<?= e($val('daily_end', $time($promotion->dailyEnd ?? null))) ?>">
                 <span class="field__hint">Giờ kết thúc nhỏ hơn giờ bắt đầu nghĩa là qua nửa đêm, ví dụ 22:30–02:30 (qua nửa đêm).</span>
             </div>
+            <?php require BASE_PATH . '/app/Views/admin/partials/repeat_fields.php'; ?>
             <div class="field field--full">
                 <label class="check">
                     <input type="checkbox" name="is_active" value="1" <?= $chk('is_active', $promotion->isActive ?? true) ? 'checked' : '' ?>>

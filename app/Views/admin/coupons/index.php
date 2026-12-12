@@ -21,6 +21,7 @@ $usedIds = $usedIds ?? [];
 $date = function (string $value): string { return date('d/m/Y H:i', strtotime($value)); };
 $back = '/admin/ma-giam-gia' . ($keyword !== '' || $page > 1
     ? '?' . http_build_query(array_filter(['q' => $keyword, 'trang' => $page > 1 ? $page : null])) : '');
+$schedules = $schedules ?? [];
 ?>
 <div class="page-head">
     <div>
@@ -80,7 +81,7 @@ $back = '/admin/ma-giam-gia' . ($keyword !== '' || $page > 1
                             <?= e(number_format($coupon->usedCount, 0, ',', '.')) ?><span class="muted"> / <?= $coupon->usageLimit === null ? '∞' : e(number_format($coupon->usageLimit, 0, ',', '.')) ?></span>
                             <br><small><?= e($coupon->perUserLimit) ?> lượt/khách</small>
                         </td>
-                        <td class="nowrap"><?= e($date($coupon->startsAt)) ?><br><small>đến <?= e($date($coupon->endsAt)) ?></small></td>
+                        <td class="nowrap"><?= e($date($coupon->startsAt)) ?><br><small>đến <?= e($date($coupon->endsAt)) ?></small><?php if (isset($schedules[$coupon->id])): ?><br><small class="muted"><i class="fa-solid fa-repeat" aria-hidden="true"></i> <?= e($schedules[$coupon->id]['text']) ?></small><?php endif ?></td>
                         <td><span class="badge <?= e($stateClass) ?>"><?= e($stateLabel) ?></span></td>
                         <td class="actions">
                             <form class="inline-form" method="post" action="/admin/ma-giam-gia/<?= e($coupon->id) ?>/bat-tat"

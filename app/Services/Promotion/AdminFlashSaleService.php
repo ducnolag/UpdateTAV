@@ -14,7 +14,8 @@ use App\Services\System\ActivityLog;
  *  - một món không nằm trong hai đợt chồng giờ;
  *  - món mới đưa vào đợt phải đang bán;
  *  - đợt đã có khách đặt: không giảm số suất xuống dưới số đã giữ + đã dùng, không bỏ món đã có đơn, không xoá đợt
- *    (muốn dừng sớm thì sửa giờ kết thúc).
+ *    (muốn dừng sớm thì sửa giờ kết thúc);
+ *  - đợt có lịch lặp: các đợt sẽ mở theo lịch cũng không chồng giờ với đợt khác có cùng món (xét trong một năm tới).
  */
 class AdminFlashSaleService
 {
@@ -31,10 +32,28 @@ class AdminFlashSaleService
     private const END_BEFORE_START = 'Giờ kết thúc phải sau giờ bắt đầu.';
 
     private FlashSaleRepository $repo;
+    private ?RecurringPromotionService $recurring;
 
-    public function __construct(?FlashSaleRepository $repo = null)
+    public function __construct(?FlashSaleRepository $repo = null, ?RecurringPromotionService $recurring = null)
     {
-        $this->repo = $repo ?? new FlashSaleRepository();
+        $this->repo      = $repo ?? new FlashSaleRepository();
+        $this->recurring = $recurring;
+    }
+
+    private function recurring(): RecurringPromotionService
+    {
+        return $this->recurring ??= new RecurringPromotionService();
+    }
+
+    /** Lịch lặp của các đợt (chỉ đợt mới nhất của mỗi chuỗi mang lịch), theo id đợt. */
+    public function schedules(array $sales): array
+    {
+        return $this->recurring()->forTargets('flash_sale', array_map(static fn (array $s): int => (int) $s['id'], $sales));
+    }
+
+    public function schedule(int $id): ?array
+    {
+        return $this->recurring()->forTarget('flash_sale', $id);
     }
 
     /** @return array<int, array> mọi đợt kèm số món, số suất và trạng thái ('state') */
@@ -107,16 +126,21 @@ class AdminFlashSaleService
         if ($data['ends_at'] <= date('Y-m-d H:i:s')) {
             throw new ValidationException('Giờ kết thúc phải sau thời điểm hiện tại.');
         }
-        $id = $this->repo->transaction(function () use ($data): int {
-            $this->checkItems($data, null, []);
+        $repeat = RecurringPromotionService::parse($input, $data['starts_at'], $data['ends_at']);
+        $id = $this->repo->transaction(function () use ($data, $repeat): int {
+            $products = $this->checkItems($data, null, []);
+            $this->recurring()->assertFlashNoClash(array_map(static fn (array $p): string => $p['name'], $products),
+                $data['starts_at'], $data['ends_at'], $repeat, null);
             $saleId = $this->repo->insertSale($data['name'], $data['starts_at'], $data['ends_at'], Auth::id());
             foreach ($data['items'] as $item) {
                 $this->repo->insertItem($saleId, $item['product_id'], $item['flash_price'], $item['quantity'], $item['limit']);
             }
+            $this->recurring()->save('flash_sale', $saleId, $repeat, $data['starts_at'], $data['ends_at']);
             return $saleId;
         });
         FlashSaleService::resetCache();
-        ActivityLog::record('flash_sale.create', 'flash_sale', $id, $data['name'] . ' (' . count($data['items']) . ' món)');
+        ActivityLog::record('flash_sale.create', 'flash_sale', $id, $data['name'] . ' (' . count($data['items']) . ' món'
+            . ($repeat ? '; ' . RecurringPromotionService::describe($repeat) : '') . ')');
         return $id;
     }
 
@@ -133,7 +157,8 @@ class AdminFlashSaleService
             }
             throw $e;
         }
-        $this->repo->transaction(function () use ($id, $data): void {
+        $repeat = RecurringPromotionService::parse($input, $data['starts_at'], $data['ends_at']);
+        $this->repo->transaction(function () use ($id, $data, $repeat): void {
             // Khoá món trước (cả món sắp bỏ khỏi đợt) rồi mới tới đợt và món của đợt: cùng thứ tự với lúc khách đặt hàng,
             // nên lưu đợt và giữ suất không chờ chéo nhau
             $this->repo->lockProducts(array_merge(array_column($data['items'], 'product_id'), array_keys($this->repo->itemsOfSale($id))));
@@ -141,7 +166,9 @@ class AdminFlashSaleService
                 throw new ValidationException('Đợt flash sale không tồn tại hoặc đã bị xoá.');
             }
             $current = $this->repo->itemsOfSale($id, true);      // theo id món
-            $this->checkItems($data, $id, $current);
+            $products = $this->checkItems($data, $id, $current);
+            $this->recurring()->assertFlashNoClash(array_map(static fn (array $p): string => $p['name'], $products),
+                $data['starts_at'], $data['ends_at'], $repeat, $id);
 
             $keep = [];
             foreach ($data['items'] as $item) {
@@ -169,9 +196,10 @@ class AdminFlashSaleService
                 $this->repo->deleteItem((int) $old['id']);
             }
             $this->repo->updateSale($id, $data['name'], $data['starts_at'], $data['ends_at']);
+            $this->recurring()->save('flash_sale', $id, $repeat, $data['starts_at'], $data['ends_at']);
         });
         FlashSaleService::resetCache();
-        ActivityLog::record('flash_sale.update', 'flash_sale', $id, $data['name']);
+        ActivityLog::record('flash_sale.update', 'flash_sale', $id, $data['name'] . ($repeat ? ' (' . RecurringPromotionService::describe($repeat) . ')' : ''));
     }
 
     /**
@@ -215,6 +243,7 @@ class AdminFlashSaleService
                 throw new ValidationException('Đợt này đã có đơn đặt theo giá flash nên không xoá được. Muốn dừng đợt, hãy sửa giờ kết thúc.');
             }
             $this->repo->deleteSale($id);
+            $this->recurring()->delete('flash_sale', $id);
             return (string) $sale['name'];
         });
         FlashSaleService::resetCache();
