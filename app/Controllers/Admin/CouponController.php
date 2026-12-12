@@ -59,7 +59,7 @@ class CouponController extends AdminController
         } catch (ValidationException $e) {
             $this->fail(self::BASE . '/' . $id . '/sua', $e->getMessage(), $this->oldInput());
         }
-        $this->done(self::BASE, 'Đã lưu mã giảm giá.');
+        $this->done(self::BASE, 'Đã cập nhật mã giảm giá.');
     }
 
     public function toggle(string $id): void
@@ -76,10 +76,15 @@ class CouponController extends AdminController
     public function destroy(string $id): void
     {
         $back = $this->backTo(self::BASE);
+        $id   = $this->id($id);
         try {
-            $this->coupons->delete($this->id($id));
+            $coupon  = $this->coupons->find($id);
+            $deleted = $this->coupons->delete($id);
         } catch (ValidationException $e) {
             $this->fail($back, $e->getMessage());
+        }
+        if (!$deleted) {
+            $this->done($back, 'Mã ' . $coupon->code . ' đã có người dùng nên đã tắt, không xoá.');
         }
         $this->done($back, 'Đã xoá mã giảm giá.');
     }
@@ -87,10 +92,13 @@ class CouponController extends AdminController
     private function form(?Coupon $coupon): void
     {
         $this->admin('admin/coupons/form', [
-            'title'  => $coupon === null ? 'Thêm mã giảm giá' : 'Sửa mã giảm giá',
-            'active' => 'coupons',
-            'coupon' => $coupon,
-            'types'  => Coupon::TYPES,
+            'title'        => $coupon === null ? 'Thêm mã giảm giá' : 'Sửa mã giảm giá',
+            'active'       => 'coupons',
+            'coupon'       => $coupon,
+            'types'        => Coupon::TYPES,
+            // Mã đã có người dùng / nằm trong ví: khoá chữ mã; số bản trong ví giúp chủ tiệm đặt tổng lượt cho đúng
+            'isUsed'       => $coupon !== null && $this->coupons->isUsed($coupon),
+            'walletCopies' => $coupon === null ? 0 : $this->coupons->unusedWalletCopies($coupon->id),
         ]);
     }
 }

@@ -165,8 +165,23 @@ class ProductRepository
         }
 
         if ($categoryId !== null) {
-            $where[]  = 'p.category_id = ?';
-            $params[] = $categoryId;
+            // Duyệt cây danh mục đang bật, kể cả các cấp sâu hơn một cấp.
+            $children = [];
+            foreach (Database::run('SELECT id, parent_id FROM categories WHERE is_active = 1')->fetchAll() as $row) {
+                $children[(int) $row['parent_id']][] = (int) $row['id'];
+            }
+            $ids = [$categoryId => true];
+            $queue = [$categoryId];
+            while ($queue) {
+                foreach ($children[array_pop($queue)] ?? [] as $id) {
+                    if (!isset($ids[$id])) {
+                        $ids[$id] = true;
+                        $queue[] = $id;
+                    }
+                }
+            }
+            $where[] = 'p.category_id IN (' . implode(',', array_fill(0, count($ids), '?')) . ')';
+            array_push($params, ...array_keys($ids));
         }
         foreach ($terms as $term) {
             $like     = $this->likePattern($term);

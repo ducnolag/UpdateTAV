@@ -27,6 +27,28 @@ foreach ($categories as $c) {
 }
 
 $tagSlug = $tag['slug'] ?? '';
+$byId = [];
+$children = [];
+foreach ($categories as $c) { $byId[$c->id] = $c; }
+foreach ($categories as $c) {
+    $parent = $c->parentId !== null && isset($byId[$c->parentId]) ? $c->parentId : 0;
+    $children[$parent][] = $c;
+}
+$pathCategories = [];
+$cursor = $category;
+while ($cursor !== null && !isset($pathCategories[$cursor->id])) {
+    $pathCategories[$cursor->id] = $cursor;
+    $cursor = $cursor->parentId !== null ? ($byId[$cursor->parentId] ?? null) : null;
+}
+$pathCategories = array_reverse($pathCategories, true);
+$rootCategory = $pathCategories ? reset($pathCategories) : null;
+$filterUrl = static function (string $url, string $selectedTag) use ($keyword, $sort): string {
+    $query = [];
+    if ($keyword !== '') { $query['q'] = $keyword; }
+    if ($sort !== CatalogService::DEFAULT_SORT) { $query['sap-xep'] = $sort; }
+    if ($selectedTag !== '') { $query['nhan'] = $selectedTag; }
+    return $url . ($query ? '?' . http_build_query($query) : '');
+};
 if ($keyword !== '') {
     $heading = 'Kết quả cho “' . $keyword . '”' . ($category === null ? '' : ' trong ' . $category->name);
     $intro   = $total > 0 ? 'Tìm thấy ' . $total . ' món.' : 'Không có món nào khớp. Thử từ khoá ngắn hơn, ví dụ “gà” hoặc “trà”.';
@@ -115,25 +137,27 @@ $firstRow = 0;
 </div>
 
 <nav class="menu-tabs" aria-label="Danh mục món" id="menuTabs">
-  <div class="wrap menu-tabs__inner">
-    <?php if ($fullMenu !== null): ?>
-      <?php foreach ($fullMenu as $i => $group): ?>
-        <a class="chip" href="#dm-<?= e($group['category']->slug) ?>" data-spy="dm-<?= e($group['category']->slug) ?>"<?= $i === 0 ? ' aria-current="true"' : '' ?>>
-          <?= e($group['category']->name) ?>
-        </a>
+  <div class="wrap menu-filters">
+    <div class="menu-filter-row"><span class="menu-filter-row__label">Danh mục</span><div class="menu-tabs__inner">
+      <a class="chip" href="<?= e($filterUrl('/san-pham', $tagSlug)) ?>"<?= $category === null ? ' aria-current="page"' : '' ?>>Tất cả</a>
+      <?php foreach ($children[0] ?? [] as $c): ?>
+        <a class="chip" href="<?= e($filterUrl($c->url(), $tagSlug)) ?>"<?= $rootCategory !== null && $rootCategory->id === $c->id ? ' aria-current="page"' : '' ?>><?= e($c->name) ?></a>
       <?php endforeach ?>
-    <?php else: ?>
-      <a class="chip" href="/san-pham"<?= $category === null && $keyword === '' && $tag === null ? ' aria-current="page"' : '' ?>>Tất cả</a>
-      <?php foreach ($categories as $c): ?>
-        <a class="chip" href="<?= e($c->url()) ?>"<?= $category !== null && $category->id === $c->id ? ' aria-current="page"' : '' ?>>
-          <?= e($c->name) ?>
-        </a>
-      <?php endforeach ?>
-    <?php endif ?>
-    <?php // Sau các danh mục là các nhãn (Combo, Món mới, Bán chạy...) theo thứ tự chủ tiệm đặt: cùng một thanh, mỗi mục một lần ?>
-    <?php foreach ($tags as $t): ?>
-      <a class="chip" href="/san-pham?nhan=<?= e($t['slug']) ?>"<?= $tagSlug === $t['slug'] ? ' aria-current="page"' : '' ?>><?= e($t['name']) ?></a>
+    </div></div>
+    <?php foreach ($pathCategories as $parent): ?>
+      <?php if (!empty($children[$parent->id])): ?>
+        <div class="menu-filter-row menu-filter-row--sub"><span class="menu-filter-row__label">Loại</span><div class="menu-tabs__inner">
+          <a class="chip" href="<?= e($filterUrl($parent->url(), $tagSlug)) ?>"<?= $category !== null && $category->id === $parent->id ? ' aria-current="page"' : '' ?>>Tất cả <?= e($parent->name) ?></a>
+          <?php foreach ($children[$parent->id] as $c): ?>
+            <a class="chip" href="<?= e($filterUrl($c->url(), $tagSlug)) ?>"<?= isset($pathCategories[$c->id]) ? ' aria-current="page"' : '' ?>><?= e($c->name) ?></a>
+          <?php endforeach ?>
+        </div></div>
+      <?php endif ?>
     <?php endforeach ?>
+    <?php if ($tags): ?><div class="menu-filter-row menu-filter-row--tags"><span class="menu-filter-row__label">Nhãn</span><div class="menu-tabs__inner">
+      <a class="chip" href="<?= e($filterUrl($baseUrl, '')) ?>"<?= $tagSlug === '' ? ' aria-current="page"' : '' ?>>Tất cả</a>
+      <?php foreach ($tags as $t): ?><a class="chip" href="<?= e($filterUrl($baseUrl, $t['slug'])) ?>"<?= $tagSlug === $t['slug'] ? ' aria-current="page"' : '' ?>><?= e($t['name']) ?></a><?php endforeach ?>
+    </div></div><?php endif ?>
   </div>
 </nav>
 

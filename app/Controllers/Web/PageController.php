@@ -85,8 +85,9 @@ class PageController extends Controller
         $offers = new OfferService();
         $this->view('pages/promotions', [
             'title'      => 'Khuyến mãi - Tiệm Ăn Vặt Ngon Nhất Thế Giới',
-            'coupons'    => $offers->coupons(),
-            'promotions' => $offers->promotions(),
+            'coupons'    => $offers->coupons(true),
+            'promotions' => $offers->promotions(true),
+            'flash'      => $offers->flashSales(),
             'phone'      => Settings::get('store_phone'),
         ]);
     }

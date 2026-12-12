@@ -58,7 +58,7 @@ class CategoryController extends AdminController
         } catch (ValidationException $e) {
             $this->fail(self::BASE . '/' . $id . '/sua', $e->getMessage(), $this->oldInput());
         }
-        $this->done(self::BASE, 'Đã lưu danh mục.');
+        $this->done(self::BASE, 'Đã cập nhật danh mục.');
     }
 
     public function destroy(string $id): void

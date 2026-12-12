@@ -26,6 +26,7 @@ $menu = AdminMenu::forRole($role, ['orderPulse' => $pulse]);
 // Chỉ vai trò thấy mục "Đơn hàng" mới chạy phần báo đơn mới (admin.js hỏi /admin/don-hang/thong-bao định kỳ)
 $watchOrders = AdminMenu::has($menu, 'orders');
 $homePath    = User::homePath($role);
+$confirmActions = in_array($active ?? '', ['products', 'categories', 'prices', 'priceimport', 'tags', 'coupons', 'promotions', 'flash_sales', 'banners', 'posts', 'comments', 'pages', 'tiers', 'theme'], true);
 
 $flashes    = [
     'success' => ['alert--success', 'fa-circle-check', flash('success')],
@@ -145,7 +146,7 @@ $flashes    = [
         </div>
     </header>
 
-    <main class="adm-content">
+    <main class="adm-content"<?= $confirmActions ? ' data-confirm-actions' : '' ?>>
         <?php foreach ($flashes as [$class, $icon, $message]): ?>
             <?php if ($message): ?>
                 <div class="alert <?= e($class) ?>" role="alert">
@@ -159,15 +160,22 @@ $flashes    = [
 </div>
 
 <!-- Hộp xác nhận dùng chung: form nào có data-confirm sẽ hỏi lại trước khi gửi (xem admin.js) -->
-<dialog class="confirm" id="admConfirm">
+<dialog class="confirm" id="admConfirm" aria-labelledby="admConfirmTitle" aria-describedby="admConfirmText">
     <div class="confirm__body">
-        <h3>Xác nhận</h3>
-        <p data-confirm-text></p>
+        <h3 id="admConfirmTitle">Xác nhận</h3>
+        <p id="admConfirmText" data-confirm-text></p>
     </div>
     <div class="confirm__actions">
         <button type="button" class="btn" data-confirm-cancel>Huỷ</button>
         <button type="button" class="btn btn--primary" data-confirm-ok>Đồng ý</button>
     </div>
+</dialog>
+<dialog class="confirm" id="admError" aria-labelledby="admErrorTitle" aria-describedby="admErrorText">
+    <div class="confirm__body">
+        <h3 id="admErrorTitle">Không thể thực hiện</h3>
+        <p id="admErrorText"></p>
+    </div>
+    <div class="confirm__actions"><button type="button" class="btn btn--primary" data-error-close>Đã hiểu</button></div>
 </dialog>
 
 <script src="/js/app.js"></script>

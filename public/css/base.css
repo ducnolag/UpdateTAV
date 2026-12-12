@@ -309,6 +309,24 @@ a.topbar__item:hover span, button.topbar__item:hover span { text-decoration: und
 .mega__cat img { width: 100%; aspect-ratio: 1; object-fit: cover; border-radius: var(--r); background: var(--alt); transition: transform 400ms var(--ease); }
 .mega__cat:hover { color: var(--brand); }
 .mega__foot { display: flex; justify-content: flex-end; align-items: center; margin-top: 14px; padding-top: 12px; border-top: 1px solid var(--line); font-size: var(--t-sm); }
+.mega { max-height: min(70vh, 620px); overflow-y: auto; }
+.menu-tree, .menu-tree__children { list-style: none; margin: 0; padding: 0; }
+.menu-tree--grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px 18px; align-items: start; }
+.menu-tree__label { margin: 0 0 10px; color: var(--ink-2); font-size: 13px; font-weight: 700; }
+.menu-tree__item > a, .menu-tree__branch > summary, .menu-tree__children a { display: block; padding: 8px 10px; border-radius: 8px; color: var(--ink); }
+.menu-tree__item > a, .menu-tree__branch > summary { font-weight: 700; }
+.menu-tree__branch > summary { cursor: pointer; list-style: none; display: flex; justify-content: space-between; align-items: center; gap: 8px; }
+.menu-tree__branch > summary::-webkit-details-marker { display: none; }
+.menu-tree__branch > summary::after { content: ''; width: 7px; height: 7px; flex: none; border-right: 2px solid currentColor; border-bottom: 2px solid currentColor; transform: rotate(45deg); margin-right: 3px; }
+.menu-tree__branch[open] > summary::after { transform: rotate(225deg); }
+.menu-tree__children { margin-left: 12px; padding-left: 8px; border-left: 1px solid var(--line); font-size: 14px; }
+.menu-tree a:hover, .menu-tree summary:hover { color: var(--brand); background: var(--alt); }
+.mega__tags { margin-top: 18px; padding-top: 16px; border-top: 1px solid var(--line); }
+.menu-tree__tags { display: flex; flex-wrap: wrap; gap: 8px; }
+.menu-tree__tags a { padding: 6px 12px; border: 1px solid var(--line); border-radius: var(--r-pill); font-size: 14px; font-weight: 600; }
+.menu-tree__tags a:hover { color: var(--brand); border-color: var(--brand); }
+.menu-tree--mobile { margin-bottom: 8px; }
+.mnav__all-link { display: inline-block; margin: 8px 10px 18px; color: var(--brand); font-weight: 700; }
 
 .header-search { display: none; position: relative; }
 @media (min-width: 1024px) { .header-search { display: block; width: 210px; } }

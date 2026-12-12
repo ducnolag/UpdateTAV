@@ -60,6 +60,107 @@ $elsewhere = [
 
 <p class="muted theme-intro"><?= e($current['intro']) ?></p>
 
+<?php if ($group === 'trang-chu'): ?>
+<div class="card" id="nhan-trang-chu">
+    <div class="card__head"><div><h3>Nhãn món trên trang chủ</h3>
+        <p>Chọn các nhóm món muốn giới thiệu. Mỗi nhãn có món đang hiển thị sẽ xuất hiện thành một mục riêng trên trang chủ.</p></div></div>
+    <?php if ($homeTags): ?>
+        <form method="post" action="/admin/giao-dien/nhan-trang-chu">
+            <?= csrf_field() ?>
+            <div class="card__body">
+                <div class="form-grid">
+                    <?php foreach ($homeTags as $homeTag): ?>
+                        <label class="check">
+                            <input type="hidden" name="shown_tags[]" value="<?= e($homeTag['id']) ?>">
+                            <input type="checkbox" name="home_tags[]" value="<?= e($homeTag['id']) ?>" <?= !empty($homeTag['show_home']) ? 'checked' : '' ?>>
+                            <?= e($homeTag['name']) ?> <span class="muted">(<?= e($homeTag['product_count']) ?> món)</span>
+                        </label>
+                    <?php endforeach ?>
+                </div>
+            </div>
+            <div class="card__foot"><button type="submit" class="btn btn--primary">Lưu nhãn trang chủ</button></div>
+        </form>
+    <?php else: ?>
+        <div class="card__body"><p>Chưa có nhãn món. <a href="/admin/nhan">Tạo nhãn món</a> trước khi chọn hiển thị.</p></div>
+    <?php endif ?>
+</div>
+<?php endif ?>
+
+<?php if ($group === 'trang-khac'): ?>
+<div class="card" id="anh-uu-dai">
+    <div class="card__head"><div><h3>Ảnh từng ưu đãi</h3>
+        <p>Chọn ảnh riêng cho chương trình khuyến mãi, mã giảm giá hoặc đợt Flash sale. Ảnh xuất hiện trên trang Khuyến mãi khi ưu đãi đủ điều kiện hiển thị. JPG, PNG hoặc WebP; tối đa 3 MB.</p></div></div>
+    <div class="card__body">
+        <?php foreach (['promotion' => 'Khuyến mãi tự động', 'coupon' => 'Mã giảm giá', 'flash' => 'Flash sale'] as $type => $label): ?>
+            <details>
+                <summary><strong><?= e($label) ?></strong> · <?= count($offerImages[$type] ?? []) ?> mục</summary>
+                <?php if (empty($offerImages[$type])): ?><p class="field__hint">Chưa có ưu đãi nào.</p><?php else: ?>
+                    <?php
+                    $groupMap = $offerGroups[$type] ?? [];
+                    $offerNames = [];
+                    foreach ($offerImages[$type] as $item) $offerNames[(int) $item['id']] = $item['name'];
+                    $freeOffers = array_values(array_filter($offerImages[$type], static fn ($item) => !isset($groupMap[(int) $item['id']])));
+                    ?>
+                    <?php if (count($freeOffers) >= 2): ?>
+                        <details><summary>Gộp ưu đãi cùng loại</summary>
+                            <form method="post" action="/admin/giao-dien/anh-uu-dai/gop" data-confirm="Gộp cách hiển thị? Trang khách chỉ dùng ảnh, nội dung và đường dẫn của mục gốc. Quy tắc áp dụng từng ưu đãi vẫn giữ nguyên." data-confirm-label="Gộp hiển thị">
+                                <?= csrf_field() ?><input type="hidden" name="type" value="<?= e($type) ?>">
+                                <div class="field"><label for="offer-root-<?= e($type) ?>">Ưu đãi gốc</label>
+                                    <select class="select" id="offer-root-<?= e($type) ?>" name="root_id" required><option value="">— Chọn ưu đãi gốc —</option>
+                                        <?php foreach ($freeOffers as $item): ?><option value="<?= e($item['id']) ?>"><?= e($item['name']) ?> (#<?= e($item['id']) ?>)</option><?php endforeach ?>
+                                    </select>
+                                </div>
+                                <p class="field__hint">Chọn thêm ít nhất một mục để gộp. Chỉ nên gộp khi nội dung, điều kiện và thời gian thể hiện ở mục gốc phù hợp với các mục còn lại.</p>
+                                <div class="form-grid">
+                                    <?php foreach ($freeOffers as $item): ?><label class="check"><input type="checkbox" name="members[]" value="<?= e($item['id']) ?>"> <?= e($item['name']) ?> (#<?= e($item['id']) ?>)</label><?php endforeach ?>
+                                </div>
+                                <p><button class="btn btn--sm btn--primary" type="submit">Gộp cách hiển thị</button></p>
+                            </form>
+                        </details>
+                    <?php endif ?>
+                    <div class="table-wrap"><table class="table"><thead><tr><th>Ưu đãi</th><th>Ảnh tùy chỉnh</th><th>Chọn ảnh</th></tr></thead><tbody>
+                    <?php foreach ($offerImages[$type] as $offer): ?>
+                        <?php
+                        $id = (int) $offer['id'];
+                        $root = $groupMap[$id] ?? $id;
+                        if ($root !== $id && isset($offerNames[$root])) continue;
+                        $groupedNames = [];
+                        foreach ($groupMap as $memberId => $rootId) {
+                            if ($rootId === $root && $memberId !== $root && $memberId !== $id && isset($offerNames[$memberId])) $groupedNames[] = $offerNames[$memberId] . ' (#' . $memberId . ')';
+                        }
+                        $offerId = $type . '-' . $id;
+                        ?>
+                        <tr>
+                            <td><strong><?= e($offer['name']) ?></strong><br><small class="muted"><?= e(date('d/m/Y H:i', strtotime($offer['starts_at']))) ?> – <?= e(date('d/m/Y H:i', strtotime($offer['ends_at']))) ?></small>
+                                <?php if ($groupedNames): ?><br><small class="field__hint">Gộp với: <?= e(implode(', ', $groupedNames)) ?></small><?php endif ?>
+                                <?php if (isset($groupMap[$id])): ?><form method="post" action="/admin/giao-dien/anh-uu-dai/bo-gop" data-confirm="Bỏ gộp nhóm này? Các ưu đãi sẽ hiển thị riêng trở lại." data-confirm-label="Bỏ gộp"><?= csrf_field() ?><input type="hidden" name="type" value="<?= e($type) ?>"><input type="hidden" name="root_id" value="<?= e($root) ?>"><button type="submit" class="btn btn--sm">Bỏ gộp</button></form><?php endif ?>
+                            </td>
+                            <td><?php $offerImage = $offer['image_url'] ?: ($offer['default_image'] ?? null); ?><?php if ($offerImage): ?><img src="<?= e($offerImage) ?>" alt="Ảnh <?= e($offer['name']) ?>" style="width:96px;height:64px;object-fit:cover"><br><small class="muted"><?= !empty($offer['image_url']) ? 'Ảnh tùy chỉnh' : 'Ảnh có sẵn' ?></small><?php else: ?><span class="muted">Chưa có ảnh</span><?php endif ?></td>
+                            <td>
+                                <form method="post" action="/admin/giao-dien/anh-uu-dai" enctype="multipart/form-data">
+                                    <?= csrf_field() ?><input type="hidden" name="type" value="<?= e($type) ?>"><input type="hidden" name="id" value="<?= e($offer['id']) ?>">
+                                    <label class="sr-only" for="offer-image-<?= e($offerId) ?>">Chọn ảnh cho <?= e($offer['name']) ?></label>
+                                    <input class="input" type="file" id="offer-image-<?= e($offerId) ?>" name="image" accept="image/jpeg,image/png,image/webp" required>
+                                    <button class="btn btn--sm btn--primary" type="submit">Lưu ảnh</button>
+                                </form>
+                                <?php if (!empty($offer['image_url'])): ?>
+                                    <form method="post" action="/admin/giao-dien/anh-uu-dai/xoa" data-confirm="Bỏ ảnh tùy chỉnh của ưu đãi này?" data-confirm-label="Bỏ ảnh">
+                                        <?= csrf_field() ?><input type="hidden" name="type" value="<?= e($type) ?>"><input type="hidden" name="id" value="<?= e($offer['id']) ?>">
+                                        <button class="btn btn--sm" type="submit">Bỏ ảnh tùy chỉnh</button>
+                                    </form>
+                                <?php endif ?>
+                            </td>
+                        </tr>
+                    <?php endforeach ?>
+                    </tbody></table></div>
+                <?php endif ?>
+            </details>
+        <?php endforeach ?>
+        <p class="field__hint">Khi bỏ ảnh tùy chỉnh, chương trình có thể trở lại ảnh minh họa mặc định; các ưu đãi khác không có ảnh sẽ hiển thị như trước.</p>
+    </div>
+</div>
+<?php endif ?>
+
 <?php if ($images): ?>
 <div class="card">
     <div class="card__head">
@@ -107,7 +208,7 @@ $elsewhere = [
                     </form>
                     <?php if (!$row['isDefault']): ?>
                         <form method="post" action="/admin/giao-dien/khoi-phuc" class="theme-image__reset"
-                              data-confirm="Bỏ ảnh đã tải lên và dùng lại ảnh gốc cho &quot;<?= e($field['label']) ?>&quot;?" data-confirm-label="Khôi phục">
+                              data-confirm="Khôi phục mặc định sẽ xoá hẳn ảnh đã tải lên của &quot;<?= e($field['label']) ?>&quot; và website dùng lại ảnh gốc ngay." data-confirm-label="Khôi phục">
                             <?= csrf_field() ?>
                             <input type="hidden" name="key" value="<?= e($key) ?>">
                             <button type="submit" class="btn btn--sm"><i class="fa-solid fa-rotate-left"></i> Khôi phục ảnh mặc định</button>

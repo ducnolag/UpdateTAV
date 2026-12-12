@@ -17,6 +17,9 @@ class AdminTierService
 {
     private AdminTierRepository $repo;
 
+    /** Số khách được đổi hạng ở lần thêm / sửa / xoá gần nhất (để báo cho chủ tiệm). */
+    private int $lastReassigned = 0;
+
     public function __construct(?AdminTierRepository $repo = null)
     {
         $this->repo = $repo ?? new AdminTierRepository();
@@ -33,6 +36,24 @@ class AdminTierService
         return $this->repo->find($id);
     }
 
+    /** Số khách được đổi hạng ở lần thêm / sửa / xoá vừa rồi. */
+    public function lastReassigned(): int
+    {
+        return $this->lastReassigned;
+    }
+
+    /** Số tài khoản khách hàng sẽ được xếp lại hạng khi lưu. */
+    public function customerCount(): int
+    {
+        return $this->repo->countCustomers();
+    }
+
+    /** Đã có hạng nền (mức chi tiêu 0đ) chưa. */
+    public function hasBase(): bool
+    {
+        return $this->repo->minSpentExists(0);
+    }
+
     public function create(array $input): int
     {
         $data = $this->validate($input, null);
@@ -40,7 +61,7 @@ class AdminTierService
         $id = $this->write(function () use ($data): int {
             $this->assertMinSpentFree($data['min_spent'], null);
             $id = $this->repo->insert($data['name'], $data['min_spent'], $data['discount_percent'], $data['max_discount']);
-            $this->repo->reassignCustomers();
+            $this->lastReassigned = $this->repo->reassignCustomers();
             return $id;
         }, $data['min_spent']);
         ActivityLog::record('tier.create', 'membership_tier', $id, $data['name'] . ' - từ ' . money($data['min_spent']));
@@ -54,7 +75,7 @@ class AdminTierService
         $this->write(function () use ($id, $data): void {
             $this->assertMinSpentFree($data['min_spent'], $id);
             $this->repo->update($id, $data['name'], $data['min_spent'], $data['discount_percent'], $data['max_discount']);
-            $this->repo->reassignCustomers();
+            $this->lastReassigned = $this->repo->reassignCustomers();
         }, $data['min_spent']);
         ActivityLog::record('tier.update', 'membership_tier', $id, $data['name'] . ' - từ ' . money($data['min_spent']));
     }
@@ -67,7 +88,7 @@ class AdminTierService
         }
         $this->repo->transaction(function () use ($id): void {
             $this->repo->delete($id);
-            $this->repo->reassignCustomers();     // khách của hạng vừa xoá về hạng thấp hơn gần nhất
+            $this->lastReassigned = $this->repo->reassignCustomers();     // khách của hạng vừa xoá về hạng thấp hơn gần nhất
         });
         ActivityLog::record('tier.delete', 'membership_tier', $id, $tier->name);
     }
@@ -92,6 +113,12 @@ class AdminTierService
 
         if ($current !== null && $current->isBase() && $minSpent !== 0) {
             throw new ValidationException('Hạng nền phải giữ mức chi tiêu tối thiểu là 0đ.');
+        }
+        // Luôn có hạng nền mức 0đ (điều kiện đầu vào UC-6.3): chưa có thì hạng thêm mới phải là hạng nền
+        if ($current === null && $minSpent !== 0 && !$this->repo->minSpentExists(0)) {
+            throw new ValidationException(
+                'Chưa có hạng nền (mức chi tiêu 0đ). Hạng thêm mới cần mức chi tiêu tối thiểu là 0đ để mọi khách, kể cả khách mới đăng ký, đều có hạng.'
+            );
         }
         $this->assertMinSpentFree($minSpent, $current === null ? null : $current->id);
 

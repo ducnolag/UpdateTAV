@@ -11,9 +11,18 @@
   position: sticky; top: var(--header-h); z-index: 40;
   background: var(--paper); border-bottom: 1px solid var(--line);
 }
-.menu-tabs__inner { display: flex; gap: 8px; overflow-x: auto; padding-block: 10px; scrollbar-width: none; scroll-padding-inline: var(--gut); }
-.menu-tabs__inner::-webkit-scrollbar { display: none; }
+.menu-filters { padding-block: 6px; }
+.menu-filter-row { display: flex; align-items: center; gap: 12px; min-width: 0; }
+.menu-filter-row + .menu-filter-row { border-top: 1px solid var(--line); }
+.menu-filter-row__label { flex: 0 0 76px; color: var(--ink-2); font-size: 13px; font-weight: 700; }
+.menu-tabs__inner { display: flex; flex: 1; min-width: 0; gap: 8px; overflow-x: auto; padding-block: 7px; scrollbar-width: thin; scroll-padding-inline: var(--gut); }
 .menu-tabs .chip { flex: none; min-height: 40px; padding: 0 16px; font-size: 14px; }
+.menu-filter-row--sub .chip, .menu-filter-row--tags .chip { min-height: 34px; font-size: 13px; }
+@media (max-width: 639px) {
+  .menu-tabs { position: static; }
+  .menu-filter-row { gap: 6px; }
+  .menu-filter-row__label { flex-basis: 65px; }
+}
 
 
 

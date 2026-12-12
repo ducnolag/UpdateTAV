@@ -62,7 +62,7 @@ class PromotionController extends AdminController
         } catch (ValidationException $e) {
             $this->fail(self::BASE . '/' . $id . '/sua', $e->getMessage(), $this->oldInput());
         }
-        $this->done(self::BASE, 'Đã lưu chương trình khuyến mãi.');
+        $this->done(self::BASE, 'Đã cập nhật chương trình khuyến mãi.');
     }
 
     public function toggle(string $id): void

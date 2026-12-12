@@ -66,10 +66,12 @@ class PriceController extends AdminController
         ]);
 
         try {
-            $changed = (new AdminPriceService())->apply($params, $this->input('token'));
+            // Các món chủ tiệm còn tích ở bảng xem trước (không gửi gì: coi như bỏ chọn hết)
+            $picks   = is_array($_POST['pick'] ?? null) ? array_values($_POST['pick']) : [];
+            $changed = (new AdminPriceService())->apply($params, $this->input('token'), $picks);
         } catch (ValidationException $e) {
             $this->fail($back, $e->getMessage());
         }
-        $this->done(self::BASE, 'Đã cập nhật giá cho ' . $changed . ' sản phẩm.');
+        $this->done(self::BASE, 'Đã cập nhật giá cho ' . $changed . ' sản phẩm. Giá trên website đã đổi; đơn đã đặt giữ giá lúc đặt.');
     }
 }

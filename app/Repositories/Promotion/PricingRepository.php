@@ -119,6 +119,15 @@ class PricingRepository
         )->fetchColumn();
     }
 
+    /** Người này đã từng có mã này trong ví và đã dùng hết (để báo "đã dùng" thay vì "chưa có trong ví"). */
+    public function userUsedWalletCoupon(int $userId, int $couponId): bool
+    {
+        return (bool) Database::run(
+            'SELECT 1 FROM user_coupons WHERE user_id = ? AND coupon_id = ? AND used_order_id IS NOT NULL LIMIT 1',
+            [$userId, $couponId]
+        )->fetchColumn();
+    }
+
     /** Khách đã từng có đơn chưa bị huỷ (để xét mã "chỉ cho khách mới"). */
     public function userHasActiveOrder(int $userId): bool
     {

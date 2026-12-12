@@ -43,21 +43,25 @@ $body       = $submitted ? HtmlSanitizer::clean(old('body')) : $page['body'];
                 </label>
                 <input class="input" type="text" id="title" name="title" required
                        minlength="<?= e(ContentPageService::TITLE_MIN) ?>" maxlength="<?= e(ContentPageService::TITLE_MAX) ?>"
-                       value="<?= e($val('title', $page['title'])) ?>">
+                       value="<?= e($val('title', $page['title'])) ?>" data-count-hint="#titleCount">
                 <span class="field__hint">
-                    Hiện ở đầu trang, trên tab trình duyệt và trong kết quả tìm kiếm Google. Tối đa <?= e(ContentPageService::TITLE_MAX) ?> ký tự.
+                    Hiện ở đầu trang, trên tab trình duyệt và trong kết quả tìm kiếm Google. Từ <?= e(ContentPageService::TITLE_MIN) ?> đến <?= e(ContentPageService::TITLE_MAX) ?> ký tự.
+                    <span id="titleCount" aria-live="polite"></span>
                     <?php if ($page['customTitle']): ?>Gốc: “<?= e($page['defaultTitle']) ?>”.<?php endif ?>
                 </span>
             </div>
             <div class="field field--full">
                 <label for="description">
-                    Mô tả trang cho Google <span class="req">*</span>
+                    Mô tả trang cho Google
                     <?php if ($page['customDescription']): ?><span class="badge badge--green">Đã sửa</span><?php endif ?>
                 </label>
-                <textarea class="textarea" id="description" name="description" rows="2" required
-                          maxlength="<?= e(ContentPageService::DESCRIPTION_MAX) ?>"><?= e($val('description', $page['description'])) ?></textarea>
+                <textarea class="textarea" id="description" name="description" rows="2"
+                          maxlength="<?= e(ContentPageService::DESCRIPTION_MAX) ?>" data-count-hint="#descriptionCount"
+                          placeholder="<?= e($page['defaultDescription']) ?>"><?= e($val('description', $page['description'])) ?></textarea>
                 <span class="field__hint">
                     Dòng mô tả dưới tiêu đề trong kết quả tìm kiếm. Nên dài 120-160 ký tự, tối đa <?= e(ContentPageService::DESCRIPTION_MAX) ?> ký tự.
+                    Để trống thì trang dùng mô tả mặc định.
+                    <span id="descriptionCount" aria-live="polite"></span>
                     <?php if ($page['customDescription']): ?>Gốc: “<?= e($page['defaultDescription']) ?>”.<?php endif ?>
                 </span>
             </div>

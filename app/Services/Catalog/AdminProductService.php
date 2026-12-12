@@ -258,25 +258,44 @@ class AdminProductService
     // ------------------------------------------------------------------
 
     /**
-     * Xoá sản phẩm. Món đã từng được bán (có trong đơn hàng) thì chỉ chuyển sang "Đang ẩn"
-     * để đơn cũ và thống kê vẫn còn liên kết tới món.
+     * Xoá sản phẩm. Món đang được dùng ở nơi khác thì chỉ chuyển sang "Đang ẩn" để dữ liệu đó còn liên kết tới món:
+     * có trong đơn hàng (đơn cũ, thống kê), có trong đợt flash sale (xoá sẽ mất suất của đợt),
+     * đang ghép với món trên sàn (xoá sẽ làm đơn sàn không nhận ra món).
      *
-     * @return string 'deleted' nếu đã xoá hẳn, 'hidden' nếu chỉ ẩn
+     * @return array{result: string, reasons: string[]} result 'deleted' nếu đã xoá hẳn, 'hidden' nếu chỉ ẩn;
+     *                                                  reasons: lý do không xoá hẳn (rỗng khi đã xoá)
      */
-    public function delete(int $id): string
+    public function delete(int $id): array
     {
         $product = $this->mustFind($id);
+        $reasons = $this->usageReasons($id);
 
-        if ($this->repo->countOrderItems($id) > 0) {
+        if ($reasons) {
             $this->repo->setStatus($id, 'hidden');
-            ActivityLog::record('product.hide', 'product', $id, $product->name . ' (đã có đơn hàng nên chỉ ẩn)');
-            return 'hidden';
+            ActivityLog::record('product.hide', 'product', $id, $product->name . ' (chỉ ẩn vì ' . implode(', ', $reasons) . ')');
+            return ['result' => 'hidden', 'reasons' => $reasons];
         }
 
         $this->repo->delete($id);
         $this->images->delete($product->imageUrl, $product->imagePublicId);
         ActivityLog::record('product.delete', 'product', $id, $product->name);
-        return 'deleted';
+        return ['result' => 'deleted', 'reasons' => []];
+    }
+
+    /** @return string[] các nơi đang dùng món, mỗi mục một câu ngắn (rỗng: xoá hẳn được) */
+    private function usageReasons(int $id): array
+    {
+        $reasons = [];
+        if (($n = $this->repo->countOrderItems($id)) > 0) {
+            $reasons[] = 'đã có trong ' . $n . ' dòng đơn hàng';
+        }
+        if (($n = $this->repo->countFlashSaleItems($id)) > 0) {
+            $reasons[] = 'có trong ' . $n . ' đợt flash sale';
+        }
+        if (($n = $this->repo->countChannelMaps($id)) > 0) {
+            $reasons[] = 'đang ghép với ' . $n . ' món trên sàn';
+        }
+        return $reasons;
     }
 
     // ------------------------------------------------------------------
@@ -328,7 +347,7 @@ class AdminProductService
             'description' => AdminInput::multiline($input['description'] ?? null, 'mô tả', 5000),
             'price'       => $price,
             'price_old'   => $priceOld,
-            'is_combo'    => AdminInput::bool($input['is_combo'] ?? null),
+            'is_combo'    => $this->repo->categoryIsCombo($categoryId),
             'status'      => $this->statusFromForm($input['status'] ?? null, $current),
         ];
     }

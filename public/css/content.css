@@ -113,10 +113,15 @@
 @media (min-width: 1100px) { .promo-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
 /* Vé ở trang khuyến mãi: cuống và chữ to hơn một nấc; thanh mã luôn sát đáy để các vé cùng hàng thẳng nhau */
 .ticket--big { --ticket-stub: 116px; min-height: 148px; }
+.ticket__image { grid-column: 1 / -1; overflow: hidden; max-height: 220px; border-radius: 14px 14px 0 0; }
+.ticket__image img { display: block; width: 100%; height: 220px; object-fit: cover; }
 .ticket--big .ticket__value { font-size: 42px; }
 .ticket--big .ticket__body { justify-content: flex-start; gap: 4px; padding: 16px 18px 16px 20px; }
 .ticket--big .ticket__title { font-size: 17px; }
 .ticket--big .ticket__code { margin-top: auto; padding-top: 10px; }
+.ticket__members { display: grid; gap: 12px; }
+.ticket__member + .ticket__member { border-top: 1px solid var(--line, #ded2c9); padding-top: 12px; }
+.ticket__member .ticket__code { padding-top: 6px; }
 @media (max-width: 479px) {
   .ticket--big { --ticket-stub: 88px; }
   .ticket--big .ticket__value { font-size: 30px; }
@@ -126,6 +131,8 @@
 .promo-card { display: flex; flex-direction: column; border: 1px solid var(--line); border-radius: var(--r); overflow: hidden; background: var(--paper); }
 .promo-card__img { aspect-ratio: 1; max-height: 260px; background: var(--alt); overflow: hidden; }
 .promo-card__img img { width: 100%; height: 100%; object-fit: cover; }
+.promo-card__members { display: grid; gap: 14px; }
+.promo-card__member + .promo-card__member { border-top: 1px solid var(--line, #ded2c9); padding-top: 14px; }
 .promo-card__body { display: grid; gap: 8px; padding: 16px 18px 18px; }
 .promo-card__body .badge { justify-self: start; }
 .promo-card__body .muted { display: flex; align-items: center; gap: 6px; }

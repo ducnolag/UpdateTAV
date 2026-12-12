@@ -24,7 +24,10 @@ class AdminCouponService
         $this->repo = $repo ?? new AdminCouponRepository();
     }
 
-    /** @return array{coupons: Coupon[], total: int, page: int, totalPages: int, keyword: string} */
+    /**
+     * @return array{coupons: Coupon[], usedIds: array<int, true>, total: int, page: int, totalPages: int, keyword: string}
+     *         usedIds: mã đã có người dùng hoặc đổi vào ví (chỉ tắt được, không xoá được)
+     */
     public function list(string $keyword, int $page): array
     {
         $keyword    = mb_check_encoding($keyword, 'UTF-8') ? mb_substr(trim($keyword), 0, 50) : '';
@@ -32,8 +35,19 @@ class AdminCouponService
         $totalPages = max(1, (int) ceil($total / self::PER_PAGE));
         $page       = min(max(1, $page), $totalPages);
 
+        $coupons = $total === 0 ? [] : $this->repo->search($keyword, self::PER_PAGE, ($page - 1) * self::PER_PAGE);
+        $usedIds = $this->repo->referencedIds(array_map(static function (Coupon $c): int {
+            return $c->id;
+        }, $coupons));
+        foreach ($coupons as $coupon) {
+            if ($coupon->usedCount > 0) {
+                $usedIds[$coupon->id] = true;
+            }
+        }
+
         return [
-            'coupons'    => $total === 0 ? [] : $this->repo->search($keyword, self::PER_PAGE, ($page - 1) * self::PER_PAGE),
+            'coupons'    => $coupons,
+            'usedIds'    => $usedIds,
             'total'      => $total,
             'page'       => $page,
             'totalPages' => $totalPages,
@@ -44,6 +58,18 @@ class AdminCouponService
     public function find(int $id): ?Coupon
     {
         return $this->repo->find($id);
+    }
+
+    /** Mã đã có người dùng hoặc đã nằm trong ví khách: không xoá được, không đổi được chữ mã. */
+    public function isUsed(Coupon $coupon): bool
+    {
+        return $coupon->usedCount > 0 || $this->repo->countReferences($coupon->id) > 0;
+    }
+
+    /** Số bản mã đang nằm trong ví khách mà chưa dùng (hiện ở trang sửa mã). */
+    public function unusedWalletCopies(int $id): int
+    {
+        return $this->repo->unusedWalletCopies($id);
     }
 
     public function create(array $input): int
@@ -73,17 +99,25 @@ class AdminCouponService
         return $coupon;
     }
 
-    /** Xoá mã chưa từng được dùng; mã đã có lượt dùng chỉ được tắt để lịch sử đơn hàng còn nguyên. */
-    public function delete(int $id): void
+    /**
+     * Xoá mã chưa từng được dùng. Mã đã có người dùng (hoặc đã đổi vào ví) thì chỉ tắt để lịch sử đơn hàng và ví khách
+     * còn nguyên (UC-6.2, HĐ-MAU A9: "chỉ ẩn, báo lý do").
+     *
+     * @return bool true: đã xoá; false: mã đã có người dùng nên chỉ tắt
+     */
+    public function delete(int $id): bool
     {
         $coupon = $this->mustFind($id);
-        if ($coupon->usedCount > 0 || $this->repo->countReferences($id) > 0) {
-            throw new ValidationException(
-                'Mã "' . $coupon->code . '" đã có khách sử dụng hoặc đổi bằng điểm nên không thể xoá. Bạn chỉ có thể tắt mã.'
-            );
+        if ($this->isUsed($coupon)) {
+            if ($coupon->isActive) {
+                $this->repo->setActive($id, false);
+            }
+            ActivityLog::record('coupon.toggle', 'coupon', $id, $coupon->code . ' -> tắt (yêu cầu xoá, mã đã có người dùng nên chỉ tắt)');
+            return false;
         }
         $this->repo->delete($id);
         ActivityLog::record('coupon.delete', 'coupon', $id, $coupon->code);
+        return true;
     }
 
     /**
@@ -118,6 +152,13 @@ class AdminCouponService
         if (!preg_match('/^[A-Z0-9]{' . $minLength . ',' . $maxLength . '}$/', $code)) {
             throw new ValidationException(
                 'Mã giảm giá gồm ' . $minLength . '-' . $maxLength . ' ký tự, chỉ chữ cái A-Z và chữ số, không dấu, không khoảng trắng.'
+            );
+        }
+        // Đơn cũ và ví khách giữ đúng chữ mã: mã đã có người dùng thì không đổi chữ mã được
+        if ($current !== null && $code !== $current->code && $this->isUsed($current)) {
+            throw new ValidationException(
+                'Mã "' . $current->code . '" đã có người dùng hoặc đã nằm trong ví khách nên không đổi được chữ mã. '
+                . 'Muốn dùng chữ mã mới, hãy tạo mã mới và tắt mã này.'
             );
         }
         if ($this->repo->codeExists($code, $current === null ? null : $current->id)) {

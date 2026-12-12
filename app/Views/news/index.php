@@ -67,3 +67,20 @@ page_meta([
     <?php endif ?>
   <?php endif ?>
 </div>
+
+<?php // UC-4.5 bước 2: kèm 3 bài mới nhất. Trang 1 không lọc đã bắt đầu bằng chính 3 bài này nên không lặp lại. ?>
+<?php if (!empty($latest) && ($categorySlug !== '' || $page > 1)): ?>
+  <section class="section section--cream" aria-labelledby="latestNews">
+    <div class="wrap">
+      <div class="section__head">
+        <h2 class="h2" id="latestNews">Tin mới nhất</h2>
+        <a class="link-arrow" href="/tin-tuc">Tất cả tin</a>
+      </div>
+      <div class="post-grid">
+        <?php foreach (array_slice($latest, 0, 3) as $item): ?>
+          <?php View::partial('news/_card', ['post' => $item]) ?>
+        <?php endforeach ?>
+      </div>
+    </div>
+  </section>
+<?php endif ?>

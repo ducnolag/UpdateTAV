@@ -31,7 +31,8 @@ $categoryOptions = function (string $selected) use ($tree): void {
     </div>
 </div>
 
-<form method="post" action="<?= e($action) ?>" class="card">
+<form method="post" action="<?= e($action) ?>" class="card" id="promotionForm"
+      data-was-active="<?= $isEdit && $promotion->isActive ? '1' : '0' ?>">
     <?= csrf_field() ?>
     <div class="card__body">
         <div class="form-grid">
@@ -62,6 +63,7 @@ $categoryOptions = function (string $selected) use ($tree): void {
                     <option value="">— Chọn danh mục —</option>
                     <?php $categoryOptions($targetId) ?>
                 </select>
+                <span class="field__hint">Danh mục cha áp dụng cho cả các danh mục con trực tiếp. Mỗi món chỉ nhận chương trình có mức giảm cao nhất.</span>
             </div>
             <div class="field" data-toggle-for="promotion" data-toggle-values="buy_x_discount_y">
                 <label for="trigger_category_id">Danh mục phải mua kèm <span class="req">*</span></label>
@@ -69,7 +71,8 @@ $categoryOptions = function (string $selected) use ($tree): void {
                     <option value="">— Chọn danh mục —</option>
                     <?php $categoryOptions($triggerId) ?>
                 </select>
-                <span class="field__hint">Khách mua món thuộc danh mục này thì món ở "danh mục được giảm" mới được giảm.</span>
+                <span class="field__hint">Chỉ cần một món thuộc danh mục này trong giỏ để các món thuộc "danh mục được giảm" được giảm.
+                    Ví dụ: X = Nước uống, Y = Mì cay, giảm 20%: giỏ có 1 ly trà đào và 2 tô mì cay thì cả 2 tô mì cay được giảm 20%, ly trà đào giữ giá.</span>
             </div>
             <div class="field">
                 <label for="starts_at">Ngày bắt đầu <span class="req">*</span></label>
@@ -87,7 +90,7 @@ $categoryOptions = function (string $selected) use ($tree): void {
             <div class="field">
                 <label for="daily_end">đến</label>
                 <input class="input" type="time" id="daily_end" name="daily_end" value="<?= e($val('daily_end', $time($promotion->dailyEnd ?? null))) ?>">
-                <span class="field__hint">Giờ kết thúc nhỏ hơn giờ bắt đầu nghĩa là qua nửa đêm (ví dụ 22:00 - 02:00).</span>
+                <span class="field__hint">Giờ kết thúc nhỏ hơn giờ bắt đầu nghĩa là qua nửa đêm, ví dụ 22:30–02:30 (qua nửa đêm).</span>
             </div>
             <div class="field field--full">
                 <label class="check">
@@ -98,9 +101,12 @@ $categoryOptions = function (string $selected) use ($tree): void {
         </div>
     </div>
     <div class="card__foot">
+        <p class="alert alert--info" id="promotionPreview" aria-live="polite" hidden></p>
         <div class="form-actions">
             <button type="submit" class="btn btn--primary"><i class="fa-solid fa-floppy-disk"></i> Lưu chương trình</button>
             <a class="btn" href="/admin/khuyen-mai">Huỷ</a>
         </div>
+        <p class="field__hint">Áp dụng tự động cho đơn trên website, không áp dụng tại quầy hoặc trên dòng giá flash. Ưu đãi hạng và mã giảm giá được xét sau khuyến mãi tự động.</p>
     </div>
 </form>
+<script src="/js/admin-promo.js" defer></script>

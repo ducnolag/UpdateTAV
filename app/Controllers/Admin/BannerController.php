@@ -28,6 +28,7 @@ class BannerController extends AdminController
             'banners' => $this->banners->all($type === '' ? null : $type),
             'type'    => $type,
             'types'   => Banner::TYPES,
+            'shownPopupId' => $this->banners->shownPopupId(),
         ]);
     }
 
@@ -41,7 +42,7 @@ class BannerController extends AdminController
         try {
             $this->banners->create($_POST, $_FILES['image'] ?? null);
         } catch (ValidationException $e) {
-            $this->fail(self::BASE . '/them', $e->getMessage(), $this->oldInput());
+            $this->fail(self::BASE . '/them', $this->withReselect($e->getMessage()), $this->oldInput());
         }
         $this->done(self::BASE, 'Đã thêm banner.');
     }
@@ -62,7 +63,7 @@ class BannerController extends AdminController
         try {
             $this->banners->update($id, $_POST, $_FILES['image'] ?? null);
         } catch (ValidationException $e) {
-            $this->fail(self::BASE . '/' . $id . '/sua', $e->getMessage(), $this->oldInput());
+            $this->fail(self::BASE . '/' . $id . '/sua', $this->withReselect($e->getMessage()), $this->oldInput());
         }
         $this->done(self::BASE, 'Đã lưu banner.');
     }
@@ -78,6 +79,12 @@ class BannerController extends AdminController
         $this->done($back, 'Đã xoá banner.');
     }
 
+    /** Form bị trả về sau khi đã chọn ảnh: trình duyệt không giữ lại file, nhắc chọn lại để khỏi lưu nhầm ảnh cũ / thiếu ảnh. */
+    private function withReselect(string $message): string
+    {
+        return ImageStorage::hasUpload($_FILES['image'] ?? null) ? $message . ' Vui lòng chọn lại ảnh.' : $message;
+    }
+
     private function form(?Banner $banner): void
     {
         $this->admin('admin/banners/form', [
@@ -86,6 +93,7 @@ class BannerController extends AdminController
             'banner'      => $banner,
             'types'       => Banner::TYPES,
             'imageDriver' => (new ImageStorage())->driver(),
+            'shownPopupId' => $this->banners->shownPopupId(),
         ]);
     }
 }

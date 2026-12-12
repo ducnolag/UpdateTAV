@@ -2,6 +2,8 @@
 /**
  * @var App\Models\Coupon|null $coupon  null: thêm mới
  * @var array<string, string>  $types
+ * @var bool $isUsed        mã đã có người dùng hoặc đã nằm trong ví khách: khoá chữ mã
+ * @var int  $walletCopies  số bản mã đang nằm trong ví khách, chưa dùng
  */
 require BASE_PATH . '/app/Views/admin/partials/form_helpers.php';
 
@@ -15,18 +17,26 @@ $ends   = $submitted ? old('ends_at') : $dt($coupon->endsAt ?? date('Y-m-d 23:59
 [$codeMin, $codeMax] = App\Services\Promotion\AdminCouponService::codeLengths();
 $usageMax   = App\Services\System\Settings::int('coupon_usage_limit_max');
 $perUserMax = App\Services\System\Settings::int('coupon_per_user_limit_max');
+$isUsed       = $isUsed ?? false;
+$walletCopies = $walletCopies ?? 0;
+$num          = function (int $v): string { return number_format($v, 0, ',', '.'); };
 ?>
 <div class="page-head">
     <div>
         <h2><?= $isEdit ? 'Sửa mã giảm giá' : 'Thêm mã giảm giá' ?></h2>
-        <?php if ($isEdit): ?><p>Đã dùng <?= e(number_format($coupon->usedCount, 0, ',', '.')) ?> lượt.</p><?php endif ?>
+        <?php if ($isEdit): ?>
+            <p>Đã dùng <?= e($num($coupon->usedCount)) ?> / <?= $coupon->usageLimit === null ? 'không giới hạn' : e($num($coupon->usageLimit)) ?> lượt<?php if ($walletCopies > 0): ?>
+                · <?= e($num($walletCopies)) ?> mã đang nằm trong ví khách, chưa dùng (mỗi mã sẽ lấy một lượt khi khách đặt đơn)<?php endif ?>.</p>
+        <?php endif ?>
     </div>
     <div class="page-head__actions">
         <a class="btn" href="/admin/ma-giam-gia"><i class="fa-solid fa-arrow-left"></i> Về danh sách</a>
     </div>
 </div>
 
-<form method="post" action="<?= e($action) ?>" class="card">
+<form method="post" action="<?= e($action) ?>" class="card" id="couponForm"
+      data-was-active="<?= $isEdit && $coupon->isActive ? '1' : '0' ?>"
+      data-used="<?= $isEdit ? e($coupon->usedCount) : '0' ?>" data-wallet="<?= e($walletCopies) ?>">
     <?= csrf_field() ?>
     <div class="card__body">
         <div class="form-grid">
@@ -34,8 +44,13 @@ $perUserMax = App\Services\System\Settings::int('coupon_per_user_limit_max');
                 <label for="code">Mã <span class="req">*</span></label>
                 <input class="input" type="text" id="code" name="code" maxlength="<?= e($codeMax) ?>" required pattern="[A-Za-z0-9]{<?= e($codeMin) ?>,<?= e($codeMax) ?>}"
                        style="text-transform:uppercase" autocapitalize="characters" autocomplete="off"
-                       value="<?= e($val('code', $coupon->code ?? '')) ?>">
-                <span class="field__hint"><?= e($codeMin) ?>-<?= e($codeMax) ?> ký tự, chỉ chữ A-Z và số. Ví dụ: CHAOBANMOI</span>
+                       <?= $isUsed ? 'readonly aria-describedby="codeLocked"' : '' ?>
+                       value="<?= e($isUsed ? $coupon->code : $val('code', $coupon->code ?? '')) ?>">
+                <?php if ($isUsed): ?>
+                    <span class="field__hint" id="codeLocked">Không đổi được chữ mã: mã đã có người dùng hoặc đã nằm trong ví khách, đơn cũ và ví khách đang giữ đúng chữ này. Muốn dùng chữ mã khác, hãy tạo mã mới và tắt mã này.</span>
+                <?php else: ?>
+                    <span class="field__hint"><?= e($codeMin) ?>-<?= e($codeMax) ?> ký tự, chỉ chữ A-Z và số. Ví dụ: CHAOBANMOI</span>
+                <?php endif ?>
             </div>
             <div class="field">
                 <label for="type">Loại mã <span class="req">*</span></label>
@@ -63,18 +78,20 @@ $perUserMax = App\Services\System\Settings::int('coupon_per_user_limit_max');
                 <label for="min_order">Giá trị đơn tối thiểu (đ)</label>
                 <input class="input input--num" type="number" id="min_order" name="min_order" min="0" step="1"
                        value="<?= e($val('min_order', $coupon->minOrder ?? 0)) ?>">
+                <span class="field__hint">So với tiền hàng giá thường sau khuyến mãi tự động và ưu đãi hạng; không tính món giá flash hay phí giao hàng.</span>
             </div>
             <div class="field">
                 <label for="usage_limit">Tổng lượt dùng</label>
                 <input class="input input--num" type="number" id="usage_limit" name="usage_limit" min="1" max="<?= e($usageMax) ?>" step="1"
                        value="<?= e($val('usage_limit', $coupon->usageLimit ?? '')) ?>">
-                <span class="field__hint">Từ 1 đến <?= e(number_format($usageMax, 0, ',', '.')) ?>. Để trống: không giới hạn.</span>
+                <span class="field__hint">Từ 1 đến <?= e(number_format($usageMax, 0, ',', '.')) ?>. Để trống: không giới hạn.<?php if ($isEdit): ?> Đã dùng <?= e($num($coupon->usedCount)) ?> lượt.<?php endif ?></span>
+                <p class="alert alert--warn" id="couponUsageWarn" hidden></p>
             </div>
             <div class="field">
                 <label for="per_user_limit">Số lượt mỗi khách <span class="req">*</span></label>
                 <input class="input input--num" type="number" id="per_user_limit" name="per_user_limit" min="1" max="<?= e($perUserMax) ?>" step="1" required
                        value="<?= e($val('per_user_limit', $coupon->perUserLimit ?? 1)) ?>">
-                <span class="field__hint">Từ 1 đến <?= e(number_format($perUserMax, 0, ',', '.')) ?>.</span>
+                <span class="field__hint">Từ 1 đến <?= e(number_format($perUserMax, 0, ',', '.')) ?>. Với mã đổi bằng điểm, đây cũng là số lần tối đa mỗi khách được đổi mã này.</span>
             </div>
             <div class="field">
                 <label for="points_cost">Số điểm để đổi mã</label>
@@ -110,9 +127,11 @@ $perUserMax = App\Services\System\Settings::int('coupon_per_user_limit_max');
         </div>
     </div>
     <div class="card__foot">
+        <p class="alert alert--info" id="couponPreview" aria-live="polite" hidden></p>
         <div class="form-actions">
             <button type="submit" class="btn btn--primary"><i class="fa-solid fa-floppy-disk"></i> Lưu mã giảm giá</button>
             <a class="btn" href="/admin/ma-giam-gia">Huỷ</a>
         </div>
     </div>
 </form>
+<script src="/js/admin-promo.js" defer></script>

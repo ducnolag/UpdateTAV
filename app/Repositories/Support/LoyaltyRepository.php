@@ -130,6 +130,58 @@ class LoyaltyRepository extends AdminRepository
         )->fetchAll();
     }
 
+    /**
+     * Đọc mã và khoá dòng mã đến hết giao dịch (gọi sau lockUser()): hai khách đổi lượt cuối cùng lúc phải chạy lần lượt,
+     * người sau thấy bản sao trong ví người trước.
+     */
+    public function lockCoupon(int $id): ?Coupon
+    {
+        $row = Database::run('SELECT * FROM coupons WHERE id = ? FOR UPDATE', [$id])->fetch();
+        return $row ? Coupon::fromRow($row) : null;
+    }
+
+    /** Số bản mã này đang nằm trong ví khách mà chưa dùng (mỗi bản sẽ lấy một lượt khi khách đặt đơn). */
+    public function unusedWalletCopies(int $couponId): int
+    {
+        return (int) Database::run(
+            'SELECT COUNT(*) FROM user_coupons WHERE coupon_id = ? AND used_order_id IS NULL',
+            [$couponId]
+        )->fetchColumn();
+    }
+
+    /**
+     * Số bản chưa dùng trong ví của nhiều mã cùng lúc (trang Điểm & ưu đãi).
+     *
+     * @param int[] $couponIds
+     * @return array<int, int> id mã => số bản chưa dùng
+     */
+    public function unusedWalletCopiesOf(array $couponIds): array
+    {
+        if (!$couponIds) {
+            return [];
+        }
+        $rows = Database::run(
+            'SELECT coupon_id, COUNT(*) AS n FROM user_coupons
+              WHERE used_order_id IS NULL AND coupon_id IN (' . implode(',', array_fill(0, count($couponIds), '?')) . ')
+              GROUP BY coupon_id',
+            array_values($couponIds)
+        )->fetchAll();
+        $map = [];
+        foreach ($rows as $row) {
+            $map[(int) $row['coupon_id']] = (int) $row['n'];
+        }
+        return $map;
+    }
+
+    /** Khách đã từng có đơn chưa bị huỷ (mã "chỉ khách mới" không dành cho khách này). Cùng điều kiện với PricingRepository. */
+    public function hasActiveOrder(int $userId): bool
+    {
+        return (bool) Database::run(
+            "SELECT 1 FROM orders WHERE user_id = ? AND status <> 'cancelled' LIMIT 1",
+            [$userId]
+        )->fetchColumn();
+    }
+
     /** Khoá dòng người dùng đến hết giao dịch: hai lần đổi điểm cùng lúc của một khách phải chạy lần lượt. */
     public function lockUser(int $userId): void
     {

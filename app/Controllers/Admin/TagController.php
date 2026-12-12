@@ -53,7 +53,7 @@ class TagController extends AdminController
         } catch (ValidationException $e) {
             $this->fail(self::BASE . '/' . $id . '/sua', $e->getMessage(), $this->oldInput());
         }
-        $this->done(self::BASE, 'Đã lưu nhãn.');
+        $this->done(self::BASE, 'Đã cập nhật nhãn.');
     }
 
     public function destroy(string $id): void

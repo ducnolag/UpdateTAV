@@ -92,3 +92,26 @@
     }
   });
 })();
+
+// Ô tiêu đề / mô tả: đếm ký tự còn lại ngay khi gõ (phần tử data-count-hint="#id" trỏ tới chỗ hiện chữ).
+(function () {
+  'use strict';
+  document.querySelectorAll('[data-count-hint]').forEach(function (input) {
+    var out = document.querySelector(input.getAttribute('data-count-hint'));
+    var max = Number(input.getAttribute('maxlength')) || 0;
+    var min = Number(input.getAttribute('minlength')) || 0;
+    if (!out || !max) return;
+    function update() {
+      var length = Array.from(input.value.trim()).length;
+      if (length === 0 && min === 0) {
+        out.textContent = 'Đang để trống: dùng mô tả mặc định.';
+      } else if (length < min) {
+        out.textContent = 'Đã nhập ' + length + ' ký tự, cần thêm ít nhất ' + (min - length) + ' ký tự.';
+      } else {
+        out.textContent = 'Đã nhập ' + length + '/' + max + ' ký tự, còn ' + Math.max(0, max - length) + ' ký tự.';
+      }
+    }
+    input.addEventListener('input', update);
+    update();
+  });
+})();

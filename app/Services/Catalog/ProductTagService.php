@@ -80,6 +80,43 @@ class ProductTagService
         return $this->repo->forMenu();
     }
 
+    public function homeTags(): array
+    {
+        return $this->repo->forHome();
+    }
+
+    public function setHome(int $id, bool $show): void
+    {
+        $tag = $this->find($id);
+        if ($tag === null || $tag['source'] !== self::SOURCE_MANUAL) {
+            throw new ValidationException('Nhãn không tồn tại hoặc không hợp lệ.');
+        }
+        $this->repo->setHome($id, $show);
+    }
+
+    public function setHomeSelection($shown, $selected): void
+    {
+        if (!is_array($shown) || !is_array($selected)) {
+            throw new ValidationException('Danh sách nhãn không hợp lệ. Vui lòng tải lại trang.');
+        }
+        $validate = static function (array $values): array {
+            $ids = [];
+            foreach ($values as $value) {
+                if (!is_string($value) || !ctype_digit($value) || (int) $value < 1 || strlen($value) > 10) {
+                    throw new ValidationException('Danh sách nhãn không hợp lệ. Vui lòng tải lại trang.');
+                }
+                $ids[(int) $value] = (int) $value;
+            }
+            return array_values($ids);
+        };
+        $shownIds = $validate($shown);
+        $selectedIds = $validate($selected);
+        if (array_diff($selectedIds, $shownIds) || count($this->repo->existingIds($shownIds)) !== count($shownIds)) {
+            throw new ValidationException('Danh sách nhãn đã thay đổi. Vui lòng tải lại trang.');
+        }
+        $this->repo->updateHomeSelection($shownIds, $selectedIds);
+    }
+
     /**
      * Các nhãn của một món (gắn tay và "Combo" theo ô "Đây là combo"), cho thẻ món ở trang khách (hiện sau "Tạm hết" và "-X%").
      *
