@@ -10,7 +10,10 @@
 use App\Core\Auth;
 
 $shop    = shop_info();
-$menuCategories = (new App\Services\Catalog\CatalogService())->categories();
+$menuCatalog    = new App\Services\Catalog\CatalogService();
+$menuCategories = $menuCatalog->categories();
+$menuCovers     = [];   // ảnh bìa theo id danh mục (ảnh chủ tiệm đặt, chưa có thì ảnh món bán chạy) cho mega menu
+foreach ($menuCatalog->categoryCovers() as $cover) { $menuCovers[$cover['category']->id] = $cover['image']; }
 $menuTags = (new App\Services\Catalog\ProductTagService())->filterable();
 $menuIds = [];
 foreach ($menuCategories as $item) { $menuIds[$item->id] = true; }
@@ -98,7 +101,21 @@ $menuCurrent = $isCurrent('/san-pham');
         </a>
         <div class="mega" id="megaMenu">
           <p class="menu-tree__label">Danh mục</p>
-          <ul class="menu-tree menu-tree--grid"><?php $renderMenuTree(0) ?></ul>
+          <div class="mega__grid">
+            <?php foreach ($menuChildren[0] ?? [] as $top): ?>
+              <div class="mega__cat">
+                <a class="mega__cover" href="<?= e($top->url()) ?>">
+                  <?= img($menuCovers[$top->id] ?? null, '', ['sizes' => '130px', 'width' => 130, 'height' => 130]) ?>
+                  <span><?= e($top->name) ?></span>
+                </a>
+                <?php if (!empty($menuChildren[$top->id])): ?>
+                  <ul class="mega__sub">
+                    <?php foreach ($menuChildren[$top->id] as $child): ?><li><a href="<?= e($child->url()) ?>"><?= e($child->name) ?></a></li><?php endforeach ?>
+                  </ul>
+                <?php endif ?>
+              </div>
+            <?php endforeach ?>
+          </div>
           <?php if ($menuTags): ?>
             <div class="mega__tags"><p class="menu-tree__label">Nhãn món</p><div class="menu-tree__tags">
               <?php foreach ($menuTags as $menuTag): ?><a href="/san-pham?nhan=<?= e($menuTag['slug']) ?>"><?= e($menuTag['name']) ?></a><?php endforeach ?>

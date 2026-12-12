@@ -38,7 +38,8 @@
   let pickValue = null;
   let closePick = () => {};
   if (tabs) {
-    const chips = Array.from(tabs.querySelectorAll('.menu-tabs__inner .chip'));
+    // Chỉ lấy hàng "Danh mục" (hàng đầu); hàng Loại / Nhãn vẫn hiện dạng viên cuộn ngang trên điện thoại
+    const chips = Array.from(tabs.querySelectorAll('.menu-filter-row:not(.menu-filter-row--sub):not(.menu-filter-row--tags) .menu-tabs__inner .chip'));
     const sprite = (document.querySelector('use[href*="icons.svg"]') || { getAttribute: () => '/assets/icons.svg#x' }).getAttribute('href').split('#')[0];
     const pick = document.createElement('div');
     pick.className = 'menu-pick';
@@ -74,7 +75,7 @@
     });
     document.addEventListener('click', (event) => { if (!pick.contains(event.target)) closePick(); });
     document.addEventListener('keydown', (event) => { if (event.key === 'Escape') closePick(); });
-    tabs.append(pick);
+    tabs.prepend(pick);   // ô chọn đứng trên hàng Loại / Nhãn
   }
 
   const spyLinks = tabs ? Array.from(tabs.querySelectorAll('[data-spy]')) : [];

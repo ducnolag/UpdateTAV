@@ -157,10 +157,8 @@ class ProductRepository
         $params = [];
 
         if ($tagId !== null) {
-            // Nhãn gắn tay: theo product_tags. Nhãn "Combo" (tags.source = 'combo'): theo ô "Đây là combo" của món (products.is_combo)
-            $where[]  = "(EXISTS (SELECT 1 FROM product_tags pt WHERE pt.product_id = p.id AND pt.tag_id = ?)
-                          OR (p.is_combo = 1 AND EXISTS (SELECT 1 FROM tags t WHERE t.id = ? AND t.source = 'combo')))";
-            $params[] = $tagId;
+            // Nhãn gắn tay theo product_tags ("Combo" là danh mục, D-118)
+            $where[]  = 'EXISTS (SELECT 1 FROM product_tags pt WHERE pt.product_id = p.id AND pt.tag_id = ?)';
             $params[] = $tagId;
         }
 

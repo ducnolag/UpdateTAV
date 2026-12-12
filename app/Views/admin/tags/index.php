@@ -35,23 +35,19 @@ $action = $isEdit ? '/admin/nhan/' . (int) $editing['id'] . '/sua' : '/admin/nha
                     <tbody>
                     <?php foreach ($tags as $t): ?>
                         <tr>
-                            <?php $isCombo = $t['source'] === 'combo'; ?>
                             <td class="num"><?= e($t['sort_order']) ?></td>
-                            <td><span class="table__title"><?= e($t['name']) ?></span>
-                                <?php if ($isCombo): ?><br><small>Tự gắn cho món có đánh dấu "Đây là combo" ở form sản phẩm</small><?php endif ?></td>
+                            <td><span class="table__title"><?= e($t['name']) ?></span></td>
                             <td><?= !empty($t['show_home']) ? 'Có' : 'Không' ?></td>
                             <td><a href="/san-pham?nhan=<?= e($t['slug']) ?>" target="_blank" rel="noopener">/san-pham?nhan=<?= e($t['slug']) ?></a></td>
                             <td class="num"><?= e($t['product_count']) ?></td>
                             <td class="actions">
                                 <a class="btn btn--sm" href="/admin/nhan/<?= e($t['id']) ?>/sua"><i class="fa-solid fa-pen"></i> Sửa</a>
-                                <?php if (!$isCombo): ?>
                                     <form class="inline-form" method="post" action="/admin/nhan/<?= e($t['id']) ?>/xoa"
                                           data-confirm="Xoá nhãn &quot;<?= e($t['name']) ?>&quot;?<?= (int) $t['product_count'] > 0 ? ' Nhãn sẽ được gỡ khỏi ' . (int) $t['product_count'] . ' món đang gắn.' : '' ?>"
                                           data-confirm-label="Xoá">
                                         <?= csrf_field() ?>
                                         <button type="submit" class="btn btn--sm btn--danger" title="Xoá"><i class="fa-solid fa-trash"></i></button>
                                     </form>
-                                <?php endif ?>
                             </td>
                         </tr>
                     <?php endforeach ?>

@@ -12,14 +12,12 @@ use App\Services\System\Settings;
  * mỗi món tối đa product_max_tags nhãn (mặc định 3, D-16). Khách thấy nhãn trên thẻ món và lọc thực đơn theo nhãn.
  * Nhãn tự động "Tạm hết", "-X%" không nằm ở đây (thẻ món tự hiện theo trạng thái và giá).
  *
- * Nhãn "Combo" (tags.source = 'combo') là nhãn đi theo ô "Đây là combo" của món (products.is_combo): không gắn tay,
- * không tính vào số nhãn tối đa, không xoá được. Nhờ vậy phía khách chỉ có MỘT mục "Combo" và một nguồn dữ liệu cho nó.
+ * "Combo" là một danh mục (D-118), không còn nhãn tự động; mọi nhãn đều gắn tay.
  * Thứ tự nhãn (tags.sort_order) dùng cho thanh lọc thực đơn của khách và thứ tự nhãn trên thẻ món.
  */
 class ProductTagService
 {
     public const SOURCE_MANUAL = 'manual';
-    public const SOURCE_COMBO  = 'combo';
 
     private const MAX_SORT_ORDER = 9999;
 
@@ -48,7 +46,7 @@ class ProductTagService
         return $this->repo->all();
     }
 
-    /** @return array[] các nhãn gắn tay được ở form sản phẩm (không gồm nhãn theo "Đây là combo") */
+    /** @return array[] các nhãn gắn tay được ở form sản phẩm */
     public function selectable(): array
     {
         return array_values(array_filter(
@@ -118,7 +116,7 @@ class ProductTagService
     }
 
     /**
-     * Các nhãn của một món (gắn tay và "Combo" theo ô "Đây là combo"), cho thẻ món ở trang khách (hiện sau "Tạm hết" và "-X%").
+     * Các nhãn gắn tay của một món, cho thẻ món ở trang khách (hiện sau "Tạm hết" và "-X%").
      *
      * @return array[] name, slug
      */
@@ -182,9 +180,6 @@ class ProductTagService
         $tag = $this->find($id);
         if ($tag === null) {
             throw new ValidationException('Nhãn không tồn tại hoặc đã bị xoá.');
-        }
-        if ($tag['source'] === self::SOURCE_COMBO) {
-            throw new ValidationException('Nhãn "' . $tag['name'] . '" đi theo ô "Đây là combo" của món nên không xoá được. Bạn vẫn đổi được tên và thứ tự.');
         }
         $this->repo->delete($id);
         ActivityLog::record('tag.delete', 'tag', $id, $tag['name']);

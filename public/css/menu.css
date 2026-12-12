@@ -42,7 +42,11 @@
 /* Điện thoại: thay thanh viên trượt ngang bằng một ô chọn (products.js dựng từ các viên): bấm sổ danh sách danh mục,
    danh mục đang xem có dấu tích; màn hình từ 768px vẫn là thanh viên */
 .menu-pick { display: none; position: relative; padding: 8px var(--gut); }
-@media (max-width: 767px) { .menu-tabs__inner { display: none; } .menu-pick { display: block; } }
+@media (max-width: 767px) {
+  .menu-filter-row:not(.menu-filter-row--sub):not(.menu-filter-row--tags) { display: none; }   /* hàng Danh mục thay bằng ô chọn */
+  .menu-filter-row--sub, .menu-filter-row--tags { padding-inline: var(--gut); }
+  .menu-pick { display: block; }
+}
 .menu-pick__btn { display: flex; align-items: center; gap: 10px; width: 100%; min-height: 46px; padding: 0 14px; border: 1.5px solid var(--line-2); border-radius: var(--r-in); background: var(--paper); text-align: left; font: 500 13px/1 var(--f-body); color: var(--muted); transition: border-color var(--d-1) var(--ease); }
 .menu-pick__value { flex: 1; min-width: 0; font: 700 16px/1.2 var(--f-body); color: var(--ink); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .menu-pick__btn .ico { width: 20px; height: 20px; color: var(--brand); transition: transform var(--d-2) var(--ease); }

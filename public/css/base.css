@@ -304,8 +304,13 @@ a.topbar__item:hover span, button.topbar__item:hover span { text-decoration: und
   transition: opacity var(--d-1) var(--ease), transform var(--d-1) var(--ease), visibility 0s linear var(--d-1);
 }
 .nav__item.is-open .mega, .nav__item:focus-within .mega { opacity: 1; visibility: visible; transform: none; transition-delay: 0s; }
-.mega__grid { display: grid; grid-template-columns: repeat(5, 1fr); gap: 12px; }
-.mega__cat { display: grid; gap: 8px; color: var(--ink); font: 600 14px/1.3 var(--f-body); text-align: center; }
+.mega__grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(118px, 1fr)); gap: 14px 12px; }
+.mega__cat { display: grid; gap: 8px; align-content: start; }
+.mega__cover { display: grid; gap: 8px; color: var(--ink); font: 600 14px/1.3 var(--f-body); text-align: center; }
+.mega__cover:hover { color: var(--brand); }
+.mega__sub { list-style: none; margin: 0; padding: 0; display: grid; gap: 2px; text-align: center; font-size: 13px; }
+.mega__sub a { display: block; padding: 3px 6px; border-radius: 6px; color: var(--ink-2); }
+.mega__sub a:hover { color: var(--brand); background: var(--alt); }
 .mega__cat img { width: 100%; aspect-ratio: 1; object-fit: cover; border-radius: var(--r); background: var(--alt); transition: transform 400ms var(--ease); }
 .mega__cat:hover { color: var(--brand); }
 .mega__foot { display: flex; justify-content: flex-end; align-items: center; margin-top: 14px; padding-top: 12px; border-top: 1px solid var(--line); font-size: var(--t-sm); }

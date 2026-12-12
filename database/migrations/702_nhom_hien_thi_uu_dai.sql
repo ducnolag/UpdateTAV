@@ -1,4 +1,4 @@
-CREATE TABLE offer_display_groups (
+CREATE TABLE IF NOT EXISTS offer_display_groups (
   offer_type VARCHAR(20) NOT NULL,
   offer_id INT UNSIGNED NOT NULL,
   root_id INT UNSIGNED NOT NULL,
