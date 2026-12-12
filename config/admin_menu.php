@@ -36,11 +36,8 @@ return [
     ['key' => 'promotions',   'label' => 'Khuyến mãi',          'icon' => 'fa-bullhorn',            'href' => '/admin/khuyen-mai',            'roles' => ['owner'],                       'group' => 'Ưu đãi'],
     ['key' => 'flash_sales',  'label' => 'Flash sale',          'icon' => 'fa-bolt',                'href' => '/admin/flash-sale',            'roles' => ['owner'],                       'group' => 'Ưu đãi'],
 
-    ['key' => 'banners',      'label' => 'Banner',              'icon' => 'fa-images',              'href' => '/admin/banner',                'roles' => ['owner'],                       'group' => 'Nội dung'],
-    ['key' => 'posts',        'label' => 'Tin tức',             'icon' => 'fa-newspaper',           'href' => '/admin/tin-tuc',               'roles' => ['owner'],                       'group' => 'Nội dung'],
-    ['key' => 'comments',     'label' => 'Bình luận',           'icon' => 'fa-comments',            'href' => '/admin/binh-luan',             'roles' => ['owner', 'staff'],              'group' => 'Nội dung', 'badge' => 'comments_pending'],
-    ['key' => 'contacts',     'label' => 'Liên hệ',             'icon' => 'fa-envelope',            'href' => '/admin/lien-he',               'roles' => ['owner', 'staff'],              'group' => 'Nội dung', 'badge' => 'contacts'],
-    ['key' => 'pages',        'label' => 'Trang thông tin',     'icon' => 'fa-file-lines',          'href' => '/admin/trang-thong-tin',       'roles' => ['owner'],                       'group' => 'Nội dung'],
+    ['key' => 'comments',     'label' => 'Bình luận',           'icon' => 'fa-comments',            'href' => '/admin/binh-luan',             'roles' => ['owner', 'staff'],              'group' => 'Chăm sóc khách hàng', 'badge' => 'comments_pending'],
+    ['key' => 'contacts',     'label' => 'Liên hệ',             'icon' => 'fa-envelope',            'href' => '/admin/lien-he',               'roles' => ['owner', 'staff'],              'group' => 'Chăm sóc khách hàng', 'badge' => 'contacts'],
 
     ['key' => 'customers',    'label' => 'Khách hàng',          'icon' => 'fa-users',               'href' => '/admin/khach-hang',            'roles' => ['owner', 'staff'],              'group' => 'Khách hàng'],
     ['key' => 'tiers',        'label' => 'Hạng thành viên',     'icon' => 'fa-medal',               'href' => '/admin/hang-thanh-vien',       'roles' => ['owner'],                       'group' => 'Khách hàng'],

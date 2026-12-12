@@ -49,6 +49,26 @@ class Promotion
         return $this->dailyStart !== null && $this->dailyEnd !== null;
     }
 
+    /**
+     * Giờ $time ("HH:MM:SS") có nằm trong khung giờ trong ngày không (không có khung giờ: luôn đúng).
+     * Giờ kết thúc nhỏ hơn giờ bắt đầu nghĩa là khung giờ vắt qua nửa đêm (22:30 - 02:30).
+     */
+    public function isWithinDailyWindow(string $time): bool
+    {
+        if (!$this->hasDailyWindow()) {
+            return true;
+        }
+        $start = substr((string) $this->dailyStart, 0, 8);
+        $end   = substr((string) $this->dailyEnd, 0, 8);
+        if ($start === $end) {
+            return true;
+        }
+        if ($start < $end) {
+            return $time >= $start && $time <= $end;
+        }
+        return $time >= $start || $time <= $end;
+    }
+
     /** Trạng thái theo ngày tại thời điểm $now ('Y-m-d H:i:s'): off | upcoming | expired | running. */
     public function state(string $now): string
     {

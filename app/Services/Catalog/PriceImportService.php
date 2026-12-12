@@ -73,14 +73,37 @@ class PriceImportService
         if (!is_array($file) || !isset($file['error']) || is_array($file['error']) || (int) $file['error'] === UPLOAD_ERR_NO_FILE) {
             throw new ValidationException('Vui lòng chọn file CSV bảng giá.');
         }
-        $name = is_string($file['name'] ?? null) ? $file['name'] : '';
-        if ((int) $file['error'] !== UPLOAD_ERR_OK
-            || !is_string($file['tmp_name'] ?? null) || !is_file($file['tmp_name'])
-            || (int) ($file['size'] ?? 0) > self::maxBytes() || filesize($file['tmp_name']) > self::maxBytes()
-            || strtolower(pathinfo($name, PATHINFO_EXTENSION)) !== 'csv') {
-            throw new ValidationException(self::WRONG_FILE);
+        $name  = is_string($file['name'] ?? null) ? $file['name'] : '';
+        $error = (int) $file['error'];
+        if ($error === UPLOAD_ERR_INI_SIZE || $error === UPLOAD_ERR_FORM_SIZE) {
+            throw $this->wrongFile(self::tooLarge(null));
+        }
+        if ($error !== UPLOAD_ERR_OK || !is_string($file['tmp_name'] ?? null) || !is_file($file['tmp_name'])) {
+            throw new ValidationException('Tải file lên không thành công. Vui lòng chọn lại file và thử lại.');
+        }
+        $size = max((int) ($file['size'] ?? 0), (int) filesize($file['tmp_name']));
+        if ($size > self::maxBytes()) {
+            throw $this->wrongFile(self::tooLarge($size));
+        }
+        $extension = strtolower(pathinfo($name, PATHINFO_EXTENSION));
+        if ($extension !== 'csv') {
+            throw $this->wrongFile('File phải có đuôi .csv' . ($extension !== '' ? ' (file đang chọn là .' . $extension . ')' : '')
+                . '. Trong Excel chọn "Lưu thành" > "CSV UTF-8".');
         }
         return $this->previewContent((string) file_get_contents($file['tmp_name']), $name, $actorId);
+    }
+
+    /** "File không đúng mẫu." kèm lý do cụ thể để chủ tiệm biết sửa chỗ nào. */
+    private function wrongFile(string $reason): ValidationException
+    {
+        return new ValidationException(self::WRONG_FILE . ' ' . $reason);
+    }
+
+    private static function tooLarge(?int $size): string
+    {
+        $max = intdiv(self::maxBytes(), 1024);
+        return 'File quá dung lượng' . ($size !== null ? ' (' . number_format((int) ceil($size / 1024), 0, ',', '.') . ' KB)' : '')
+            . ', tối đa ' . number_format($max, 0, ',', '.') . ' KB' . ($max === 1024 ? ' (1 MB)' : '') . '.';
     }
 
     /**
@@ -91,7 +114,7 @@ class PriceImportService
     public function previewContent(string $content, string $fileName, int $actorId): int
     {
         if (strlen($content) > self::maxBytes()) {
-            throw new ValidationException(self::WRONG_FILE);
+            throw $this->wrongFile(self::tooLarge(strlen($content)));
         }
         $lines = $this->parse($content);
         $rows  = $this->check($lines);
@@ -121,8 +144,12 @@ class PriceImportService
             $content = substr($content, 3);
         }
         // Phải là văn bản UTF-8: file Excel (.xlsx) đổi đuôi, file mã hoá khác đều bị từ chối
-        if ($content === '' || !mb_check_encoding($content, 'UTF-8') || strpos($content, "\0") !== false) {
-            throw new ValidationException(self::WRONG_FILE);
+        if (trim($content) === '') {
+            throw $this->wrongFile('File rỗng, không có dòng tiêu đề và dòng dữ liệu nào.');
+        }
+        if (!mb_check_encoding($content, 'UTF-8') || strpos($content, "\0") !== false) {
+            throw $this->wrongFile('File không phải văn bản mã hoá UTF-8 (có thể là file Excel đổi đuôi hoặc CSV lưu bằng mã hoá khác). '
+                . 'Trong Excel chọn "Lưu thành" > "CSV UTF-8".');
         }
         $firstLine = strtok(str_replace(["\r\n", "\r"], "\n", $content), "\n");
         $delimiter = substr_count((string) $firstLine, ';') > substr_count((string) $firstLine, ',') ? ';' : ',';
@@ -146,7 +173,7 @@ class PriceImportService
             $lines[] = ['line' => $number, 'cells' => $cells];
             if (count($lines) > self::MAX_ROWS) {
                 fclose($stream);
-                throw new ValidationException(self::WRONG_FILE);
+                throw $this->wrongFile('File có quá ' . number_format(self::MAX_ROWS, 0, ',', '.') . ' dòng dữ liệu. Hãy chia thành nhiều file nhỏ hơn.');
             }
         }
         fclose($stream);
@@ -157,8 +184,13 @@ class PriceImportService
         while ($header && end($header) === '') {
             array_pop($header);
         }
-        if ($header !== array_map($normalize, self::HEADERS) || !$lines) {
-            throw new ValidationException(self::WRONG_FILE);
+        if ($header !== array_map($normalize, self::HEADERS)) {
+            $found = $header ? '"' . implode('", "', array_slice($header, 0, 8)) . '"' . (count($header) > 8 ? ', ...' : '') : '(trống)';
+            throw $this->wrongFile('Sai tiêu đề cột: dòng đầu phải gồm đúng ' . count(self::HEADERS) . ' cột theo thứ tự "'
+                . implode('", "', self::HEADERS) . '"; file đang có ' . $found . '. Hãy tải file mẫu và giữ nguyên dòng tiêu đề.');
+        }
+        if (!$lines) {
+            throw $this->wrongFile('File không có dòng dữ liệu nào dưới dòng tiêu đề.');
         }
         return $lines;
     }
@@ -189,7 +221,10 @@ class PriceImportService
             $new     = $this->price($line['cells'][3] ?? '');
             $error   = null;
 
-            if ($product === null) {
+            $extraCells = array_filter(array_slice($line['cells'], count(self::HEADERS)), static fn (string $cell): bool => $cell !== '');
+            if (count($line['cells']) < count(self::HEADERS) || $extraCells) {
+                $error = 'Dòng không đúng 4 cột của file mẫu';
+            } elseif ($product === null) {
                 $error = $code === '' ? 'Thiếu mã món' : 'Mã món không tồn tại';
             } elseif (isset($seen[$id])) {
                 $error = 'Mã món bị lặp (đã có ở dòng ' . $seen[$id] . ')';
@@ -244,7 +279,10 @@ class PriceImportService
     // Đọc bản xem trước / lịch sử
     // ------------------------------------------------------------------
 
-    /** @return array{import: array, rows: array[]}|null */
+    /**
+     * @return array{import: array, rows: array[], stale: bool}|null stale: bản xem trước chưa áp dụng nhưng giá món
+     *                                                             đã đổi sau lúc xem (áp dụng sẽ bị từ chối, phải tải file lại)
+     */
     public function find(int $id): ?array
     {
         $import = $id > 0 ? $this->repo->find($id) : null;
@@ -252,8 +290,27 @@ class PriceImportService
             return null;
         }
         $rows = json_decode((string) $import['rows_json'], true);
+        $rows = is_array($rows) ? $rows : [];
         unset($import['rows_json']);
-        return ['import' => $import, 'rows' => is_array($rows) ? $rows : []];
+        $stale = $import['status'] === 'preview' && (int) $import['error_count'] === 0 && $this->isStale($rows, false);
+        return ['import' => $import, 'rows' => $rows, 'stale' => $stale];
+    }
+
+    /** Giá hiện tại (giá bán hoặc giá gạch ngang) của một món trong bản xem trước đã khác giá lúc xem, hoặc món đã bị xoá. */
+    private function isStale(array $rows, bool $lock): bool
+    {
+        $ids = [];
+        foreach ($rows as $row) {
+            $ids[] = (int) ($row['product_id'] ?? 0);
+        }
+        $current = $ids ? $this->repo->prices($ids, $lock) : [];
+        foreach ($rows as $row) {
+            $product = $current[(int) ($row['product_id'] ?? 0)] ?? null;
+            if ($product === null || $product['price'] !== $row['old'] || $product['price_old'] !== $row['old_price_old']) {
+                return true;
+            }
+        }
+        return false;
     }
 
     /** @return array[] các lần tải file gần đây */
@@ -286,19 +343,14 @@ class PriceImportService
             if ((int) $import['error_count'] > 0) {
                 throw new ValidationException('Bảng giá có ' . (int) $import['error_count'] . ' dòng lỗi nên không áp dụng được dòng nào. Sửa file rồi tải lên lại.');
             }
+            if ((int) $import['changed_count'] === 0) {
+                throw new ValidationException('Không có món nào đổi giá. Mọi giá mới trong file trùng giá hiện tại.');
+            }
             $rows = json_decode((string) $import['rows_json'], true);
             $rows = is_array($rows) ? $rows : [];
 
-            $ids = [];
-            foreach ($rows as $row) {
-                $ids[] = (int) ($row['product_id'] ?? 0);
-            }
-            $current = $this->repo->prices($ids, true);
-            foreach ($rows as $row) {
-                $product = $current[(int) ($row['product_id'] ?? 0)] ?? null;
-                if ($product === null || $product['price'] !== $row['old'] || $product['price_old'] !== $row['old_price_old']) {
-                    throw new ValidationException('Giá sản phẩm đã thay đổi sau khi xem trước. Vui lòng tải file lên để xem trước lại rồi áp dụng.');
-                }
+            if ($this->isStale($rows, true)) {
+                throw new ValidationException('Giá sản phẩm đã thay đổi sau khi xem trước. Vui lòng tải file lên để xem trước lại rồi áp dụng.');
             }
 
             $changed = 0;

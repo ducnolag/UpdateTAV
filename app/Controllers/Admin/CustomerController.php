@@ -37,7 +37,7 @@ class CustomerController extends AdminController
     public function show(string $id): void
     {
         $restricted = $this->restricted();
-        $detail     = $this->customers->detail($this->id($id), $restricted);
+        $detail     = $this->customers->detail($this->id($id), $restricted, (int) $this->query('trang'));
         if ($detail === null) {
             $this->notFound();
             return;

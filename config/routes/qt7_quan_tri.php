@@ -22,6 +22,7 @@ $router->get('/api/v1/thuc-don',        [ApiV1Controller::class, 'menu'],    $ap
 $router->get('/api/v1/mon/{id}',        [ApiV1Controller::class, 'product'], $apiMenu);
 $router->get('/api/v1/don-hang',        [ApiV1Controller::class, 'orders'],  $apiOrders);
 $router->get('/api/v1/don-hang/{code}', [ApiV1Controller::class, 'order'],   $apiOrders);
+$router->get('/api/v1/thong-ke/doanh-thu', [ApiV1Controller::class, 'revenue'], $apiOrders);
 // Địa chỉ không tồn tại dưới /api/v1: vẫn kiểm tra khoá rồi trả 404 dạng JSON
 $router->get('/api/v1',                 [ApiV1Controller::class, 'notFound'], $apiAny);
 $router->get('/api/v1/{a}',             [ApiV1Controller::class, 'notFound'], $apiAny);

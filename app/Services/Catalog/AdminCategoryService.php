@@ -39,12 +39,15 @@ class AdminCategoryService
         }
 
         $tree = [];
-        $walk = function (int $parentId, int $depth) use (&$walk, &$tree, $byParent): void {
+        $visited = [];
+        $walk = function (int $parentId, int $depth) use (&$walk, &$tree, &$visited, $byParent): void {
             foreach ($byParent[$parentId] ?? [] as $category) {
-                $tree[] = ['category' => $category, 'depth' => $depth];
-                if ($depth < 10) {      // chặn vòng lặp nếu dữ liệu cũ lỡ có quan hệ cha-con vòng tròn
-                    $walk($category->id, $depth + 1);
+                if (isset($visited[$category->id])) {
+                    continue;
                 }
+                $visited[$category->id] = true;
+                $tree[] = ['category' => $category, 'depth' => $depth];
+                $walk($category->id, $depth + 1);
             }
         };
         $walk(0, 0);
@@ -179,15 +182,14 @@ class AdminCategoryService
         if (!array_key_exists($parentId, $parents)) {
             throw new ValidationException('Danh mục cha không tồn tại.');
         }
-        if ($current === null) {
-            return;
-        }
-        // Đi ngược từ danh mục cha lên gốc: gặp chính danh mục đang sửa nghĩa là tạo vòng tròn
+        // Đi ngược tới gốc, kể cả cây sâu hơn 50 cấp; không nối vào vòng tròn đã có trong dữ liệu cũ.
         $cursor = $parentId;
-        for ($i = 0; $cursor !== null && $i < 50; $i++) {
-            if ($cursor === $current->id) {
+        $seen = [];
+        while ($cursor !== null) {
+            if (($current !== null && $cursor === $current->id) || isset($seen[$cursor])) {
                 throw new ValidationException('Không thể chọn danh mục cha này.');
             }
+            $seen[$cursor] = true;
             $cursor = $parents[$cursor] ?? null;
         }
     }

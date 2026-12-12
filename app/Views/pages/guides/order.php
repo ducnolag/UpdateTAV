@@ -40,7 +40,7 @@
       <li><strong>Thanh toán khi nhận hàng (COD):</strong> trả tiền mặt lúc nhận món.</li>
       <li><strong>Chuyển khoản VietQR</strong> (khi tiệm bật): trang đơn hiện mã VietQR có sẵn số tiền và nội dung, đơn tự xác nhận khi tiền về.</li>
       <li><strong>Quét mã QR của tiệm (MoMo):</strong> trang đơn hiện mã QR của tiệm cùng số tiền và lời nhắn cần nhập. Chuyển xong bấm <strong>Tôi đã chuyển khoản</strong>, tiệm kiểm tra rồi xác nhận.</li>
-      <li>Nhập mã giảm giá vào ô <strong>Mã giảm giá</strong> rồi bấm <strong>Áp dụng</strong>. Khuyến mãi tự động và ưu đãi hạng thành viên được trừ sẵn trong bảng tính tiền.</li>
+      <li>Nhập mã giảm giá vào ô <strong>Mã giảm giá</strong> rồi bấm <strong>Áp dụng</strong>. Khuyến mãi tự động và ưu đãi hạng thành viên được trừ sẵn trong bảng tính tiền. Mã giảm giá không dùng chung với đơn có món flash sale.</li>
     </ul>
     <p>Kiểm tra <strong>Tạm tính</strong>, phí giao, các khoản giảm và <strong>Tổng cộng</strong>, rồi bấm <strong>Đặt hàng</strong>. Tiệm chỉ nhận đơn trong giờ mở cửa (<?= e($shop['open']) ?> – <?= e($shop['close']) ?>).</p>
   </li>

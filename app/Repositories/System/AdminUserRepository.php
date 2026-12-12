@@ -81,6 +81,19 @@ class AdminUserRepository extends AdminRepository
         return (int) Database::run('SELECT COUNT(*) FROM orders WHERE user_id = ?', [$userId])->fetchColumn();
     }
 
+    /** @return array[] Mã đơn, thời điểm đặt, trạng thái và tổng tiền; mới nhất trước. */
+    public function ordersOf(int $userId, int $limit, int $offset): array
+    {
+        return Database::run(
+            'SELECT code, status, total, created_at
+               FROM orders
+              WHERE user_id = ?
+              ORDER BY created_at DESC, id DESC
+              LIMIT ? OFFSET ?',
+            [$userId, $limit, $offset]
+        )->fetchAll();
+    }
+
     public function hasGoogleIdentity(int $userId): bool
     {
         return (bool) Database::run(

@@ -5,11 +5,13 @@
  * @var array   $import id, file_name, status, row_count, changed_count, error_count, created_at, applied_at, creator_name
  * @var array[] $rows   line, product_id, code, name, old, new, new_text, old_price_old, new_price_old, changed, error
  * @var array<string,string> $statuses
+ * @var bool    $stale  giá món đã đổi sau lúc xem trước: bản này không áp dụng được nữa
  */
 $errors  = (int) $import['error_count'];
 $changed = (int) $import['changed_count'];
 $applied = $import['status'] === 'applied';
-$canApply = !$applied && $errors === 0;
+$stale    = !empty($stale);
+$canApply = !$applied && $errors === 0 && $changed > 0 && !$stale;
 ?>
 <div class="page-head">
     <div>
@@ -27,6 +29,10 @@ $canApply = !$applied && $errors === 0;
 <?php elseif ($errors > 0): ?>
     <div class="alert alert--error" role="status"><i class="fa-solid fa-circle-xmark"></i>
         <span><strong>Có <?= e($errors) ?> dòng lỗi</strong> nên không áp dụng được dòng nào. Sửa các dòng tô đỏ trong file rồi tải lên lại.</span></div>
+<?php elseif ($stale): ?>
+    <div class="alert alert--error" role="status"><i class="fa-solid fa-circle-xmark"></i>
+        <span><strong>Bản xem trước này đã cũ:</strong> giá của một số món đã thay đổi sau lúc xem trước (sửa tay, đổi giá hàng loạt hoặc áp dụng file khác), nên không áp dụng được nữa.
+            Hãy tải file mẫu mới hoặc tải lại file để xem trước giá cũ / giá mới theo giá hiện tại.</span></div>
 <?php elseif ($changed === 0): ?>
     <div class="alert alert--info" role="status"><i class="fa-solid fa-circle-info"></i><span>Không có món nào đổi giá: mọi giá mới trong file trùng giá hiện tại.</span></div>
 <?php else: ?>
@@ -64,13 +70,19 @@ $canApply = !$applied && $errors === 0;
     </div>
     <?php if (!$applied): ?>
         <div class="card__foot">
-            <form method="post" action="/admin/san-pham/nhap-gia-csv/<?= e($import['id']) ?>/ap-dung" class="inline-form"
-                  <?= $canApply ? 'data-confirm="Áp dụng giá mới cho ' . e($changed) . ' món?" data-confirm-label="Áp dụng"' : '' ?>>
-                <?= csrf_field() ?>
-                <button type="submit" class="btn btn--primary" <?= $canApply ? '' : 'disabled' ?>><i class="fa-solid fa-check"></i> Áp dụng</button>
-            </form>
-            <?php if (!$canApply): ?><span class="field__hint">Nút "Áp dụng" bị khoá vì còn <?= e($errors) ?> dòng lỗi.</span><?php endif ?>
-            <a class="btn" href="/admin/san-pham/nhap-gia-csv">Tải file khác</a>
+            <?php if (!$stale): ?>
+                <form method="post" action="/admin/san-pham/nhap-gia-csv/<?= e($import['id']) ?>/ap-dung" class="inline-form"
+                      <?= $canApply ? 'data-confirm="Áp dụng giá mới cho ' . e($changed) . ' món? Giá trên website đổi ngay; đơn đã đặt giữ giá lúc đặt." data-confirm-label="Áp dụng"' : '' ?>>
+                    <?= csrf_field() ?>
+                    <button type="submit" class="btn btn--primary" <?= $canApply ? '' : 'disabled' ?>><i class="fa-solid fa-check"></i> Áp dụng</button>
+                </form>
+                <?php if ($errors > 0): ?>
+                    <span class="field__hint">Nút "Áp dụng" bị khoá vì còn <?= e($errors) ?> dòng lỗi.</span>
+                <?php elseif ($changed === 0): ?>
+                    <span class="field__hint">Không có món nào đổi giá.</span>
+                <?php endif ?>
+            <?php endif ?>
+            <a class="btn <?= $stale ? 'btn--primary' : '' ?>" href="/admin/san-pham/nhap-gia-csv">Tải file khác</a>
         </div>
     <?php endif ?>
 </div>

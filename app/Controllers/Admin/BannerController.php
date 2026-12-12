@@ -20,14 +20,14 @@ class BannerController extends AdminController
 
     public function index(): void
     {
-        $type = $this->query('loai');
-        $type = isset(Banner::TYPES[$type]) ? $type : '';
+        $type = '';
         $this->admin('admin/banners/index', [
             'title'   => 'Banner',
             'active'  => 'banners',
             'banners' => $this->banners->all($type === '' ? null : $type),
             'type'    => $type,
             'types'   => Banner::TYPES,
+            'shownPopupId' => $this->banners->shownPopupId(),
         ]);
     }
 
@@ -41,9 +41,9 @@ class BannerController extends AdminController
         try {
             $this->banners->create($_POST, $_FILES['image'] ?? null);
         } catch (ValidationException $e) {
-            $this->fail(self::BASE . '/them', $e->getMessage(), $this->oldInput());
+            $this->fail(self::BASE . '/them', $this->withReselect($e->getMessage()), $this->oldInput());
         }
-        $this->done(self::BASE, 'Đã thêm banner.');
+        $this->done('/admin/giao-dien?nhom=trang-chu#banner', 'Đã thêm banner.');
     }
 
     public function edit(string $id): void
@@ -62,20 +62,29 @@ class BannerController extends AdminController
         try {
             $this->banners->update($id, $_POST, $_FILES['image'] ?? null);
         } catch (ValidationException $e) {
-            $this->fail(self::BASE . '/' . $id . '/sua', $e->getMessage(), $this->oldInput());
+            $this->fail(self::BASE . '/' . $id . '/sua', $this->withReselect($e->getMessage()), $this->oldInput());
         }
-        $this->done(self::BASE, 'Đã lưu banner.');
+        $this->done('/admin/giao-dien?nhom=trang-chu#banner', 'Đã lưu banner.');
     }
 
     public function destroy(string $id): void
     {
-        $back = $this->backTo(self::BASE);
+        $back = $this->backTo('/admin/giao-dien');
+        if ($back === '/admin/giao-dien') {
+            $back = '/admin/giao-dien?nhom=trang-chu#banner';
+        }
         try {
             $this->banners->delete($this->id($id));
         } catch (ValidationException $e) {
             $this->fail($back, $e->getMessage());
         }
         $this->done($back, 'Đã xoá banner.');
+    }
+
+    /** Form bị trả về sau khi đã chọn ảnh: trình duyệt không giữ lại file, nhắc chọn lại để khỏi lưu nhầm ảnh cũ / thiếu ảnh. */
+    private function withReselect(string $message): string
+    {
+        return ImageStorage::hasUpload($_FILES['image'] ?? null) ? $message . ' Vui lòng chọn lại ảnh.' : $message;
     }
 
     private function form(?Banner $banner): void
@@ -86,6 +95,7 @@ class BannerController extends AdminController
             'banner'      => $banner,
             'types'       => Banner::TYPES,
             'imageDriver' => (new ImageStorage())->driver(),
+            'shownPopupId' => $this->banners->shownPopupId(),
         ]);
     }
 }

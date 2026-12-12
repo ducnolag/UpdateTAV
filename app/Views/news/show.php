@@ -14,6 +14,8 @@
  * @var array<string, string>    $categories
  * @var App\Models\Post[]        $latest
  * @var bool                     $loggedIn
+ * @var int                      $waitSeconds   số giây còn phải đợi trước khi gửi bình luận tiếp
+ * @var string                   $shopName      tên tiệm ghi ở câu trả lời (D-64)
  */
 use App\Core\View;
 use App\Services\Support\BannedWords;
@@ -24,6 +26,11 @@ $commentSuccess = flash('comment_success');
 $commentInfo    = flash('comment_info');
 $minLength      = CommentService::minLength();
 $maxLength      = CommentService::maxLength();
+$waitSeconds    = (int) ($waitSeconds ?? 0);
+$shopName       = (string) ($shopName ?? 'Tiệm');
+$interval       = App\Services\System\Settings::int('comment_interval_seconds');
+$perPost        = App\Services\System\Settings::int('comment_max_per_post');
+$perDay         = App\Services\System\Settings::int('comment_max_per_day');
 $article = [
     '@context'      => 'https://schema.org',
     '@type'         => 'BlogPosting',
@@ -41,7 +48,7 @@ page_meta([
     'image'       => $post->thumbnailUrl,
     'ogType'      => 'article',
     'css'         => ['/css/content.css'],
-    'js'          => ['/js/qt4.js'],
+    'js'          => ['/js/qt4.js', '/js/news.js'],
     'jsonld'      => [$article],
 ]);
 $others = array_values(array_filter($latest, static function ($p) use ($post) { return $p->url() !== $post->url(); }));
@@ -110,10 +117,13 @@ $others = array_values(array_filter($latest, static function ($p) use ($post) { 
             <label class="label" for="comment-content">Bình luận của bạn</label>
             <textarea id="comment-content" name="content" class="textarea" rows="3"
                       minlength="<?= e($minLength) ?>" maxlength="<?= e($maxLength) ?>"
+                      data-count-target="#commentCount"
                       aria-describedby="commentHint" required><?= e(old('content')) ?></textarea>
-            <p class="hint" id="commentHint">Từ <?= e($minLength) ?> đến <?= e(number_format($maxLength, 0, ',', '.')) ?> ký tự, không chứa đường link.</p>
+            <p class="hint" id="commentHint">Đã gõ <span id="commentCount">0</span>/<?= e(number_format($maxLength, 0, ',', '.')) ?> ký tự (ít nhất <?= e($minLength) ?>), không chứa đường link.
+              <?php if ($interval > 0 || $perPost > 0): ?>Mỗi bình luận cách nhau <?= e($interval) ?> giây, tối đa <?= e($perPost) ?> bình luận mỗi bài và <?= e($perDay) ?> bình luận mỗi ngày.<?php endif ?></p>
           </div>
-          <button type="submit" class="btn">Gửi bình luận</button>
+          <button type="submit" class="btn" data-wait-seconds="<?= e($waitSeconds) ?>">Gửi bình luận</button>
+          <p class="hint" data-wait-hint<?= $waitSeconds > 0 ? '' : ' hidden' ?>>Bạn vừa gửi bình luận. Gửi tiếp được sau <strong data-wait-left><?= e($waitSeconds) ?></strong> giây.</p>
         </form>
       <?php endif ?>
 
@@ -140,18 +150,22 @@ $others = array_values(array_filter($latest, static function ($p) use ($post) { 
               <?php if ($asking): ?>
                 <p class="comment__text"><?= BannedWords::highlight((string) $commentDraft['content'], (array) $commentDraft['banned']) ?></p>
                 <p class="alert alert--err">Bình luận có từ ngữ không phù hợp: <strong><?= e(implode(', ', (array) $commentDraft['banned'])) ?></strong>.
-                  Sửa lại để bình luận hiện ngay, hoặc vẫn lưu để tiệm xem lại trước khi hiện.</p>
+                  Sửa lại để bình luận hiện ngay, hoặc vẫn gửi để tiệm xem lại trước khi hiện.</p>
                 <form method="post" action="/tin-tuc/binh-luan/<?= e($comment->id) ?>/sua" class="comment-ask__actions">
                   <?= csrf_field() ?>
                   <button type="submit" name="step" value="back" class="btn btn--sm">Sửa lại</button>
-                  <button type="submit" name="step" value="force" class="btn btn--soft btn--sm">Vẫn lưu</button>
+                  <button type="submit" name="step" value="force" class="btn btn--soft btn--sm">Vẫn gửi</button>
                 </form>
               <?php elseif ($isEdit): ?>
                 <form method="post" action="/tin-tuc/binh-luan/<?= e($comment->id) ?>/sua" class="comment-form comment-edit">
                   <?= csrf_field() ?>
                   <label class="sr-only" for="comment-edit-<?= e($comment->id) ?>">Sửa bình luận</label>
                   <textarea id="comment-edit-<?= e($comment->id) ?>" name="content" class="textarea" rows="3"
+                            data-count-target="#commentEditCount<?= e($comment->id) ?>"
                             minlength="<?= e($minLength) ?>" maxlength="<?= e($maxLength) ?>" required><?= e(old('edit_content', $comment->content)) ?></textarea>
+                  <p class="hint">Đã gõ <span id="commentEditCount<?= e($comment->id) ?>">0</span>/<?= e(number_format($maxLength, 0, ',', '.')) ?> ký tự.
+                    <?php if ($right !== null): ?>Còn <?= e($right['editsLeft']) ?> lần sửa, sửa được đến <?= e(date('H:i d/m/Y', $right['editUntil'])) ?>.<?php endif ?>
+                    <?php if ($comment->status === App\Models\PostComment::STATUS_HIDDEN): ?>Bình luận đang bị ẩn: bản sửa sẽ chờ tiệm xem lại trước khi hiện.<?php endif ?></p>
                   <div class="comment__actions">
                     <button type="submit" class="btn btn--sm">Lưu</button>
                     <a class="btn btn--soft btn--sm" href="<?= e($post->url()) ?>#binh-luan-<?= e($comment->id) ?>">Thôi</a>
@@ -159,8 +173,8 @@ $others = array_values(array_filter($latest, static function ($p) use ($post) { 
                 </form>
               <?php else: ?>
                 <p class="comment__text"><?= nl2br(e($comment->content)) ?></p>
-                <?php if ($mine && $comment->status === App\Models\PostComment::STATUS_HIDDEN && $comment->hiddenReason): ?>
-                  <p class="hint">Tiệm đã ẩn bình luận này. Lý do: <?= e($comment->hiddenReason) ?></p>
+                <?php if ($mine && $comment->status === App\Models\PostComment::STATUS_HIDDEN): ?>
+                  <p class="hint">Tiệm đã ẩn bình luận này, người khác không thấy.<?= $comment->hiddenReason ? ' Lý do: ' . e($comment->hiddenReason) : '' ?></p>
                 <?php elseif ($mine && $comment->status === App\Models\PostComment::STATUS_PENDING): ?>
                   <p class="hint">Bình luận sẽ hiện sau khi tiệm xem lại.</p>
                 <?php endif ?>
@@ -181,7 +195,7 @@ $others = array_values(array_filter($latest, static function ($p) use ($post) { 
 
               <?php if ($comment->reply !== null && $comment->isVisible): ?>
                 <div class="comment__reply">
-                  <p class="comment__head"><strong>Tiệm trả lời</strong>
+                  <p class="comment__head"><strong><?= e($shopName) ?> trả lời</strong>
                     <time class="muted small"><?= e(date('H:i d/m/Y', strtotime($comment->reply['created_at']))) ?></time></p>
                   <p class="comment__text"><?= nl2br(e($comment->reply['content'])) ?></p>
                 </div>

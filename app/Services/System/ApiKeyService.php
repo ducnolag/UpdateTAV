@@ -9,8 +9,8 @@ use App\Services\Shared\AdminInput;
 /**
  * Khoá API cho ứng dụng ngoài (UC-7.8) và việc kiểm tra khoá khi ứng dụng gọi /api/v1 (UC-7.9).
  *
- * Khoá là chuỗi ngẫu nhiên có tiền tố "tav_". Hệ thống chỉ lưu bản băm SHA-256; khoá gốc được trả về đúng một lần
- * ở create() để chủ tiệm chép, mất thì phải tạo khoá mới. Khoá hết hạn sau số ngày của tham số api_key_ttl_days
+ * Khoá là chuỗi ngẫu nhiên có tiền tố "tav_". Hệ thống chỉ lưu bản băm SHA-256 và 6 ký tự đầu để nhận diện;
+ * khoá gốc được trả về đúng một lần ở create() để chủ tiệm chép, mất thì phải tạo khoá mới. Khoá hết hạn sau số ngày của tham số api_key_ttl_days
  * và không gia hạn được. Khoá gốc không bao giờ được ghi vào nhật ký (D-69).
  */
 class ApiKeyService
@@ -46,7 +46,7 @@ class ApiKeyService
     /**
      * Danh sách khoá cho trang Khoá API, mới tạo trước.
      *
-     * @return array<int, array{id: int, name: string, scope: string, scope_label: string, created_at: string, expires_at: string,
+     * @return array<int, array{id: int, name: string, key_prefix: ?string, scope: string, scope_label: string, created_at: string, expires_at: string,
      *                          last_used_at: ?string, revoked_at: ?string, created_by_name: ?string, state: string}>
      *         state: 'active' | 'expiring' (còn dưới api_key_expiring_days ngày) | 'expired' | 'revoked'
      */
@@ -67,7 +67,7 @@ class ApiKeyService
         $scope = AdminInput::choice($input['scope'] ?? null, array_keys(self::SCOPES), 'quyền của khoá');
 
         $key = self::PREFIX . bin2hex(random_bytes(24));
-        $id  = $this->repo->insert($name, $scope, self::hash($key), Auth::id(), self::ttlDays());
+        $id  = $this->repo->insert($name, $scope, self::hash($key), substr($key, 0, 6), Auth::id(), self::ttlDays());
 
         ActivityLog::record('api_key.create', 'api_key', $id, $name . ' - ' . self::SCOPES[$scope] . ' - hạn ' . self::ttlDays() . ' ngày');
         return ['id' => $id, 'name' => $name, 'key' => $key];
@@ -154,6 +154,7 @@ class ApiKeyService
         return [
             'id'              => (int) $row['id'],
             'name'            => $row['name'],
+            'key_prefix'      => $row['key_prefix'],
             'scope'           => $row['scope'],
             'scope_label'     => self::SCOPES[$row['scope']] ?? $row['scope'],
             'created_at'      => $row['created_at'],

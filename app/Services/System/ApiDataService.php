@@ -5,7 +5,7 @@ use App\Models\Order;
 use App\Repositories\System\ApiDataRepository;
 
 /**
- * Dữ liệu Web API /api/v1 trả cho ứng dụng ngoài (UC-7.9): thực đơn, chi tiết món, đơn theo ngày, trạng thái một đơn.
+ * Dữ liệu Web API /api/v1 trả cho ứng dụng ngoài (UC-7.9): thực đơn, đơn hàng và thống kê doanh thu.
  * Chỉ đọc. Tham số sai ném ApiException 'invalid_parameter' (400), không có món / đơn ném 'not_found' (404).
  * Dữ liệu đơn không có thông tin cá nhân của khách: không tên, số điện thoại, email, địa chỉ chi tiết, ghi chú (D-69).
  */
@@ -129,6 +129,67 @@ class ApiDataService
         }
         $items = $this->repo->itemsOf([(int) $row['id']]);
         return ['data' => $this->orderView($row, $items[(int) $row['id']] ?? [])];
+    }
+
+    /**
+     * Thống kê doanh thu theo khoảng ngày, dùng cùng cách tính với trang quản trị: đơn hoàn tất đã thanh toán.
+     * Khoảng ngày mặc định và giới hạn tối đa dùng chung tham số của trang Thống kê.
+     *
+     * @param array $query tu, den (YYYY-MM-DD, tuỳ chọn)
+     */
+    public function revenue(array $query): array
+    {
+        $fromInput = $this->stringParam($query, 'tu');
+        $toInput   = $this->stringParam($query, 'den');
+
+        foreach (['tu' => $fromInput, 'den' => $toInput] as $name => $value) {
+            if ($value !== null && AdminStatsService::dateOrNull($value) === null) {
+                throw new ApiException('invalid_parameter', 'Tham số "' . $name . '" phải là ngày hợp lệ theo dạng YYYY-MM-DD.');
+            }
+        }
+
+        $report = (new AdminStatsService())->report($fromInput ?? '', $toInput ?? '');
+        $days = [];
+        foreach ($report['days'] as $date => $day) {
+            $byChannel = [];
+            foreach ($day['channels'] as $channelId => $values) {
+                $byChannel[] = [
+                    'id'      => (int) $channelId,
+                    'name'    => $report['channels'][$channelId]->name,
+                    'orders'  => (int) $values['orders'],
+                    'revenue' => (int) $values['revenue'],
+                    'fee'     => (int) $values['fee'],
+                    'net'     => (int) $values['revenue'] - (int) $values['fee'],
+                ];
+            }
+            $days[] = [
+                'date'     => $date,
+                'orders'   => (int) $day['orders'],
+                'revenue'  => (int) $day['revenue'],
+                'fee'      => (int) $day['fee'],
+                'net'      => (int) $day['revenue'] - (int) $day['fee'],
+                'channels' => $byChannel,
+            ];
+        }
+
+        return [
+            'data' => [
+                'from'    => $report['from'],
+                'to'      => $report['to'],
+                'clamped' => $report['clamped'],
+                'total'   => [
+                    'orders'  => (int) $report['total']['orders'],
+                    'revenue' => (int) $report['revenue']['before'],
+                    'fee'     => (int) $report['total']['fee'],
+                    'net'     => (int) $report['total']['net'],
+                ],
+                'refunds' => [
+                    'amount'          => (int) $report['revenue']['refunded'],
+                    'revenue_after'   => (int) $report['revenue']['after'],
+                ],
+                'days' => $days,
+            ],
+        ];
     }
 
     // ------------------------------------------------------------------

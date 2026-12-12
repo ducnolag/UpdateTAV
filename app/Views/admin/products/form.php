@@ -47,7 +47,8 @@ if ($submitted) {
     </div>
 </div>
 
-<form method="post" action="<?= e($action) ?>" enctype="multipart/form-data">
+<form method="post" action="<?= e($action) ?>" enctype="multipart/form-data"
+      data-product-form data-original-status="<?= e($isEdit ? $product->status : '') ?>">
     <?= csrf_field() ?>
 
     <div class="form-layout">
@@ -58,8 +59,9 @@ if ($submitted) {
                     <div class="form-grid">
                         <div class="field field--full">
                             <label for="name">Tên sản phẩm <span class="req">*</span></label>
-                            <input class="input" type="text" id="name" name="name" maxlength="150" required
+                            <input class="input" type="text" id="name" name="name" minlength="2" maxlength="150" required
                                    value="<?= e($val('name', $product->name ?? '')) ?>">
+                            <span class="field__hint">2–150 ký tự. Tên hiện trên thực đơn, giỏ hàng và hoá đơn.</span>
                         </div>
                         <div class="field field--full">
                             <label for="sku">Mã món</label>
@@ -99,6 +101,18 @@ if ($submitted) {
                                 <span class="field__hint"><span class="badge badge--amber">Tạm hết</span> Món đang tạm hết vì thiếu nguyên liệu trong định mức. Nhập hàng hoặc kiểm kho được duyệt làm tồn đủ lại thì món tự mở bán.</span>
                             <?php endif ?>
                         </div>
+                        <div class="field" data-price-mode-control hidden>
+                            <label for="priceMode">Cách nhập giá bán</label>
+                            <select class="select" id="priceMode" data-price-mode>
+                                <option value="amount">Nhập giá bán</option>
+                                <option value="percent">Tính theo % giảm</option>
+                            </select>
+                        </div>
+                        <div class="field" data-price-percent-control hidden>
+                            <label for="pricePercent">Mức giảm (%)</label>
+                            <input class="input input--num" type="number" id="pricePercent" min="1" max="99" step="1" data-price-percent>
+                            <span class="field__hint" data-price-percent-hint>Phần trăm được tính từ giá gạch ngang và giá bán, làm tròn.</span>
+                        </div>
                         <div class="field">
                             <label for="price">Giá bán trên website <span class="req">*</span></label>
                             <div class="input-group">
@@ -115,6 +129,7 @@ if ($submitted) {
                                 <span class="input-group__addon">đ</span>
                             </div>
                             <span class="field__hint">Phải lớn hơn giá bán. Để trống nếu không giảm giá.</span>
+                            <span class="field__hint" data-price-discount role="status"></span>
                         </div>
                         <?php /* QT-2 (D-14): số phần còn bán của món trên website */ ?>
                         <div class="field">
@@ -129,13 +144,6 @@ if ($submitted) {
                         <div class="field field--full">
                             <label for="description">Mô tả</label>
                             <textarea class="textarea" id="description" name="description" maxlength="5000" rows="4"><?= e($val('description', $product->description ?? '')) ?></textarea>
-                        </div>
-                        <div class="field field--full">
-                            <label class="check">
-                                <input type="checkbox" name="is_combo" value="1" <?= $chk('is_combo', $product->isCombo ?? false) ? 'checked' : '' ?>>
-                                Đây là combo (gồm nhiều món)
-                            </label>
-                            <span class="field__hint">Món combo tự nằm dưới mục "Combo" trên thanh lọc thực đơn của khách và có nhãn "Combo" trên thẻ món.</span>
                         </div>
                     </div>
                 </div>
@@ -218,6 +226,7 @@ if ($submitted) {
                     <?php if (!$tags): ?>
                         <p class="muted">Chưa có nhãn nào. Thêm nhãn ở <a href="/admin/nhan">Nhãn món</a>.</p>
                     <?php else: ?>
+                        <p class="field__hint" data-tag-counter aria-live="polite">Đã chọn <?= e(count(array_intersect(array_map(static fn (array $t): int => (int) $t['id'], $tags), $productTagIds))) ?>/<?= e($maxTags) ?> nhãn</p>
                         <div class="tag-picks" data-max-tags="<?= e($maxTags) ?>">
                             <?php foreach ($tags as $tag): ?>
                                 <label class="check">
@@ -244,7 +253,7 @@ if ($submitted) {
 
 <?php if ($isEdit): ?>
     <form method="post" action="/admin/san-pham/<?= e($product->id) ?>/xoa"
-          data-confirm="Xoá sản phẩm &quot;<?= e($product->name) ?>&quot;? Món đã có trong đơn hàng sẽ chỉ được chuyển sang &quot;Đang ẩn&quot;."
+          data-confirm="Xoá sản phẩm &quot;<?= e($product->name) ?>&quot;? Món đã có trong đơn hàng, có trong đợt flash sale hoặc đang ghép với món trên sàn sẽ chỉ được chuyển sang &quot;Đang ẩn&quot;; món chưa dùng ở đâu sẽ bị xoá hẳn, không hoàn tác được."
           data-confirm-label="Xoá">
         <?= csrf_field() ?>
         <button type="submit" class="btn btn--danger"><i class="fa-solid fa-trash"></i> Xoá sản phẩm này</button>
@@ -262,3 +271,4 @@ if ($submitted) {
         'gKey' => '__G__', 'cKey' => '__C__', 'choice' => ['price_delta' => 0, 'is_available' => '1'],
     ]) ?>
 </template>
+<script src="<?= e(asset('/js/admin-catalog.js')) ?>" defer></script>

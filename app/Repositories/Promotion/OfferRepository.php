@@ -4,6 +4,7 @@ namespace App\Repositories\Promotion;
 use App\Core\Database;
 use App\Models\Coupon;
 use App\Models\Promotion;
+use App\Services\Promotion\RecurringPromotionService;
 
 /** Đọc các ưu đãi đang chạy để giới thiệu cho khách (trang Khuyến mãi, trợ lý trả lời tự động). */
 class OfferRepository
@@ -16,6 +17,7 @@ class OfferRepository
      */
     public function publicCouponsRunning(string $now): array
     {
+        RecurringPromotionService::rollDue();
         $rows = Database::run(
             'SELECT * FROM coupons
               WHERE is_active = 1 AND points_cost IS NULL AND starts_at <= ? AND ends_at >= ?
@@ -33,6 +35,7 @@ class OfferRepository
      */
     public function promotionsRunning(string $now): array
     {
+        RecurringPromotionService::rollDue();
         $rows = Database::run(
             'SELECT p.*, t.name AS target_category_name, t.slug AS target_slug,
                     x.name AS trigger_category_name, x.slug AS trigger_slug

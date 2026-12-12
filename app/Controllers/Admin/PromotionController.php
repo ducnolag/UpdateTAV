@@ -20,10 +20,12 @@ class PromotionController extends AdminController
 
     public function index(): void
     {
+        $promotions = $this->promotions->all();
         $this->admin('admin/promotions/index', [
             'title'      => 'Khuyến mãi',
             'active'     => 'promotions',
-            'promotions' => $this->promotions->all(),
+            'promotions' => $promotions,
+            'schedules'  => $this->promotions->schedules($promotions),
             'types'      => Promotion::TYPES,
             'now'        => date('Y-m-d H:i:s'),
         ]);
@@ -62,7 +64,7 @@ class PromotionController extends AdminController
         } catch (ValidationException $e) {
             $this->fail(self::BASE . '/' . $id . '/sua', $e->getMessage(), $this->oldInput());
         }
-        $this->done(self::BASE, 'Đã lưu chương trình khuyến mãi.');
+        $this->done(self::BASE, 'Đã cập nhật chương trình khuyến mãi.');
     }
 
     public function toggle(string $id): void
@@ -93,6 +95,7 @@ class PromotionController extends AdminController
             'promotion' => $promotion,
             'types'     => Promotion::TYPES,
             'tree'      => (new AdminCategoryService())->tree(),
+            'schedule'  => $promotion === null ? null : $this->promotions->schedule($promotion->id),
         ]);
     }
 }
