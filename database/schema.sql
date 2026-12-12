@@ -300,7 +300,7 @@ CREATE TABLE `cart_items` (
   `id` int(10) unsigned NOT NULL AUTO_INCREMENT,                                        -- Mã dòng giỏ hàng (tự tăng)
   `user_id` int(10) unsigned NOT NULL,                                                  -- Khách sở hữu giỏ
   `product_id` int(10) unsigned NOT NULL,                                               -- Món trong giỏ
-  `choice_ids` varchar(255) NOT NULL DEFAULT '',                                        -- Danh sách mã lựa chọn đã chọn, sắp tăng dần (ví dụ "3,17")
+  `choice_ids` varchar(255) NOT NULL DEFAULT '',                                        -- Danh sách mã lựa chọn đã chọn, sắp tăng dần; gọi nhiều phần thì mã lặp theo số phần (ví dụ "3,17,17")
   `quantity` smallint(5) unsigned NOT NULL,                                             -- Số lượng
   `note` varchar(255) DEFAULT NULL,                                                     -- Ghi chú của khách cho món
   `updated_at` datetime NOT NULL DEFAULT current_timestamp() ON UPDATE current_timestamp(), -- Thời điểm cập nhật gần nhất
@@ -327,7 +327,7 @@ CREATE TABLE `guest_cart_items` (
   `id` int(10) unsigned NOT NULL AUTO_INCREMENT,                                        -- Mã dòng giỏ khách vãng lai (tự tăng)
   `cart_id` int(10) unsigned NOT NULL,                                                  -- Giỏ chứa dòng này
   `product_id` int(10) unsigned NOT NULL,                                               -- Món trong giỏ
-  `choice_ids` varchar(255) NOT NULL DEFAULT '',                                        -- Danh sách mã lựa chọn đã chọn, sắp tăng dần (ví dụ "3,17")
+  `choice_ids` varchar(255) NOT NULL DEFAULT '',                                        -- Danh sách mã lựa chọn đã chọn, sắp tăng dần; gọi nhiều phần thì mã lặp theo số phần (ví dụ "3,17,17")
   `quantity` smallint(5) unsigned NOT NULL,                                             -- Số lượng
   `note` varchar(255) DEFAULT NULL,                                                     -- Ghi chú của khách cho món
   `updated_at` datetime NOT NULL DEFAULT current_timestamp() ON UPDATE current_timestamp(), -- Thời điểm cập nhật gần nhất
@@ -415,7 +415,7 @@ CREATE TABLE `order_items` (
   `external_item_code` varchar(60) DEFAULT NULL,           -- Mã món trên sàn của dòng này
   `product_name` varchar(150) NOT NULL,                    -- Tên món lúc đặt
   `options_text` varchar(255) DEFAULT NULL,                -- Tên các lựa chọn lúc đặt, ví dụ "Độ cay: Cấp 3; Size: Lớn"
-  `choice_ids` varchar(255) NOT NULL DEFAULT '',           -- Danh sách mã lựa chọn đã chọn, sắp tăng dần (ví dụ "3,17")
+  `choice_ids` varchar(255) NOT NULL DEFAULT '',           -- Danh sách mã lựa chọn đã chọn, sắp tăng dần; gọi nhiều phần thì mã lặp theo số phần (ví dụ "3,17,17")
   `note` varchar(255) DEFAULT NULL,                        -- Ghi chú của khách cho món
   `unit_price` int(10) unsigned NOT NULL,                  -- Đơn giá lúc đặt (đồng)
   `unit_cost` int(10) unsigned DEFAULT NULL,               -- Giá vốn một phần lúc bán (NULL: món chưa có định mức)

@@ -179,6 +179,25 @@
     });
   }
 
+  // Menu con (Thực đơn) trong menu điện thoại
+  $$('[data-mnav-toggle]').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      const group = btn.closest('.mnav__group');
+      const sub = document.getElementById(btn.getAttribute('aria-controls') || '');
+      if (!group || !sub) return;
+      const open = !group.classList.contains('is-open');
+      group.classList.toggle('is-open', open);
+      btn.setAttribute('aria-expanded', String(open));
+      if (open) {
+        sub.removeAttribute('aria-hidden');
+        sub.inert = false;
+      } else {
+        sub.setAttribute('aria-hidden', 'true');
+        sub.inert = true;
+      }
+    });
+  });
+
   // Nút mở ngăn trượt: menu điện thoại, giỏ hàng (liên kết /gio-hang vẫn chạy khi không có JS)
   document.addEventListener('click', (e) => {
     const opener = e.target.closest('[data-open]');
@@ -254,20 +273,13 @@
 
   function sheetTotal() {
     if (!sheetProduct) return 0;
-    const delta = $$('input:checked', sheetForm).reduce((sum, input) => sum + Number(input.dataset.delta || 0), 0);
-    return (sheetProduct.price + delta) * Math.max(1, Number(sheetQty.value) || 1);
+    return (sheetProduct.price + optionDelta(sheetForm)) * Math.max(1, Number(sheetQty.value) || 1);
   }
   function refreshSheet() {
     if (!sheetProduct) return;
     sheetSubmit.textContent = 'Thêm vào giỏ · ' + money(sheetTotal());
-    // Nhóm chọn nhiều: đủ số tối đa thì khoá các ô còn lại
-    $$('fieldset[data-max]', sheetForm).forEach((group) => {
-      const max = Number(group.dataset.max);
-      const boxes = $$('input[type="checkbox"]:not([data-unavailable])', group);
-      if (!boxes.length) return;
-      const full = boxes.filter((b) => b.checked).length >= max;
-      boxes.forEach((b) => { if (!b.checked) b.disabled = full; });
-    });
+    // Nhóm chọn nhiều: đủ số phần tối đa thì khoá các ô còn lại và nút +
+    $$('fieldset[data-max]', sheetForm).forEach(lockFullGroup);
   }
   function spiceLevel(groupName, choiceName) {
     if (!/cay|cấp/i.test(groupName)) return null;
@@ -285,12 +297,16 @@
     const nodes = [hero];
     product.options.forEach((group) => {
       const single = group.max === 1;
-      const fieldset = el('fieldset', { class: 'opt-group', 'data-min': group.min, 'data-max': group.max, 'data-name': group.name });
-      let hint = '';
-      if (!single) hint = group.min === group.max ? 'chọn đúng ' + group.max : (group.min > 0 ? 'chọn ' + group.min + '–' + group.max : 'chọn tối đa ' + group.max);
-      const legend = el('legend', {}, document.createTextNode(group.name), hint ? el('small', { text: '(' + hint + ')' }) : null,
-        el('span', { class: 'badge ' + (group.min > 0 ? 'badge--soft' : 'badge--muted'), text: group.min > 0 ? 'Bắt buộc' : 'Tuỳ chọn' }));
-      fieldset.append(legend);
+      const required = group.min > 0;
+      const fieldset = el('fieldset', { class: 'opt-group' + (required ? ' is-open' : ''), 'data-min': group.min, 'data-max': group.max, 'data-name': group.name });
+      let hint = 'Chọn 1';
+      if (!single) hint = group.min === group.max ? 'Chọn đúng ' + group.max : (required ? 'Chọn ' + group.min + '–' + group.max : 'Chọn tối đa ' + group.max);
+      fieldset.append(el('legend', { class: 'opt-group__legend' },
+        el('button', { type: 'button', class: 'opt-group__head', 'aria-expanded': required ? 'true' : 'false' },
+          el('span', { class: 'opt-group__title', text: group.name }),
+          el('span', { class: 'opt-group__rule' + (required ? ' opt-group__rule--req' : ''), text: (required ? 'Bắt buộc' : 'Tuỳ chọn') + ' · ' + hint }),
+          el('span', { class: 'opt-group__picked', 'data-picked': '' }),
+          icon('chevron-down', 'opt-group__chevron'))));
       const wrap = el('div', { class: 'opt-choices' });
       let preselected = false;
       group.choices.forEach((choice) => {
@@ -301,14 +317,19 @@
           disabled: !choice.available, 'data-unavailable': !choice.available ? '1' : null,
         });
         // Nhóm bắt buộc chọn một: chọn sẵn lựa chọn đầu tiên còn phục vụ (giống trang chi tiết)
-        if (single && group.min > 0 && !preselected && choice.available) { input.checked = true; preselected = true; }
-        const label = el('span', {});
-        label.append(document.createTextNode(choice.name));
-        if (choice.delta) label.append(el('small', { text: (choice.delta > 0 ? '+' : '−') + money(Math.abs(choice.delta)) }));
-        if (!choice.available) label.append(el('small', { text: 'tạm hết' }));
-        wrap.append(el('label', { class: 'opt' + (level !== null ? ' opt--spice spice-' + level : '') }, input, label));
+        if (single && required && !preselected && choice.available) { input.checked = true; preselected = true; }
+        const name = el('span', { class: 'opt__name', text: choice.name });
+        if (!choice.available) name.append(el('small', { text: 'Tạm hết' }));
+        wrap.append(el('label', { class: 'opt' + (single ? '' : ' opt--multi opt--qty') + (level !== null ? ' spice-' + level : '') },
+          input,
+          level !== null ? el('span', { class: 'opt__swatch', 'aria-hidden': 'true' }) : null,
+          name,
+          choice.delta ? el('span', { class: 'opt__price', text: (choice.delta > 0 ? '+' : '−') + money(Math.abs(choice.delta)) }) : null,
+          single ? null : choiceQtyControl(),
+          el('span', { class: 'opt__mark', 'aria-hidden': 'true' })));
       });
       fieldset.append(wrap);
+      syncOptionGroup(fieldset);
       nodes.push(fieldset);
     });
     nodes.push(el('div', { class: 'field qa__note' },
@@ -365,6 +386,7 @@
         const min = Number(group.dataset.min);
         if ($$('input:checked', group).length < min) {
           group.classList.add('has-error');
+          openOptionGroup(group, true);
           error.textContent = 'Bạn chọn ' + (min > 1 ? 'ít nhất ' + min + ' lựa chọn' : 'một lựa chọn') + ' cho "' + group.dataset.name + '" nhé.';
           error.hidden = false;
           group.querySelector('input:not(:disabled)').focus();
@@ -374,7 +396,7 @@
       sheetSubmit.classList.add('is-loading');
       const res = await post('/gio-hang/them', {
         product_id: sheetProduct.id,
-        choice_ids: $$('input:checked', sheetForm).map((i) => i.value),
+        choice_ids: optionPicks(sheetForm),
         quantity: sheetQty.value,
         note: sheetForm.elements.note.value,
       });
@@ -494,7 +516,8 @@
   const topButton = $('[data-fab="top"]');
   if (topButton) {
     const sentinel = el('div', { 'aria-hidden': 'true' });
-    sentinel.style.cssText = 'position:absolute;top:900px;left:0;width:1px;height:1px';
+    // Mốc ở nửa màn hình: cuộn quá đó thì cụm nút nổi (và nút lên đầu trang) mới hiện
+    sentinel.style.cssText = 'position:absolute;top:50vh;left:0;width:1px;height:1px';
     document.body.append(sentinel);
     new IntersectionObserver(([entry]) => {
       const scrolled = entry.boundingClientRect.top < 0;
@@ -506,6 +529,115 @@
       $('#main').focus({ preventScroll: true });
     });
   }
+
+  // ---------- Nhóm lựa chọn của món (trang món và bảng chọn nhanh): gập / mở, dòng "đã chọn" ----------
+  function openOptionGroup(group, open) {
+    group.classList.toggle('is-open', open);
+    const head = group.querySelector('.opt-group__head');
+    if (head) head.setAttribute('aria-expanded', open ? 'true' : 'false');
+  }
+  function syncOptionGroup(group) {
+    const picked = group.querySelector('[data-picked]');
+    if (!picked) return;
+    picked.textContent = $$('.opt', group).filter(choiceCount)
+      .map((label) => label.querySelector('.opt__name').firstChild.textContent.trim() + (choiceCount(label) > 1 ? ' ×' + choiceCount(label) : '')).join(', ');
+  }
+  // Số phần của một lựa chọn trong nhóm chọn nhiều (D-104): data-count trên nhãn .opt; mỗi phần thêm là một ô ẩn
+  // choice_ids[] cùng giá trị, nên gửi form thường (không JS, "Mua ngay") máy chủ vẫn nhận đủ. Tổng số phần của nhóm ≤ data-max.
+  function choiceCount(label) {
+    const input = label.querySelector('input');
+    return input && input.checked ? Math.max(1, Number(label.dataset.count) || 1) : 0;
+  }
+  function groupCount(group) { return $$('.opt', group).reduce((n, label) => n + choiceCount(label), 0); }
+  function setChoiceCount(label, n) {
+    const input = label.querySelector('input');
+    const group = label.closest('.opt-group');
+    if (!input || !group) return;
+    const room = (Number(group.dataset.max) || 1) - (groupCount(group) - choiceCount(label));
+    n = Math.max(0, Math.min(n, room));
+    input.checked = n > 0;
+    label.dataset.count = Math.max(1, n);
+    $$('.opt__extra', label).forEach((x) => x.remove());
+    for (let i = 1; i < n; i++) label.append(el('input', { type: 'hidden', class: 'opt__extra', name: input.name, value: input.value }));
+    const count = label.querySelector('[data-opt-count]');
+    if (count) count.textContent = Math.max(1, n);
+    input.dispatchEvent(new Event('change', { bubbles: true }));
+  }
+  function choiceQtyControl() {
+    return el('span', { class: 'opt__qty' },
+      el('button', { type: 'button', 'data-opt-step': '-1', 'aria-label': 'Bớt một phần' }, icon('minus')),
+      el('b', { 'data-opt-count': '', text: '1' }),
+      el('button', { type: 'button', 'data-opt-step': '1', 'aria-label': 'Thêm một phần' }, icon('plus')));
+  }
+  /** id các lựa chọn đã chọn trong form, id lặp theo số phần (đúng thứ tự gửi lên máy chủ) */
+  function optionPicks(form) {
+    return $$('.opt', form).flatMap((label) => Array(choiceCount(label)).fill(label.querySelector('input').value));
+  }
+  /** tổng phụ thu của các lựa chọn đã chọn, nhân theo số phần */
+  function optionDelta(form) {
+    return $$('.opt', form).reduce((sum, label) => sum + choiceCount(label) * Number(label.querySelector('input').dataset.delta || 0), 0);
+  }
+  /** nhóm chọn nhiều đã đủ số phần tối đa: khoá các ô chưa tích và nút + */
+  function lockFullGroup(group) {
+    const boxes = $$('input[type="checkbox"]:not([data-unavailable])', group);
+    if (!boxes.length) return;
+    const full = groupCount(group) >= (Number(group.dataset.max) || 1);
+    boxes.forEach((b) => { if (!b.checked) b.disabled = full; });
+    $$('[data-opt-step="1"]', group).forEach((btn) => { btn.disabled = full; });
+  }
+  window.Site.optionPicks = optionPicks;
+  window.Site.optionDelta = optionDelta;
+  window.Site.lockFullGroup = lockFullGroup;
+  document.addEventListener('click', (event) => {
+    const step = event.target.closest('[data-opt-step]');
+    if (step) {
+      event.preventDefault();
+      const label = step.closest('.opt');
+      setChoiceCount(label, choiceCount(label) + Number(step.dataset.optStep));
+      return;
+    }
+    const head = event.target.closest('.opt-group__head');
+    if (!head) return;
+    const group = head.closest('.opt-group');
+    openOptionGroup(group, !group.classList.contains('is-open'));
+  });
+  document.addEventListener('change', (event) => {
+    const label = event.target.closest('.opt');
+    if (label && event.target.type === 'checkbox' && !event.target.checked && Number(label.dataset.count) > 1) {
+      // Bỏ tích cả mục: về 1 phần cho lần chọn sau
+      label.dataset.count = 1;
+      $$('.opt__extra', label).forEach((x) => x.remove());
+      const count = label.querySelector('[data-opt-count]');
+      if (count) count.textContent = '1';
+    }
+    const group = event.target.closest('.opt-group');
+    if (group) syncOptionGroup(group);
+  });
+  $$('.opt-group').forEach(syncOptionGroup);
+
+  // ---------- Hàng trượt ngang trên điện thoại ----------
+  // Danh mục, hàng thẻ món, mã giảm giá, thanh danh mục: mờ mép phải khi còn mục khuất, dãy chấm báo đang ở đoạn nào
+  // (thanh danh mục chỉ mờ mép, không chấm). Màn hình rộng không cuộn thì không hiện gì.
+  $$('.cats, .scroller, .menu-tabs__inner').forEach((rail) => {
+    const wantDots = !rail.classList.contains('menu-tabs__inner');
+    const dots = el('div', { class: 'rail-dots', 'aria-hidden': 'true' });
+    dots.hidden = true;
+    if (wantDots) rail.after(dots);
+    const update = () => {
+      const max = rail.scrollWidth - rail.clientWidth;
+      rail.classList.toggle('rail--more', max >= 8 && rail.scrollLeft < max - 4);
+      if (!wantDots) return;
+      if (max < 8) { dots.hidden = true; return; }
+      const pages = Math.max(2, Math.ceil(rail.scrollWidth / rail.clientWidth));
+      const active = Math.round(rail.scrollLeft / max * (pages - 1));
+      if (dots.childElementCount !== pages) dots.replaceChildren(...Array.from({ length: pages }, () => el('span')));
+      Array.from(dots.children).forEach((dot, i) => dot.setAttribute('aria-current', i === active ? 'true' : 'false'));
+      dots.hidden = false;
+    };
+    rail.addEventListener('scroll', update, { passive: true });
+    window.addEventListener('resize', update);
+    update();
+  });
 
   // ---------- Hôm nay ăn gì? ----------
   const picker = $('#picker');

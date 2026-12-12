@@ -89,7 +89,10 @@ return [
         'unit'    => 'đánh giá',
     ],
     'moderation_banned_words' => [
-        'default' => '',
+        // Danh sách mặc định (D-110): các từ tục, chửi thề thường gặp; chủ tiệm sửa thêm bớt ở Cấu hình
+        'default' => 'cứt, cức, đm, đmm, dm, dmm, đcm, dcm, đkm, vcl, vkl, vl, cl, clm, cmm, cc, đĩ, đĩ mẹ, con đĩ, địt, đụ, đéo, đếch, lồn, lìn, buồi, cặc, chó má, chó chết, '
+            . 'đồ chó, súc vật, óc chó, ngu như chó, mẹ mày, bố mày, má mày, thằng ngu, con ngu, đồ ngu, ngu si, thằng điên, khốn nạn, mất dạy, vô học, lừa đảo, ăn cắp, ăn cướp, '
+            . 'fuck, fucking, shit, bitch, asshole, wtf, stfu',
         'label'   => 'Danh sách từ cấm lọc đánh giá và bình luận',
         'group'   => 'Đánh giá',
         'type'    => 'text',
@@ -203,6 +206,24 @@ return [
         'min'     => 1,
         'max'     => 1440,
         'unit'    => 'phút',
+    ],
+    'contact_daily_max_per_email' => [
+        'default' => 5,
+        'label'   => 'Số tin liên hệ tối đa một email gửi trong 24 giờ',
+        'group'   => 'Liên hệ và email CSKH',
+        'type'    => 'int',
+        'min'     => 1,
+        'max'     => 100,
+        'unit'    => 'tin',
+    ],
+    'contact_max_links' => [
+        'default' => 0,
+        'label'   => 'Số liên kết (http, www) tối đa trong một tin liên hệ',
+        'group'   => 'Liên hệ và email CSKH',
+        'type'    => 'int',
+        'min'     => 0,
+        'max'     => 10,
+        'unit'    => 'liên kết',
     ],
     'contact_message_min_length' => [
         'default' => 10,

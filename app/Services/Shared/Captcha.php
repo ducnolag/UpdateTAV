@@ -30,6 +30,11 @@ class Captcha
     /** Câu báo khi nhập sai, thiếu hoặc mã đã hết hạn (UC-1.2, UC-1.4). */
     public const ERROR = 'Mã captcha không đúng.';
 
+    /** Sai captcha liên tiếp MAX_FAILS lần trên cùng một form thì form đó bị khoá BLOCK_MINUTES phút trong phiên này (D-105). */
+    public const MAX_FAILS     = 5;
+    public const BLOCK_MINUTES = 10;
+    private const FAILS_KEY    = '_captcha_fails';
+
     public const WIDTH  = 170;
     public const HEIGHT = 56;
 
@@ -101,24 +106,66 @@ class Captcha
      */
     public static function check(string $key, $input): bool
     {
+        if (self::blockedSeconds($key) > 0) {
+            unset($_SESSION[self::SESSION_KEY][$key]);
+            return false;
+        }
         $entry = $_SESSION[self::SESSION_KEY][$key] ?? null;
         unset($_SESSION[self::SESSION_KEY][$key]);
 
-        if (!is_array($entry) || !is_string($input) || !isset($entry['code'], $entry['expires'])) {
-            return false;
+        $ok = is_array($entry) && is_string($input) && isset($entry['code'], $entry['expires'])
+            && (int) $entry['expires'] >= time();
+        if ($ok) {
+            $input = strtoupper(preg_replace('/\s+/', '', $input));
+            $ok    = $input !== '' && hash_equals((string) $entry['code'], $input);
         }
-        if ((int) $entry['expires'] < time()) {
-            return false;
-        }
-        $input = strtoupper(preg_replace('/\s+/', '', $input));
-        return $input !== '' && hash_equals((string) $entry['code'], $input);
+        self::countFail($key, $ok);
+        return $ok;
     }
 
-    /** Như check() nhưng ném ValidationException(self::ERROR) khi sai. */
+    /** Như check() nhưng ném ValidationException: self::ERROR khi sai, blockedMessage() khi form đang bị khoá. */
     public static function assertValid(string $key, $input): void
     {
+        if (self::blockedSeconds($key) > 0) {
+            throw new ValidationException(self::blockedMessage($key));
+        }
         if (!self::check($key, $input)) {
-            throw new ValidationException(self::ERROR);
+            if (self::blockedSeconds($key) > 0) {
+                throw new ValidationException(self::blockedMessage($key));
+            }
+            $left = self::MAX_FAILS - (int) ($_SESSION[self::FAILS_KEY][$key]['fails'] ?? 0);
+            throw new ValidationException(self::ERROR . ' Bạn còn ' . max(1, $left) . ' lần thử; sai đủ ' . self::MAX_FAILS
+                . ' lần, form này sẽ bị khoá ' . self::BLOCK_MINUTES . ' phút.');
+        }
+    }
+
+    /** Form $key còn bị khoá bao nhiêu giây vì sai captcha nhiều lần (0 = không khoá). */
+    public static function blockedSeconds(string $key): int
+    {
+        $until = (int) ($_SESSION[self::FAILS_KEY][$key]['until'] ?? 0);
+        return max(0, $until - time());
+    }
+
+    public static function blockedMessage(string $key): string
+    {
+        $minutes = (int) ceil(self::blockedSeconds($key) / 60);
+        return 'Bạn đã nhập sai captcha ' . self::MAX_FAILS . ' lần. Vui lòng thử lại sau ' . max(1, $minutes) . ' phút.';
+    }
+
+    /** Đếm lần sai liên tiếp của form; đủ MAX_FAILS thì đặt mốc khoá; đúng thì xoá bộ đếm. */
+    private static function countFail(string $key, bool $ok): void
+    {
+        if ($ok) {
+            unset($_SESSION[self::FAILS_KEY][$key]);
+            return;
+        }
+        $fails = (int) ($_SESSION[self::FAILS_KEY][$key]['fails'] ?? 0) + 1;
+        $_SESSION[self::FAILS_KEY][$key] = [
+            'fails' => $fails,
+            'until' => $fails >= self::MAX_FAILS ? time() + self::BLOCK_MINUTES * 60 : 0,
+        ];
+        if ($fails >= self::MAX_FAILS) {
+            $_SESSION[self::FAILS_KEY][$key]['fails'] = 0;   // hết hạn khoá thì đếm lại từ đầu
         }
     }
 

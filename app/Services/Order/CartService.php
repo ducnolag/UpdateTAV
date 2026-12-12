@@ -63,7 +63,8 @@ class CartService
     /**
      * Thêm món vào giỏ; cùng món cùng lựa chọn thì cộng dồn số lượng.
      *
-     * @param array $choiceIds id các lựa chọn (product_option_choices) khách đã chọn
+     * @param array $choiceIds id các lựa chọn (product_option_choices) khách đã chọn; một id lặp n lần = gọi n phần
+     *                         của lựa chọn đó (topping trong nhóm chọn nhiều, D-104)
      */
     public function add(int $productId, array $choiceIds, int $quantity, ?string $note = null): CartLine
     {
@@ -516,12 +517,14 @@ class CartService
         $line->imageUrl  = $product['image_url'];
 
         $unitPrice = (int) $product['price'];
+        $counts    = array_count_values($choiceIds);   // id lựa chọn => số phần (id lặp = gọi nhiều phần, D-104)
         foreach ($groups as $group) {
             $names = [];
             foreach ($group['choices'] as $choiceId => $choice) {
-                if (in_array($choiceId, $choiceIds, true)) {
-                    $names[]    = $choice['name'];
-                    $unitPrice += $choice['delta'];
+                $n = $counts[$choiceId] ?? 0;
+                if ($n > 0) {
+                    $names[]    = $choice['name'] . ($n > 1 ? ' ×' . $n : '');
+                    $unitPrice += $choice['delta'] * $n;
                 }
             }
             if ($names) {
@@ -601,6 +604,10 @@ class CartService
     }
 
     /** @return int[] id lựa chọn, bỏ trùng, sắp tăng dần - để cùng một bộ lựa chọn luôn cho cùng một khoá dòng. */
+    /**
+     * Ép id lựa chọn về số nguyên dương, sắp tăng dần. Giữ id lặp: mỗi lần lặp là một phần của lựa chọn đó
+     * (D-104); nhóm chọn-một mà gửi lặp sẽ bị choiceError() chặn vì vượt số tối đa.
+     */
     private function normalizeChoiceIds(array $choiceIds): array
     {
         $ids = [];
@@ -608,7 +615,7 @@ class CartService
             if (!is_int($id) || $id < 1) {
                 throw new ValidationException('Lựa chọn không hợp lệ cho món này.');
             }
-            $ids[$id] = $id;
+            $ids[] = $id;
         }
         sort($ids);
         return $ids;

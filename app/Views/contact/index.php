@@ -43,6 +43,14 @@ page_meta([
     <?php if ($errors): ?><div class="alert alert--err" role="alert"><span>Vui lòng kiểm tra lại các ô được đánh dấu bên dưới.</span></div><?php endif ?>
     <?php if ($success): ?><div class="alert alert--ok" id="successMsg" role="status"><span><?= e($success) ?></span></div><?php endif ?>
 
+    <?php $cs = App\Services\Support\ContactService::class; ?>
+    <ul class="contact-rules" aria-label="Quy định gửi tin">
+      <li>Mỗi tin tiệm đều đọc và trả lời qua email trong giờ mở cửa, bạn <strong>không cần gửi lại</strong> cùng một nội dung.</li>
+      <li>Để tránh tin rác: tối đa <strong><?= e($cs::rateMax()) ?> tin mỗi <?= e((int) ($cs::rateWindow() / 60)) ?> phút</strong> trên một máy
+        và <strong><?= e($cs::dailyMaxPerEmail()) ?> tin mỗi email trong 24 giờ</strong>; nội dung trùng với tin đã gửi
+        <?= $cs::maxLinks() === 0 ? 'hoặc có chứa liên kết' : 'hoặc có quá ' . e($cs::maxLinks()) . ' liên kết' ?> sẽ không được nhận.</li>
+      <li>Cần gấp, gọi <a href="tel:<?= e(preg_replace('/\D+/', '', $shop['phone'])) ?>"><?= e($shop['phone']) ?></a>.</li>
+    </ul>
     <form id="contactForm" method="post" action="/lien-he" class="stack-form" novalidate>
       <?= csrf_field() ?>
       <div class="field-row field-row--2">

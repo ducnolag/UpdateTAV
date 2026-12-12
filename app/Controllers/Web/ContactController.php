@@ -50,7 +50,13 @@ class ContactController extends Controller
             flash('_old', $old);
             redirect('/lien-he#lien-he-form');
         }
-        flash('contact_success', 'Đã gửi tin nhắn thành công. Tiệm sẽ phản hồi bạn sớm nhất có thể.');
+        // Báo luôn số tin còn gửi được để khách không gửi lặp (D-113)
+        $q = (new ContactService())->quota((string) ($_POST['email'] ?? ''), client_ip());
+        $left = $q['email_left'] > 0
+            ? 'còn gửi được ' . $q['email_left'] . ' tin' . ($q['ip_left'] < $q['email_left'] ? ' (máy này còn ' . $q['ip_left'] . ' tin trong ' . $q['window_minutes'] . ' phút tới)' : '')
+            : 'đã hết lượt, vui lòng chờ sang ngày mai hoặc gọi điện nếu cần gấp';
+        flash('contact_success', 'Đã gửi tin nhắn thành công. Tiệm sẽ phản hồi bạn sớm nhất có thể. '
+            . 'Email này đã gửi ' . $q['email_sent'] . '/' . $q['email_max'] . ' tin trong 24 giờ, ' . $left . '.');
         redirect('/lien-he#lien-he-form');
     }
 

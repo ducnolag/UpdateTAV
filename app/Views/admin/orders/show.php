@@ -345,7 +345,7 @@ if ($platform !== null) {
                 <?php endforeach ?>
 
                 <?php if ($delivery !== null && $delivery['canAssign'] && !$order->hasCourier()): ?>
-                    <p class="field__hint">Đơn giao tận nơi chưa có người giao nên chưa sang "Đang giao" được. Hãy phân công ở mục <a href="#giao-hang">Giao hàng</a> bên dưới.</p>
+                    <p class="field__hint">Món xong thì phân công người giao ở mục <a href="#giao-hang">Giao hàng</a> bên dưới: người giao của quán bấm "Đã lấy hàng" trên trang Giao hàng là đơn sang "Đang giao"; chuyển tài xế ngoài thì đơn sang "Đang giao" ngay.</p>
                 <?php endif ?>
                 <?php if ($delivery !== null && $delivery['awaitingShipper']): ?>
                     <p class="field__hint">Đơn đang do <strong><?= e($order->shipperName ?? 'người giao') ?></strong> giao. Người giao báo "Giao thành công" hoặc "Giao thất bại" ở trang Giao hàng.</p>

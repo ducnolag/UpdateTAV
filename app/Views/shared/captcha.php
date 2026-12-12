@@ -12,8 +12,12 @@ use App\Services\Shared\Captcha;
 $captchaName = $name ?? 'captcha';
 $captchaId   = $id ?? 'captcha_' . $key;
 $captchaSrc  = '/captcha/' . rawurlencode($key) . '?v=' . bin2hex(random_bytes(4));
+$blockedFor  = Captcha::blockedSeconds($key);   // > 0: form đang bị khoá vì sai captcha nhiều lần (D-105); captcha.js khoá nút gửi và đếm ngược
 ?>
-<div class="field captcha-field">
+<div class="field captcha-field"<?= $blockedFor > 0 ? ' data-captcha-blocked="' . $blockedFor . '"' : '' ?>>
+  <?php if ($blockedFor > 0): ?>
+    <div class="alert alert--err" role="alert">Bạn đã nhập sai captcha <?= Captcha::MAX_FAILS ?> lần. Vui lòng thử lại sau <b data-captcha-countdown><?= (int) ceil($blockedFor / 60) ?> phút</b>.</div>
+  <?php endif ?>
   <label class="label" for="<?= e($captchaId) ?>">Mã captcha</label>
   <div class="captcha-row" style="display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:8px;">
     <img class="captcha-img" src="<?= e($captchaSrc) ?>" alt="Ảnh chứa mã captcha" width="<?= Captcha::WIDTH ?>" height="<?= Captcha::HEIGHT ?>"

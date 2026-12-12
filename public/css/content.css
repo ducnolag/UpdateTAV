@@ -65,6 +65,10 @@
 .contact-layout { display: grid; gap: 24px; align-items: start; }
 @media (min-width: 1024px) { .contact-layout { grid-template-columns: minmax(0, 1.3fr) minmax(0, 1fr); gap: 32px; } }
 .contact-form .alert { margin-bottom: 16px; }
+/* Quy định gửi tin: cho khách biết giới hạn chống spam trước khi gửi (D-112) */
+.contact-rules { display: grid; gap: 4px; margin: 0 0 16px; padding: 12px 14px 12px 30px; border-radius: var(--r-in); background: var(--alt); font-size: var(--t-sm); color: var(--ink-2); line-height: 1.5; }
+.contact-rules strong { color: var(--ink); font-weight: 600; }
+.contact-rules a { color: var(--brand); font-weight: 600; }
 .contact-form .btn { justify-self: start; }
 .contact-info { display: grid; gap: 20px; }
 .contact-socials { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 16px; }
