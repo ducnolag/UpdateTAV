@@ -1,4 +1,4 @@
-CREATE TABLE offer_images (
+CREATE TABLE IF NOT EXISTS offer_images (
   offer_type VARCHAR(20) NOT NULL,
   offer_id INT UNSIGNED NOT NULL,
   image_url VARCHAR(500) NOT NULL,

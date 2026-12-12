@@ -6,7 +6,7 @@ use App\Repositories\System\AdminRepository;
 
 /**
  * Truy vấn nhãn món (UC-5.2): bảng tags (danh sách nhãn có sẵn) và product_tags (nhãn gắn tay trên từng món).
- * Nhãn có source = 'combo' không gắn tay: món nào products.is_combo = 1 thì thuộc nhãn đó (một nguồn duy nhất cho mục "Combo").
+ * "Combo" là một danh mục (D-118), không còn nhãn tự động theo products.is_combo; cột tags.source chỉ còn giá trị 'manual'.
  */
 class TagRepository extends AdminRepository
 {
@@ -15,10 +15,7 @@ class TagRepository extends AdminRepository
     {
         return Database::run(
             "SELECT t.id, t.name, t.slug, t.sort_order, t.source, t.show_home,
-                    CASE WHEN t.source = 'combo'
-                         THEN (SELECT COUNT(*) FROM products p WHERE p.is_combo = 1)
-                         ELSE (SELECT COUNT(*) FROM product_tags pt WHERE pt.tag_id = t.id)
-                    END AS product_count
+                    (SELECT COUNT(*) FROM product_tags pt WHERE pt.tag_id = t.id) AS product_count
                FROM tags t
               ORDER BY t.sort_order, t.id"
         )->fetchAll();
@@ -138,25 +135,17 @@ class TagRepository extends AdminRepository
     }
 
     /**
-     * Mọi nhãn của từng món, theo thứ tự hiển thị của nhãn: nhãn gắn tay (product_tags) và nhãn theo "Là combo" (products.is_combo).
+     * Mọi nhãn gắn tay của từng món (product_tags), theo thứ tự hiển thị của nhãn.
      *
      * @return array[] product_id, name, slug
      */
     public function allProductTags(): array
     {
         return Database::run(
-            "SELECT x.product_id, x.name, x.slug
-               FROM (
-                     SELECT pt.product_id, t.name, t.slug, t.sort_order, t.id
-                       FROM product_tags pt
-                       JOIN tags t ON t.id = pt.tag_id AND t.source = 'manual'
-                     UNION ALL
-                     SELECT p.id AS product_id, t.name, t.slug, t.sort_order, t.id
-                       FROM products p
-                       JOIN tags t ON t.source = 'combo'
-                      WHERE p.is_combo = 1
-                    ) x
-              ORDER BY x.sort_order, x.id"
+            "SELECT pt.product_id, t.name, t.slug
+               FROM product_tags pt
+               JOIN tags t ON t.id = pt.tag_id AND t.source = 'manual'
+              ORDER BY t.sort_order, t.id"
         )->fetchAll();
     }
 
@@ -171,15 +160,10 @@ class TagRepository extends AdminRepository
         return Database::run(
             "SELECT t.id, t.name, t.slug, t.show_home
                FROM tags t
-              WHERE CASE WHEN t.source = 'combo'
-                         THEN EXISTS (SELECT 1 FROM products p
-                                        JOIN categories c ON c.id = p.category_id
-                                       WHERE p.is_combo = 1 AND p.status <> 'hidden' AND c.is_active = 1)
-                         ELSE EXISTS (SELECT 1 FROM product_tags pt
-                                        JOIN products p ON p.id = pt.product_id
-                                        JOIN categories c ON c.id = p.category_id
-                                       WHERE pt.tag_id = t.id AND p.status <> 'hidden' AND c.is_active = 1)
-                    END
+              WHERE EXISTS (SELECT 1 FROM product_tags pt
+                              JOIN products p ON p.id = pt.product_id
+                              JOIN categories c ON c.id = p.category_id
+                             WHERE pt.tag_id = t.id AND p.status <> 'hidden' AND c.is_active = 1)
               ORDER BY t.sort_order, t.id"
         )->fetchAll();
     }

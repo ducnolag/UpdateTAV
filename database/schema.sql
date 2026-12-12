@@ -215,7 +215,7 @@ CREATE TABLE `tags` (
   `name` varchar(50) NOT NULL,                                 -- Tên nhãn, không trùng
   `slug` varchar(60) NOT NULL,                                 -- Tên rút gọn dùng trên URL bộ lọc
   `sort_order` int(11) NOT NULL DEFAULT 100,                   -- Thứ tự hiển thị
-  `source` enum('manual','combo') NOT NULL DEFAULT 'manual',   -- Nguồn gắn nhãn: chủ tiệm gắn tay hoặc tự theo ô "Là combo" của món
+  `source` enum('manual','combo') NOT NULL DEFAULT 'manual',   -- Nguồn gắn nhãn: chỉ còn 'manual' (Combo là danh mục từ D-118; giá trị 'combo' giữ để tương thích)
   `created_at` datetime NOT NULL DEFAULT current_timestamp(),  -- Thời điểm tạo nhãn
   PRIMARY KEY (`id`),
   UNIQUE KEY `name` (`name`),
@@ -1435,8 +1435,7 @@ CREATE TABLE `schema_migrations` (
 
 INSERT INTO `tags` (`id`, `name`, `slug`, `sort_order`, `source`) VALUES
   (1, 'Bán chạy', 'ban-chay', 3, 'manual'),
-  (2, 'Món mới', 'mon-moi', 2, 'manual'),
-  (5, 'Combo', 'combo', 1, 'combo');
+  (2, 'Món mới', 'mon-moi', 2, 'manual');
 
 INSERT INTO `sales_channels` (`id`, `code`, `name`, `type`, `commission_rate`, `is_active`) VALUES
   (1, 'web', 'Website', 'own', 0.00, 1),
