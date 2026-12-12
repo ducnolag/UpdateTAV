@@ -31,7 +31,7 @@ $action = $isEdit ? '/admin/nhan/' . (int) $editing['id'] . '/sua' : '/admin/nha
         <?php else: ?>
             <div class="table-wrap">
                 <table class="table">
-                    <thead><tr><th class="num">Thứ tự</th><th>Tên nhãn</th><th>Đường dẫn lọc</th><th class="num">Số món</th><th class="actions">Thao tác</th></tr></thead>
+                        <thead><tr><th class="num">Thứ tự</th><th>Tên nhãn</th><th>Trang chủ</th><th>Đường dẫn lọc</th><th class="num">Số món</th><th class="actions">Thao tác</th></tr></thead>
                     <tbody>
                     <?php foreach ($tags as $t): ?>
                         <tr>
@@ -39,6 +39,7 @@ $action = $isEdit ? '/admin/nhan/' . (int) $editing['id'] . '/sua' : '/admin/nha
                             <td class="num"><?= e($t['sort_order']) ?></td>
                             <td><span class="table__title"><?= e($t['name']) ?></span>
                                 <?php if ($isCombo): ?><br><small>Tự gắn cho món có đánh dấu "Đây là combo" ở form sản phẩm</small><?php endif ?></td>
+                            <td><?= !empty($t['show_home']) ? 'Có' : 'Không' ?></td>
                             <td><a href="/san-pham?nhan=<?= e($t['slug']) ?>" target="_blank" rel="noopener">/san-pham?nhan=<?= e($t['slug']) ?></a></td>
                             <td class="num"><?= e($t['product_count']) ?></td>
                             <td class="actions">

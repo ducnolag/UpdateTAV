@@ -16,6 +16,12 @@ use App\Core\View;
  * @var bool        $canManage  chủ tiệm: được thêm/sửa/xoá (màn này chỉ chủ tiệm vào được)
  */
 $badges = ['available' => 'badge--green', 'sold_out' => 'badge--amber', 'hidden' => ''];
+$statusHints = [
+    'available' => 'Khách thấy và đặt được món này.',
+    'sold_out'  => 'Hệ thống tự bật khi nguyên liệu trong định mức không đủ cho một phần; khách thấy nhưng không đặt được. Tự về "Đang bán" khi nhập hàng hoặc kiểm kho làm tồn đủ lại.',
+    'hidden'    => 'Chủ tiệm đã ẩn món: khách không thấy và không đặt được. Mở bán lại ở trang sửa món.',
+];
+$filtered = $keyword !== '' || $categoryId !== null || $status !== null;
 $query  = ['q' => $keyword, 'danh-muc' => $categoryId, 'trang-thai' => $status, 'sap-xep' => $sort === 'moi-nhat' ? null : $sort];
 // Sau khi xoá/đổi trạng thái thì quay lại đúng trang đang xem
 $back   = '/admin/san-pham';
@@ -82,9 +88,14 @@ if ($params) {
     <?php if (!$products): ?>
         <div class="empty">
             <i class="fa-solid fa-bowl-food"></i>
-            <p>Không có sản phẩm nào khớp bộ lọc.</p>
-            <?php if ($canManage): ?>
-                <a class="btn btn--primary" href="/admin/san-pham/them">Thêm sản phẩm</a>
+            <?php if ($filtered): ?>
+                <p>Không có món nào khớp bộ lọc. Thử từ khoá khác hoặc bỏ bớt điều kiện lọc.</p>
+                <a class="btn" href="/admin/san-pham">Bỏ lọc</a>
+            <?php else: ?>
+                <p>Chưa có món nào trong thực đơn.</p>
+                <?php if ($canManage): ?>
+                    <a class="btn btn--primary" href="/admin/san-pham/them">Thêm món đầu tiên</a>
+                <?php endif ?>
             <?php endif ?>
         </div>
     <?php else: ?>
@@ -123,7 +134,7 @@ if ($params) {
                         </td>
                         <td class="num hide-sm"><?= e(number_format($product->soldCount, 0, ',', '.')) ?></td>
                         <td>
-                            <span class="badge <?= e($badges[$product->status] ?? '') ?>" id="status-<?= e($product->id) ?>">
+                            <span class="badge <?= e($badges[$product->status] ?? '') ?>" id="status-<?= e($product->id) ?>" title="<?= e($statusHints[$product->status] ?? '') ?>">
                                 <?= e($statuses[$product->status] ?? $product->status) ?>
                             </span>
                         </td>
@@ -136,7 +147,7 @@ if ($params) {
                                 <?php endif ?>
                                 <a class="btn btn--sm" href="/admin/san-pham/<?= e($product->id) ?>/sua" title="Sửa"><i class="fa-solid fa-pen"></i><span class="hide-sm"> Sửa</span></a>
                                 <form class="inline-form" method="post" action="/admin/san-pham/<?= e($product->id) ?>/xoa"
-                                      data-confirm="Xoá sản phẩm &quot;<?= e($product->name) ?>&quot;? Món đã có trong đơn hàng sẽ chỉ được chuyển sang &quot;Đang ẩn&quot;."
+                                      data-confirm="Xoá sản phẩm &quot;<?= e($product->name) ?>&quot;? Món đã có trong đơn hàng, có trong đợt flash sale hoặc đang ghép với món trên sàn sẽ chỉ được chuyển sang &quot;Đang ẩn&quot;; món chưa dùng ở đâu sẽ bị xoá hẳn, không hoàn tác được."
                                       data-confirm-label="Xoá">
                                     <?= csrf_field() ?>
                                     <input type="hidden" name="_back" value="<?= e($back) ?>">

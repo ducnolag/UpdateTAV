@@ -18,6 +18,7 @@
     el.classList.add('is-shown');
     clearTimeout(toastTimer);
     toastTimer = setTimeout(() => el.classList.remove('is-shown'), 3500);
+    if (isError && scopedContent) showError(message);
   }
 
   // ---------- Menu bên trái trên màn hình nhỏ ----------
@@ -34,26 +35,64 @@
   // ---------- Hộp xác nhận cho thao tác không hoàn tác được ----------
   // Form có data-confirm="câu hỏi": chặn lần gửi đầu, hỏi lại, đồng ý mới gửi thật.
   const dialog = document.getElementById('admConfirm');
+  const scopedContent = document.querySelector('.adm-content[data-confirm-actions]');
+  const errorDialog = document.getElementById('admError');
+  function showError(message) {
+    if (!message) return;
+    if (!errorDialog || typeof errorDialog.showModal !== 'function') { window.alert(message); return; }
+    errorDialog.querySelector('#admErrorText').textContent = message;
+    if (!errorDialog.open) errorDialog.showModal();
+  }
+  if (errorDialog) errorDialog.querySelector('[data-error-close]').addEventListener('click', () => errorDialog.close());
+  if (scopedContent) {
+    const errors = Array.from(scopedContent.querySelectorAll('.alert--error')).map(el => el.textContent.trim()).filter(Boolean);
+    if (errors.length) showError(errors.join('\n\n'));
+    let invalidShown = false;
+    scopedContent.addEventListener('invalid', e => {
+      if (invalidShown) return;
+      invalidShown = true;
+      showError(e.target.validationMessage || 'Vui lòng kiểm tra lại thông tin đã nhập.');
+      setTimeout(() => { invalidShown = false; }, 0);
+    }, true);
+  }
   let pendingForm = null;
+  let pendingSubmitter = null;
   document.addEventListener('submit', e => {
     const form = e.target;
-    if (!(form instanceof HTMLFormElement) || !form.dataset.confirm || form.dataset.confirmed === '1') return;
+    if (!(form instanceof HTMLFormElement) || e.defaultPrevented || form.dataset.confirmed === '1') return;
+    const scoped = scopedContent && scopedContent.contains(form) && form.method.toLowerCase() === 'post';
+    if (!form.dataset.confirm && !scoped) return;
+    const submitter = e.submitter;
+    const label = submitter ? (submitter.textContent || submitter.value || '').trim().replace(/\s+/g, ' ') : '';
+    const message = form.dataset.confirm || ('Bạn có chắc muốn thực hiện thao tác' + (label ? ' “' + label + '”' : ' này') + '?');
     e.preventDefault();
     if (!dialog || typeof dialog.showModal !== 'function') {
       // Trình duyệt cũ không có <dialog>: dùng hộp hỏi mặc định
-      if (window.confirm(form.dataset.confirm)) { form.dataset.confirmed = '1'; form.submit(); }
+      if (window.confirm(message)) {
+        form.dataset.confirmed = '1';
+        if (form.requestSubmit) form.requestSubmit(submitter || undefined); else HTMLFormElement.prototype.submit.call(form);
+        delete form.dataset.confirmed;
+      }
       return;
     }
     pendingForm = form;
-    dialog.querySelector('[data-confirm-text]').textContent = form.dataset.confirm;
+    pendingSubmitter = submitter;
+    dialog.querySelector('[data-confirm-text]').textContent = message;
     const ok = dialog.querySelector('[data-confirm-ok]');
     ok.textContent = form.dataset.confirmLabel || 'Đồng ý';
     dialog.showModal();
   });
   if (dialog) {
     dialog.querySelector('[data-confirm-ok]').addEventListener('click', () => {
+      const form = pendingForm;
+      const submitter = pendingSubmitter;
+      pendingForm = null;
       dialog.close();
-      if (pendingForm) { pendingForm.dataset.confirmed = '1'; pendingForm.submit(); }
+      if (form) {
+        form.dataset.confirmed = '1';
+        if (form.requestSubmit) form.requestSubmit(submitter || undefined); else HTMLFormElement.prototype.submit.call(form);
+        delete form.dataset.confirmed;
+      }
     });
     dialog.querySelector('[data-confirm-cancel]').addEventListener('click', () => dialog.close());
     dialog.addEventListener('close', () => { if (pendingForm && pendingForm.dataset.confirmed !== '1') pendingForm = null; });
@@ -185,8 +224,10 @@
         const row = addChoice(group);
         if (row) row.querySelector('input[type="text"]').focus();
       } else if (btn.dataset.action === 'remove-choice') {
+        if (!window.confirm('Xoá lựa chọn này khỏi sản phẩm? Thay đổi sẽ được lưu khi bạn lưu sản phẩm.')) return;
         btn.closest('.choice-row').remove();
       } else if (btn.dataset.action === 'remove-group') {
+        if (!window.confirm('Xoá nhóm và các lựa chọn trong nhóm? Thay đổi sẽ được lưu khi bạn lưu sản phẩm.')) return;
         group.remove();
         refresh();
       }

@@ -18,6 +18,8 @@
  * @var array[] $wallet   id, redeemed_at, used_order_id, used_order_code, coupon, source (redeem | gift | review | refund), note, upgraded_at
  * @var array[] $pendingGifts  quà đang giữ chờ khách đánh giá lại (UC-4.8): id, kind, reason, code, description, order_code
  * @var array<int, int> $ownedCounts  id mã => số lần đã đổi
+ * @var array<int, int|null> $remainingUses  id mã => số lượt còn đổi được (null: không giới hạn)
+ * @var bool $hasActiveOrder  khách đã có đơn chưa huỷ (không đổi được mã chỉ khách mới)
  * @var string $now
  */
 $success = flash('success');
@@ -27,6 +29,8 @@ $date    = function (string $d): string { return date('d/m/Y', strtotime($d)); }
 $rewardRule   = App\Services\Support\LoyaltyService::rewardRuleText();
 $pendingGifts = $pendingGifts ?? [];
 $sourceLabels = ['gift' => 'Quà từ tiệm', 'review' => 'Thưởng đánh giá', 'refund' => 'Tiệm hoàn tiền sự cố'];
+$remainingUses  = $remainingUses ?? [];
+$hasActiveOrder = $hasActiveOrder ?? false;
 page_meta(['title' => 'Điểm và ưu đãi', 'css' => ['/css/account.css'], 'js' => ['/js/qt4.js'], 'noindex' => true]);
 ?>
 <?php App\Core\View::partial('account/_head', ['heading' => 'Điểm và ưu đãi', 'active' => 'points', 'success' => $success, 'error' => $error]) ?>
@@ -64,26 +68,37 @@ page_meta(['title' => 'Điểm và ưu đãi', 'css' => ['/css/account.css'], 'j
         <?php foreach ($redeemable as $coupon): ?>
           <?php
           $limitReached = ($ownedCounts[$coupon->id] ?? 0) >= $coupon->perUserLimit;
+          $left         = $remainingUses[$coupon->id] ?? null;      // null: không giới hạn tổng lượt
+          $soldOut      = $left !== null && $left <= 0;
+          $notNewbie    = $coupon->newCustomerOnly && $hasActiveOrder;
+          $shortPoints  = $points < (int) $coupon->pointsCost;
           [$stubSmall, $stubBig] = coupon_stub($coupon->valueLabel());
           ?>
           <li class="ticket coupon-item" data-coupon-id="<?= e($coupon->id) ?>">
             <div class="ticket__value"><small><?= e($stubSmall) ?></small><?= e($stubBig) ?></div>
             <div class="ticket__body">
               <p class="ticket__title"><?= e($coupon->valueLabel()) ?></p>
+              <p class="ticket__cond">Mã: <strong><?= e($coupon->code) ?></strong> · Đã đổi <?= e($ownedCounts[$coupon->id] ?? 0) ?>/<?= e($coupon->perUserLimit) ?> lần<?php if ($left !== null): ?> · Còn <?= e($n($left)) ?> lượt<?php endif ?></p>
               <?php if ($coupon->description !== ''): ?><p class="ticket__cond"><?= e($coupon->description) ?></p><?php endif ?>
-              <p class="ticket__cond"><?= $coupon->minOrder > 0 ? 'Đơn từ ' . e(money($coupon->minOrder)) . ' · ' : '' ?>Hạn dùng đến <?= e($date($coupon->endsAt)) ?></p>
+              <p class="ticket__cond"><?= $coupon->minOrder > 0 ? 'Đơn từ ' . e(money($coupon->minOrder)) . ' tiền hàng hợp lệ · ' : '' ?>Hạn dùng đến <?= e(date('H:i d/m/Y', strtotime($coupon->endsAt))) ?></p>
+              <?php if ($coupon->newCustomerOnly): ?><p class="ticket__cond">Chỉ áp dụng cho khách chưa từng có đơn chưa huỷ.</p><?php endif ?>
+              <?php if ($coupon->minOrder > 0): ?><p class="ticket__cond">Tiền hàng hợp lệ không gồm món giá flash, sau khuyến mãi tự động và ưu đãi hạng; không tính phí giao hàng.</p><?php endif ?>
               <?php // UC-4.3 bước 4-5: hỏi xác nhận trước khi trừ điểm (hộp hỏi có nút "Xác nhận" / "Huỷ", public/js/qt4.js) ?>
               <form method="post" action="/tai-khoan/doi-diem/<?= e($coupon->id) ?>" class="coupon-item__action"
-                    data-ask="Đổi <?= e($n((int) $coupon->pointsCost)) ?> điểm lấy mã <?= e($coupon->code) ?>? Điểm đã đổi không hoàn lại."
+                    data-ask="Đổi <?= e($n((int) $coupon->pointsCost)) ?> điểm lấy mã <?= e($coupon->code) ?>? Điểm đã đổi không hoàn lại. Sau khi đổi còn <?= e($n(max(0, $points - (int) $coupon->pointsCost))) ?> điểm."
                     data-ask-ok="Xác nhận" data-ask-cancel="Huỷ">
                 <?= csrf_field() ?>
-                <button type="submit" class="btn btn--sm"<?= $points < (int) $coupon->pointsCost || $limitReached ? ' disabled' : '' ?>>
+                <button type="submit" class="btn btn--sm"<?= $shortPoints || $limitReached || $soldOut || $notNewbie ? ' disabled' : '' ?>>
                   Đổi <?= e($n((int) $coupon->pointsCost)) ?> điểm
                 </button>
                 <noscript><small class="hint">Điểm đã đổi không hoàn lại.</small></noscript>
-                <?php if ($limitReached): ?>
-                  <small class="hint">Đã đổi đủ số lần cho phép</small>
-                <?php elseif ($points < (int) $coupon->pointsCost): ?>
+                <?php if ($soldOut): ?>
+                  <small class="hint">Mã đã hết lượt: các lượt đã được dùng hoặc đang nằm trong ví khách khác</small>
+                <?php elseif ($notNewbie): ?>
+                  <small class="hint">Chỉ dành cho khách chưa có đơn; tài khoản của bạn đã có đơn (không tính đơn đã huỷ)</small>
+                <?php elseif ($limitReached): ?>
+                  <small class="hint">Đã đổi <?= e($ownedCounts[$coupon->id] ?? 0) ?>/<?= e($coupon->perUserLimit) ?> lần cho phép</small>
+                <?php elseif ($shortPoints): ?>
                   <small class="hint">Còn thiếu <?= e($n((int) $coupon->pointsCost - $points)) ?> điểm</small>
                 <?php endif ?>
               </form>
@@ -123,6 +138,10 @@ page_meta(['title' => 'Điểm và ưu đãi', 'css' => ['/css/account.css'], 'j
           $coupon  = $entry['coupon'];
           $used    = $entry['used_order_id'] !== null;
           $expired = !$used && $coupon->endsAt < $now;
+          // Mã trong ví chưa dùng nhưng tiệm đã tắt hoặc mã đã hết lượt chung: không cho chép, nói rõ lý do
+          $walletState = $used || $expired ? null : $coupon->state($now);
+          $paused      = $walletState === 'off';
+          $exhausted   = $walletState === 'exhausted';
           [$stubSmall, $stubBig] = coupon_stub($coupon->valueLabel());
           ?>
           <li class="ticket coupon-item<?= $used || $expired ? ' is-used' : '' ?>" data-wallet-id="<?= e($entry['id']) ?>">
@@ -134,13 +153,23 @@ page_meta(['title' => 'Điểm và ưu đãi', 'css' => ['/css/account.css'], 'j
               <?php if (!empty($entry['note'])): ?><p class="ticket__cond"><?= e($entry['note']) ?></p><?php endif ?>
               <div class="ticket__code">
                 <code class="coupon-code"><?= e($coupon->code) ?></code>
-                <?php if (!$used && !$expired): ?><button type="button" class="btn btn--soft btn--sm" data-copy="<?= e($coupon->code) ?>">Chép mã</button><?php endif ?>
+                <?php if ($paused): ?>
+                  <span class="badge badge--soft">Mã tạm ngưng</span>
+                <?php elseif ($exhausted): ?>
+                  <span class="badge badge--soft">Mã đã hết lượt</span>
+                <?php elseif ($expired): ?>
+                  <span class="badge badge--soft">Đã hết hạn</span>
+                <?php elseif (!$used): ?><button type="button" class="btn btn--soft btn--sm" data-copy="<?= e($coupon->code) ?>">Chép mã</button><?php endif ?>
               </div>
               <p class="ticket__cond">
                 <?php if ($used): ?>
                   Đã dùng cho đơn <a class="link" href="/don-hang/<?= e(rawurlencode((string) $entry['used_order_code'])) ?>"><?= e($entry['used_order_code']) ?></a>
                 <?php elseif ($expired): ?>
                   Đã hết hạn ngày <?= e($date($coupon->endsAt)) ?>
+                <?php elseif ($paused): ?>
+                  Tiệm đang tạm ngưng mã này nên chưa dùng được. Mã vẫn nằm trong ví và dùng lại được khi tiệm bật lại (hạn đến <?= e(date('H:i d/m/Y', strtotime($coupon->endsAt))) ?>).
+                <?php elseif ($exhausted): ?>
+                  Mã đã hết lượt sử dụng chung của tiệm nên hiện không dùng được.
                 <?php else: ?>
                   Dùng đến <?= e(date('H:i d/m/Y', strtotime($coupon->endsAt))) ?> · nhập mã ở trang thanh toán
                 <?php endif ?>

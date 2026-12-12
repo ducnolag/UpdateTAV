@@ -9,8 +9,8 @@ class FlashSaleController extends AdminController
 {
     private const BASE = '/admin/flash-sale';
 
-    /** Số dòng món để trống hiện sẵn ở cuối form để chủ tiệm thêm món. */
-    private const BLANK_ROWS = 5;
+    /** Số dòng món để trống hiện sẵn ở cuối form (nút "Thêm dòng món" thêm tiếp, tối đa 50 món). */
+    private const BLANK_ROWS = 3;
 
     private AdminFlashSaleService $sales;
 
@@ -26,6 +26,7 @@ class FlashSaleController extends AdminController
             'active' => 'flash_sales',
             'sales'  => $this->sales->all(),
             'states' => AdminFlashSaleService::STATES,
+            'now'    => time(),
         ]);
     }
 
@@ -69,6 +70,23 @@ class FlashSaleController extends AdminController
         $this->done(self::BASE, 'Đã lưu đợt flash sale.');
     }
 
+    /** POST /admin/flash-sale/{id}/dung: dừng đợt đang chạy ngay (giờ kết thúc = bây giờ). */
+    public function stop(string $id): void
+    {
+        $id = $this->id($id);
+        try {
+            $name = $this->sales->stop($id);
+        } catch (ValidationException $e) {
+            $this->fail(self::BASE, $e->getMessage());
+        } catch (\PDOException $e) {
+            if (!in_array((int) ($e->errorInfo[1] ?? 0), [1213, 1205], true)) {
+                throw $e;
+            }
+            $this->fail(self::BASE, 'Hệ thống đang bận xử lý một đơn hàng. Vui lòng bấm Dừng ngay lần nữa.');
+        }
+        $this->done(self::BASE, 'Đã dừng đợt "' . $name . '". Giá flash đã tắt; đơn đã đặt vẫn giữ giá flash.');
+    }
+
     public function destroy(string $id): void
     {
         try {
@@ -110,7 +128,9 @@ class FlashSaleController extends AdminController
         // Số suất đã giữ / đã dùng của từng món đang có trong đợt, để hiện cạnh ô "Số suất"
         $taken = [];
         foreach ($found['items'] ?? [] as $item) {
-            $taken[(int) $item['product_id']] = ['held' => (int) $item['held_qty'], 'used' => (int) $item['used_qty']];
+            $taken[(int) $item['product_id']] = [
+                'held' => (int) $item['held_qty'], 'used' => (int) $item['used_qty'], 'quantity' => (int) $item['quantity'],
+            ];
         }
 
         $this->admin('admin/flash_sales/form', [
@@ -120,7 +140,11 @@ class FlashSaleController extends AdminController
             'rows'     => $rows,
             'taken'    => $taken,
             'products' => $this->sales->productChoices(),
+            'busy'     => $this->sales->busyProducts(isset($found['sale']) ? (int) $found['sale']['id'] : null),
+            'busyWindows' => $this->sales->busyWindows(isset($found['sale']) ? (int) $found['sale']['id'] : null),
             'states'   => AdminFlashSaleService::STATES,
+            'now'      => time(),
+            'maxItems' => AdminFlashSaleService::MAX_ITEMS,
         ]);
     }
 

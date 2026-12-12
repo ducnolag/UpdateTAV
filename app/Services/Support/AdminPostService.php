@@ -30,21 +30,22 @@ class AdminPostService
     // ------------------------------------------------------------------
 
     /**
-     * @param string $status '' (tất cả), 'da-dang' hoặc 'nhap'
+     * @param string $status '' (tất cả), 'da-dang' (khách đang thấy), 'hen-gio' (chưa tới giờ đăng) hoặc 'nhap'
      * @return array{posts: Post[], total: int, page: int, totalPages: int, keyword: string, status: string}
      */
     public function list(string $keyword, string $status, int $page): array
     {
         $keyword   = mb_check_encoding($keyword, 'UTF-8') ? mb_substr(trim($keyword), 0, 100) : '';
-        $published = $status === 'da-dang' ? true : ($status === 'nhap' ? false : null);
+        $published = ($status === 'da-dang' || $status === 'hen-gio') ? true : ($status === 'nhap' ? false : null);
         $status    = $published === null ? '' : $status;
+        $timing    = $status === 'da-dang' ? 'due' : ($status === 'hen-gio' ? 'future' : '');
 
-        $total      = $this->posts->count($keyword, $published);
+        $total      = $this->posts->count($keyword, $published, $timing);
         $totalPages = max(1, (int) ceil($total / self::PER_PAGE));
         $page       = min(max(1, $page), $totalPages);
 
         return [
-            'posts'      => $total === 0 ? [] : $this->posts->search($keyword, $published, self::PER_PAGE, ($page - 1) * self::PER_PAGE),
+            'posts'      => $total === 0 ? [] : $this->posts->search($keyword, $published, self::PER_PAGE, ($page - 1) * self::PER_PAGE, $timing),
             'total'      => $total,
             'page'       => $page,
             'totalPages' => $totalPages,
@@ -68,9 +69,17 @@ class AdminPostService
     {
         $data = $this->validate($input, null);
         $data['author_id']     = Auth::id();
-        $data['thumbnail_url'] = ImageStorage::hasUpload($file) ? $this->images->store($file, 'posts')['url'] : null;
+        $image = ImageStorage::hasUpload($file) ? $this->images->store($file, 'posts') : null;
+        $data['thumbnail_url'] = $image['url'] ?? null;
 
-        $id = $this->posts->insert($data);
+        try {
+            $id = $this->posts->insert($data);
+        } catch (\Throwable $e) {
+            if ($image !== null) {
+                $this->images->delete($image['url'], $image['public_id']);
+            }
+            throw $e;
+        }
         ActivityLog::record('post.create', 'post', $id, $data['title'] . ($data['is_published'] ? '' : ' (bản nháp)'));
         return $id;
     }
@@ -80,15 +89,23 @@ class AdminPostService
         $post = $this->mustFind($id);
         $data = $this->validate($input, $post);
 
+        $image = ImageStorage::hasUpload($file) ? $this->images->store($file, 'posts') : null;
         $thumbnail = $post->thumbnailUrl;
-        if (ImageStorage::hasUpload($file)) {
-            $thumbnail = $this->images->store($file, 'posts')['url'];
+        if ($image !== null) {
+            $thumbnail = $image['url'];
         } elseif (AdminInput::bool($input['remove_image'] ?? null)) {
             $thumbnail = null;
         }
         $data['thumbnail_url'] = $thumbnail;
 
-        $this->posts->update($id, $data);
+        try {
+            $this->posts->update($id, $data);
+        } catch (\Throwable $e) {
+            if ($image !== null) {
+                $this->images->delete($image['url'], $image['public_id']);
+            }
+            throw $e;
+        }
         if ($thumbnail !== $post->thumbnailUrl && $post->thumbnailUrl !== null) {
             $this->images->delete($post->thumbnailUrl);
         }

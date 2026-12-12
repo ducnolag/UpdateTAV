@@ -42,7 +42,7 @@ class CommentController extends AdminController
     {
         $this->run(function () use ($id): string {
             return $this->comments->hide($this->id($id), $_POST['reason'] ?? null, (int) Auth::id());
-        });
+        }, ['for' => (string) $this->id($id), 'hide_reason' => mb_substr($this->input('reason'), 0, CommentService::REASON_MAX)]);
     }
 
     /** Trả lời hoặc sửa câu trả lời đang có của tiệm. */
@@ -50,7 +50,7 @@ class CommentController extends AdminController
     {
         $this->run(function () use ($id): string {
             return $this->comments->reply($this->id($id), $_POST['content'] ?? null, (int) Auth::id());
-        });
+        }, ['for' => (string) $this->id($id), 'reply_content' => mb_substr($this->input('content'), 0, CommentService::REPLY_MAX)]);
     }
 
     public function deleteReply(string $id): void
@@ -75,7 +75,8 @@ class CommentController extends AdminController
         });
     }
 
-    private function run(callable $work): void
+    /** @param array $old dữ liệu vừa nhập (câu trả lời, lý do ẩn) để điền lại khi bị báo lỗi, gắn với bình luận 'for' */
+    private function run(callable $work, array $old = []): void
     {
         $back = $this->backTo(self::BASE);
         // Thao tác từ trang chi tiết khách hàng thì quay lại trang đó
@@ -86,7 +87,7 @@ class CommentController extends AdminController
         try {
             $message = $work();
         } catch (ValidationException $e) {
-            $this->fail($back, $e->getMessage());
+            $this->fail($back, $e->getMessage(), $old);
         }
         $this->done($back, $message);
     }

@@ -118,12 +118,23 @@ class PostCommentRepository extends AdminRepository
         )->fetchColumn();
     }
 
+    /** Thời điểm bình luận gần nhất, kể cả bình luận đã xoá, để báo thời gian chờ còn lại. */
+    public function latestCommentAt(int $userId): ?string
+    {
+        $value = Database::run(
+            'SELECT MAX(created_at) FROM post_comments WHERE user_id = ?',
+            [$userId]
+        )->fetchColumn();
+        return is_string($value) ? $value : null;
+    }
+
     /** Người này đã gửi bình luận có đúng nội dung này kể từ mốc $since chưa. */
-    public function hasDuplicateSince(int $userId, string $content, string $since): bool
+    /** @param int $exceptId bỏ qua bình luận này (khi kiểm bản sửa của chính nó); 0 = không bỏ qua */
+    public function hasDuplicateSince(int $userId, string $content, string $since, int $exceptId = 0): bool
     {
         return (bool) Database::run(
-            'SELECT 1 FROM post_comments WHERE user_id = ? AND created_at > ? AND content = ? LIMIT 1',
-            [$userId, $since, $content]
+            'SELECT 1 FROM post_comments WHERE user_id = ? AND created_at > ? AND content = ? AND id <> ? LIMIT 1',
+            [$userId, $since, $content, $exceptId]
         )->fetchColumn();
     }
 

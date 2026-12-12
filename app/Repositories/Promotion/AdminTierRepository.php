@@ -63,17 +63,26 @@ class AdminTierRepository extends AdminRepository
      * Xếp lại hạng cho mọi KHÁCH HÀNG theo tổng chi tiêu: hạng cao nhất có mức tối thiểu không vượt quá số đã chi (UC-6.3).
      * Gọi sau khi thêm/sửa/xoá hạng để không khách nào còn đứng ở hạng sai. Tài khoản nội bộ (chủ tiệm, nhân viên,
      * nhân viên kho, người giao hàng) không phải khách nên không được xếp hạng lại.
+     *
+     * @return int số khách được đổi hạng (đếm trước khi cập nhật, trong cùng giao dịch đang khoá bảng hạng)
      */
-    public function reassignCustomers(): void
+    public function reassignCustomers(): int
     {
-        Database::run(
-            'UPDATE users u
-                SET u.tier_id = (SELECT t.id FROM membership_tiers t
-                                  WHERE t.min_spent <= u.total_spent
-                                  ORDER BY t.min_spent DESC, t.id LIMIT 1)
-              WHERE u.role = ?',
+        $target  = '(SELECT t.id FROM membership_tiers t
+                      WHERE t.min_spent <= u.total_spent
+                      ORDER BY t.min_spent DESC, t.id LIMIT 1)';
+        $changed = (int) Database::run(
+            "SELECT COUNT(*) FROM users u WHERE u.role = ? AND NOT (u.tier_id <=> $target)",
             [User::ROLE_CUSTOMER]
-        );
+        )->fetchColumn();
+        Database::run("UPDATE users u SET u.tier_id = $target WHERE u.role = ?", [User::ROLE_CUSTOMER]);
+        return $changed;
+    }
+
+    /** Số tài khoản khách hàng (để báo "Lưu sẽ xếp lại hạng cho toàn bộ N khách"). */
+    public function countCustomers(): int
+    {
+        return (int) Database::run('SELECT COUNT(*) FROM users WHERE role = ?', [User::ROLE_CUSTOMER])->fetchColumn();
     }
 
     /** Khoá các dòng hạng trong giao dịch đang mở, để hai người lưu cùng lúc không tạo ra hai hạng cùng mức chi tiêu. */

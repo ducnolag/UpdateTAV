@@ -9,6 +9,26 @@ $isEdit   = $category !== null;
 $action   = $isEdit ? '/admin/danh-muc/' . $category->id . '/sua' : '/admin/danh-muc/them';
 $parentId = $val('parent_id', $category->parentId ?? '');
 $image    = $category->imageUrl ?? null;
+
+// Danh mục không được chọn làm cha: chính nó và mọi con, cháu (cây xếp cha trước con nên con cháu đứng liền sau nó)
+$blocked = [];
+if ($isEdit) {
+    $ownDepth = null;
+    foreach ($tree as $node) {
+        if ($ownDepth === null) {
+            if ($node['category']->id === $category->id) {
+                $ownDepth = $node['depth'];
+                $blocked[$node['category']->id] = true;
+            }
+            continue;
+        }
+        if ($node['depth'] <= $ownDepth) {
+            break;
+        }
+        $blocked[$node['category']->id] = true;
+    }
+}
+$wasActive = $isEdit ? $category->isActive : false;
 ?>
 <div class="page-head">
     <div>
@@ -19,14 +39,17 @@ $image    = $category->imageUrl ?? null;
     </div>
 </div>
 
-<form method="post" action="<?= e($action) ?>" enctype="multipart/form-data" class="card">
+<form method="post" action="<?= e($action) ?>" enctype="multipart/form-data" class="card"
+      data-category-form data-was-active="<?= $wasActive ? '1' : '0' ?>"
+      data-product-count="<?= e($isEdit ? $category->productCount : 0) ?>">
     <?= csrf_field() ?>
     <div class="card__body">
         <div class="form-grid">
             <div class="field">
                 <label for="name">Tên danh mục <span class="req">*</span></label>
-                <input class="input" type="text" id="name" name="name" maxlength="100" required
+                <input class="input" type="text" id="name" name="name" minlength="2" maxlength="100" required
                        value="<?= e($val('name', $category->name ?? '')) ?>">
+                <span class="field__hint">2–100 ký tự.</span>
             </div>
             <div class="field">
                 <label for="slug">Đường dẫn (slug)</label>
@@ -39,18 +62,19 @@ $image    = $category->imageUrl ?? null;
                 <select class="select" id="parent_id" name="parent_id">
                     <option value="">— Không có (nhóm chính) —</option>
                     <?php foreach ($tree as $node): ?>
-                        <?php if ($isEdit && $node['category']->id === $category->id) { continue; } ?>
+                        <?php if (isset($blocked[$node['category']->id])) { continue; } ?>
                         <option value="<?= e($node['category']->id) ?>" <?= $parentId === (string) $node['category']->id ? 'selected' : '' ?>>
                             <?= e(str_repeat('— ', $node['depth']) . $node['category']->name) ?>
                         </option>
                     <?php endforeach ?>
                 </select>
+                <span class="field__hint">Không thể chọn chính danh mục này hoặc danh mục con, cháu của nó làm danh mục cha.</span>
             </div>
             <div class="field">
                 <label for="sort_order">Thứ tự hiển thị</label>
                 <input class="input input--num" type="number" id="sort_order" name="sort_order" min="0" max="9999" step="1"
                        value="<?= e($val('sort_order', $category->sortOrder ?? 0)) ?>">
-                <span class="field__hint">Số nhỏ đứng trước.</span>
+                <span class="field__hint">Từ 0 đến 9999, số nhỏ đứng trước.</span>
             </div>
             <div class="field field--full">
                 <span class="field__label">Ảnh danh mục</span>
@@ -72,6 +96,8 @@ $image    = $category->imageUrl ?? null;
                     <input type="checkbox" name="is_active" value="1" <?= $chk('is_active', $category->isActive ?? true) ? 'checked' : '' ?>>
                     Hiển thị danh mục này trên website
                 </label>
+                <span class="field__hint">Nếu tắt, các món thuộc trực tiếp danh mục này sẽ không hiện trên website.<?php if ($isEdit): ?>
+                    Hiện có <?= e($category->productCount) ?> món trong danh mục.<?php endif ?></span>
             </div>
         </div>
     </div>
@@ -82,3 +108,4 @@ $image    = $category->imageUrl ?? null;
         </div>
     </div>
 </form>
+<script src="<?= e(asset('/js/admin-catalog.js')) ?>" defer></script>

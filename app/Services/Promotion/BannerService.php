@@ -71,6 +71,13 @@ class BannerService
         return $this->repo->find($id);
     }
 
+    /** Id popup đang thật sự hiện cho khách (popup bật có thứ tự nhỏ nhất, như partials/popup.php); null: không có. */
+    public function shownPopupId(): ?int
+    {
+        $popup = $this->active('popup')[0] ?? null;
+        return $popup === null ? null : $popup->id;
+    }
+
     /** @param array|null $file phần tử $_FILES của ô chọn ảnh (bắt buộc khi thêm mới) */
     public function create(array $input, ?array $file): int
     {
@@ -79,8 +86,14 @@ class BannerService
             throw new ValidationException('Vui lòng chọn ảnh cho banner.');
         }
         // Chỉ lưu ảnh khi các ô chữ đã hợp lệ, để lỗi nhập liệu không để lại file mồ côi
-        $data['image_url'] = $this->images->store($file, 'banners')['url'];
-        $id = $this->repo->insert($data);
+        $image = $this->images->store($file, 'banners');
+        $data['image_url'] = $image['url'];
+        try {
+            $id = $this->repo->insert($data);
+        } catch (\Throwable $e) {
+            $this->images->delete($image['url'], $image['public_id']);
+            throw $e;
+        }
         ActivityLog::record('banner.create', 'banner', $id, $this->describe($data));
         return $id;
     }
@@ -90,11 +103,17 @@ class BannerService
     {
         $banner = $this->mustFind($id);
         $data   = $this->validate($input);
-        $data['image_url'] = ImageStorage::hasUpload($file)
-            ? $this->images->store($file, 'banners')['url']
-            : $banner->imageUrl;
+        $image = ImageStorage::hasUpload($file) ? $this->images->store($file, 'banners') : null;
+        $data['image_url'] = $image['url'] ?? $banner->imageUrl;
 
-        $this->repo->update($id, $data);
+        try {
+            $this->repo->update($id, $data);
+        } catch (\Throwable $e) {
+            if ($image !== null) {
+                $this->images->delete($image['url'], $image['public_id']);
+            }
+            throw $e;
+        }
         if ($data['image_url'] !== $banner->imageUrl) {
             $this->deleteImageIfUnused($banner->imageUrl, $id);
         }

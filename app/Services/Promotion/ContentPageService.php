@@ -220,7 +220,11 @@ class ContentPageService
         $page = self::PAGES[$key];
 
         $title       = AdminInput::text($input['title'] ?? null, 'tiêu đề trang', self::TITLE_MIN, self::TITLE_MAX);
-        $description = AdminInput::text($input['description'] ?? null, 'mô tả trang', 1, self::DESCRIPTION_MAX);
+        // Mô tả không bắt buộc (UC-6.6 chỉ giới hạn tối đa 300 ký tự): để trống là dùng mô tả mặc định của trang
+        $description = AdminInput::text($input['description'] ?? null, 'mô tả trang', 0, self::DESCRIPTION_MAX);
+        if ($description === '') {
+            $description = $page['description'];
+        }
         $body        = $this->validateBody($input['body'] ?? null);
 
         // Phần trùng mặc định lưu NULL. Nội dung so theo dạng đã chuẩn hoá vì trình soạn thảo có thể ghi lại HTML khác khoảng trắng.

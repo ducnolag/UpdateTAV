@@ -4,6 +4,7 @@ namespace App\Services\Promotion;
 use App\Models\Coupon;
 use App\Models\Promotion;
 use App\Repositories\Promotion\OfferRepository;
+use App\Repositories\Promotion\OfferImageRepository;
 
 /**
  * Ưu đãi đang chạy, diễn đạt cho khách đọc: dùng ở trang Khuyến mãi và trợ lý trả lời tự động.
@@ -11,27 +12,39 @@ use App\Repositories\Promotion\OfferRepository;
  */
 class OfferService
 {
-    /** Ảnh minh hoạ có sẵn của các ưu đãi (ảnh trang khuyến mãi cũ), theo mã giảm giá. */
-    private const COUPON_IMAGES = [
-        'CHAOBANMOI' => '/uploads/promotions/1080x/1.png',
-        'THITOTNHA'  => '/uploads/promotions/1080x/4.png',
-        'MUC10'      => '/uploads/promotions/1080x/5.png',
-        'MUC20'      => '/uploads/promotions/1080x/5.png',
-        'MUC30'      => '/uploads/promotions/1080x/5.png',
-    ];
-
-    /** Ảnh của chương trình tự áp dụng, theo "loại:danh mục được giảm". */
-    private const PROMOTION_IMAGES = [
-        'buy_x_discount_y:douong'  => '/uploads/promotions/1080x/6.png',
-        'category_discount:douong' => '/uploads/promotions/1080x/3.png',
-        'category_discount:anvat'  => '/uploads/promotions/1080x/2.png',
-    ];
-
     private OfferRepository $repo;
+    private ?OfferImageRepository $imageRepo = null;
+    private ?array $images = null;
+    private ?array $displayGroups = null;
 
-    public function __construct(?OfferRepository $repo = null)
+    private function displayOffers(string $type, array $offers): array
     {
-        $this->repo = $repo ?? new OfferRepository();
+        $this->displayGroups ??= $this->imageRepo()->displayGroups();
+        $groups = $this->displayGroups[$type] ?? [];
+        $visible = array_fill_keys(array_map(static fn (array $offer): int => (int) $offer['id'], $offers), true);
+        return array_values(array_filter($offers, static function (array $offer) use ($groups, $visible): bool {
+            $id = (int) $offer['id'];
+            $root = $groups[$id] ?? $id;
+            return $id === $root || !isset($visible[$root]);
+        }));
+    }
+
+    private function image(string $type, int $id): ?string
+    {
+        $this->images ??= $this->imageRepo()->all();
+        return $this->images[$type][$id] ?? null;
+    }
+
+    /** @param OfferImageRepository|null $imageRepo ảnh và nhóm hiển thị ưu đãi; truyền bản giả khi kiểm thử không có CSDL */
+    public function __construct(?OfferRepository $repo = null, ?OfferImageRepository $imageRepo = null)
+    {
+        $this->repo      = $repo ?? new OfferRepository();
+        $this->imageRepo = $imageRepo;
+    }
+
+    private function imageRepo(): OfferImageRepository
+    {
+        return $this->imageRepo ??= new OfferImageRepository();
     }
 
     /**
@@ -39,30 +52,48 @@ class OfferService
      *
      * @return array<int, array{code: string, title: string, description: string, conditions: string[], image: ?string, endsAt: string}>
      */
-    public function coupons(): array
+    public function coupons(bool $groupForDisplay = false): array
     {
         $list = [];
         foreach ($this->repo->publicCouponsRunning($this->now()) as $coupon) {
             $list[] = [
+                'id'          => $coupon->id,
                 'code'        => $coupon->code,
                 'title'       => $coupon->valueLabel(),
                 'description' => $coupon->description,
                 'conditions'  => $this->couponConditions($coupon),
-                'image'       => self::COUPON_IMAGES[$coupon->code] ?? null,
+                'image'       => $this->image('coupon', $coupon->id) ?? OfferImageService::defaultUrl('coupon', $coupon->code),
                 'endsAt'      => $coupon->endsAt,
             ];
         }
-        return $list;
+        if (!$groupForDisplay) return $list;
+        $this->displayGroups ??= $this->imageRepo()->displayGroups();
+        $groups = $this->displayGroups['coupon'] ?? [];
+        $byId = [];
+        foreach ($list as $coupon) $byId[$coupon['id']] = $coupon;
+        $result = [];
+        foreach ($list as $coupon) {
+            $id = $coupon['id'];
+            $root = $groups[$id] ?? $id;
+            if ($root !== $id && isset($byId[$root])) continue;
+            $coupon['members'] = [$coupon];
+            if ($root === $id) {
+                foreach ($list as $other) {
+                    if ($other['id'] !== $id && ($groups[$other['id']] ?? null) === $id) $coupon['members'][] = $other;
+                }
+            }
+            $result[] = $coupon;
+        }
+        return $result;
     }
 
     /**
-     * Chương trình tự áp dụng đang trong thời hạn. Các dòng cùng tên, cùng mức giảm, cùng danh mục được giảm
-     * (ví dụ "mua mì cay" và "mua mì trộn" cùng giảm đồ uống) được gộp lại thành một chương trình.
+     * Chương trình tự áp dụng đang trong thời hạn. Mỗi chương trình có thẻ và ảnh riêng.
      *
      * @return array<int, array{name: string, summary: string, window: ?string, isNow: bool, endsAt: string,
      *                          links: array<int, array{label: string, url: string}>, image: ?string}>
      */
-    public function promotions(): array
+    public function promotions(bool $groupForDisplay = false): array
     {
         $now    = $this->now();
         $time   = substr($now, 11, 8);
@@ -70,7 +101,7 @@ class OfferService
         foreach ($this->repo->promotionsRunning($now) as $row) {
             /** @var Promotion $p */
             $p   = $row['promotion'];
-            $key = implode('|', [$p->name, $p->type, $p->discountPercent, $p->targetCategoryId, $p->dailyStart, $p->dailyEnd]);
+            $key = (string) $p->id;
             if (!isset($groups[$key])) {
                 $groups[$key] = ['promotion' => $p, 'targetSlug' => $row['targetSlug'], 'triggers' => []];
             }
@@ -98,16 +129,94 @@ class OfferService
 
             $window = $p->hasDailyWindow() ? substr($p->dailyStart, 0, 5) . ' - ' . substr($p->dailyEnd, 0, 5) : null;
             $list[] = [
+                'id'      => $p->id,
                 'name'    => $p->name,
                 'summary' => $summary,
                 'window'  => $window,
                 'isNow'   => $this->inDailyWindow($p, $time),
                 'endsAt'  => $p->endsAt,
                 'links'   => $links,
-                'image'   => self::PROMOTION_IMAGES[$p->type . ':' . $group['targetSlug']] ?? null,
+                'image'   => $this->image('promotion', $p->id) ?? OfferImageService::defaultUrl('promotion', $p->type . ':' . $group['targetSlug']),
             ];
         }
-        return $list;
+        if (!$groupForDisplay) return $list;
+        $this->displayGroups ??= $this->imageRepo()->displayGroups();
+        $displayGroups = $this->displayGroups['promotion'] ?? [];
+        $byId = [];
+        foreach ($list as $promotion) $byId[$promotion['id']] = $promotion;
+        $result = [];
+        foreach ($list as $promotion) {
+            $id = $promotion['id'];
+            $root = $displayGroups[$id] ?? $id;
+            if ($root !== $id && isset($byId[$root])) continue;
+            $promotion['members'] = [$promotion];
+            if ($root === $id) {
+                foreach ($list as $other) {
+                    if ($other['id'] !== $id && ($displayGroups[$other['id']] ?? null) === $id) $promotion['members'][] = $other;
+                }
+            }
+            $result[] = $promotion;
+        }
+        return $result;
+    }
+
+    /**
+     * Đợt flash sale đang chạy và sắp chạy, gom theo đợt, cho trang Khuyến mãi (UC-6.6 bước 3, UC-6.4 bước 3).
+     * Món đang chạy chỉ liệt kê khi giá flash còn thấp hơn giá thường; món hết suất vẫn hiện kèm chữ "Hết suất".
+     * Đọc lỗi thì trả rỗng: trang Khuyến mãi không được hỏng vì phần flash sale.
+     *
+     * @return array{running: array<int, array>, upcoming: array<int, array>} mỗi đợt: id, name, starts_at, ends_at,
+     *         starts_ts, ends_ts, items (name, url, image, price, regular_price, percent, remaining, limit)
+     */
+    public function flashSales(?FlashSaleService $flash = null): array
+    {
+        $flash = $flash ?? new FlashSaleService();
+        try {
+            return [
+                'running'  => $this->displayOffers('flash', $this->groupFlash($flash->runningList(), true)),
+                'upcoming' => $this->displayOffers('flash', $this->groupFlash($flash->upcoming(), false)),
+            ];
+        } catch (\Throwable $e) {
+            error_log('[flash-sale] Không đọc được đợt cho trang Khuyến mãi: ' . $e->getMessage());
+            return ['running' => [], 'upcoming' => []];
+        }
+    }
+
+    /** @param array<int, array> $items món của đợt kèm thông tin món (FlashSaleRepository::itemsWithProduct()) */
+    private function groupFlash(array $items, bool $running): array
+    {
+        $sales = [];
+        foreach ($items as $item) {
+            $regular = (int) $item['product_price'];
+            $price   = (int) $item['flash_price'];
+            if ($price <= 0 || $price >= $regular) {
+                continue;       // giá thường đã hạ thấp hơn giá flash: món bán giá thường, không quảng cáo
+            }
+            $id = (int) $item['flash_sale_id'];
+            if (!isset($sales[$id])) {
+                $sales[$id] = [
+                    'id'        => $id,
+                    'name'      => (string) $item['sale_name'],
+                    'image'     => $this->image('flash', $id),
+                    'starts_at' => (string) $item['starts_at'],
+                    'ends_at'   => (string) $item['ends_at'],
+                    'starts_ts' => (int) strtotime((string) $item['starts_at']),
+                    'ends_ts'   => (int) strtotime((string) $item['ends_at']),
+                    'items'     => [],
+                ];
+            }
+            $sales[$id]['items'][] = [
+                'name'          => (string) $item['product_name'],
+                'url'           => '/san-pham/' . rawurlencode((string) $item['product_slug']),
+                'image'         => $item['product_image'] ?? null,
+                'price'         => $price,
+                'regular_price' => $regular,
+                'percent'       => (int) floor(($regular - $price) * 100 / $regular),
+                'remaining'     => $running ? (int) $item['remaining'] : (int) $item['quantity'],
+                'limit'         => $item['per_customer_limit'],
+            ];
+        }
+        return array_values($sales);
     }
 
     /** @return string[] điều kiện áp dụng của mã, viết cho khách đọc */
