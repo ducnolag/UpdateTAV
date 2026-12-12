@@ -10,6 +10,7 @@ spl_autoload_register(static function (string $class): void {
 });
 
 use App\Models\Promotion;
+use App\Repositories\Promotion\OfferImageRepository;
 use App\Repositories\Promotion\OfferRepository;
 use App\Services\Promotion\OfferService;
 
@@ -23,25 +24,30 @@ class OfferTestRepository extends OfferRepository
     }
 }
 
-$promotion = static function (string $end, string $trigger): Promotion {
+$promotion = static function (string $end, string $trigger, int $id = 1): Promotion {
     return Promotion::fromRow([
-        'id' => 1, 'name' => 'Mua món giảm nước', 'type' => 'buy_x_discount_y', 'discount_percent' => 10,
+        'id' => $id, 'name' => 'Mua món giảm nước', 'type' => 'buy_x_discount_y', 'discount_percent' => 10,
         'target_category_id' => 2, 'trigger_category_id' => 3, 'starts_at' => '2026-01-01 00:00:00',
         'ends_at' => $end, 'is_active' => 1, 'target_category_name' => 'Nước', 'trigger_category_name' => $trigger,
     ]);
 };
 $row = static fn (Promotion $p, string $slug): array => ['promotion' => $p, 'targetSlug' => 'nuoc', 'triggerSlug' => $slug];
 $repo = new OfferTestRepository();
-$service = new OfferService($repo);
+// Ảnh và nhóm hiển thị ưu đãi: bản giả, không đọc CSDL
+$images = new class extends OfferImageRepository {
+    public function all(): array { return []; }
+    public function displayGroups(): array { return []; }
+};
+$service = new OfferService($repo, $images);
 $repo->rows = [
-    $row($promotion('2027-01-01 00:00:00', 'Mì cay'), 'mi-cay'),
-    $row($promotion('2027-01-01 00:00:00', 'Mì trộn'), 'mi-tron'),
-    $row($promotion('2027-02-01 00:00:00', 'Ăn vặt'), 'an-vat'),
+    $row($promotion('2027-01-01 00:00:00', 'Mì cay', 1), 'mi-cay'),
+    $row($promotion('2027-01-01 00:00:00', 'Mì trộn', 1), 'mi-tron'),
+    $row($promotion('2027-02-01 00:00:00', 'Ăn vặt', 2), 'an-vat'),
 ];
 $offers = $service->promotions();
 if (count($offers) !== 2 || count($offers[0]['links']) !== 3 || $offers[0]['endsAt'] !== '2027-01-01 00:00:00'
     || $offers[1]['endsAt'] !== '2027-02-01 00:00:00') {
-    throw new RuntimeException('Các chương trình cùng hạn phải gộp, khác hạn phải hiển thị riêng.');
+    throw new RuntimeException('Mỗi chương trình một thẻ: các dòng cùng chương trình gộp danh mục mua kèm, chương trình khác hiển thị riêng.');
 }
 // Flash sale ở trang Khuyến mãi: gom theo đợt, bỏ món có giá flash không thấp hơn giá thường
 class OfferFlashTestService extends \App\Services\Promotion\FlashSaleService

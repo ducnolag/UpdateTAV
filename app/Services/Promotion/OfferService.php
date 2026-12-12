@@ -13,12 +13,13 @@ use App\Repositories\Promotion\OfferImageRepository;
 class OfferService
 {
     private OfferRepository $repo;
+    private ?OfferImageRepository $imageRepo = null;
     private ?array $images = null;
     private ?array $displayGroups = null;
 
     private function displayOffers(string $type, array $offers): array
     {
-        $this->displayGroups ??= (new OfferImageRepository())->displayGroups();
+        $this->displayGroups ??= $this->imageRepo()->displayGroups();
         $groups = $this->displayGroups[$type] ?? [];
         $visible = array_fill_keys(array_map(static fn (array $offer): int => (int) $offer['id'], $offers), true);
         return array_values(array_filter($offers, static function (array $offer) use ($groups, $visible): bool {
@@ -30,13 +31,20 @@ class OfferService
 
     private function image(string $type, int $id): ?string
     {
-        $this->images ??= (new OfferImageRepository())->all();
+        $this->images ??= $this->imageRepo()->all();
         return $this->images[$type][$id] ?? null;
     }
 
-    public function __construct(?OfferRepository $repo = null)
+    /** @param OfferImageRepository|null $imageRepo ảnh và nhóm hiển thị ưu đãi; truyền bản giả khi kiểm thử không có CSDL */
+    public function __construct(?OfferRepository $repo = null, ?OfferImageRepository $imageRepo = null)
     {
-        $this->repo = $repo ?? new OfferRepository();
+        $this->repo      = $repo ?? new OfferRepository();
+        $this->imageRepo = $imageRepo;
+    }
+
+    private function imageRepo(): OfferImageRepository
+    {
+        return $this->imageRepo ??= new OfferImageRepository();
     }
 
     /**
@@ -59,7 +67,7 @@ class OfferService
             ];
         }
         if (!$groupForDisplay) return $list;
-        $this->displayGroups ??= (new OfferImageRepository())->displayGroups();
+        $this->displayGroups ??= $this->imageRepo()->displayGroups();
         $groups = $this->displayGroups['coupon'] ?? [];
         $byId = [];
         foreach ($list as $coupon) $byId[$coupon['id']] = $coupon;
@@ -132,7 +140,7 @@ class OfferService
             ];
         }
         if (!$groupForDisplay) return $list;
-        $this->displayGroups ??= (new OfferImageRepository())->displayGroups();
+        $this->displayGroups ??= $this->imageRepo()->displayGroups();
         $displayGroups = $this->displayGroups['promotion'] ?? [];
         $byId = [];
         foreach ($list as $promotion) $byId[$promotion['id']] = $promotion;
