@@ -67,7 +67,9 @@ class AdminDashboardService
             }, 0);
 
             $tiles['orders_today'] = $this->count('Đơn đặt hôm nay', 'fa-receipt', '/admin/don-hang?tu=' . $today . '&den=' . $today, $ordersToday);
+            $tiles['orders_today']['sub'] = 'Mọi trạng thái, kể cả huỷ';
             $tiles['completed_today'] = $this->count('Đơn hoàn tất hôm nay', 'fa-circle-check', '/admin/thong-ke?tu=' . $today . '&den=' . $today, $sales['today']['orders']);
+            $tiles['completed_today']['sub'] = 'Đơn hoàn tất đã thanh toán';
             $tiles['revenue'] = $this->money('Doanh thu hôm nay', 'fa-coins', '/admin/thong-ke?tu=' . $today . '&den=' . $today, $sales['today']['revenue']);
             $tiles['revenue']['sub'] = number_format($sales['today']['orders'], 0, ',', '.') . ' đơn hoàn tất đã thanh toán';
             $tiles['revenue_week'] = $this->money('Doanh thu tuần này', 'fa-calendar-week', '/admin/thong-ke?tu=' . date('Y-m-d', strtotime('monday this week')) . '&den=' . $today, $sales['week']['revenue']);

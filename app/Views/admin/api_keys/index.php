@@ -181,8 +181,8 @@ $orderStatuses = implode(', ', array_keys(App\Models\Order::STATUS_LABELS));
                 <tr>
                     <td><code>GET /api/v1/thong-ke/doanh-thu</code></td>
                     <td>Đọc đơn hàng</td>
-                    <td><code>tu</code>, <code>den</code> (YYYY-MM-DD, tuỳ chọn; mặc định dùng khoảng ngày của trang Thống kê)</td>
-                    <td>Tổng quan và số liệu theo ngày/kênh; chỉ gồm đơn hoàn tất đã thanh toán. Khoảng vượt giới hạn của trang Thống kê sẽ được cắt và đánh dấu <code>clamped</code>.</td>
+                    <td><code>tu</code>, <code>den</code> (YYYY-MM-DD, tuỳ chọn; nếu bỏ trống thì dùng khoảng mặc định của Thống kê)</td>
+                    <td>Tổng quan và số liệu theo ngày/kênh; chỉ gồm đơn hoàn tất đã thanh toán. Khoảng dài hơn 366 ngày được cắt từ đầu còn 366 ngày và đánh dấu <code>clamped: true</code>.</td>
                 </tr>
                 </tbody>
             </table>
@@ -190,7 +190,7 @@ $orderStatuses = implode(', ', array_keys(App\Models\Order::STATUS_LABELS));
         <p>Danh sách có phân trang: câu trả lời gồm <code>data</code> (mảng dòng) và <code>pagination</code> (<code>page</code>, <code>per_page</code>, <code>total</code>, <code>total_pages</code>).
             Một món hoặc một đơn trả về trong <code>data</code>. Tiền là số nguyên đồng; thời điểm theo ISO 8601.</p>
         <p>Với <code>/thong-ke/doanh-thu</code>, <code>data</code> gồm <code>from</code>, <code>to</code>, <code>clamped</code>, <code>total</code> (số đơn, doanh thu trước hoàn, phí và thực nhận),
-            <code>refunds</code> (số tiền đã hoàn và doanh thu sau hoàn) và <code>days</code> (tổng theo ngày, kèm số liệu từng kênh). Mọi số liệu doanh thu chỉ tính đơn hoàn tất đã thanh toán.</p>
+            <code>refunds</code> (số tiền đã hoàn và doanh thu sau hoàn) và <code>days</code> (tổng theo ngày, kèm số liệu từng kênh). Mọi số liệu doanh thu chỉ tính đơn hoàn tất đã thanh toán; sàn ưu tiên tổng kết ngày, nếu chưa có mới lấy đơn chi tiết đã thanh toán.</p>
         <p><strong>Dữ liệu đơn không có thông tin cá nhân của khách:</strong> không tên, số điện thoại, email, địa chỉ chi tiết, ghi chú.</p>
 
         <h4 class="form-section">Mã lỗi</h4>
@@ -199,7 +199,7 @@ $orderStatuses = implode(', ', array_keys(App\Models\Order::STATUS_LABELS));
             <table class="table">
                 <thead><tr><th>HTTP</th><th>Mã lỗi (<code>code</code>)</th><th>Khi nào</th></tr></thead>
                 <tbody>
-                <tr><td>400</td><td><code>invalid_parameter</code></td><td>Tham số sai: ngày sai dạng, số trang âm hoặc không phải số, trạng thái lạ…</td></tr>
+                <tr><td>400</td><td><code>invalid_parameter</code></td><td>Tham số sai: <code>tu</code>/<code>den</code> không phải ngày hợp lệ YYYY-MM-DD, số trang âm hoặc không phải số, trạng thái lạ…</td></tr>
                 <tr><td>401</td><td><code>missing_key</code>, <code>invalid_key</code>, <code>key_expired</code>, <code>key_revoked</code></td><td>Thiếu khoá, khoá sai, khoá đã hết hạn hoặc đã bị thu hồi</td></tr>
                 <tr><td>403</td><td><code>forbidden</code></td><td>Khoá không đủ quyền với địa chỉ (ví dụ khoá "Chỉ đọc thực đơn" gọi địa chỉ đơn hàng)</td></tr>
                 <tr><td>404</td><td><code>not_found</code></td><td>Không có món / đơn mang mã đó, hoặc địa chỉ không có trong API</td></tr>

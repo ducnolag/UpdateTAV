@@ -6,7 +6,7 @@
  * @var string $to
  * @var array<int, App\Models\SalesChannel> $channels
  * @var array<string, array> $days        'Y-m-d' => orders, revenue, fee, channels[id => orders, revenue, fee, source]
- * @var array<int, array>    $perChannel  id kênh => orders, revenue, fee, net, detail_days
+ * @var array<int, array>    $perChannel  id kênh => orders, revenue, fee, net, summary_days, detail_days
  * @var array $total          orders, revenue, fee, net
  * @var int   $average        giá trị đơn trung bình
  * @var array[] $topByQuantity name, quantity, revenue
@@ -15,7 +15,7 @@
  * @var array $cancel         recorded, cancelled, rate
  * @var bool  $hasData
  * @var array $revenue      before, refunded, after: doanh thu trước hoàn, đã hoàn, sau hoàn (D-89)
- * @var array $cost         missing (số món chưa khai báo định mức), cogs (?int), gross (?int)
+ * @var array $cost         missing, cogs (?int), gross (?int), summary_revenue
  * @var bool  $clamped      khoảng ngày đã chọn dài quá mức tối đa nên bị cắt bớt
  * @var int   $maxDays      số ngày tối đa của một khoảng
  * @var int   $topLimit     số món của bảng bán chạy
@@ -339,10 +339,19 @@ $barMax = function (array $rows, string $key): int {
                     <td>
                         <?php if (!$channel->isPlatform()): ?>
                             <small>Đơn hoàn tất đã thanh toán</small>
-                        <?php elseif ($c['detail_days'] === 0): ?>
-                            <small>Chưa có đơn hoàn tất đã thanh toán</small>
+                        <?php elseif ($c['summary_days'] + $c['detail_days'] === 0): ?>
+                            <small>Chưa có số liệu</small>
                         <?php else: ?>
-                            <small><?= e($c['detail_days']) ?> ngày theo đơn hoàn tất đã thanh toán</small>
+                            <?php
+                            $sources = [];
+                            if ($c['summary_days'] > 0) {
+                                $sources[] = $c['summary_days'] . ' ngày theo tổng kết';
+                            }
+                            if ($c['detail_days'] > 0) {
+                                $sources[] = $c['detail_days'] . ' ngày theo đơn hoàn tất đã thanh toán';
+                            }
+                            ?>
+                            <small><?= e(implode(', ', $sources)) ?></small>
                         <?php endif ?>
                     </td>
                 </tr>
@@ -412,13 +421,16 @@ $barMax = function (array $rows, string $key): int {
         <?php endif ?>
     </div>
 </div>
-<?php if ($cost['missing'] > 0): ?>
+<?php if ($cost['missing'] > 0 || $cost['summary_revenue'] > 0): ?>
     <div class="alert alert--warn" id="costStats" role="status">
         <i class="fa-solid fa-circle-exclamation"></i>
         <span>
             <?php if ($cost['missing'] > 0): ?>
                 Giá vốn và lãi gộp <strong>chưa đủ dữ liệu</strong>: <?= e($n($cost['missing'])) ?> món đã bán trong khoảng này chưa khai báo định mức.
                 <a href="/admin/kho/dinh-muc">Khai báo định mức món</a> để tính được giá vốn.
+            <?php endif ?>
+            <?php if ($cost['summary_revenue'] > 0): ?>
+                Doanh thu sàn lấy từ tổng kết ngày (<?= e(money($cost['summary_revenue'])) ?>) không có danh sách món nên chưa có giá vốn tương ứng.
             <?php endif ?>
         </span>
     </div>
@@ -431,9 +443,9 @@ $barMax = function (array $rows, string $key): int {
         <strong>Cách tính.</strong> Doanh thu trước hoàn là số tiền khách đã trả của các đơn hoàn tất (sau giảm giá), tính theo ngày đặt đơn.
         Đã hoàn là khoản đã hoàn của chính các đơn đó; không trừ khoản đang chờ hoàn và khoản hoàn của đơn huỷ.
         Lãi gộp ước tính = doanh thu sau hoàn − giá vốn (số lượng bán × giá vốn món lúc bán).
-        Website và tại quầy: cộng các đơn đã <em>hoàn tất</em>.
+        Website và tại quầy: cộng các đơn <em>hoàn tất và đã thanh toán</em>.
         Các sàn: lấy <a href="/admin/tong-ket-san">tổng kết ngày</a> do chủ tiệm nhập; ngày nào một sàn chưa có tổng kết thì mới cộng các đơn sàn
-        được ghi chi tiết ở màn hình Bán tại quầy của ngày đó - mỗi sàn mỗi ngày chỉ lấy một nguồn nên không bị đếm trùng.
+        <em>hoàn tất và đã thanh toán</em> được ghi chi tiết ở màn hình Bán tại quầy của ngày đó - mỗi sàn mỗi ngày chỉ lấy một nguồn nên không bị đếm trùng.
         Món bán chạy chỉ tính được từ các đơn ghi chi tiết (tổng kết sàn không có danh sách món).
         Tỉ lệ huỷ = số đơn huỷ / tổng số đơn đặt trong khoảng × 100% (không gồm đơn sàn chỉ nhập qua tổng kết).
     </span>

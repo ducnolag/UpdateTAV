@@ -24,7 +24,9 @@ class AdminStatsRepository extends AdminRepository
 
     /**
      * Số đơn, doanh thu và phí sàn theo ngày và kênh trong khoảng [from, to] (ngày tính theo lúc đặt đơn).
-     * @return array[] day ('Y-m-d'), channel_id, orders, revenue, fee, source ('orders')
+     * Kênh của tiệm lấy từ đơn hoàn tất đã thanh toán. Kênh sàn ưu tiên tổng kết ngày; chỉ khi chưa có tổng kết
+     * mới lấy đơn chi tiết hoàn tất đã thanh toán, tránh cộng trùng hai nguồn.
+     * @return array[] day ('Y-m-d'), channel_id, orders, revenue, fee, source ('orders' | 'summary')
      */
     public function dailyByChannel(string $from, string $to): array
     {
@@ -34,9 +36,17 @@ class AdminStatsRepository extends AdminRepository
                FROM orders o JOIN sales_channels c ON c.id = o.channel_id
               WHERE o.status = 'completed' AND o.payment_status <> 'unpaid'
                 AND o.created_at >= ? AND o.created_at < DATE_ADD(?, INTERVAL 1 DAY)
+                AND (c.type = 'own' OR NOT EXISTS (
+                        SELECT 1 FROM channel_daily_summaries s
+                         WHERE s.channel_id = o.channel_id AND s.summary_date = DATE(o.created_at)))
               GROUP BY DATE(o.created_at), o.channel_id
+             UNION ALL
+             SELECT s.summary_date, s.channel_id, s.order_count, s.gross_revenue,
+                    s.channel_fee + s.other_deduction, 'summary'
+               FROM channel_daily_summaries s JOIN sales_channels c ON c.id = s.channel_id
+              WHERE c.type = 'platform' AND s.summary_date BETWEEN ? AND ?
               ORDER BY day, channel_id",
-            [$from . ' 00:00:00', $to]
+            [$from . ' 00:00:00', $to, $from, $to]
         )->fetchAll();
     }
 

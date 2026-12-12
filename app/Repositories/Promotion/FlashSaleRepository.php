@@ -232,27 +232,31 @@ class FlashSaleRepository
     }
 
     /**
-     * Đợt KHÁC (không phải $exceptSaleId) có chứa một trong các món này và chồng giờ với khoảng [$startsAt, $endsAt).
+     * Tên đợt khác đang chứa từng món trong khoảng [$startsAt, $endsAt).
      *
      * @param int[] $productIds
-     * @return array{product_id: int, sale_name: string}|null xung đột đầu tiên tìm thấy
+     * @return array<int, string> id món => tên đợt đang bị trùng giờ
      */
-    public function overlapping(array $productIds, string $startsAt, string $endsAt, ?int $exceptSaleId): ?array
+    public function overlapping(array $productIds, string $startsAt, string $endsAt, ?int $exceptSaleId): array
     {
         $ids = array_values(array_unique(array_map('intval', $productIds)));
         if (!$ids) {
-            return null;
+            return [];
         }
-        $row = Database::run(
+        $rows = Database::run(
             'SELECT i.product_id, s.name AS sale_name
                FROM flash_sale_items i
                JOIN flash_sales s ON s.id = i.flash_sale_id
               WHERE i.product_id IN (' . implode(',', array_fill(0, count($ids), '?')) . ')
                 AND s.id <> ? AND s.starts_at < ? AND s.ends_at > ?
-              ORDER BY s.starts_at, i.product_id LIMIT 1',
+              ORDER BY s.starts_at, i.product_id',
             array_merge($ids, [$exceptSaleId ?? 0, $endsAt, $startsAt])
-        )->fetch();
-        return $row ? ['product_id' => (int) $row['product_id'], 'sale_name' => (string) $row['sale_name']] : null;
+        )->fetchAll();
+        $overlaps = [];
+        foreach ($rows as $row) {
+            $overlaps[(int) $row['product_id']] ??= (string) $row['sale_name'];
+        }
+        return $overlaps;
     }
 
     public function insertSale(string $name, string $startsAt, string $endsAt, ?int $createdBy): int

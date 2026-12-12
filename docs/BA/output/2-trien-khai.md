@@ -690,6 +690,7 @@ Là nhân viên, tôi muốn in hoá đơn khổ 80 mm để đưa khách và d�
 | KT-2.16.2-1 | Cho một đơn bất kỳ, khi tôi bấm "In hoá đơn", thì tab mới mở trang hoá đơn và hộp thoại in tự hiện. | ☐ |
 | KT-2.16.2-2 | Cho chủ tiệm đã đổi tiêu đề hoá đơn trong cấu hình, khi in, thì hoá đơn dùng tiêu đề mới. | ☐ |
 | KT-2.16.2-3 | Cho đơn tổng 125.000₫, khi in, thì hoá đơn có dòng số tiền bằng chữ tương ứng. | ☐ |
+| KT-2.16.2-4 | Cho đơn trả trước chưa nhận tiền, khi mở trực tiếp URL `/admin/don-hang/{id}/in`, thì hệ thống từ chối trang in và báo chỉ in sau khi xác nhận thanh toán. | ☐ |
 
 ### QT-3 — Bán tại quầy và kênh sàn
 
@@ -1413,6 +1414,14 @@ Là chủ tiệm, tôi muốn khoá khách gian lận để họ không đặt h
 | KT-7.3.2-2 | Cho khách bị khoá đang có phiên, khi khách mở `/tai-khoan`, thì bị đăng xuất. | ☐ |
 | KT-7.3.2-3 | Cho khách bị khoá, khi mở khoá, thì khách đăng nhập lại được và đơn, điểm, địa chỉ vẫn nguyên. | ☐ |
 
+**US-7.3.3** · S · Đã có<br>
+Là chủ tiệm, tôi muốn xem lịch sử đơn của khách để hỗ trợ tra cứu.
+
+| Ca kiểm thử | Tiêu chí (Cho / Khi / Thì) | Kết quả |
+|---|---|:-:|
+| KT-7.3.3-1 | Cho khách có hơn 20 đơn, khi chủ tiệm mở chi tiết và chuyển trang lịch sử, thì mỗi trang hiện tối đa 20 đơn và trang kế tiếp có các đơn tiếp theo. | ☐ |
+| KT-7.3.3-2 | Cho nhân viên mở chi tiết khách có đơn hàng, khi xem, thì không có lịch sử đơn và không truy cập được dữ liệu đó qua tham số trang. | ☐ |
+
 #### UC-7.4 Cấu hình tiệm
 
 **US-7.4.1** · S · Đã có  
@@ -1472,6 +1481,7 @@ Là chủ tiệm, tôi muốn xem doanh thu theo ngày và theo kênh để bi�
 | KT-7.5.1-2 | Cho sàn có cả tổng kết ngày và đơn chi tiết trong cùng ngày, khi xem, thì chỉ tính tổng kết ngày (không cộng trùng). | ☐ |
 | KT-7.5.1-3 | Cho chọn "từ" sau "đến", khi xem, thì hệ thống tự đổi chỗ hai ngày. | ☐ |
 | KT-7.5.1-4 | Cho nhân viên mở `/admin/thong-ke`, khi xử lý, thì nhận 403. | ☐ |
+| KT-7.5.1-5 | Cho ngày sàn chưa có tổng kết và có đơn chi tiết hoàn tất đã thanh toán lẫn đơn chưa thanh toán, khi xem Thống kê/CSV/API, thì chỉ cộng đơn chi tiết đã thanh toán; ngày có tổng kết thì dùng tổng kết thay cho đơn chi tiết. | ☐ |
 
 **US-7.5.2** · S · Đã có  
 Là chủ tiệm, tôi muốn biết món bán chạy và tỉ lệ huỷ để điều chỉnh thực đơn.
@@ -1498,6 +1508,7 @@ Là chủ tiệm, tôi muốn xem ai đã đổi gì trong trang quản trị đ
 | KT-7.6.1-1 | Cho nhân viên A vừa huỷ một đơn, khi mở `/admin/nhat-ky`, thì dòng đầu là "Huỷ đơn hàng" của A, kèm IP. | ☐ |
 | KT-7.6.1-2 | Cho lọc người = A và ngày = hôm nay, khi xem, thì chỉ hiện thao tác của A trong hôm nay. | ☐ |
 | KT-7.6.1-3 | Cho hơn 30 dòng, khi xem, thì có phân trang 30 dòng/trang. | ☐ |
+| KT-7.6.1-4 | Cho nhân viên đăng nhập thành công vào trang quản trị, khi chủ tiệm mở nhật ký, thì có dòng "Đăng nhập trang quản trị" của nhân viên kèm thời điểm và IP. | ☐ |
 
 **US-7.6.2** · S · Đã có  
 Là chủ tiệm, tôi muốn thao tác chính vẫn thành công khi việc ghi nhật ký bị lỗi.
@@ -1540,3 +1551,23 @@ Là chủ tiệm, tôi muốn bản sao lưu có cả ảnh món và banner đ�
 | Ca kiểm thử | Tiêu chí (Cho / Khi / Thì) | Kết quả |
 |---|---|:-:|
 | KT-7.7.4-1 | Cho có ảnh trong thư mục ảnh tải lên, khi sao lưu, thì có thêm file nén ảnh cùng mốc thời gian. | ☐ |
+
+#### UC-7.9 Phản hồi dữ liệu qua API
+
+**US-7.9.1** · S · Đã có<br>
+Là ứng dụng ngoài, tôi muốn lấy thống kê doanh thu theo khoảng ngày bằng khoá có quyền đọc đơn hàng.
+
+| Ca kiểm thử | Tiêu chí (Cho / Khi / Thì) | Kết quả |
+|---|---|:-:|
+| KT-7.9.1-1 | Cho gọi `GET /api/v1/thong-ke/doanh-thu?tu=2026-02-30`, khi gửi ngày không tồn tại, thì nhận HTTP 400 với mã `invalid_parameter`. | ☐ |
+| KT-7.9.1-2 | Cho khoảng ngày hợp lệ dài hơn 366 ngày, khi gọi API doanh thu, thì khoảng trả về chỉ còn 366 ngày gần nhất và `data.clamped=true`, không trả lỗi. | ☐ |
+| KT-7.9.1-3 | Cho khoá chỉ có quyền đọc thực đơn, khi gọi API doanh thu, thì nhận HTTP 403 với mã `forbidden`. | ☐ |
+
+#### UC-7.11 Xem trang tổng quan quản trị
+
+**US-7.11.1** · S · Đã có<br>
+Là chủ tiệm, tôi muốn phân biệt số đơn được đặt với số đơn hoàn tất đã thanh toán trên trang Tổng quan.
+
+| Ca kiểm thử | Tiêu chí (Cho / Khi / Thì) | Kết quả |
+|---|---|:-:|
+| KT-7.11.1-1 | Cho hôm nay có đơn ở nhiều trạng thái, gồm đơn huỷ và đơn hoàn tất chưa thanh toán, khi xem Tổng quan, thì "Đơn đặt hôm nay" đếm mọi trạng thái còn "Đơn hoàn tất hôm nay" và doanh thu chỉ tính đơn hoàn tất đã thanh toán; doanh thu tuần/tháng và món bán chạy tháng cũng chỉ tính đơn hoàn tất đã thanh toán. | ☐ |

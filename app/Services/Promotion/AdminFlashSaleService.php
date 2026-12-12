@@ -25,7 +25,6 @@ class AdminFlashSaleService
     ];
 
     private const MAX_QUANTITY = 100000;
-    private const MAX_ITEMS    = 50;
 
     private FlashSaleRepository $repo;
 
@@ -70,29 +69,34 @@ class AdminFlashSaleService
         return $now < $sale['ends_at'] ? 'running' : 'ended';
     }
 
-    public function create(array $input): int
+    /** @return array{id: int, skipped: array<int, array{product_name: string, sale_name: string}>} */
+    public function create(array $input): array
     {
         $data = $this->validate($input);
         if ($data['ends_at'] <= date('Y-m-d H:i:s')) {
             throw new ValidationException('Giờ kết thúc phải sau thời điểm hiện tại.');
         }
-        $id = $this->repo->transaction(function () use ($data): int {
-            $this->checkItems($data, null, []);
+        $result = $this->repo->transaction(function () use ($data): array {
+            $checked = $this->checkItems($data, null, []);
+            if (!$checked['items']) {
+                throw new ValidationException($this->noItemsMessage($checked['skipped']));
+            }
             $saleId = $this->repo->insertSale($data['name'], $data['starts_at'], $data['ends_at'], Auth::id());
-            foreach ($data['items'] as $item) {
+            foreach ($checked['items'] as $item) {
                 $this->repo->insertItem($saleId, $item['product_id'], $item['flash_price'], $item['quantity'], $item['limit']);
             }
-            return $saleId;
+            return ['id' => $saleId, 'items' => $checked['items'], 'skipped' => $checked['skipped']];
         });
         FlashSaleService::resetCache();
-        ActivityLog::record('flash_sale.create', 'flash_sale', $id, $data['name'] . ' (' . count($data['items']) . ' món)');
-        return $id;
+        ActivityLog::record('flash_sale.create', 'flash_sale', $result['id'], $data['name'] . ' (' . count($result['items']) . ' món)');
+        return ['id' => $result['id'], 'skipped' => $result['skipped']];
     }
 
-    public function update(int $id, array $input): void
+    /** @return array<int, array{product_id: int, product_name: string, sale_name: string}> món bị bỏ qua do trùng giờ */
+    public function update(int $id, array $input): array
     {
         $data = $this->validate($input);
-        $this->repo->transaction(function () use ($id, $data): void {
+        $skipped = $this->repo->transaction(function () use ($id, $data): array {
             // Khoá món trước (cả món sắp bỏ khỏi đợt) rồi mới tới đợt và món của đợt: cùng thứ tự với lúc khách đặt hàng,
             // nên lưu đợt và giữ suất không chờ chéo nhau
             $this->repo->lockProducts(array_merge(array_column($data['items'], 'product_id'), array_keys($this->repo->itemsOfSale($id))));
@@ -100,10 +104,22 @@ class AdminFlashSaleService
                 throw new ValidationException('Đợt flash sale không tồn tại hoặc đã bị xoá.');
             }
             $current = $this->repo->itemsOfSale($id, true);      // theo id món
-            $this->checkItems($data, $id, $current);
+            $checked = $this->checkItems($data, $id, $current);
+            if (!$checked['items']) {
+                throw new ValidationException($this->noItemsMessage($checked['skipped']));
+            }
+            foreach ($checked['skipped'] as $item) {
+                $old = $current[$item['product_id']] ?? null;
+                if ($old !== null && $this->repo->itemHasOrders((int) $old['id'])) {
+                    throw new ValidationException(
+                        'Món "' . $item['product_name'] . '" bị trùng giờ với đợt "' . $item['sale_name']
+                        . '" nhưng đã có khách đặt; không thể bỏ món này khỏi đợt.'
+                    );
+                }
+            }
 
             $keep = [];
-            foreach ($data['items'] as $item) {
+            foreach ($checked['items'] as $item) {
                 $old = $current[$item['product_id']] ?? null;
                 $keep[$item['product_id']] = true;
                 if ($old === null) {
@@ -128,9 +144,11 @@ class AdminFlashSaleService
                 $this->repo->deleteItem((int) $old['id']);
             }
             $this->repo->updateSale($id, $data['name'], $data['starts_at'], $data['ends_at']);
+            return $checked['skipped'];
         });
         FlashSaleService::resetCache();
         ActivityLog::record('flash_sale.update', 'flash_sale', $id, $data['name']);
+        return $skipped;
     }
 
     public function delete(int $id): void
@@ -156,7 +174,7 @@ class AdminFlashSaleService
     /**
      * Kiểm tra phần không cần đọc CSDL và chuẩn hoá dữ liệu form.
      *
-     * @return array{name: string, starts_at: string, ends_at: string, items: array<int, array{product_id: int, flash_price: int, quantity: int, limit: ?int}>}
+     * @return array{name: string, starts_at: string, ends_at: string, items: array<int, array{product_id: int, price_mode: string, flash_price: int, quantity: int, limit: ?int}>}
      */
     private function validate(array $input): array
     {
@@ -185,18 +203,20 @@ class AdminFlashSaleService
             if ($limit !== null && $limit > $quantity) {
                 throw new ValidationException('Giới hạn mỗi khách ' . $label . ' không được lớn hơn số suất.');
             }
+            $priceMode = AdminInput::choice($row['price_mode'] ?? 'fixed', ['fixed', 'percent', 'amount'], 'cách đặt giá ' . $label);
+            $flashPrice = $priceMode === 'percent'
+                ? AdminInput::int($row['flash_price'] ?? null, 'phần trăm giảm ' . $label, 1, 99)
+                : AdminInput::money($row['flash_price'] ?? null, $priceMode === 'amount' ? 'mức giảm ' . $label : 'giá flash ' . $label, 1);
             $items[$productId] = [
                 'product_id'  => $productId,
-                'flash_price' => AdminInput::money($row['flash_price'] ?? null, 'giá flash ' . $label, 1),
+                'price_mode'  => $priceMode,
+                'flash_price' => $flashPrice,
                 'quantity'    => $quantity,
                 'limit'       => $limit,
             ];
         }
         if (!$items) {
             throw new ValidationException('Đợt flash sale cần ít nhất một món.');
-        }
-        if (count($items) > self::MAX_ITEMS) {
-            throw new ValidationException('Mỗi đợt tối đa ' . self::MAX_ITEMS . ' món.');
         }
         return ['name' => $name, 'starts_at' => $startsAt, 'ends_at' => $endsAt, 'items' => array_values($items)];
     }
@@ -206,32 +226,66 @@ class AdminFlashSaleService
      * không nằm trong đợt khác chồng giờ. Các dòng món bị khoá đến hết giao dịch.
      *
      * @param array<int, array> $current món đang có của đợt (theo id món) - món cũ không bị xét lại điều kiện "đang bán"
-     * @return array<int, array{name: string, price: int, status: string}>
+     * @return array{items: array<int, array{product_id: int, price_mode: string, flash_price: int, quantity: int, limit: ?int}>, skipped: array<int, array{product_id: int, product_name: string, sale_name: string}>}
      */
     private function checkItems(array $data, ?int $saleId, array $current): array
     {
         $productIds = array_column($data['items'], 'product_id');
         $products   = $this->repo->lockProducts($productIds);
+        $overlaps   = $this->repo->overlapping($productIds, $data['starts_at'], $data['ends_at'], $saleId);
+        $items = [];
+        $skipped = [];
         foreach ($data['items'] as $index => $item) {
             $product = $products[$item['product_id']] ?? null;
-            if ($product === null || $product['status'] === 'hidden') {
+            if ($product === null) {
+                throw new ValidationException('Món ở dòng món thứ ' . ($index + 1) . ' không tồn tại hoặc đã ngừng bán.');
+            }
+            if (isset($overlaps[$item['product_id']])) {
+                $skipped[] = [
+                    'product_id' => $item['product_id'],
+                    'product_name' => $product['name'],
+                    'sale_name' => $overlaps[$item['product_id']],
+                ];
+                continue;
+            }
+            if ($product['status'] === 'hidden') {
                 throw new ValidationException('Món ở dòng món thứ ' . ($index + 1) . ' không tồn tại hoặc đã ngừng bán.');
             }
             if (!isset($current[$item['product_id']]) && $product['status'] !== 'available') {
                 throw new ValidationException('Món "' . $product['name'] . '" đang tạm hết hàng nên chưa đưa vào đợt được.');
             }
-            if ($item['flash_price'] >= $product['price']) {
+            if ($item['price_mode'] === 'percent') {
+                $flashPrice = (int) (round($product['price'] * (100 - $item['flash_price']) / 100 / 1000) * 1000);
+            } elseif ($item['price_mode'] === 'amount') {
+                $flashPrice = (int) (round(($product['price'] - $item['flash_price']) / 1000) * 1000);
+            } else {
+                $flashPrice = $item['flash_price'];
+            }
+            if ($flashPrice >= $product['price']) {
                 throw new ValidationException(
                     'Giá flash của món "' . $product['name'] . '" phải nhỏ hơn giá bán thường (' . money($product['price']) . ').'
                 );
             }
+            if ($flashPrice <= 0) {
+                throw new ValidationException(
+                    'Mức giảm của món "' . $product['name'] . '" quá cao, giá flash sau khi làm tròn phải lớn hơn 0.'
+                );
+            }
+            $data['items'][$index]['flash_price'] = $flashPrice;
+            $items[] = $data['items'][$index];
         }
-        $clash = $this->repo->overlapping($productIds, $data['starts_at'], $data['ends_at'], $saleId);
-        if ($clash !== null) {
-            throw new ValidationException(
-                'Món "' . ($products[$clash['product_id']]['name'] ?? '') . '" đã nằm trong đợt "' . $clash['sale_name'] . '" chồng giờ với đợt này.'
-            );
+        return ['items' => $items, 'skipped' => $skipped];
+    }
+
+    /** @param array<int, array{product_name: string, sale_name: string}> $skipped */
+    private function noItemsMessage(array $skipped): string
+    {
+        if (!$skipped) {
+            return 'Đợt flash sale cần ít nhất một món không bị trùng giờ.';
         }
-        return $products;
+        $names = array_map(static function (array $item): string {
+            return '"' . $item['product_name'] . '" (đợt "' . $item['sale_name'] . '")';
+        }, $skipped);
+        return 'Không có món nào được lưu vì tất cả đều trùng giờ: ' . implode(', ', $names) . '.';
     }
 }

@@ -57,7 +57,10 @@ class AdminStatsService
         }
         $perChannel = [];
         foreach ($channels as $id => $channel) {
-            $perChannel[$id] = ['orders' => 0, 'revenue' => 0, 'fee' => 0, 'net' => 0, 'detail_days' => 0];
+            $perChannel[$id] = [
+                'orders' => 0, 'revenue' => 0, 'fee' => 0, 'net' => 0,
+                'summary_days' => 0, 'detail_days' => 0,
+            ];
         }
         $total = ['orders' => 0, 'revenue' => 0, 'fee' => 0, 'net' => 0];
 
@@ -80,7 +83,7 @@ class AdminStatsService
             $perChannel[$id]['revenue'] += $revenue;
             $perChannel[$id]['fee']     += $fee;
             $perChannel[$id]['net']     += $revenue - $fee;
-            $perChannel[$id]['detail_days']++;
+            $perChannel[$id][$row['source'] === 'summary' ? 'summary_days' : 'detail_days']++;
 
             $total['orders']  += $orders;
             $total['revenue'] += $revenue;
@@ -117,12 +120,20 @@ class AdminStatsService
         $refunded = min($total['revenue'], $this->repo->refundedOfCompleted($from, $to));
         $after    = $total['revenue'] - $refunded;
         $cost     = $this->repo->costOfCompleted($from, $to);
+        $summaryRevenue = 0;
+        foreach ($days as $row) {
+            foreach ($row['channels'] as $part) {
+                if ($part['source'] === 'summary') {
+                    $summaryRevenue += $part['revenue'];
+                }
+            }
+        }
         return [
             'from'       => $from,
             'to'         => $to,
             'channels'   => $channels,
             'days'       => $days,                 // 'Y-m-d' => orders, revenue, fee, channels[id => orders, revenue, fee, source]
-            'perChannel' => $perChannel,           // id kênh => orders, revenue, fee, net, detail_days
+            'perChannel' => $perChannel,           // id kênh => orders, revenue, fee, net, summary_days, detail_days
             'total'      => $total,
             'average'    => $total['orders'] > 0 ? (int) round($total['revenue'] / $total['orders']) : 0,
             'clamped'    => $clamped,              // true: khoảng người dùng chọn dài quá mức tối đa nên đã bị cắt bớt
@@ -139,12 +150,12 @@ class AdminStatsService
             'hasData'    => $total['orders'] > 0 || $recorded > 0,
             // Doanh thu trước hoàn / đã hoàn / sau hoàn của nhóm đơn hoàn tất (D-89)
             'revenue'    => ['before' => $total['revenue'], 'refunded' => $refunded, 'after' => $after],
-            // Giá vốn = số lượng bán x giá vốn món lúc bán. missing > 0: có món chưa khai báo định mức nên giá vốn,
-            // lãi gộp "chưa đủ dữ liệu" (cogs, gross = null).
+            // Tổng kết sàn không có danh sách món nên không có giá vốn tương ứng.
             'cost'       => [
-                'missing' => $cost['missing'],
-                'cogs'    => $cost['missing'] > 0 ? null : $cost['cogs'],
-                'gross'   => $cost['missing'] > 0 ? null : $after - $cost['cogs'],
+                'missing'         => $cost['missing'],
+                'cogs'            => $cost['missing'] > 0 ? null : $cost['cogs'],
+                'gross'           => $cost['missing'] > 0 ? null : $after - $cost['cogs'],
+                'summary_revenue' => $summaryRevenue,
             ],
         ];
     }
